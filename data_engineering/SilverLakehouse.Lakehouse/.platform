@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "SilverLakehouse",
+    "description": "Schema-enabled Silver lakehouse populated by notebook 02."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "83f8cfee-f680-a066-484c-c4ea63475156"
+  }
+}

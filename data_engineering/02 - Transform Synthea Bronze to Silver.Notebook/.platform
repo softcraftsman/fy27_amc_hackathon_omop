@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "02 - Transform Synthea Bronze to Silver",
+    "description": "Transforms BronzeLakehouse Files/synthea CSVs into typed, normalized Delta tables in SilverLakehouse."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f83956cf-d371-ba67-45c6-bcd9a44ba268"
+  }
+}

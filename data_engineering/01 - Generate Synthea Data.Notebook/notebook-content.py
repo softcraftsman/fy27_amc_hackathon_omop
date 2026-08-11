@@ -22,180 +22,353 @@
 
 # MARKDOWN ********************
 
-# # Generate Synthea Data
+# # Generate Enhanced Synthea Data
 # 
-# This notebook generates synthetic healthcare data with Synthea.
+# Generates 5,000 deterministic patients across five North Carolina markets, stages header-safe CSV data, extracts provider references, exports FHIR R4 Organization/Location resources, and creates explicitly synthetic facility supplements.
 
 
 # CELL ********************
 
-# =============================================================================
-# CONFIGURATION & IMPORTS
-# =============================================================================
-
-# Standard library imports
+import csv
+import hashlib
 import os
-import subprocess
+from pathlib import Path
 import shutil
+import subprocess
+import zipfile
 
-from pyspark.sql import DataFrame
 
-# -----------------------------------------------------------------------------
-# Synthea settings
-# -----------------------------------------------------------------------------
 SYNTHEA_STATE = "North Carolina"
+MARKETS = [
+    {"city": "Charlotte", "seed": 12345},
+    {"city": "Raleigh", "seed": 12346},
+    {"city": "Durham", "seed": 12347},
+    {"city": "Greensboro", "seed": 12348},
+    {"city": "Winston-Salem", "seed": 12349},
+]
+PATIENTS_PER_MARKET = int(os.environ.get("SYNTHEA_PATIENTS_PER_MARKET", "1000"))
+FORCE_RELOAD = os.environ.get("SYNTHEA_FORCE_RELOAD", "true").lower() == "true"
 
-# Idempotency control
-FORCE_RELOAD = False  # Set True to overwrite existing tables
-
-print(f"Synthea:          Patients in {SYNTHEA_STATE}")
-print(f"Force reload:     {FORCE_RELOAD}")
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-# =============================================================================
-# PHASE 1A: Download Synthea
-# =============================================================================
-SYNTHEA_DIR = "/tmp/synthea"
-SYNTHEA_JAR_URL = "https://github.com/synthetichealth/synthea/releases/download/master-branch-latest/synthea-with-dependencies.jar"
-SYNTHEA_JAR = os.path.join(SYNTHEA_DIR, "synthea-with-dependencies.jar")
-SYNTHEA_OUTPUT = os.path.join(SYNTHEA_DIR, "output", "csv")
-
-os.makedirs(SYNTHEA_DIR, exist_ok=True)
-
-if not os.path.exists(SYNTHEA_JAR):
-    print("Downloading Synthea JAR (this may take a minute)...")
-    subprocess.run(["wget", "-q", "-O", SYNTHEA_JAR, SYNTHEA_JAR_URL], check=True)
-    print(f"Downloaded to {SYNTHEA_JAR}")
-else:
-    print(f"Synthea JAR already exists at {SYNTHEA_JAR}")
-
-print(f"JAR size: {os.path.getsize(SYNTHEA_JAR) / 1024 / 1024:.1f} MB")
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-# Absolute path to synthea.properties in the notebook's builtin/ folder
-SYNTHEA_PROPERTIES_PATH = f"{notebookutils.nbResPath}/builtin/synthea.properties"
-print(f"Using synthea.properties at: {SYNTHEA_PROPERTIES_PATH}")
-
-# Check if CSVs already exist
-csvs_exist = (
-    os.path.exists(SYNTHEA_OUTPUT)
-    and any(f.endswith(".csv") for f in os.listdir(SYNTHEA_OUTPUT))
+SYNTHEA_DIR = Path("/tmp/synthea")
+RUNS_DIR = SYNTHEA_DIR / "runs"
+CONSOLIDATED_DIR = SYNTHEA_DIR / "consolidated"
+CSV_OUTPUT = CONSOLIDATED_DIR / "csv"
+FHIR_OUTPUT = CONSOLIDATED_DIR / "fhir"
+REFERENCE_OUTPUT = CONSOLIDATED_DIR / "reference"
+SYNTHEA_JAR_URL = (
+    "https://github.com/synthetichealth/synthea/releases/download/"
+    "master-branch-latest/synthea-with-dependencies.jar"
 )
+SYNTHEA_JAR = SYNTHEA_DIR / "synthea-with-dependencies.jar"
+BASE_PROPERTIES = Path(f"{notebookutils.nbResPath}/builtin/synthea.properties")
 
-if csvs_exist and not FORCE_RELOAD:
-    csv_files = sorted(f for f in os.listdir(SYNTHEA_OUTPUT) if f.endswith(".csv"))
-    print(f"SKIP: {len(csv_files)} Synthea CSVs already exist. Set FORCE_RELOAD=True to regenerate.")
-else:
-    if os.path.exists(SYNTHEA_OUTPUT):
-        shutil.rmtree(os.path.join(SYNTHEA_DIR, "output"))
+PROVIDER_FILES = {
+    "hospitals.csv": "Acute Care Hospital",
+    "longterm.csv": "Long-Term Care Hospital",
+    "nursing.csv": "Skilled Nursing Facility",
+    "rehab.csv": "Rehabilitation Facility",
+    "hospice.csv": "Hospice",
+    "dialysis.csv": "Dialysis Center",
+    "home_health_agencies.csv": "Home Health Agency",
+    "urgent_care_facilities.csv": "Urgent Care",
+    "primary_care_facilities.csv": "Primary Care",
+    "ambulatory_surgical_center.csv": "Ambulatory Surgical Center",
+}
 
-    print(f"Generating Patients in {SYNTHEA_STATE}...")
-    print("This typically takes 2-5 minutes for 1,000 patients.\n")
+print(
+    f"Generating {PATIENTS_PER_MARKET * len(MARKETS):,} patients across "
+    f"{len(MARKETS)} North Carolina markets"
+)
+print(f"Markets: {', '.join(market['city'] for market in MARKETS)}")
+print(f"Force reload: {FORCE_RELOAD}")
 
-    os.makedirs(SYNTHEA_OUTPUT, exist_ok=True)
 
-    # Explicitly request a population so we don't depend only on config defaults
-    population = os.environ.get("SYNTHEA_POPULATION", "1000")
+def run_synthea(market: dict) -> tuple[Path, Path]:
+    slug = market["city"].lower().replace(" ", "-")
+    run_dir = RUNS_DIR / slug
+    output_dir = run_dir / "output"
+    csv_dir = output_dir / "csv"
+    fhir_dir = output_dir / "fhir"
+    properties_path = run_dir / "synthea.properties"
 
+    run_dir.mkdir(parents=True, exist_ok=True)
+    properties_text = BASE_PROPERTIES.read_text(encoding="utf-8")
+    overrides = f"""
+
+# Multi-AMC Hack deterministic multi-market overrides
+exporter.baseDirectory = {output_dir.as_posix()}
+exporter.csv.export = true
+exporter.csv.append_mode = false
+exporter.csv.folder_per_run = false
+exporter.csv.included_files =
+exporter.csv.excluded_files =
+exporter.fhir.export = false
+exporter.fhir.bulk_data = true
+exporter.fhir.transaction_bundle = false
+exporter.hospital.fhir.export = true
+exporter.practitioner.fhir.export = false
+generate.log_patients.detail = none
+"""
+    properties_path.write_text(properties_text + overrides, encoding="utf-8")
+
+    command = [
+        "java",
+        "-jar",
+        str(SYNTHEA_JAR),
+        "-c",
+        str(properties_path),
+        "-p",
+        str(PATIENTS_PER_MARKET),
+        "-s",
+        str(market["seed"]),
+        SYNTHEA_STATE,
+        market["city"],
+    ]
+    print(
+        f"Generating {PATIENTS_PER_MARKET:,} patients for {market['city']} "
+        f"(seed {market['seed']})..."
+    )
     result = subprocess.run(
-        [
-            "java", "-jar", SYNTHEA_JAR,
-            "-c", SYNTHEA_PROPERTIES_PATH,   # absolute path to synthea.properties
-            "-p", population,                # requested number of patients
-            "-s", "12345",                   # fixed seed
-            SYNTHEA_STATE,
-        ],
+        command,
         capture_output=True,
         text=True,
-        cwd=SYNTHEA_DIR,                     # IMPORTANT: so it sees relative paths correctly
+        cwd=str(run_dir),
     )
-
     if result.returncode != 0:
-        print("STDOUT (tail):", result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
-        print("STDERR (tail):", result.stderr[-2000:] if len(result.stderr) > 2000 else result.stderr)
-        raise RuntimeError(f"Synthea exited with code {result.returncode}")
-
-    csv_files = sorted(f for f in os.listdir(SYNTHEA_OUTPUT) if f.endswith(".csv"))
-    print(f"\nGenerated {len(csv_files)} CSV files.")
-
-    # If we still got 0 CSVs, show logs to understand why
-    if len(csv_files) == 0:
-        print("\nWARNING: No CSV files were generated. Showing the tail of Synthea logs for diagnosis.\n")
-        if result.stdout:
-            print("=== STDOUT (tail) ===")
-            print(result.stdout[-2000:] if len(result.stdout) > 2000 else result.stdout)
-        if result.stderr:
-            print("\n=== STDERR (tail) ===")
-            print(result.stderr[-2000:] if len(result.stderr) > 2000 else result.stderr)
-
-# Show files
-if os.path.exists(SYNTHEA_OUTPUT):
-    for f in sorted(os.listdir(SYNTHEA_OUTPUT)):
-        if f.endswith(".csv"):
-            size_mb = os.path.getsize(os.path.join(SYNTHEA_OUTPUT, f)) / 1024 / 1024
-            print(f"  {f:40s} {size_mb:6.2f} MB")
+        print(result.stdout[-4000:])
+        print(result.stderr[-4000:])
+        raise RuntimeError(
+            f"Synthea failed for {market['city']} with exit code {result.returncode}"
+        )
+    if not csv_dir.exists() or not any(csv_dir.glob("*.csv")):
+        raise FileNotFoundError(f"Synthea did not create CSV output for {market['city']}")
+    return csv_dir, fhir_dir
 
 
-# METADATA ********************
+def consolidate_csvs(csv_dirs: list[Path], destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    file_names = sorted({path.name for directory in csv_dirs for path in directory.glob("*.csv")})
+    for file_name in file_names:
+        expected_header = None
+        destination_path = destination / file_name
+        with destination_path.open("w", encoding="utf-8", newline="") as output_file:
+            writer = None
+            for source_dir in csv_dirs:
+                source_path = source_dir / file_name
+                if not source_path.exists():
+                    continue
+                with source_path.open("r", encoding="utf-8-sig", newline="") as source_file:
+                    reader = csv.reader(source_file)
+                    header = next(reader, None)
+                    if not header:
+                        raise ValueError(f"Missing CSV header in {source_path}")
+                    normalized_header = [column.strip().upper() for column in header]
+                    if expected_header is None:
+                        expected_header = normalized_header
+                        writer = csv.writer(output_file)
+                        writer.writerow(header)
+                    elif normalized_header != expected_header:
+                        raise ValueError(
+                            f"Inconsistent header for {file_name}: "
+                            f"{normalized_header} != {expected_header}"
+                        )
+                    writer.writerows(reader)
+        if expected_header is None or not any(
+            column == "ID" or "PATIENT" in column for column in expected_header
+        ):
+            raise ValueError(f"Unrecognized Synthea header in {destination_path}")
 
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
 
-# CELL ********************
+def consolidate_fhir(fhir_dirs: list[Path], destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    patterns = {
+        "Organization.ndjson": "Organization*.ndjson",
+        "Location.ndjson": "Location*.ndjson",
+    }
+    for output_name, pattern in patterns.items():
+        source_files = sorted(
+            path for directory in fhir_dirs if directory.exists() for path in directory.glob(pattern)
+        )
+        if not source_files:
+            raise FileNotFoundError(f"No FHIR R4 files matched {pattern}")
+        with (destination / output_name).open("w", encoding="utf-8", newline="\n") as output_file:
+            for source_path in source_files:
+                with source_path.open("r", encoding="utf-8") as source_file:
+                    for line in source_file:
+                        if line.strip():
+                            output_file.write(line.rstrip("\r\n") + "\n")
 
-# =============================================================================
-# PHASE 2: Copy Synthea CSVs into default Lakehouse Files
-# =============================================================================
 
-import os
+def extract_provider_references(destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    rows = []
+    fieldnames = []
+    with zipfile.ZipFile(SYNTHEA_JAR) as jar:
+        for file_name, facility_type in PROVIDER_FILES.items():
+            resource_name = f"providers/{file_name}"
+            if resource_name not in jar.namelist():
+                raise FileNotFoundError(f"{resource_name} is missing from the Synthea JAR")
+            with jar.open(resource_name) as raw_file:
+                text_lines = (
+                    line.decode("utf-8-sig") for line in raw_file
+                )
+                reader = csv.DictReader(text_lines)
+                for column in reader.fieldnames or []:
+                    if column not in fieldnames:
+                        fieldnames.append(column)
+                for row in reader:
+                    if row.get("state", "").strip().upper() != "NC":
+                        continue
+                    row["source_file"] = file_name
+                    row["facility_type"] = facility_type
+                    rows.append(row)
 
-# Source: local Synthea CSV output (from earlier cells)
-source_dir = SYNTHEA_OUTPUT  # /tmp/synthea/output/csv
+    output_fields = fieldnames + ["source_file", "facility_type"]
+    output_path = destination / "provider_facilities.csv"
+    with output_path.open("w", encoding="utf-8", newline="") as output_file:
+        writer = csv.DictWriter(output_file, fieldnames=output_fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    if not rows:
+        raise ValueError("No North Carolina provider reference rows were extracted")
+    print(f"Extracted {len(rows):,} North Carolina provider reference rows")
 
-# Destination: default Lakehouse Files directory
-# In Python notebooks, Lakehouse Files are under /lakehouse/default/Files
-dest_dir = "Files/synthea"
 
-# Ensure source exists and has CSV files
-if not os.path.exists(source_dir):
-    raise FileNotFoundError(f"Source directory does not exist: {source_dir}")
+def normalize_match(value: str) -> str:
+    return "".join(character for character in value.upper() if character.isalnum())
 
-csv_files = [f for f in os.listdir(source_dir) if f.endswith(".csv")]
-if not csv_files:
-    raise FileNotFoundError(f"No CSV files found in {source_dir}. Run the generation step first.")
 
-# Create destination folder in Lakehouse Files
-notebookutils.fs.mkdirs(dest_dir)
+def create_facility_supplement(destination: Path) -> None:
+    provider_path = destination / "provider_facilities.csv"
+    with provider_path.open("r", encoding="utf-8-sig", newline="") as provider_file:
+        provider_rows = list(csv.DictReader(provider_file))
+    providers_by_name_zip = {
+        (
+            normalize_match(row.get("name", "")),
+            "".join(character for character in row.get("zip", "") if character.isdigit())[:5],
+        ): row
+        for row in provider_rows
+    }
 
-# Copy files
-for f in csv_files:
-    src_path = os.path.join(source_dir, f)
-    src_path = f"file:{src_path}"
-    dst_path = f"{dest_dir}/{f}"
-    print(f"Copying {src_path} -> {dst_path}")
-    notebookutils.fs.cp(src_path, dst_path, recurse=False)
+    organizations_path = CSV_OUTPUT / "organizations.csv"
+    with organizations_path.open("r", encoding="utf-8-sig", newline="") as organizations_file:
+        organizations = list(csv.DictReader(organizations_file))
 
-print(f"\nCopied {len(csv_files)} CSV files to {dest_dir}")
+    systems = [
+        ("SYNTH-SYS-01", "Carolina Academic Health Network"),
+        ("SYNTH-SYS-02", "Piedmont Community Health"),
+        ("SYNTH-SYS-03", "Triangle Regional Medical"),
+        ("SYNTH-SYS-04", "Queen City Care Alliance"),
+        ("SYNTH-SYS-05", "Blue Ridge Health Partners"),
+    ]
+    ownership_types = ["Nonprofit", "Public", "For Profit"]
+    urban_cities = {market["city"].upper() for market in MARKETS}
+    output_rows = []
+
+    for organization in organizations:
+        organization_id = organization.get("Id") or organization.get("ID")
+        name = organization.get("NAME", "")
+        city = organization.get("CITY", "")
+        zip_code = organization.get("ZIP", "")
+        key = (
+            normalize_match(name),
+            "".join(character for character in zip_code if character.isdigit())[:5],
+        )
+        provider = providers_by_name_zip.get(key, {})
+        digest = int(hashlib.sha256(organization_id.encode("utf-8")).hexdigest()[:12], 16)
+        system_id, system_name = systems[digest % len(systems)]
+        bed_count_text = provider.get("bed_count", "").strip()
+        bed_count = int(float(bed_count_text)) if bed_count_text else None
+        if bed_count is not None and bed_count >= 300:
+            teaching_status = "Major Teaching"
+        elif bed_count is not None and bed_count >= 150:
+            teaching_status = "Minor Teaching"
+        else:
+            teaching_status = "Non-Teaching"
+
+        city_upper = city.upper()
+        if city_upper in {"RALEIGH", "DURHAM", "CHAPEL HILL", "CARY"}:
+            market_name = "Research Triangle"
+        elif city_upper in {"GREENSBORO", "WINSTON-SALEM", "HIGH POINT"}:
+            market_name = "Piedmont Triad"
+        elif city_upper in {"CHARLOTTE", "CONCORD", "GASTONIA"}:
+            market_name = "Charlotte Metro"
+        else:
+            market_name = "North Carolina Other"
+
+        output_rows.append(
+            {
+                "organization_id": organization_id,
+                "health_system_id": system_id,
+                "health_system_name": system_name,
+                "market_name": market_name,
+                "teaching_status": teaching_status,
+                "ownership_type": ownership_types[digest % len(ownership_types)],
+                "rural_urban_classification": (
+                    "Urban" if city_upper in urban_cities else "Suburban/Rural"
+                ),
+                "supplemental_is_synthetic": "true",
+                "supplemental_source": (
+                    "Synthetic hackathon enrichment; not an authoritative facility attribute"
+                ),
+            }
+        )
+
+    output_path = destination / "facility_supplemental.csv"
+    with output_path.open("w", encoding="utf-8", newline="") as output_file:
+        writer = csv.DictWriter(output_file, fieldnames=list(output_rows[0]))
+        writer.writeheader()
+        writer.writerows(output_rows)
+    print(f"Created synthetic supplements for {len(output_rows):,} utilized organizations")
+
+
+def replace_lakehouse_folder(local_source: Path, lakehouse_destination: str) -> None:
+    if notebookutils.fs.exists(lakehouse_destination):
+        notebookutils.fs.rm(lakehouse_destination, recurse=True)
+    notebookutils.fs.mkdirs(lakehouse_destination)
+    for source_path in sorted(local_source.iterdir()):
+        if not source_path.is_file():
+            continue
+        destination_path = f"{lakehouse_destination}/{source_path.name}"
+        notebookutils.fs.cp(f"file:{source_path}", destination_path, recurse=False)
+        print(f"Copied {source_path.name} -> {destination_path}")
+
+
+SYNTHEA_DIR.mkdir(parents=True, exist_ok=True)
+if not SYNTHEA_JAR.exists():
+    print("Downloading the current Synthea JAR...")
+    subprocess.run(
+        ["wget", "-q", "-O", str(SYNTHEA_JAR), SYNTHEA_JAR_URL],
+        check=True,
+    )
+print(f"Synthea JAR: {SYNTHEA_JAR.stat().st_size / 1024 / 1024:.1f} MB")
+
+if FORCE_RELOAD:
+    for directory in (RUNS_DIR, CONSOLIDATED_DIR):
+        if directory.exists():
+            shutil.rmtree(directory)
+
+csv_outputs = []
+fhir_outputs = []
+for market in MARKETS:
+    csv_dir, fhir_dir = run_synthea(market)
+    csv_outputs.append(csv_dir)
+    fhir_outputs.append(fhir_dir)
+
+consolidate_csvs(csv_outputs, CSV_OUTPUT)
+consolidate_fhir(fhir_outputs, FHIR_OUTPUT)
+extract_provider_references(REFERENCE_OUTPUT)
+create_facility_supplement(REFERENCE_OUTPUT)
+
+replace_lakehouse_folder(CSV_OUTPUT, "Files/synthea")
+replace_lakehouse_folder(FHIR_OUTPUT, "Files/synthea_fhir")
+replace_lakehouse_folder(REFERENCE_OUTPUT, "Files/synthea_reference")
+
+print(
+    f"Completed Bronze refresh: {len(list(CSV_OUTPUT.glob('*.csv')))} CSV files, "
+    f"{len(list(FHIR_OUTPUT.glob('*.ndjson')))} FHIR files, "
+    f"{len(list(REFERENCE_OUTPUT.glob('*.csv')))} reference files"
+)
 
 
 # METADATA ********************
