@@ -33,6 +33,13 @@ relationship 'Readmission Diagnosis'
 	fromColumn: fact_readmission.diagnosis_key
 	toColumn: dim_diagnosis.diagnosis_key
 
+relationship 'Readmission Payer'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	fromColumn: fact_readmission.payer_key
+	toColumn: dim_payer.payer_key
+
 relationship 'Readmission Date'
 	fromCardinality: many
 	toCardinality: one
@@ -67,6 +74,13 @@ relationship 'Mortality Diagnosis'
 	crossFilteringBehavior: oneDirection
 	fromColumn: fact_mortality.diagnosis_key
 	toColumn: dim_diagnosis.diagnosis_key
+
+relationship 'Mortality Payer'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	fromColumn: fact_mortality.payer_key
+	toColumn: dim_payer.payer_key
 
 relationship 'Mortality Date'
 	fromCardinality: many

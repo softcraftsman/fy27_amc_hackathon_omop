@@ -247,6 +247,7 @@ TABLES = {
             ("facility_key", "long"),
             ("provider_key", "long"),
             ("diagnosis_key", "long"),
+            ("payer_key", "long"),
             ("date_key", "integer"),
             ("length_of_stay", "double"),
             ("readmitted_30_days_flag", "boolean"),
@@ -265,6 +266,7 @@ TABLES = {
             ("facility_key", "long"),
             ("provider_key", "long"),
             ("diagnosis_key", "long"),
+            ("payer_key", "long"),
             ("date_key", "integer"),
             ("mortality_flag", "boolean"),
             ("expected_mortality", "double"),
@@ -413,6 +415,9 @@ PROVENANCE_COLUMNS = [
     ("source_dataset", "string"),
     ("is_synthetic", "boolean"),
     ("model_version", "string"),
+    # Identifies the publication run that produced the row, so a consumer can
+    # prove every table came from the same successful build.
+    ("publication_run_id", "string"),
     ("loaded_at", "timestamp"),
 ]
 
@@ -456,11 +461,13 @@ RELATIONSHIPS = [
     ("Readmission Facility", "fact_readmission", "facility_key", "dim_facility", "facility_key"),
     ("Readmission Provider", "fact_readmission", "provider_key", "dim_provider", "provider_key"),
     ("Readmission Diagnosis", "fact_readmission", "diagnosis_key", "dim_diagnosis", "diagnosis_key"),
+    ("Readmission Payer", "fact_readmission", "payer_key", "dim_payer", "payer_key"),
     ("Readmission Date", "fact_readmission", "date_key", "dim_date", "date_key"),
     ("Mortality Patient", "fact_mortality", "patient_key", "dim_patient", "patient_key"),
     ("Mortality Facility", "fact_mortality", "facility_key", "dim_facility", "facility_key"),
     ("Mortality Provider", "fact_mortality", "provider_key", "dim_provider", "provider_key"),
     ("Mortality Diagnosis", "fact_mortality", "diagnosis_key", "dim_diagnosis", "diagnosis_key"),
+    ("Mortality Payer", "fact_mortality", "payer_key", "dim_payer", "payer_key"),
     ("Mortality Date", "fact_mortality", "date_key", "dim_date", "date_key"),
     ("HCAHPS Patient", "fact_hcahps", "patient_key", "dim_patient", "patient_key"),
     ("HCAHPS Facility", "fact_hcahps", "facility_key", "dim_facility", "facility_key"),

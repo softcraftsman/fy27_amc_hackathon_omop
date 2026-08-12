@@ -72,6 +72,12 @@ table dim_diagnosis
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 4e1312dd-e9a3-5dff-a4ab-066eb176c754
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: e79b8d23-efa1-51d7-ab86-b136f29bf517

@@ -110,6 +110,12 @@ table fact_preventive_care
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 8eb794e7-1bd2-5990-a5bd-3df839e678fe
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 29cadb4a-990d-54a8-ae55-9c2abf63a2c3

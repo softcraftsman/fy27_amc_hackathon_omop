@@ -162,6 +162,12 @@ table dim_facility
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 70215a64-e367-5480-89a3-34cf0db9206f
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 39a7aa56-8e52-562a-9f67-f5a25e77b427

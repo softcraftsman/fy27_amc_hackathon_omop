@@ -26,6 +26,9 @@
 from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
+import uuid
+from datetime import datetime, timezone
+
 
 CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
 SILVER_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.silver_lakehouse_name)
@@ -41,7 +44,13 @@ GOLD_ROOT = (
     f"{GOLD_LAKEHOUSE.id}/Tables"
 )
 MODEL_VERSION = CONFIG.gold_model_version
+# Every table written by this run carries the same identifier, so a consumer can
+# prove the whole Gold layer came from one successful build rather than a mix of
+# a completed run and a later failed one.
+PUBLICATION_RUN_ID = str(uuid.uuid4())
+PUBLICATION_STARTED_AT = datetime.now(timezone.utc)
 PUBLISH_RESULTS = []
+print(f"Publication run {PUBLICATION_RUN_ID} started at {PUBLICATION_STARTED_AT.isoformat()}")
 
 
 def silver(schema_name: str, table_name: str) -> DataFrame:
@@ -93,9 +102,33 @@ def gold_provenance(
         .withColumn("source_dataset", F.lit(source_dataset))
         .withColumn("is_synthetic", F.lit(is_synthetic))
         .withColumn("model_version", F.lit(MODEL_VERSION))
+        .withColumn("publication_run_id", F.lit(PUBLICATION_RUN_ID))
         .withColumn("loaded_at", F.current_timestamp())
     )
 
+
+VALIDATION_TARGET = f"{GOLD_ROOT}/scorecard/model_validation"
+
+
+def write_validation(metrics) -> None:
+    frame = spark.createDataFrame(
+        metrics,
+        ["metric_group", "metric_name", "metric_value", "validation_status"],
+    )
+    (
+        gold_provenance(frame, "Gold validation", "model publication checks")
+        .write.format("delta")
+        .mode("overwrite")
+        .option("overwriteSchema", "true")
+        .save(VALIDATION_TARGET)
+    )
+
+
+# Claim the validation table before any Gold table is rewritten. Without this, a
+# run that fails partway leaves the previous run's PASS rows in place, which look
+# current to every downstream consumer. gold_provenance stamps the run id, so the
+# marker also identifies which run holds the claim.
+write_validation([("publication", "run_state", 0, "IN_PROGRESS")])
 
 patients = silver("synthea", "patients")
 encounters = silver("synthea", "encounters")
@@ -242,7 +275,15 @@ dim_organization = (
         "state",
     )
     .filter(F.col("health_system_id").isNotNull())
-    .dropDuplicates(["health_system_id"])
+    # A health system can span markets, so market is not a function of the
+    # system. Choosing deterministically keeps the dimension stable across runs
+    # instead of retaining whichever row dropDuplicates happened to keep.
+    .groupBy("health_system_id")
+    .agg(
+        F.min("health_system_name").alias("health_system_name"),
+        F.min("market_name").alias("market_name"),
+        F.min("state").alias("state"),
+    )
     .select(
         surrogate_key("health_system_id").alias("organization_key"),
         F.col("health_system_id").alias("organization_id"),
@@ -251,6 +292,15 @@ dim_organization = (
         F.col("market_name").alias("region"),
         "state",
     )
+)
+# Market is not a function of health system, so record how many systems span
+# more than one market rather than silently hiding it behind a single value.
+multi_market_organizations = (
+    facilities.filter(F.col("health_system_id").isNotNull())
+    .groupBy("health_system_id")
+    .agg(F.countDistinct("market_name").alias("market_count"))
+    .filter(F.col("market_count") > 1)
+    .count()
 )
 write_gold(
     "conformed",
@@ -345,14 +395,27 @@ write_gold(
     gold_provenance(dim_provider, "Synthea + Derived", "providers"),
 )
 
-dim_diagnosis = diagnosis_classification.select(
-    surrogate_key("system", "code").alias("diagnosis_key"),
-    "system",
-    "code",
-    "description",
-    "icd10_code",
-    "condition_category",
-    "cms_inclusion_category",
+dim_diagnosis = (
+    # The upstream reference deduplicates (system, code, description) but the
+    # dimension keys on (system, code) only, so one code carrying two
+    # descriptions would emit duplicate surrogate keys. Collapse to one row per
+    # key deterministically.
+    diagnosis_classification.groupBy("system", "code")
+    .agg(
+        F.min("description").alias("description"),
+        F.min("icd10_code").alias("icd10_code"),
+        F.min("condition_category").alias("condition_category"),
+        F.min("cms_inclusion_category").alias("cms_inclusion_category"),
+    )
+    .select(
+        surrogate_key("system", "code").alias("diagnosis_key"),
+        "system",
+        "code",
+        "description",
+        "icd10_code",
+        "condition_category",
+        "cms_inclusion_category",
+    )
 )
 write_gold(
     "conformed",
@@ -470,6 +533,12 @@ write_gold(
 # ---------------------------------------------------------------------------
 patient_keys = dim_patient.select("patient_id", "patient_key")
 inpatient = encounters.filter(F.lower("encounterclass") == "inpatient")
+# Synthea records the payer that covered each encounter. Carrying it into the
+# encounter-grain facts connects dim_payer, which otherwise loads into both
+# semantic models without being able to filter a single fact.
+ENCOUNTER_PAYER = (
+    F.col("e.payer") if "payer" in encounters.columns else F.lit(None)
+)
 
 # dim_patient.risk_score is a current (Type 1) attribute. Joining it to
 # historical encounters would apply present-day age and present-day chronic
@@ -576,6 +645,7 @@ fact_readmission = (
             F.col("e.reasoncode").isNotNull(),
             surrogate_key(F.lit("SNOMED"), "e.reasoncode"),
         ).alias("diagnosis_key"),
+        surrogate_key(ENCOUNTER_PAYER).alias("payer_key"),
         date_key("e.stop").alias("date_key"),
         (
             (F.unix_timestamp("e.stop") - F.unix_timestamp("e.start")) / 86400
@@ -654,6 +724,7 @@ fact_mortality = (
             F.col("e.reasoncode").isNotNull(),
             surrogate_key(F.lit("SNOMED"), "e.reasoncode"),
         ).alias("diagnosis_key"),
+        surrogate_key(ENCOUNTER_PAYER).alias("payer_key"),
         date_key("e.stop").alias("date_key"),
         F.col("mortality_flag"),
         F.col("expected_mortality"),
@@ -809,9 +880,24 @@ write_gold(
 catalog_keys = dim_cms_measure.select(
     "measure_key", "measure_id", "cms_domain", "directionality"
 )
-crosswalk_keys = facility_crosswalk.select(
-    "cms_provider_id", "synthea_facility_id"
-).dropDuplicates(["cms_provider_id"])
+crosswalk_keys = (
+    # dropDuplicates picks an arbitrary surviving row, which could bind a CMS
+    # hospital to a different Synthea facility on every run. Order the choice so
+    # the crosswalk is stable, and surface collisions in validation below.
+    facility_crosswalk.select("cms_provider_id", "synthea_facility_id")
+    .filter(F.col("cms_provider_id").isNotNull())
+    .groupBy("cms_provider_id")
+    .agg(
+        F.min("synthea_facility_id").alias("synthea_facility_id"),
+        F.countDistinct("synthea_facility_id").alias(
+            "_facility_candidate_count"
+        ),
+    )
+)
+ambiguous_crosswalk_rows = crosswalk_keys.filter(
+    F.col("_facility_candidate_count") > 1
+).count()
+crosswalk_keys = crosswalk_keys.drop("_facility_candidate_count")
 
 fact_cms_measure_result = (
     cms_results.alias("r")
@@ -1141,8 +1227,9 @@ write_gold(
     ),
 )
 
-# Fail the notebook if a required model surface is empty or a populated key
-# cannot resolve to its conformed dimension.
+# Fail the notebook if a required model surface is empty, a surrogate key is not
+# unique, a documented grain is violated, or a populated foreign key cannot
+# resolve to its conformed dimension.
 empty_tables = [
     f"{schema_name}.{table_name}"
     for schema_name, table_name, row_count in PUBLISH_RESULTS
@@ -1151,48 +1238,85 @@ empty_tables = [
 if empty_tables:
     raise ValueError(f"Required Gold tables are empty: {empty_tables}")
 
-patient_fact_keys = (
-    fact_readmission.select("patient_key")
-    .unionByName(fact_mortality.select("patient_key"))
-    .unionByName(fact_hcahps.select("patient_key"))
-    .unionByName(fact_patient_safety.select("patient_key"))
-    .unionByName(fact_preventive_care.select("patient_key"))
-    .unionByName(fact_access_effectiveness.select("patient_key"))
-    .filter(F.col("patient_key").isNotNull())
-    .dropDuplicates()
-)
-patient_orphans = patient_fact_keys.join(
-    dim_patient.select("patient_key"),
-    "patient_key",
-    "left_anti",
-).count()
+DIMENSIONS = {
+    "dim_date": (dim_date, "date_key"),
+    "dim_patient": (dim_patient, "patient_key"),
+    "dim_organization": (dim_organization, "organization_key"),
+    "dim_facility": (dim_facility, "facility_key"),
+    "dim_service_line": (dim_service_line, "service_line_key"),
+    "dim_provider": (dim_provider, "provider_key"),
+    "dim_diagnosis": (dim_diagnosis, "diagnosis_key"),
+    "dim_payer": (dim_payer, "payer_key"),
+    "dim_cms_measure": (dim_cms_measure, "measure_key"),
+}
+KEY_TO_DIMENSION = {
+    key_column: name for name, (_, key_column) in DIMENSIONS.items()
+}
 
-facility_fact_keys = (
-    fact_readmission.select("facility_key")
-    .unionByName(fact_mortality.select("facility_key"))
-    .unionByName(fact_hcahps.select("facility_key"))
-    .unionByName(fact_patient_safety.select("facility_key"))
-    .unionByName(fact_preventive_care.select("facility_key"))
-    .unionByName(fact_access_effectiveness.select("facility_key"))
-    .unionByName(fact_cms_measure_result.select("facility_key"))
-    .unionByName(fact_star_rating_scorecard.select("facility_key"))
-    .filter(F.col("facility_key").isNotNull())
-    .dropDuplicates()
-)
-facility_orphans = facility_fact_keys.join(
-    dim_facility.select("facility_key"),
-    "facility_key",
-    "left_anti",
-).count()
-unmapped_cms_measures = fact_cms_measure_result.filter(
-    F.col("measure_key").isNull()
-).count()
-matched_cms_facilities = fact_cms_measure_result.filter(
-    F.col("facility_key").isNotNull()
-).select("facility_key").distinct().count()
-scorecard_facilities = fact_star_rating_scorecard.select(
-    "facility_key"
-).distinct().count()
+# Each entry is the documented grain of the fact, not merely its surrogate key.
+FACTS = {
+    "fact_readmission": (fact_readmission, ["readmission_fact_key"]),
+    "fact_mortality": (fact_mortality, ["mortality_fact_key"]),
+    "fact_hcahps": (fact_hcahps, ["survey_key"]),
+    "fact_patient_safety": (fact_patient_safety, ["event_key"]),
+    "fact_preventive_care": (fact_preventive_care, ["opportunity_key"]),
+    "fact_access_effectiveness": (
+        fact_access_effectiveness,
+        ["access_fact_key"],
+    ),
+    "fact_cms_measure_result": (
+        fact_cms_measure_result,
+        ["measure_result_key"],
+    ),
+    "fact_cms_benchmark": (fact_cms_benchmark, ["benchmark_key"]),
+    "fact_star_rating_scorecard": (
+        fact_star_rating_scorecard,
+        ["scorecard_key"],
+    ),
+}
+# The scorecard is one integrated row per facility, so assert that directly
+# rather than trusting the surrogate key alone.
+ADDITIONAL_GRAINS = [
+    ("fact_star_rating_scorecard", fact_star_rating_scorecard, ["facility_key"]),
+    (
+        "fact_cms_measure_result",
+        fact_cms_measure_result,
+        ["measure_key", "facility_key", "source_release"],
+    ),
+]
+
+
+def duplicate_key_count(frame: DataFrame, key_columns) -> int:
+    keyed = frame
+    for column in key_columns:
+        keyed = keyed.filter(F.col(column).isNotNull())
+    return keyed.groupBy(*key_columns).count().filter(F.col("count") > 1).count()
+
+
+def null_count(frame: DataFrame, column: str) -> int:
+    return frame.filter(F.col(column).isNull()).count()
+
+
+def orphan_count(
+    frame: DataFrame,
+    key_column: str,
+    dimension: DataFrame,
+    dimension_key: str,
+) -> int:
+    return (
+        frame.select(F.col(key_column).alias("_referenced_key"))
+        .filter(F.col("_referenced_key").isNotNull())
+        .distinct()
+        .join(
+            dimension.select(
+                F.col(dimension_key).alias("_referenced_key")
+            ).distinct(),
+            "_referenced_key",
+            "left_anti",
+        )
+        .count()
+    )
+
 
 validation_metrics = [
     (
@@ -1202,19 +1326,102 @@ validation_metrics = [
         "PASS" if row_count > 0 else "FAIL",
     )
     for schema_name, table_name, row_count in PUBLISH_RESULTS
-] + [
-    (
-        "referential_integrity",
-        "patient_key_orphans",
-        patient_orphans,
-        "PASS" if patient_orphans == 0 else "FAIL",
-    ),
-    (
-        "referential_integrity",
-        "facility_key_orphans",
-        facility_orphans,
-        "PASS" if facility_orphans == 0 else "FAIL",
-    ),
+]
+
+for dimension_name, (dimension_frame, key_column) in DIMENSIONS.items():
+    duplicates = duplicate_key_count(dimension_frame, [key_column])
+    nulls = null_count(dimension_frame, key_column)
+    validation_metrics.append(
+        (
+            "dimension_key_uniqueness",
+            f"{dimension_name}.{key_column}_duplicates",
+            duplicates,
+            "PASS" if duplicates == 0 else "FAIL",
+        )
+    )
+    validation_metrics.append(
+        (
+            "dimension_key_completeness",
+            f"{dimension_name}.{key_column}_nulls",
+            nulls,
+            "PASS" if nulls == 0 else "FAIL",
+        )
+    )
+
+for fact_name, (fact_frame, grain_columns) in FACTS.items():
+    duplicates = duplicate_key_count(fact_frame, grain_columns)
+    validation_metrics.append(
+        (
+            "fact_grain_uniqueness",
+            f"{fact_name}.{'+'.join(grain_columns)}_duplicates",
+            duplicates,
+            "PASS" if duplicates == 0 else "FAIL",
+        )
+    )
+
+for fact_name, fact_frame, grain_columns in ADDITIONAL_GRAINS:
+    duplicates = duplicate_key_count(fact_frame, grain_columns)
+    validation_metrics.append(
+        (
+            "fact_grain_uniqueness",
+            f"{fact_name}.{'+'.join(grain_columns)}_duplicates",
+            duplicates,
+            "PASS" if duplicates == 0 else "FAIL",
+        )
+    )
+
+# Every declared foreign key is checked, including the snowflake edges inside
+# dim_facility and dim_provider, rather than only patient and facility.
+RELATIONSHIP_SOURCES = [
+    (name, frame, {key_column})
+    for name, (frame, key_column) in DIMENSIONS.items()
+] + [(name, frame, set(grain)) for name, (frame, grain) in FACTS.items()]
+
+for source_name, source_frame, own_keys in RELATIONSHIP_SOURCES:
+    for column in source_frame.columns:
+        dimension_name = KEY_TO_DIMENSION.get(column)
+        if dimension_name is None or dimension_name == source_name:
+            continue
+        if column in own_keys:
+            continue
+        dimension_frame, dimension_key = DIMENSIONS[dimension_name]
+        orphans = orphan_count(
+            source_frame, column, dimension_frame, dimension_key
+        )
+        validation_metrics.append(
+            (
+                "referential_integrity",
+                f"{source_name}.{column}_orphans",
+                orphans,
+                "PASS" if orphans == 0 else "FAIL",
+            )
+        )
+        # Unresolved keys are reported but do not fail the build: CMS results
+        # for facilities outside the Synthea network legitimately have none.
+        unresolved = null_count(source_frame, column)
+        validation_metrics.append(
+            (
+                "key_coverage",
+                f"{source_name}.{column}_nulls",
+                unresolved,
+                "INFO",
+            )
+        )
+
+unmapped_cms_measures = fact_cms_measure_result.filter(
+    F.col("measure_key").isNull()
+).count()
+matched_cms_facilities = (
+    fact_cms_measure_result.filter(F.col("facility_key").isNotNull())
+    .select("facility_key")
+    .distinct()
+    .count()
+)
+scorecard_facilities = fact_star_rating_scorecard.select(
+    "facility_key"
+).distinct().count()
+
+validation_metrics += [
     (
         "referential_integrity",
         "unmapped_cms_measure_keys",
@@ -1233,6 +1440,21 @@ validation_metrics = [
         scorecard_facilities,
         "PASS" if scorecard_facilities > 0 else "FAIL",
     ),
+    # Reported, not enforced: these describe how much source ambiguity the
+    # deterministic collapse above had to resolve.
+    (
+        "data_quality",
+        "ambiguous_cms_crosswalk_providers",
+        ambiguous_crosswalk_rows,
+        "INFO",
+    ),
+    (
+        "data_quality",
+        "multi_market_organizations",
+        multi_market_organizations,
+        "INFO",
+    ),
+    ("publication", "run_state", 0, "COMPLETE"),
 ]
 failed_metrics = [
     metric_name
@@ -1240,23 +1462,18 @@ failed_metrics = [
     if status == "FAIL"
 ]
 if failed_metrics:
+    # The IN_PROGRESS marker written at the start of the run stays in place, so
+    # the failure is visible downstream instead of being masked by a stale PASS.
     raise ValueError(f"Gold model validation failed: {failed_metrics}")
 
-model_validation = spark.createDataFrame(
-    validation_metrics,
-    ["metric_group", "metric_name", "metric_value", "validation_status"],
+write_validation(validation_metrics)
+PUBLISH_RESULTS.append(
+    ("scorecard", "model_validation", len(validation_metrics))
 )
-write_gold(
-    "scorecard",
-    "model_validation",
-    gold_provenance(
-        model_validation,
-        "Gold validation",
-        "model publication checks",
-    ),
+print(
+    f"Gold dimensional model publication completed: run {PUBLICATION_RUN_ID}, "
+    f"{len(validation_metrics)} validation metrics"
 )
-
-print("Gold dimensional model publication completed")
 
 
 # METADATA ********************

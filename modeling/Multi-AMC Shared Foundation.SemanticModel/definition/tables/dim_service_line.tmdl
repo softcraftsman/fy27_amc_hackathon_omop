@@ -48,6 +48,12 @@ table dim_service_line
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: b0049839-2d27-58a5-95b4-12d520381319
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: ba09d1bc-0450-55e3-abd4-54aff5f84bc1

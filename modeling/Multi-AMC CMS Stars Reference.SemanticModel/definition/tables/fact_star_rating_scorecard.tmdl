@@ -171,6 +171,12 @@ table fact_star_rating_scorecard
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: e8107d8e-f6cc-5969-a494-d2cdbb87921b
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 4e344e69-2003-5b20-a022-38f8c2a60d41

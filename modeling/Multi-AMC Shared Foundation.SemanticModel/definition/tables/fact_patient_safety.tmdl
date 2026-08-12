@@ -110,6 +110,12 @@ table fact_patient_safety
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 220d3458-ceca-5d6a-a0fb-bcbc92ed7cf2
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 97dd9506-159c-5ed6-a1a5-ffc3b3556a29

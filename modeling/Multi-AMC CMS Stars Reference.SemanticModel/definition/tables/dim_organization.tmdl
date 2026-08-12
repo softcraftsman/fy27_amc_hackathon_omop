@@ -66,6 +66,12 @@ table dim_organization
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 0b4d5281-4c0a-5e53-a09c-310be34dfdd3
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: e5781a47-446d-5ef1-9587-17bb296de3c0

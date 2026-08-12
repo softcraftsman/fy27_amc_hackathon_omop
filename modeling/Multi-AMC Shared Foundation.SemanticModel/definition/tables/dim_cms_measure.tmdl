@@ -72,6 +72,12 @@ table dim_cms_measure
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: de347c54-f211-5491-8295-e03f9e099fb6
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: ebcdbbb2-895d-5a27-8811-21f6dd499d45

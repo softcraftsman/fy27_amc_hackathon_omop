@@ -128,6 +128,12 @@ table fact_hcahps
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 5d1e4b4b-f2f5-5d28-9df1-61c8359fcf33
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 2c46d30a-2603-5eba-8829-a16213516f7c

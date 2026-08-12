@@ -85,6 +85,12 @@ table dim_provider
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 4ed5e1c8-9192-5e52-86a4-18572b0d5f69
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 26ed78f8-c50b-5e82-bece-5fbafcb0f670

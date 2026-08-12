@@ -131,6 +131,12 @@ table dim_patient
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: c1c13140-cc63-5391-af87-c92e8147ce3f
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 230cf04b-d744-5456-b175-fa98fb883d31

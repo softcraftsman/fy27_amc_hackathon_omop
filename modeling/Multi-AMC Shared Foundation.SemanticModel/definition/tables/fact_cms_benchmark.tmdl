@@ -133,6 +133,12 @@ table fact_cms_benchmark
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: ce75dfba-fe2e-5ca4-b4f3-49e6e37e4091
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 2d09e543-d28d-59e7-a44b-7efa7023a5ec

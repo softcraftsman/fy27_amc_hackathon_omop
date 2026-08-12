@@ -72,6 +72,12 @@ table dim_payer
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: fa45cd9a-2584-50f0-97ae-2d07892c99bb
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 043a9b56-8eed-5d5a-83f4-dc65f21c0532

@@ -68,6 +68,13 @@ table fact_readmission
 		summarizeBy: none
 		sourceColumn: diagnosis_key
 
+	column payer_key
+		dataType: int64
+		lineageTag: 62f82ea3-dab3-5972-a150-f34b1164048d
+		isHidden
+		summarizeBy: none
+		sourceColumn: payer_key
+
 	column date_key
 		dataType: int64
 		lineageTag: a42e6cbe-d114-5f63-85bc-6dd87e8f741c
@@ -137,6 +144,12 @@ table fact_readmission
 		isHidden
 		summarizeBy: none
 		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: 4b131f1d-0c4d-5dba-82a1-14bbfa4ca426
+		summarizeBy: none
+		sourceColumn: publication_run_id
 
 	column loaded_at
 		dataType: dateTime

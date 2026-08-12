@@ -126,6 +126,12 @@ table fact_access_effectiveness
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 9294909d-1dfc-5e5e-be92-d58a2dc6b29a
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 75ee7044-a264-5499-9f9b-c10d26358291

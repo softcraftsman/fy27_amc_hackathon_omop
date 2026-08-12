@@ -99,6 +99,12 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: 7a85e3ad-ee36-5930-b017-901986110365
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 4e933291-f10a-5c0c-aed7-950f663a4448

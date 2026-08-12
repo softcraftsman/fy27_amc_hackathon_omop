@@ -68,6 +68,13 @@ table fact_mortality
 		summarizeBy: none
 		sourceColumn: diagnosis_key
 
+	column payer_key
+		dataType: int64
+		lineageTag: 29c32580-3836-5a61-b56d-2f1ef2df4f89
+		isHidden
+		summarizeBy: none
+		sourceColumn: payer_key
+
 	column date_key
 		dataType: int64
 		lineageTag: 49066e59-3e2a-5437-bbda-d8a8c4122deb
@@ -131,6 +138,12 @@ table fact_mortality
 		isHidden
 		summarizeBy: none
 		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: a4becb4b-d15b-5f8a-95cd-f28c291293fa
+		summarizeBy: none
+		sourceColumn: publication_run_id
 
 	column loaded_at
 		dataType: dateTime

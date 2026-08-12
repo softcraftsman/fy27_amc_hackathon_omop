@@ -145,6 +145,12 @@ table fact_cms_measure_result
 		summarizeBy: none
 		sourceColumn: model_version
 
+	column publication_run_id
+		dataType: string
+		lineageTag: cc3f9f3c-4461-57d9-b3d4-335aff42cabd
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
 	column loaded_at
 		dataType: dateTime
 		lineageTag: 3ef66273-da9d-5d17-a345-38967ac53932
