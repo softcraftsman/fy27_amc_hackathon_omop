@@ -5,7 +5,7 @@ workspace. It contains deployable shared modeling items:
 
 - `Multi-AMC Shared Foundation.SemanticModel`
 - `Multi-AMC CMS Stars Reference.SemanticModel`
-- `Multi-AMC Shared Ontology.Ontology`
+- `MultiAMC_Shared_Ontology.Ontology`
 
 The semantic models use Direct Lake against the schema-enabled
 `GoldLakehouse` in the **Multi-AMC Hack** workspace. The ontology provides

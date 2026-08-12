@@ -81,7 +81,7 @@ The smaller Direct Lake model provides consistent CMS measure definitions,
 facility results, benchmark distributions, published ratings, and clearly
 labeled demo scores.
 
-### Multi-AMC Shared Ontology
+### MultiAMC_Shared_Ontology
 
 The Fabric IQ ontology defines common entities and relationships. Teams extend
 this vocabulary rather than redefining foundational concepts.

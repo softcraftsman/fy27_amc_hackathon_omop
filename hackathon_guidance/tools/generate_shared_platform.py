@@ -662,7 +662,7 @@ ONTOLOGY_RELATIONSHIPS = [
 
 
 def create_ontology() -> None:
-    display_name = "Multi-AMC Shared Ontology"
+    display_name = "MultiAMC_Shared_Ontology"
     description = "Common healthcare quality vocabulary for hackathon teams to extend."
     root = MODELING_ROOT / f"{display_name}.Ontology"
     if root.exists():
