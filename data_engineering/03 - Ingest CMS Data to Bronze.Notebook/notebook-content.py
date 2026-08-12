@@ -127,6 +127,13 @@ BRONZE_ROOT = (
     f"{BRONZE_LAKEHOUSE.id}/{CONFIG.bronze_cms_root}"
 )
 METADATA_API = CONFIG.cms_metadata_api
+# CMS republishes these datasets on its own schedule and always serves the
+# current distribution, so an unpinned re-run silently swaps the data under a
+# model that six teams are already building on. Setting cms_release_pin makes
+# that drift a loud failure instead: the run stops and the operator decides
+# whether to accept the new release rather than discovering it in the numbers.
+# Leave it empty to accept whatever CMS is currently publishing.
+CMS_RELEASE_PIN = (CONFIG.cms_release_pin or "").strip()
 DOWNLOAD_ATTEMPTS = 3
 
 
@@ -187,6 +194,15 @@ for dataset_key, dataset_id in CMS_DATASETS.items():
         raise ValueError(
             f"CMS dataset {dataset_id} metadata has no released or modified date; "
             "release provenance cannot be recorded"
+        )
+    # Check the pin before downloading so a drifted release costs nothing.
+    if CMS_RELEASE_PIN and not str(released).startswith(CMS_RELEASE_PIN):
+        raise ValueError(
+            f"CMS dataset {dataset_id} ({dataset_key}) is published at release "
+            f"{released}, but cms_release_pin requires {CMS_RELEASE_PIN}. CMS has "
+            "republished this dataset. Re-point the pin to the new release and "
+            "rerun notebooks 03 through 05 together, or clear cms_release_pin to "
+            "accept the current release."
         )
     print(f"Downloading {metadata['title']} ({dataset_id})...")
     download(distribution_url, csv_path)

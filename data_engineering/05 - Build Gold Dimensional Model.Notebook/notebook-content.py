@@ -145,9 +145,14 @@ def write_publication_state(state: str) -> None:
 
     The claim has to be visible before any Gold table is rewritten, otherwise a
     run that fails partway leaves the previous run's PASS rows looking current.
-    It is appended to a separate table rather than overwriting model_validation,
-    so a failed run cannot destroy the last known-good validation record while
-    the Gold tables it describes are still intact.
+
+    This table is append-only and carries publication_run_id, so it is the only
+    record a later run cannot overwrite. model_validation is still replaced on
+    every completed run, including a failed one, because by the time validation
+    executes the Gold tables it describes have already been rewritten and the
+    previous run's verdict no longer describes anything that exists. A run that
+    dies before reaching validation leaves IN_PROGRESS with no terminal row,
+    which is the signal that model_validation describes an earlier publication.
     """
     frame = spark.createDataFrame(
         [(state,)],
@@ -160,6 +165,17 @@ def write_publication_state(state: str) -> None:
         .option("mergeSchema", "true")
         .save(PUBLICATION_STATE_TARGET)
     )
+
+
+def fail_publication(message: str) -> None:
+    """Record the run as failed, then stop.
+
+    Every deliberate abort goes through here so the state machine cannot end on
+    IN_PROGRESS when the notebook itself detected the problem. An abrupt kill
+    still leaves IN_PROGRESS, which the runbook already treats as failure.
+    """
+    write_publication_state("FAILED")
+    raise ValueError(message)
 
 
 write_publication_state("IN_PROGRESS")
@@ -1323,7 +1339,7 @@ empty_tables = [
     if row_count == 0
 ]
 if empty_tables:
-    raise ValueError(f"Required Gold tables are empty: {empty_tables}")
+    fail_publication(f"Required Gold tables are empty: {empty_tables}")
 
 DIMENSIONS = {
     "dim_date": (dim_date, "date_key"),
@@ -1558,9 +1574,8 @@ if failed_metrics:
     ] + [("publication", "run_state", 0, "FAILED")]
     # publication_state stays FAILED, so a consumer that trusts only COMPLETE
     # runs is never misled, while operators can still see which checks failed.
-    write_publication_state("FAILED")
     write_validation(validation_metrics)
-    raise ValueError(f"Gold model validation failed: {failed_metrics}")
+    fail_publication(f"Gold model validation failed: {failed_metrics}")
 
 write_validation(validation_metrics)
 write_publication_state("COMPLETE")

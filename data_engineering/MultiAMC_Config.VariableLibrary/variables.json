@@ -44,6 +44,12 @@
       "value": "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items"
     },
     {
+      "name": "cms_release_pin",
+      "note": "CMS release date prefix (for example 2026-05-13) that notebook 03 must find. Empty accepts the current release; set it during an event so a CMS republish fails loudly instead of silently changing the data.",
+      "type": "String",
+      "value": ""
+    },
+    {
       "name": "synthea_state",
       "note": "State passed to the Synthea generator.",
       "type": "String",

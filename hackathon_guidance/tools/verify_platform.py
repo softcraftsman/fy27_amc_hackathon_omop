@@ -143,9 +143,64 @@ def _leaf_name(value: str) -> str:
     return value.rsplit(".", 1)[-1]
 
 
-def _constant_str_arg(node: ast.Call) -> str | None:
-    if node.args and isinstance(node.args[0], ast.Constant):
-        value = node.args[0].value
+def _calls_named(source: str, name: str) -> list[ast.Call]:
+    """Every call whose callee ends in `name`, ignoring the module qualifier.
+
+    Structural checks have to inspect the call that was actually written. A
+    substring search reports a pass against code where the fix was reverted,
+    which is worse than having no check at all.
+    """
+    tree = ast.parse(source)
+    found: list[ast.Call] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Attribute) and func.attr == name:
+            found.append(node)
+        elif isinstance(func, ast.Name) and func.id == name:
+            found.append(node)
+    return found
+
+
+def _assignment_source(source: str, target: str) -> str | None:
+    """Source text of the last assignment binding `target`."""
+    tree = ast.parse(source)
+    latest: str | None = None
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        for bound in node.targets:
+            if isinstance(bound, ast.Name) and bound.id == target:
+                latest = ast.get_source_segment(source, node.value)
+    return latest
+
+
+def _function_source(source: str, name: str) -> str | None:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == name:
+            return ast.get_source_segment(source, node)
+    return None
+
+
+def _reduces_to_one_row_per_key(source: str, frame: str, key: str) -> bool:
+    """True when `frame` is grouped by `key`, so its output is one row per key."""
+    for call in _calls_named(source, "groupBy"):
+        func = call.func
+        if not isinstance(func, ast.Attribute):
+            continue
+        receiver = ast.get_source_segment(source, func.value) or ""
+        if _leaf_name(receiver.strip()) != frame:
+            continue
+        if any(_constant_str_arg(call, index) == key for index in range(len(call.args))):
+            return True
+    return False
+
+
+def _constant_str_arg(node: ast.Call, index: int = 0) -> str | None:
+    if len(node.args) > index and isinstance(node.args[index], ast.Constant):
+        value = node.args[index].value
         if isinstance(value, str):
             return value
     return None
@@ -426,32 +481,61 @@ def check_notebook_config_contract(results: Results) -> None:
     # Synthea exports payers and organizations once per market run with differing
     # per-run statistics, so both must be reduced to one row per id or the Gold
     # dimension keys are not unique and Direct Lake cannot build relationships.
+    #
+    # These assert the operations themselves rather than the presence of a name.
+    # A substring check passes on reverted code, which is worse than no check:
+    # it reports assurance the platform has not actually earned.
     results.check(
         "dim-payer-deduplicated",
-        'payers.groupBy("id")' in gold,
-        "dim_payer must reduce synthea.payers to one row per payer id",
+        _reduces_to_one_row_per_key(gold, "payers", "id"),
+        "dim_payer must group synthea.payers by id",
     )
+
+    organizations_src = _assignment_source(silver_transform, "organizations")
     results.check(
         "organizations-deduplicated",
-        "organizations_raw" in silver_transform
+        organizations_src is not None
+        and "organization_totals" in organizations_src
+        and "row_number" in organizations_src
         and 'dropDuplicates(["organization_id"])' in silver_transform,
-        "organizations and facility_supplemental must be one row per id",
+        "organizations must join deduplicated attributes to summed totals",
     )
 
-    # dim_date must cover dates the facts emit beyond the encounter window.
+    # dim_date must cover dates the facts emit beyond the encounter window, so
+    # assert the sequence bounds are padded rather than the raw encounter range.
+    date_bounds_padded = False
+    for call in _calls_named(gold, "sequence"):
+        if len(call.args) != 2:
+            continue
+        lower = ast.dump(call.args[0])
+        upper = ast.dump(call.args[1])
+        date_bounds_padded = (
+            "date_sub" in lower
+            and "date_add" in upper
+            and "greatest" in upper
+            and "current_date" in upper
+        )
+        if date_bounds_padded:
+            break
     results.check(
         "dim-date-covers-fact-dates",
-        "DATE_PADDING_DAYS" in gold and "F.current_date()" in gold,
-        "dim_date must extend past max(encounter.stop) and current_date()",
+        date_bounds_padded,
+        "dim_date sequence must pad below min(start) and above max(stop)/today",
     )
 
-    # A failed run must not destroy the previous run's validation record.
+    # The run-state machine has to be able to contradict a stale PASS.
+    state_args = {
+        _constant_str_arg(call, 0)
+        for call in _calls_named(gold, "write_publication_state")
+    }
+    writer = _function_source(gold, "write_publication_state") or ""
     results.check(
         "publication-state-separate",
-        "PUBLICATION_STATE_TARGET" in gold
-        and 'write_validation([("publication", "run_state", 0, "IN_PROGRESS")])'
-        not in gold,
-        "the in-progress claim must not overwrite model_validation",
+        {"IN_PROGRESS", "FAILED", "COMPLETE"} <= state_args
+        and 'mode("append")' in writer
+        and "PUBLICATION_STATE_TARGET" in writer
+        and "VALIDATION_TARGET" not in writer,
+        "publication_state must append IN_PROGRESS/FAILED/COMPLETE to its own table",
     )
 
     variables = json.loads((VARIABLE_LIBRARY / "variables.json").read_text("utf-8"))[
