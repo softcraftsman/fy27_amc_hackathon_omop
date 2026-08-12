@@ -347,7 +347,7 @@ function addNotes(slide, text) {
   addTitle(slide, "The shared platform gives every team the same truth", "Modeling foundation", 5);
   addCard(slide, 0.72, 1.62, 3.75, 3.78, "Shared Foundation", "Nine conformed dimensions\nSix domain facts\nCMS results & benchmarks\nFoundational measures\nBusiness-friendly relationships", C.teal, { icon: "F", titleSize: 20, bodySize: 15 });
   addCard(slide, 4.8, 1.62, 3.75, 3.78, "CMS Stars Reference", "Published ratings\nMeasure directionality\nNational & state benchmarks\nExplicit demo labels\nReporting-period context", C.gold, { icon: "★", titleSize: 20, bodySize: 15 });
-  addCard(slide, 8.88, 1.62, 3.75, 3.78, "Fabric IQ Ontology", "10 common entities\n6 core relationships\nBound to Gold tables\nShared business vocabulary\nReady for team extensions", C.violet, { icon: "IQ", titleSize: 20, bodySize: 15 });
+  addCard(slide, 8.88, 1.62, 3.75, 3.78, "Fabric IQ Ontology", "16 common entities\n33 connected relationships\nSix domain event types\nShared business vocabulary\nReady for team extensions", C.violet, { icon: "IQ", titleSize: 20, bodySize: 15 });
   addStat(slide, 1.45, 5.67, 2.0, "5,612", "synthetic patients", C.teal);
   addStat(slide, 4.15, 5.67, 2.0, "540", "matched facilities", C.coral);
   addStat(slide, 6.85, 5.67, 2.0, "804K+", "CMS result rows", "A66A00");

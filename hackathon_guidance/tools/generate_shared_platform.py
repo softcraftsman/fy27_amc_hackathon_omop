@@ -469,6 +469,11 @@ def write_text(path: Path, content: str) -> None:
     path.write_text(content.rstrip() + "\n", encoding="utf-8")
 
 
+def write_ontology_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content.rstrip(), encoding="utf-8")
+
+
 def platform(display_name: str, item_type: str, description: str) -> str:
     return json.dumps(
         {
@@ -649,15 +654,48 @@ ONTOLOGY_ENTITIES = {
     "Benchmark": ("fact_cms_benchmark", ["benchmark_key", "measure_key", "measure_id", "cms_domain", "benchmark_scope", "benchmark_geography", "average_value", "median_value", "benchmark_target", "source_release"], "benchmark_key", "measure_id"),
     "ReportingPeriod": ("dim_date", ["date_key", "full_date", "calendar_year", "fiscal_period", "cms_reporting_period"], "date_key", "cms_reporting_period"),
     "StarRatingAssessment": ("fact_star_rating_scorecard", ["scorecard_key", "facility_key", "date_key", "source_release", "published_overall_star_score", "calculated_overall_star_score", "overall_star_score", "benchmark_target", "scenario_score"], "scorecard_key", "source_release"),
+    "ReadmissionEvent": ("fact_readmission", ["readmission_fact_key", "discharge_encounter_id", "length_of_stay", "readmitted_30_days_flag", "readmission_days", "ed_visit_after_discharge_flag", "risk_score", "preventable_risk_flag"], "readmission_fact_key", "discharge_encounter_id"),
+    "MortalityEncounter": ("fact_mortality", ["mortality_fact_key", "encounter_id", "mortality_flag", "expected_mortality", "risk_adjusted_mortality", "icu_flag", "sepsis_flag"], "mortality_fact_key", "encounter_id"),
+    "ExperienceSurvey": ("fact_hcahps", ["survey_key", "overall_score", "nurse_communication_score", "physician_communication_score", "responsiveness_score", "care_transition_score", "recommend_hospital_flag", "comment_text"], "survey_key", "survey_key"),
+    "SafetyEvent": ("fact_patient_safety", ["event_key", "event_type", "harm_level", "hai_flag", "fall_flag", "pressure_injury_flag", "medication_event_flag"], "event_key", "event_type"),
+    "PreventiveCareOpportunity": ("fact_preventive_care", ["opportunity_key", "eligible_flag", "completed_flag", "compliance_percent", "outreach_needed_flag"], "opportunity_key", "opportunity_key"),
+    "AccessEvent": ("fact_access_effectiveness", ["access_fact_key", "encounter_id", "appointment_created_date", "appointment_date", "days_to_appointment", "referral_conversion_flag", "time_to_treatment_minutes", "no_show_flag"], "access_fact_key", "encounter_id"),
 }
 
 ONTOLOGY_RELATIONSHIPS = [
     ("Organization contains Facility", "Organization", "Facility", "dim_facility", "organization_key", "facility_key"),
+    ("Provider belongs to Service Line", "Provider", "ServiceLine", "dim_provider", "provider_key", "service_line_key"),
     ("Facility has Measure Result", "Facility", "MeasureResult", "fact_cms_measure_result", "facility_key", "measure_result_key"),
     ("CMS Measure has Measure Result", "CMSMeasure", "MeasureResult", "fact_cms_measure_result", "measure_key", "measure_result_key"),
     ("CMS Measure has Benchmark", "CMSMeasure", "Benchmark", "fact_cms_benchmark", "measure_key", "benchmark_key"),
     ("Facility has Star Rating Assessment", "Facility", "StarRatingAssessment", "fact_star_rating_scorecard", "facility_key", "scorecard_key"),
     ("Reporting Period has Star Rating Assessment", "ReportingPeriod", "StarRatingAssessment", "fact_star_rating_scorecard", "date_key", "scorecard_key"),
+    ("Patient experienced Readmission Event", "Patient", "ReadmissionEvent", "fact_readmission", "patient_key", "readmission_fact_key"),
+    ("Facility recorded Readmission Event", "Facility", "ReadmissionEvent", "fact_readmission", "facility_key", "readmission_fact_key"),
+    ("Provider managed Readmission Event", "Provider", "ReadmissionEvent", "fact_readmission", "provider_key", "readmission_fact_key"),
+    ("Reporting Period includes Readmission Event", "ReportingPeriod", "ReadmissionEvent", "fact_readmission", "date_key", "readmission_fact_key"),
+    ("Patient had Mortality Encounter", "Patient", "MortalityEncounter", "fact_mortality", "patient_key", "mortality_fact_key"),
+    ("Facility recorded Mortality Encounter", "Facility", "MortalityEncounter", "fact_mortality", "facility_key", "mortality_fact_key"),
+    ("Provider managed Mortality Encounter", "Provider", "MortalityEncounter", "fact_mortality", "provider_key", "mortality_fact_key"),
+    ("Reporting Period includes Mortality Encounter", "ReportingPeriod", "MortalityEncounter", "fact_mortality", "date_key", "mortality_fact_key"),
+    ("Patient submitted Experience Survey", "Patient", "ExperienceSurvey", "fact_hcahps", "patient_key", "survey_key"),
+    ("Facility received Experience Survey", "Facility", "ExperienceSurvey", "fact_hcahps", "facility_key", "survey_key"),
+    ("Provider associated with Experience Survey", "Provider", "ExperienceSurvey", "fact_hcahps", "provider_key", "survey_key"),
+    ("Service Line received Experience Survey", "ServiceLine", "ExperienceSurvey", "fact_hcahps", "service_line_key", "survey_key"),
+    ("Reporting Period includes Experience Survey", "ReportingPeriod", "ExperienceSurvey", "fact_hcahps", "date_key", "survey_key"),
+    ("Patient experienced Safety Event", "Patient", "SafetyEvent", "fact_patient_safety", "patient_key", "event_key"),
+    ("Facility recorded Safety Event", "Facility", "SafetyEvent", "fact_patient_safety", "facility_key", "event_key"),
+    ("Provider associated with Safety Event", "Provider", "SafetyEvent", "fact_patient_safety", "provider_key", "event_key"),
+    ("Reporting Period includes Safety Event", "ReportingPeriod", "SafetyEvent", "fact_patient_safety", "date_key", "event_key"),
+    ("Patient has Preventive Care Opportunity", "Patient", "PreventiveCareOpportunity", "fact_preventive_care", "patient_key", "opportunity_key"),
+    ("Facility offers Preventive Care Opportunity", "Facility", "PreventiveCareOpportunity", "fact_preventive_care", "facility_key", "opportunity_key"),
+    ("Provider manages Preventive Care Opportunity", "Provider", "PreventiveCareOpportunity", "fact_preventive_care", "provider_key", "opportunity_key"),
+    ("CMS Measure defines Preventive Care Opportunity", "CMSMeasure", "PreventiveCareOpportunity", "fact_preventive_care", "measure_key", "opportunity_key"),
+    ("Reporting Period includes Preventive Care Opportunity", "ReportingPeriod", "PreventiveCareOpportunity", "fact_preventive_care", "date_key", "opportunity_key"),
+    ("Patient has Access Event", "Patient", "AccessEvent", "fact_access_effectiveness", "patient_key", "access_fact_key"),
+    ("Facility provides Access Event", "Facility", "AccessEvent", "fact_access_effectiveness", "facility_key", "access_fact_key"),
+    ("Provider supports Access Event", "Provider", "AccessEvent", "fact_access_effectiveness", "provider_key", "access_fact_key"),
+    ("Reporting Period includes Access Event", "ReportingPeriod", "AccessEvent", "fact_access_effectiveness", "date_key", "access_fact_key"),
 ]
 
 
@@ -667,8 +705,8 @@ def create_ontology() -> None:
     root = MODELING_ROOT / f"{display_name}.Ontology"
     if root.exists():
         shutil.rmtree(root)
-    write_text(root / ".platform", platform(display_name, "Ontology", description))
-    write_text(root / "definition.json", "{}")
+    write_ontology_text(root / ".platform", platform(display_name, "Ontology", description))
+    write_ontology_text(root / "definition.json", "{}")
     entity_ids: dict[str, str] = {}
     property_ids: dict[tuple[str, str], str] = {}
 
@@ -690,6 +728,7 @@ def create_ontology() -> None:
                 }
             )
         entity_definition = {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/entityType/1.0.0/schema.json",
             "id": entity_id,
             "namespace": "usertypes",
             "baseEntityTypeId": None,
@@ -700,13 +739,15 @@ def create_ontology() -> None:
             "visibility": "Visible",
             "properties": properties,
             "timeseriesProperties": [],
+            "untypedProperties": [],
         }
-        write_text(
+        write_ontology_text(
             root / "EntityTypes" / entity_id / "definition.json",
             json.dumps(entity_definition, indent=2),
         )
         schema = TABLES[table_name][0]
         binding = {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/dataBinding/1.0.0/schema.json",
             "id": stable_uuid(f"binding:{entity_name}"),
             "dataBindingConfiguration": {
                 "dataBindingType": "NonTimeSeries",
@@ -726,7 +767,7 @@ def create_ontology() -> None:
                 },
             },
         }
-        write_text(
+        write_ontology_text(
             root
             / "EntityTypes"
             / entity_id
@@ -745,6 +786,7 @@ def create_ontology() -> None:
     ) in ONTOLOGY_RELATIONSHIPS:
         relationship_id = stable_int(f"relationship:{relationship_name}")
         definition = {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
             "namespace": "usertypes",
             "id": relationship_id,
             "name": relationship_name.replace(" ", "_"),
@@ -752,13 +794,14 @@ def create_ontology() -> None:
             "source": {"entityTypeId": entity_ids[source_entity]},
             "target": {"entityTypeId": entity_ids[target_entity]},
         }
-        write_text(
+        write_ontology_text(
             root / "RelationshipTypes" / relationship_id / "definition.json",
             json.dumps(definition, indent=2),
         )
         contextualization_id = stable_uuid(f"context:{relationship_name}")
         schema = TABLES[binding_table][0]
         contextualization = {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/contextualization/1.0.0/schema.json",
             "id": contextualization_id,
             "dataBindingTable": {
                 "workspaceId": SOURCE_WORKSPACE_ID,
@@ -784,7 +827,7 @@ def create_ontology() -> None:
                 }
             ],
         }
-        write_text(
+        write_ontology_text(
             root
             / "RelationshipTypes"
             / relationship_id

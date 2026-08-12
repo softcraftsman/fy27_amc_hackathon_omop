@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "3135842176175421304",
+  "name": "Reporting_Period_includes_Readmission_Event",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "999040553614491192"
+  },
+  "target": {
+    "entityTypeId": "4166515523722549262"
+  }
+}

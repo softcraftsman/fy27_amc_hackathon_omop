@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/dataBinding/1.0.0/schema.json",
+  "id": "868b24cb-49c6-599c-9edb-372a45fb3dc1",
+  "dataBindingConfiguration": {
+    "dataBindingType": "NonTimeSeries",
+    "propertyBindings": [
+      {
+        "sourceColumnName": "event_key",
+        "targetPropertyId": "9058771343002944967"
+      },
+      {
+        "sourceColumnName": "event_type",
+        "targetPropertyId": "6696453968913432081"
+      },
+      {
+        "sourceColumnName": "harm_level",
+        "targetPropertyId": "4367007678574283376"
+      },
+      {
+        "sourceColumnName": "hai_flag",
+        "targetPropertyId": "8605186526491428549"
+      },
+      {
+        "sourceColumnName": "fall_flag",
+        "targetPropertyId": "8693341847661216507"
+      },
+      {
+        "sourceColumnName": "pressure_injury_flag",
+        "targetPropertyId": "8557884760496615452"
+      },
+      {
+        "sourceColumnName": "medication_event_flag",
+        "targetPropertyId": "7727511443030766379"
+      }
+    ],
+    "sourceTableProperties": {
+      "sourceType": "LakehouseTable",
+      "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+      "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+      "sourceTableName": "fact_patient_safety",
+      "sourceSchema": "quality"
+    }
+  }
+}

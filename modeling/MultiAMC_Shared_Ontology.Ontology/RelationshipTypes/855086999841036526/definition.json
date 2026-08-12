@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "855086999841036526",
+  "name": "Patient_experienced_Readmission_Event",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "2475787278989001205"
+  },
+  "target": {
+    "entityTypeId": "4166515523722549262"
+  }
+}

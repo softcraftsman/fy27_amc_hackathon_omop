@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "8520413937538411090",
+  "name": "Reporting_Period_includes_Mortality_Encounter",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "999040553614491192"
+  },
+  "target": {
+    "entityTypeId": "4806948931823170856"
+  }
+}

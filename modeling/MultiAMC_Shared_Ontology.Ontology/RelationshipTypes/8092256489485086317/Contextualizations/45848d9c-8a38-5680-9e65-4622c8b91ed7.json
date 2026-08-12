@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/contextualization/1.0.0/schema.json",
+  "id": "45848d9c-8a38-5680-9e65-4622c8b91ed7",
+  "dataBindingTable": {
+    "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+    "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+    "sourceTableName": "fact_access_effectiveness",
+    "sourceSchema": "quality",
+    "sourceType": "LakehouseTable"
+  },
+  "sourceKeyRefBindings": [
+    {
+      "sourceColumnName": "date_key",
+      "targetPropertyId": "5668162507640165437"
+    }
+  ],
+  "targetKeyRefBindings": [
+    {
+      "sourceColumnName": "access_fact_key",
+      "targetPropertyId": "6560124454007951049"
+    }
+  ]
+}

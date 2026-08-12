@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "603085595865588330",
+  "name": "Patient_has_Access_Event",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "2475787278989001205"
+  },
+  "target": {
+    "entityTypeId": "5040122342393644581"
+  }
+}

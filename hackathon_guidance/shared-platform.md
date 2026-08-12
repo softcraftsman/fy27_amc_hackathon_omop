@@ -79,10 +79,33 @@ The base ontology contains:
 - Benchmark
 - Reporting Period
 - Star Rating Assessment
+- Readmission Event
+- Mortality Encounter
+- Experience Survey
+- Safety Event
+- Preventive Care Opportunity
+- Access Event
 
-The base relationships describe organizational containment, measure results,
-benchmarks, reporting periods, and star assessments. Domain teams should add
-their own entities and relationships in team-controlled artifacts.
+The 33 base relationships form one connected graph. Patient, provider,
+facility, service line, CMS measure, and reporting period entities connect
+through domain events rather than through artificial direct associations.
+
+| Domain event | Connected shared entities |
+|---|---|
+| Readmission Event | Patient, Provider, Facility, Reporting Period |
+| Mortality Encounter | Patient, Provider, Facility, Reporting Period |
+| Experience Survey | Patient, Provider, Facility, Service Line, Reporting Period |
+| Safety Event | Patient, Provider, Facility, Reporting Period |
+| Preventive Care Opportunity | Patient, Provider, Facility, CMS Measure, Reporting Period |
+| Access Event | Patient, Provider, Facility, Reporting Period |
+
+Provider also connects directly to Service Line using the governed
+`service_line_key`. CMS measure results, benchmarks, and star assessments
+remain connected through Facility, CMS Measure, and Reporting Period.
+
+Domain teams should add analytical concepts, interventions, predictions, and
+other domain-specific relationships in team-controlled artifacts rather than
+redefining these shared event relationships.
 
 ## Governance boundaries
 

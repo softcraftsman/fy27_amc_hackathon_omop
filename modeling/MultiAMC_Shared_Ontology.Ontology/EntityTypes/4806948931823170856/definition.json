@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/entityType/1.0.0/schema.json",
+  "id": "4806948931823170856",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "MortalityEncounter",
+  "entityIdParts": [
+    "8224315986766758764"
+  ],
+  "displayNamePropertyId": "3068956305371799981",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "8224315986766758764",
+      "name": "mortality_fact_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "3068956305371799981",
+      "name": "encounter_id",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "7048999941282247767",
+      "name": "mortality_flag",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Boolean"
+    },
+    {
+      "id": "4323258834505869387",
+      "name": "expected_mortality",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "7463196696577960084",
+      "name": "risk_adjusted_mortality",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "4244175246934962535",
+      "name": "icu_flag",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Boolean"
+    },
+    {
+      "id": "7166935170994397889",
+      "name": "sepsis_flag",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Boolean"
+    }
+  ],
+  "timeseriesProperties": [],
+  "untypedProperties": []
+}

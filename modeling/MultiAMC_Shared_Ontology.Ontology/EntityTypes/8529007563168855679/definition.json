@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/entityType/1.0.0/schema.json",
+  "id": "8529007563168855679",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "PreventiveCareOpportunity",
+  "entityIdParts": [
+    "3834034953450294021"
+  ],
+  "displayNamePropertyId": "3834034953450294021",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "3834034953450294021",
+      "name": "opportunity_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "4442255764809891293",
+      "name": "eligible_flag",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Boolean"
+    },
+    {
+      "id": "2692323826034508905",
+      "name": "completed_flag",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Boolean"
+    },
+    {
+      "id": "4956355678960665238",
+      "name": "compliance_percent",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "8606450992667921107",
+      "name": "outreach_needed_flag",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Boolean"
+    }
+  ],
+  "timeseriesProperties": [],
+  "untypedProperties": []
+}

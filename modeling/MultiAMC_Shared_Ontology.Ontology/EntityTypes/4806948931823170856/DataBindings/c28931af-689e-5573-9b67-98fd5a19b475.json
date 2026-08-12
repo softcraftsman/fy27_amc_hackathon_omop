@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/dataBinding/1.0.0/schema.json",
+  "id": "c28931af-689e-5573-9b67-98fd5a19b475",
+  "dataBindingConfiguration": {
+    "dataBindingType": "NonTimeSeries",
+    "propertyBindings": [
+      {
+        "sourceColumnName": "mortality_fact_key",
+        "targetPropertyId": "8224315986766758764"
+      },
+      {
+        "sourceColumnName": "encounter_id",
+        "targetPropertyId": "3068956305371799981"
+      },
+      {
+        "sourceColumnName": "mortality_flag",
+        "targetPropertyId": "7048999941282247767"
+      },
+      {
+        "sourceColumnName": "expected_mortality",
+        "targetPropertyId": "4323258834505869387"
+      },
+      {
+        "sourceColumnName": "risk_adjusted_mortality",
+        "targetPropertyId": "7463196696577960084"
+      },
+      {
+        "sourceColumnName": "icu_flag",
+        "targetPropertyId": "4244175246934962535"
+      },
+      {
+        "sourceColumnName": "sepsis_flag",
+        "targetPropertyId": "7166935170994397889"
+      }
+    ],
+    "sourceTableProperties": {
+      "sourceType": "LakehouseTable",
+      "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+      "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+      "sourceTableName": "fact_mortality",
+      "sourceSchema": "quality"
+    }
+  }
+}

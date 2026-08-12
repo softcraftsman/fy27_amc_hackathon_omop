@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/dataBinding/1.0.0/schema.json",
+  "id": "bfd38310-771e-537f-9dea-1bfb85df3c80",
+  "dataBindingConfiguration": {
+    "dataBindingType": "NonTimeSeries",
+    "propertyBindings": [
+      {
+        "sourceColumnName": "survey_key",
+        "targetPropertyId": "1642991261916109180"
+      },
+      {
+        "sourceColumnName": "overall_score",
+        "targetPropertyId": "373604248986898568"
+      },
+      {
+        "sourceColumnName": "nurse_communication_score",
+        "targetPropertyId": "6128230260740170469"
+      },
+      {
+        "sourceColumnName": "physician_communication_score",
+        "targetPropertyId": "4143078398124785622"
+      },
+      {
+        "sourceColumnName": "responsiveness_score",
+        "targetPropertyId": "1668822885030396828"
+      },
+      {
+        "sourceColumnName": "care_transition_score",
+        "targetPropertyId": "1922687314469107111"
+      },
+      {
+        "sourceColumnName": "recommend_hospital_flag",
+        "targetPropertyId": "1097580454779485035"
+      },
+      {
+        "sourceColumnName": "comment_text",
+        "targetPropertyId": "1726626250262947884"
+      }
+    ],
+    "sourceTableProperties": {
+      "sourceType": "LakehouseTable",
+      "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+      "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+      "sourceTableName": "fact_hcahps",
+      "sourceSchema": "quality"
+    }
+  }
+}

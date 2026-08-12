@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "8092256489485086317",
+  "name": "Reporting_Period_includes_Access_Event",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "999040553614491192"
+  },
+  "target": {
+    "entityTypeId": "5040122342393644581"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "4804379819716208290",
+  "name": "Reporting_Period_includes_Safety_Event",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "999040553614491192"
+  },
+  "target": {
+    "entityTypeId": "4824368222533893494"
+  }
+}

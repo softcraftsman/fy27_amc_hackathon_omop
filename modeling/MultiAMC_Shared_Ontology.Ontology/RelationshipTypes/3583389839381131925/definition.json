@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "3583389839381131925",
+  "name": "Facility_offers_Preventive_Care_Opportunity",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "6007671704101005172"
+  },
+  "target": {
+    "entityTypeId": "8529007563168855679"
+  }
+}

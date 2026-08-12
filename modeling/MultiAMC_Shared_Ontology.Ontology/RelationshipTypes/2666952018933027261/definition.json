@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "2666952018933027261",
+  "name": "Facility_recorded_Mortality_Encounter",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "6007671704101005172"
+  },
+  "target": {
+    "entityTypeId": "4806948931823170856"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/contextualization/1.0.0/schema.json",
+  "id": "2d1eb558-f56f-5703-b3aa-a51ece7d9ef5",
+  "dataBindingTable": {
+    "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+    "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+    "sourceTableName": "fact_access_effectiveness",
+    "sourceSchema": "quality",
+    "sourceType": "LakehouseTable"
+  },
+  "sourceKeyRefBindings": [
+    {
+      "sourceColumnName": "patient_key",
+      "targetPropertyId": "7914869633079017331"
+    }
+  ],
+  "targetKeyRefBindings": [
+    {
+      "sourceColumnName": "access_fact_key",
+      "targetPropertyId": "6560124454007951049"
+    }
+  ]
+}

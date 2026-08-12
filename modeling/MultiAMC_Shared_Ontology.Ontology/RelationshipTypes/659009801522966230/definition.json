@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
+  "namespace": "usertypes",
+  "id": "659009801522966230",
+  "name": "Provider_associated_with_Experience_Survey",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "7307770460607732412"
+  },
+  "target": {
+    "entityTypeId": "2929571797230516629"
+  }
+}
