@@ -18,7 +18,7 @@
 # MARKDOWN ********************
 
 # # 03 - Ingest CMS Data to Bronze
-# # ownloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse.
+# Downloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse.
 
 
 # CELL ********************

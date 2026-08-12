@@ -18,7 +18,7 @@
 # MARKDOWN ********************
 
 # # 05 - Build Gold Dimensional Model
-# # uilds conformed dimensions, quality facts, CMS benchmarks, and the integrated Star Rating scorecard in GoldLakehouse.
+# Builds conformed dimensions, quality facts, CMS benchmarks, and the integrated Star Rating scorecard in GoldLakehouse.
 
 
 # CELL ********************

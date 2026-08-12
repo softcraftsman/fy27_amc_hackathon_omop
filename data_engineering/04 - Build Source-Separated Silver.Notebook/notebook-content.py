@@ -18,7 +18,7 @@
 # MARKDOWN ********************
 
 # # 04 - Build Source-Separated Silver
-# # ublishes source-separated Synthea, CMS, reference, and synthetic schemas in SilverLakehouse.
+# Publishes source-separated Synthea, CMS, reference, and synthetic schemas in SilverLakehouse.
 
 
 # CELL ********************
