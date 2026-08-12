@@ -1,0 +1,78 @@
+{
+  "id": "3868769225300809445",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "StarRatingAssessment",
+  "entityIdParts": [
+    "3027188641911211659"
+  ],
+  "displayNamePropertyId": "1477609913848915606",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "3027188641911211659",
+      "name": "scorecard_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "2670207064597478627",
+      "name": "facility_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "272040722296421504",
+      "name": "date_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "1477609913848915606",
+      "name": "source_release",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "9079331411882674723",
+      "name": "published_overall_star_score",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "2717601702498300716",
+      "name": "calculated_overall_star_score",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "5112726010822074188",
+      "name": "overall_star_score",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "3566374346057789713",
+      "name": "benchmark_target",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "8741996665095307819",
+      "name": "scenario_score",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    }
+  ],
+  "timeseriesProperties": []
+}

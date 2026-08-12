@@ -1,0 +1,22 @@
+{
+  "id": "d02fb276-9da6-547f-94a0-c230bbf618a8",
+  "dataBindingTable": {
+    "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+    "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+    "sourceTableName": "fact_star_rating_scorecard",
+    "sourceSchema": "scorecard",
+    "sourceType": "LakehouseTable"
+  },
+  "sourceKeyRefBindings": [
+    {
+      "sourceColumnName": "facility_key",
+      "targetPropertyId": "7928536864770692380"
+    }
+  ],
+  "targetKeyRefBindings": [
+    {
+      "sourceColumnName": "scorecard_key",
+      "targetPropertyId": "3027188641911211659"
+    }
+  ]
+}

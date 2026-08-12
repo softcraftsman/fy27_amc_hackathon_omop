@@ -1,0 +1,141 @@
+table fact_access_effectiveness
+	lineageTag: 4ea7e48a-2d5a-580b-abe6-83f3c9c1f558
+
+	/// Synthetic scheduled service and referral events.
+	measure 'Scheduled Services' = COUNTROWS(fact_access_effectiveness)
+		formatString: #,0
+		lineageTag: 6acf0569-dc46-563c-951e-e43967b32fd2
+
+	/// Average days from appointment creation to appointment date.
+	measure 'Average Days to Appointment' = AVERAGE(fact_access_effectiveness[days_to_appointment])
+		formatString: 0.0
+		lineageTag: 716f4d7b-2965-5b33-8aca-1995f8acf58b
+
+	/// Share of synthetic referrals converted to completed care.
+	measure 'Referral Conversion Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_access_effectiveness), fact_access_effectiveness[referral_conversion_flag] = TRUE()), [Scheduled Services])
+		formatString: 0.0%
+		lineageTag: e9cb936d-ffd1-505d-8df2-2524bb569816
+
+	/// Share of synthetic scheduled services marked as no-shows.
+	measure 'No-Show Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_access_effectiveness), fact_access_effectiveness[no_show_flag] = TRUE()), [Scheduled Services])
+		formatString: 0.0%
+		lineageTag: 190c59bf-00a6-5855-9edd-cab8e0654536
+
+	column access_fact_key
+		dataType: int64
+		lineageTag: 306d5404-ef39-5650-9c77-65715c9f528a
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: access_fact_key
+
+	column encounter_id
+		dataType: string
+		lineageTag: 512993c2-8d69-5105-9278-fba664bfbd9d
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+	column patient_key
+		dataType: int64
+		lineageTag: 724c7297-3810-5078-a21e-e3752ada52f9
+		isHidden
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 402d122a-fb6e-5577-b103-4742fdf32640
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column provider_key
+		dataType: int64
+		lineageTag: ec20f5d1-c347-57f4-97e9-0a8518d3b181
+		isHidden
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column date_key
+		dataType: int64
+		lineageTag: 06a05177-1d57-50b1-ba0a-a7d8d8bb5592
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column appointment_created_date
+		dataType: dateTime
+		lineageTag: 9fe2911c-12b0-5223-84b0-17ae5614dc61
+		summarizeBy: none
+		sourceColumn: appointment_created_date
+
+	column appointment_date
+		dataType: dateTime
+		lineageTag: 25c01162-53df-5ee3-bafa-4ed58deb8c07
+		summarizeBy: none
+		sourceColumn: appointment_date
+
+	column days_to_appointment
+		dataType: int64
+		lineageTag: c7e566e2-d8d0-59bc-9b64-d02c610a9bb3
+		summarizeBy: none
+		sourceColumn: days_to_appointment
+
+	column referral_conversion_flag
+		dataType: boolean
+		lineageTag: 52de69fc-a2ef-524e-b1b0-75a732dd1bc3
+		summarizeBy: none
+		sourceColumn: referral_conversion_flag
+
+	column time_to_treatment_minutes
+		dataType: int64
+		lineageTag: 42a0e8c1-9ea1-599e-aef1-b69c8743f42f
+		summarizeBy: none
+		sourceColumn: time_to_treatment_minutes
+
+	column no_show_flag
+		dataType: boolean
+		lineageTag: 5207c053-2ed7-507c-88ba-32c545cdf236
+		summarizeBy: none
+		sourceColumn: no_show_flag
+
+	column source_system
+		dataType: string
+		lineageTag: 50c67f50-ddab-5684-9302-a52ac1455e1e
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 7ac4e2e9-b936-5e01-944e-b9b79eeb25bf
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: e5cb1254-4e8c-5d4f-b4b0-ba43f3401653
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 9d769f20-d277-5682-82c2-be682702f814
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 75ee7044-a264-5499-9f9b-c10d26358291
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_access_effectiveness = entity
+		mode: directLake
+		source
+			entityName: fact_access_effectiveness
+			schemaName: quality
+			expressionSource: GoldLakehouseQuery

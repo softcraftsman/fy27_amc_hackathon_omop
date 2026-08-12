@@ -1,0 +1,57 @@
+{
+  "id": "8950465986424540395",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "CMSMeasure",
+  "entityIdParts": [
+    "5378644937227662011"
+  ],
+  "displayNamePropertyId": "7213913574221058142",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "5378644937227662011",
+      "name": "measure_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "6133337410181132801",
+      "name": "measure_id",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "7213913574221058142",
+      "name": "measure_name",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "3894527995652666079",
+      "name": "cms_domain",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "244255638848299835",
+      "name": "directionality",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "5247389640099568729",
+      "name": "measure_weight",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    }
+  ],
+  "timeseriesProperties": []
+}

@@ -1,0 +1,111 @@
+table dim_date
+	lineageTag: 49755f50-fa4b-5f0d-94bf-f544a2182bfc
+
+	column date_key
+		dataType: int64
+		lineageTag: 29e544de-bb0f-5db0-815c-aa5be747a16b
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		lineageTag: 99085ab0-8bd3-5790-8e6d-ef6ee7ebd041
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column day_of_week_number
+		dataType: int64
+		lineageTag: 7cfe090d-b2ac-5e84-8d7e-fb31f13b168f
+		summarizeBy: none
+		sourceColumn: day_of_week_number
+
+	column day_name
+		dataType: string
+		lineageTag: 40133cb2-464e-5ec9-b136-43eb52a96c87
+		summarizeBy: none
+		sourceColumn: day_name
+
+	column week_of_year
+		dataType: int64
+		lineageTag: 8c92a48d-60f1-5d4f-9cc8-7eef7221993c
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+	column month_number
+		dataType: int64
+		lineageTag: 919ae5d6-e7c2-5184-a3cb-6de646cf60aa
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column month_name
+		dataType: string
+		lineageTag: 05d30124-7110-5480-bb95-c29b805fd672
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column quarter_number
+		dataType: int64
+		lineageTag: a9146070-b2e3-5654-ab55-55be09a81d03
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+	column calendar_year
+		dataType: int64
+		lineageTag: 15809538-87bd-52cf-8daf-2733506ace8f
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column fiscal_period
+		dataType: string
+		lineageTag: 579d0f9a-c229-521b-8325-44328432e808
+		summarizeBy: none
+		sourceColumn: fiscal_period
+
+	column cms_reporting_period
+		dataType: string
+		lineageTag: 6dc5a3ef-60d6-5f82-926a-3771b17b3b3e
+		summarizeBy: none
+		sourceColumn: cms_reporting_period
+
+	column source_system
+		dataType: string
+		lineageTag: 5e921f7c-33ad-5c75-a833-a25eef448084
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: b01e6506-bc56-5f54-ba26-7583c007ae95
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 59289ebe-efdf-5238-941b-fa7a2df9afaf
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 88bcf400-45db-5f62-8da2-75c1ddb29fe7
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 4e933291-f10a-5c0c-aed7-950f663a4448
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_date = entity
+		mode: directLake
+		source
+			entityName: dim_date
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery

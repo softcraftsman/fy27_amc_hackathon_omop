@@ -1,0 +1,160 @@
+table fact_cms_measure_result
+	lineageTag: 0caf6154-79af-553b-8b75-672e8d2c5d94
+
+	/// Authoritative CMS facility-measure result rows.
+	measure 'CMS Measure Results' = COUNTROWS(fact_cms_measure_result)
+		formatString: #,0
+		lineageTag: 778d9434-8f98-5d7a-adf5-b2b6ee811aee
+
+	/// Average numeric CMS result in the current measure context.
+	measure 'Average CMS Result' = AVERAGE(fact_cms_measure_result[score_numeric])
+		formatString: 0.00
+		lineageTag: 32dd3e6e-6b15-5027-ad9c-57b694422815
+
+	column measure_result_key
+		dataType: int64
+		lineageTag: 9c735c7b-a337-5e34-a7d5-660f605570c1
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: measure_result_key
+
+	column measure_key
+		dataType: int64
+		lineageTag: 9aba85fa-fed4-56b6-99f2-6b7b967aee52
+		isHidden
+		summarizeBy: none
+		sourceColumn: measure_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 44fb06c7-ce78-5247-b856-4d101e93c797
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column cms_provider_id
+		dataType: string
+		lineageTag: 2a655027-9bb3-5455-b74f-a319df0cd54e
+		summarizeBy: none
+		sourceColumn: cms_provider_id
+
+	column measure_id
+		dataType: string
+		lineageTag: a992e44d-d4d2-5b04-b3d4-32f3935366f3
+		summarizeBy: none
+		sourceColumn: measure_id
+
+	column cms_domain
+		dataType: string
+		lineageTag: f97af915-f888-5fc0-b94b-77c86b996542
+		summarizeBy: none
+		sourceColumn: cms_domain
+
+	column score_numeric
+		dataType: double
+		lineageTag: f641a204-5829-5c95-9a90-986df11a3ed9
+		summarizeBy: none
+		sourceColumn: score_numeric
+
+	column score_raw
+		dataType: string
+		lineageTag: 9d147970-f6e2-5e2e-b59e-43d65ac2e188
+		summarizeBy: none
+		sourceColumn: score_raw
+
+	column denominator
+		dataType: double
+		lineageTag: cb2919d6-4b74-591a-b2ac-cfad3db6ff79
+		summarizeBy: none
+		sourceColumn: denominator
+
+	column compared_to_national
+		dataType: string
+		lineageTag: 1c33ee17-ed5c-5c9c-b2f8-5fee9805d391
+		summarizeBy: none
+		sourceColumn: compared_to_national
+
+	column lower_estimate
+		dataType: double
+		lineageTag: 9e76e577-906a-5dee-b01a-1add5d1dcdda
+		summarizeBy: none
+		sourceColumn: lower_estimate
+
+	column higher_estimate
+		dataType: double
+		lineageTag: ede398d1-bfbf-52f7-b527-70aaf9f835ba
+		summarizeBy: none
+		sourceColumn: higher_estimate
+
+	column start_date
+		dataType: dateTime
+		lineageTag: 5175c712-8dab-5f47-a138-9333ee32b3ae
+		summarizeBy: none
+		sourceColumn: start_date
+
+	column end_date
+		dataType: dateTime
+		lineageTag: 064af530-ddf4-5e25-9f29-2542965f73e1
+		summarizeBy: none
+		sourceColumn: end_date
+
+	column date_key
+		dataType: int64
+		lineageTag: 6e003771-3aeb-57b3-bf60-3f1562850ba0
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column source_release
+		dataType: string
+		lineageTag: 88958285-5ac9-5528-917e-2a49875eb408
+		summarizeBy: none
+		sourceColumn: source_release
+
+	column source_dataset_detail
+		dataType: string
+		lineageTag: e22b266c-bcc2-55d0-852a-a6d900c34adb
+		summarizeBy: none
+		sourceColumn: source_dataset_detail
+
+	column source_system
+		dataType: string
+		lineageTag: ecb228f7-a0e1-54f8-9029-1109a80f64cc
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: af6c40f5-6d15-5254-8be9-9ad612d40c50
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 95cb032a-b513-5380-8741-104bc5fcc18f
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: b86f19d0-d3a6-5e14-a33d-6da3d6332fd0
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 3ef66273-da9d-5d17-a345-38967ac53932
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_cms_measure_result = entity
+		mode: directLake
+		source
+			entityName: fact_cms_measure_result
+			schemaName: benchmark
+			expressionSource: GoldLakehouseQuery

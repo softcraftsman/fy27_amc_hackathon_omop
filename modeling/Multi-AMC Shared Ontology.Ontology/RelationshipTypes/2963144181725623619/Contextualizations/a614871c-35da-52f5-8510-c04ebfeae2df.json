@@ -1,0 +1,22 @@
+{
+  "id": "a614871c-35da-52f5-8510-c04ebfeae2df",
+  "dataBindingTable": {
+    "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+    "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+    "sourceTableName": "fact_cms_benchmark",
+    "sourceSchema": "benchmark",
+    "sourceType": "LakehouseTable"
+  },
+  "sourceKeyRefBindings": [
+    {
+      "sourceColumnName": "measure_key",
+      "targetPropertyId": "5378644937227662011"
+    }
+  ],
+  "targetKeyRefBindings": [
+    {
+      "sourceColumnName": "benchmark_key",
+      "targetPropertyId": "3803305219097457391"
+    }
+  ]
+}

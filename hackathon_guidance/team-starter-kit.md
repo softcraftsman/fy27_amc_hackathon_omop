@@ -1,0 +1,91 @@
+# Team Starter Kit
+
+## Workspace preparation
+
+Each team receives its own Fabric-capacity workspace with:
+
+- Contributor access for team members
+- Git integration to a team-specific repository folder or branch
+- Build permission on the shared semantic models
+- Read access to the required Gold tables
+- Permission to create notebooks, semantic models, reports, ontologies, agents,
+  event-driven items, and experiments
+
+Recommended workspace names:
+
+- `Multi-AMC Readmissions`
+- `Multi-AMC Mortality`
+- `Multi-AMC Patient Experience`
+- `Multi-AMC Safety`
+- `Multi-AMC Preventive Care`
+- `Multi-AMC Access and Effectiveness`
+
+## Two supported starting paths
+
+### Starter path
+
+Connect a thin Power BI report or Data Agent to **Multi-AMC Shared
+Foundation**. This path is appropriate when the team wants to focus on report,
+agent, or Fabric IQ skills without rebuilding the model.
+
+### Advanced path
+
+Create a team-owned Direct Lake semantic model over the assigned Gold fact and
+the shared dimensions. This path is appropriate when semantic-model design is
+part of the team's learning objective.
+
+The advanced model must preserve the shared table grains, keys, provenance,
+and CMS definitions.
+
+## Suggested day-one sequence
+
+1. Inspect the assigned fact table and its grain.
+2. Connect to the shared semantic model or create a domain model.
+3. Reconcile baseline counts with the shared model.
+4. Define the team's primary question and success metric.
+5. Build one trustworthy analytical view before adding AI.
+6. Add a Fabric item that demonstrates a new capability.
+7. Document assumptions and provenance.
+8. Prepare a repeatable demo path.
+
+## Required team metadata
+
+Every published measure should include:
+
+| Field | Requirement |
+|---|---|
+| Name | Unique, business-readable name |
+| Description | What the measure means |
+| Grain | Level at which it is valid |
+| Numerator | Included records or values |
+| Denominator | Eligible population |
+| Exclusions | Explicit exclusions |
+| Directionality | Higher, lower, or target is better |
+| Provenance | CMS, Synthea, synthetic supplemental, or derived |
+| Owner | Responsible team |
+| Status | Experimental, reviewed, or approved |
+
+## Validation checklist
+
+- Fact counts reconcile with the assigned Gold table.
+- Dimension filters do not unexpectedly remove fact rows.
+- Rates use explicit numerators and denominators.
+- Measures do not sum percentages or ratings.
+- Reporting-period filters are visible.
+- CMS-published and demo values are visually distinct.
+- Synthetic events are labeled.
+- Patient or provider attributes are used appropriately.
+- Provider analysis is not presented as individual performance evaluation.
+- The demo works from a clean browser session.
+- Source changes are committed to Git.
+
+## Demo checklist
+
+Each team should be able to explain:
+
+1. The healthcare-quality problem it selected.
+2. The Fabric items it created.
+3. The data and measures used.
+4. The insight or decision enabled.
+5. How provenance and limitations are communicated.
+6. How the output could participate in the Day 2 executive experience.

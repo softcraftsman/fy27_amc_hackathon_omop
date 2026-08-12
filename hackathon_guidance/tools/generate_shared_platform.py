@@ -1,0 +1,812 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import uuid
+from pathlib import Path
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MODELING_ROOT = REPO_ROOT / "modeling"
+SOURCE_WORKSPACE_ID = "6e9e526b-57c7-466e-819d-840ff2a02198"
+GOLD_LAKEHOUSE_ID = "f883eac5-f5b3-4426-9a27-f005ac3935da"
+GOLD_SQL_SERVER = (
+    "fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta."
+    "datawarehouse.fabric.microsoft.com"
+)
+GOLD_DATABASE = "GoldLakehouse"
+NAMESPACE = uuid.UUID("f1240bc4-e5a2-4b71-a12f-6dc267025e0c")
+
+
+TABLES = {
+    "dim_date": (
+        "conformed",
+        [
+            ("date_key", "integer"),
+            ("full_date", "date"),
+            ("day_of_week_number", "integer"),
+            ("day_name", "string"),
+            ("week_of_year", "integer"),
+            ("month_number", "integer"),
+            ("month_name", "string"),
+            ("quarter_number", "integer"),
+            ("calendar_year", "integer"),
+            ("fiscal_period", "string"),
+            ("cms_reporting_period", "string"),
+        ],
+    ),
+    "dim_patient": (
+        "conformed",
+        [
+            ("patient_key", "long"),
+            ("patient_id", "string"),
+            ("birthdate", "date"),
+            ("deathdate", "date"),
+            ("age", "long"),
+            ("age_group", "string"),
+            ("gender", "string"),
+            ("race", "string"),
+            ("ethnicity", "string"),
+            ("city", "string"),
+            ("state", "string"),
+            ("zip", "string"),
+            ("medicare_indicator", "boolean"),
+            ("dual_eligibility_indicator", "boolean"),
+            ("chronic_condition_count", "long"),
+            ("risk_score", "double"),
+        ],
+    ),
+    "dim_organization": (
+        "conformed",
+        [
+            ("organization_key", "long"),
+            ("organization_id", "string"),
+            ("health_system", "string"),
+            ("market_name", "string"),
+            ("region", "string"),
+            ("state", "string"),
+        ],
+    ),
+    "dim_facility": (
+        "conformed",
+        [
+            ("facility_key", "long"),
+            ("organization_key", "long"),
+            ("facility_id", "string"),
+            ("cms_provider_id", "string"),
+            ("npi", "string"),
+            ("facility_name", "string"),
+            ("facility_type", "string"),
+            ("address", "string"),
+            ("city", "string"),
+            ("state", "string"),
+            ("zip", "string"),
+            ("bed_count", "integer"),
+            ("bed_size", "string"),
+            ("teaching_status", "string"),
+            ("ownership_type", "string"),
+            ("market_name", "string"),
+            ("rural_urban_classification", "string"),
+            ("supplemental_is_synthetic", "boolean"),
+            ("matched_provider_reference", "boolean"),
+            ("has_fhir_organization", "boolean"),
+            ("fhir_location_count", "long"),
+        ],
+    ),
+    "dim_provider": (
+        "conformed",
+        [
+            ("provider_key", "long"),
+            ("provider_id", "string"),
+            ("facility_id", "string"),
+            ("provider_name", "string"),
+            ("provider_type", "string"),
+            ("specialty", "string"),
+            ("department", "string"),
+            ("service_line_key", "long"),
+            ("service_line", "string"),
+        ],
+    ),
+    "dim_service_line": (
+        "conformed",
+        [
+            ("service_line_key", "long"),
+            ("service_line", "string"),
+            ("clinical_program", "string"),
+        ],
+    ),
+    "dim_diagnosis": (
+        "conformed",
+        [
+            ("diagnosis_key", "long"),
+            ("system", "string"),
+            ("code", "string"),
+            ("description", "string"),
+            ("icd10_code", "string"),
+            ("condition_category", "string"),
+            ("cms_inclusion_category", "string"),
+        ],
+    ),
+    "dim_payer": (
+        "conformed",
+        [
+            ("payer_key", "long"),
+            ("payer_id", "string"),
+            ("payer_name", "string"),
+            ("payer_type", "string"),
+            ("medicare_program", "string"),
+            ("ownership", "string"),
+            ("state_headquartered", "string"),
+        ],
+    ),
+    "dim_cms_measure": (
+        "conformed",
+        [
+            ("measure_key", "long"),
+            ("measure_id", "string"),
+            ("measure_name", "string"),
+            ("cms_domain", "string"),
+            ("directionality", "string"),
+            ("measure_weight", "double"),
+            ("benchmark_method", "string"),
+            ("source_dataset", "string"),
+        ],
+    ),
+    "fact_readmission": (
+        "quality",
+        [
+            ("readmission_fact_key", "long"),
+            ("discharge_encounter_id", "string"),
+            ("patient_key", "long"),
+            ("facility_key", "long"),
+            ("provider_key", "long"),
+            ("diagnosis_key", "long"),
+            ("date_key", "integer"),
+            ("length_of_stay", "double"),
+            ("readmitted_30_days_flag", "boolean"),
+            ("readmission_days", "integer"),
+            ("ed_visit_after_discharge_flag", "boolean"),
+            ("risk_score", "double"),
+            ("preventable_risk_flag", "boolean"),
+        ],
+    ),
+    "fact_mortality": (
+        "quality",
+        [
+            ("mortality_fact_key", "long"),
+            ("encounter_id", "string"),
+            ("patient_key", "long"),
+            ("facility_key", "long"),
+            ("provider_key", "long"),
+            ("diagnosis_key", "long"),
+            ("date_key", "integer"),
+            ("mortality_flag", "boolean"),
+            ("expected_mortality", "double"),
+            ("risk_adjusted_mortality", "double"),
+            ("icu_flag", "boolean"),
+            ("sepsis_flag", "boolean"),
+        ],
+    ),
+    "fact_hcahps": (
+        "quality",
+        [
+            ("survey_key", "long"),
+            ("patient_key", "long"),
+            ("facility_key", "long"),
+            ("provider_key", "long"),
+            ("service_line_key", "long"),
+            ("date_key", "integer"),
+            ("overall_score", "long"),
+            ("nurse_communication_score", "long"),
+            ("physician_communication_score", "long"),
+            ("responsiveness_score", "long"),
+            ("care_transition_score", "long"),
+            ("recommend_hospital_flag", "boolean"),
+            ("comment_text", "string"),
+        ],
+    ),
+    "fact_patient_safety": (
+        "quality",
+        [
+            ("event_key", "long"),
+            ("patient_key", "long"),
+            ("facility_key", "long"),
+            ("provider_key", "long"),
+            ("date_key", "integer"),
+            ("event_type", "string"),
+            ("harm_level", "string"),
+            ("hai_flag", "boolean"),
+            ("fall_flag", "boolean"),
+            ("pressure_injury_flag", "boolean"),
+            ("medication_event_flag", "boolean"),
+        ],
+    ),
+    "fact_preventive_care": (
+        "quality",
+        [
+            ("opportunity_key", "long"),
+            ("patient_key", "long"),
+            ("facility_key", "long"),
+            ("provider_key", "long"),
+            ("date_key", "integer"),
+            ("measure_key", "long"),
+            ("eligible_flag", "boolean"),
+            ("completed_flag", "boolean"),
+            ("compliance_percent", "double"),
+            ("outreach_needed_flag", "boolean"),
+        ],
+    ),
+    "fact_access_effectiveness": (
+        "quality",
+        [
+            ("access_fact_key", "long"),
+            ("encounter_id", "string"),
+            ("patient_key", "long"),
+            ("facility_key", "long"),
+            ("provider_key", "long"),
+            ("date_key", "integer"),
+            ("appointment_created_date", "date"),
+            ("appointment_date", "date"),
+            ("days_to_appointment", "long"),
+            ("referral_conversion_flag", "boolean"),
+            ("time_to_treatment_minutes", "long"),
+            ("no_show_flag", "boolean"),
+        ],
+    ),
+    "fact_cms_measure_result": (
+        "benchmark",
+        [
+            ("measure_result_key", "long"),
+            ("measure_key", "long"),
+            ("facility_key", "long"),
+            ("cms_provider_id", "string"),
+            ("measure_id", "string"),
+            ("cms_domain", "string"),
+            ("score_numeric", "double"),
+            ("score_raw", "string"),
+            ("denominator", "double"),
+            ("compared_to_national", "string"),
+            ("lower_estimate", "double"),
+            ("higher_estimate", "double"),
+            ("start_date", "date"),
+            ("end_date", "date"),
+            ("date_key", "integer"),
+            ("source_release", "string"),
+            ("source_dataset_detail", "string"),
+        ],
+    ),
+    "fact_cms_benchmark": (
+        "benchmark",
+        [
+            ("benchmark_key", "long"),
+            ("measure_key", "long"),
+            ("measure_id", "string"),
+            ("cms_domain", "string"),
+            ("benchmark_scope", "string"),
+            ("benchmark_geography", "string"),
+            ("start_date", "date"),
+            ("end_date", "date"),
+            ("date_key", "integer"),
+            ("facility_count", "long"),
+            ("average_value", "double"),
+            ("p25_value", "double"),
+            ("median_value", "double"),
+            ("p75_value", "double"),
+            ("benchmark_target", "double"),
+            ("source_release", "string"),
+        ],
+    ),
+    "fact_star_rating_scorecard": (
+        "scorecard",
+        [
+            ("scorecard_key", "long"),
+            ("facility_key", "long"),
+            ("date_key", "integer"),
+            ("source_release", "string"),
+            ("readmission_score", "double"),
+            ("mortality_score", "double"),
+            ("hcahps_score", "double"),
+            ("safety_score", "double"),
+            ("preventive_care_score", "double"),
+            ("timeliness_score", "double"),
+            ("published_overall_star_score", "double"),
+            ("calculated_overall_star_score", "double"),
+            ("overall_star_score", "double"),
+            ("benchmark_target", "double"),
+            ("scenario_score", "double"),
+        ],
+    ),
+}
+
+PROVENANCE_COLUMNS = [
+    ("source_system", "string"),
+    ("source_dataset", "string"),
+    ("is_synthetic", "boolean"),
+    ("model_version", "string"),
+    ("loaded_at", "timestamp"),
+]
+
+KEY_COLUMNS = {
+    "dim_date": "date_key",
+    "dim_patient": "patient_key",
+    "dim_organization": "organization_key",
+    "dim_facility": "facility_key",
+    "dim_provider": "provider_key",
+    "dim_service_line": "service_line_key",
+    "dim_diagnosis": "diagnosis_key",
+    "dim_payer": "payer_key",
+    "dim_cms_measure": "measure_key",
+    "fact_readmission": "readmission_fact_key",
+    "fact_mortality": "mortality_fact_key",
+    "fact_hcahps": "survey_key",
+    "fact_patient_safety": "event_key",
+    "fact_preventive_care": "opportunity_key",
+    "fact_access_effectiveness": "access_fact_key",
+    "fact_cms_measure_result": "measure_result_key",
+    "fact_cms_benchmark": "benchmark_key",
+    "fact_star_rating_scorecard": "scorecard_key",
+}
+
+RELATIONSHIPS = [
+    ("Facility Organization", "dim_facility", "organization_key", "dim_organization", "organization_key"),
+    ("Readmission Patient", "fact_readmission", "patient_key", "dim_patient", "patient_key"),
+    ("Readmission Facility", "fact_readmission", "facility_key", "dim_facility", "facility_key"),
+    ("Readmission Provider", "fact_readmission", "provider_key", "dim_provider", "provider_key"),
+    ("Readmission Diagnosis", "fact_readmission", "diagnosis_key", "dim_diagnosis", "diagnosis_key"),
+    ("Readmission Date", "fact_readmission", "date_key", "dim_date", "date_key"),
+    ("Mortality Patient", "fact_mortality", "patient_key", "dim_patient", "patient_key"),
+    ("Mortality Facility", "fact_mortality", "facility_key", "dim_facility", "facility_key"),
+    ("Mortality Provider", "fact_mortality", "provider_key", "dim_provider", "provider_key"),
+    ("Mortality Diagnosis", "fact_mortality", "diagnosis_key", "dim_diagnosis", "diagnosis_key"),
+    ("Mortality Date", "fact_mortality", "date_key", "dim_date", "date_key"),
+    ("HCAHPS Patient", "fact_hcahps", "patient_key", "dim_patient", "patient_key"),
+    ("HCAHPS Facility", "fact_hcahps", "facility_key", "dim_facility", "facility_key"),
+    ("HCAHPS Provider", "fact_hcahps", "provider_key", "dim_provider", "provider_key"),
+    ("HCAHPS Service Line", "fact_hcahps", "service_line_key", "dim_service_line", "service_line_key"),
+    ("HCAHPS Date", "fact_hcahps", "date_key", "dim_date", "date_key"),
+    ("Safety Patient", "fact_patient_safety", "patient_key", "dim_patient", "patient_key"),
+    ("Safety Facility", "fact_patient_safety", "facility_key", "dim_facility", "facility_key"),
+    ("Safety Provider", "fact_patient_safety", "provider_key", "dim_provider", "provider_key"),
+    ("Safety Date", "fact_patient_safety", "date_key", "dim_date", "date_key"),
+    ("Preventive Patient", "fact_preventive_care", "patient_key", "dim_patient", "patient_key"),
+    ("Preventive Facility", "fact_preventive_care", "facility_key", "dim_facility", "facility_key"),
+    ("Preventive Provider", "fact_preventive_care", "provider_key", "dim_provider", "provider_key"),
+    ("Preventive Measure", "fact_preventive_care", "measure_key", "dim_cms_measure", "measure_key"),
+    ("Preventive Date", "fact_preventive_care", "date_key", "dim_date", "date_key"),
+    ("Access Patient", "fact_access_effectiveness", "patient_key", "dim_patient", "patient_key"),
+    ("Access Facility", "fact_access_effectiveness", "facility_key", "dim_facility", "facility_key"),
+    ("Access Provider", "fact_access_effectiveness", "provider_key", "dim_provider", "provider_key"),
+    ("Access Date", "fact_access_effectiveness", "date_key", "dim_date", "date_key"),
+    ("CMS Result Measure", "fact_cms_measure_result", "measure_key", "dim_cms_measure", "measure_key"),
+    ("CMS Result Facility", "fact_cms_measure_result", "facility_key", "dim_facility", "facility_key"),
+    ("CMS Result Date", "fact_cms_measure_result", "date_key", "dim_date", "date_key"),
+    ("CMS Benchmark Measure", "fact_cms_benchmark", "measure_key", "dim_cms_measure", "measure_key"),
+    ("CMS Benchmark Date", "fact_cms_benchmark", "date_key", "dim_date", "date_key"),
+    ("Scorecard Facility", "fact_star_rating_scorecard", "facility_key", "dim_facility", "facility_key"),
+    ("Scorecard Date", "fact_star_rating_scorecard", "date_key", "dim_date", "date_key"),
+]
+
+MEASURES = {
+    "dim_patient": [
+        ("Patient Count", "DISTINCTCOUNT(dim_patient[patient_key])", "#,0", "Distinct patients in the current filter context."),
+    ],
+    "dim_facility": [
+        ("Facility Count", "DISTINCTCOUNT(dim_facility[facility_key])", "#,0", "Distinct facilities in the current filter context."),
+    ],
+    "fact_readmission": [
+        ("Eligible Discharges", "COUNTROWS(fact_readmission)", "#,0", "Index inpatient discharges eligible for the demo readmission analysis."),
+        ("30-Day Readmissions", "CALCULATE(COUNTROWS(fact_readmission), fact_readmission[readmitted_30_days_flag] = TRUE())", "#,0", "Discharges followed by an inpatient readmission within 30 days."),
+        ("30-Day Readmission Rate", "DIVIDE([30-Day Readmissions], [Eligible Discharges])", "0.0%", "Share of eligible discharges readmitted within 30 days."),
+        ("Post-Discharge ED Rate", "DIVIDE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[ed_visit_after_discharge_flag] = TRUE()), [Eligible Discharges])", "0.0%", "Share of eligible discharges followed by an emergency visit within 30 days."),
+        ("Average Length of Stay", "AVERAGE(fact_readmission[length_of_stay])", "0.0", "Average length of stay in days."),
+    ],
+    "fact_mortality": [
+        ("Inpatient Encounters", "COUNTROWS(fact_mortality)", "#,0", "Inpatient encounters in the mortality fact."),
+        ("Observed Deaths", "CALCULATE(COUNTROWS(fact_mortality), fact_mortality[mortality_flag] = TRUE())", "#,0", "Observed deaths in the demo mortality window."),
+        ("Observed Mortality Rate", "DIVIDE([Observed Deaths], [Inpatient Encounters])", "0.0%", "Observed deaths divided by inpatient encounters."),
+        ("Expected Deaths", "SUM(fact_mortality[expected_mortality])", "0.0", "Sum of expected mortality probabilities from the demo risk model."),
+        ("Observed to Expected Mortality", "DIVIDE([Observed Deaths], [Expected Deaths])", "0.00", "Observed deaths divided by expected deaths."),
+    ],
+    "fact_hcahps": [
+        ("Survey Responses", "COUNTROWS(fact_hcahps)", "#,0", "Synthetic patient-experience survey responses."),
+        ("Average HCAHPS Overall Score", "AVERAGE(fact_hcahps[overall_score])", "0.0", "Average synthetic overall experience score."),
+        ("Recommend Hospital Rate", "DIVIDE(CALCULATE(COUNTROWS(fact_hcahps), fact_hcahps[recommend_hospital_flag] = TRUE()), [Survey Responses])", "0.0%", "Share of synthetic respondents who recommend the hospital."),
+    ],
+    "fact_patient_safety": [
+        ("Safety Events", "COUNTROWS(fact_patient_safety)", "#,0", "Synthetic patient-safety events."),
+        ("HAI Events", "CALCULATE(COUNTROWS(fact_patient_safety), fact_patient_safety[hai_flag] = TRUE())", "#,0", "Synthetic healthcare-associated infection events."),
+    ],
+    "fact_preventive_care": [
+        ("Preventive Opportunities", "COUNTROWS(fact_preventive_care)", "#,0", "Synthetic preventive-care opportunities."),
+        ("Completed Preventive Opportunities", "CALCULATE(COUNTROWS(fact_preventive_care), fact_preventive_care[completed_flag] = TRUE())", "#,0", "Completed synthetic preventive-care opportunities."),
+        ("Preventive Compliance Rate", "DIVIDE([Completed Preventive Opportunities], [Preventive Opportunities])", "0.0%", "Completed preventive opportunities divided by all opportunities."),
+    ],
+    "fact_access_effectiveness": [
+        ("Scheduled Services", "COUNTROWS(fact_access_effectiveness)", "#,0", "Synthetic scheduled service and referral events."),
+        ("Average Days to Appointment", "AVERAGE(fact_access_effectiveness[days_to_appointment])", "0.0", "Average days from appointment creation to appointment date."),
+        ("Referral Conversion Rate", "DIVIDE(CALCULATE(COUNTROWS(fact_access_effectiveness), fact_access_effectiveness[referral_conversion_flag] = TRUE()), [Scheduled Services])", "0.0%", "Share of synthetic referrals converted to completed care."),
+        ("No-Show Rate", "DIVIDE(CALCULATE(COUNTROWS(fact_access_effectiveness), fact_access_effectiveness[no_show_flag] = TRUE()), [Scheduled Services])", "0.0%", "Share of synthetic scheduled services marked as no-shows."),
+    ],
+    "fact_cms_measure_result": [
+        ("CMS Measure Results", "COUNTROWS(fact_cms_measure_result)", "#,0", "Authoritative CMS facility-measure result rows."),
+        ("Average CMS Result", "AVERAGE(fact_cms_measure_result[score_numeric])", "0.00", "Average numeric CMS result in the current measure context."),
+    ],
+    "fact_cms_benchmark": [
+        ("CMS Benchmark Target", "AVERAGE(fact_cms_benchmark[benchmark_target])", "0.00", "Direction-aware benchmark target derived from CMS facility distributions."),
+    ],
+    "fact_star_rating_scorecard": [
+        ("Published Overall Star Rating", "MAX(fact_star_rating_scorecard[published_overall_star_score])", "0.0", "CMS-published overall hospital star rating when available."),
+        ("Demo Calculated Star Score", "MAX(fact_star_rating_scorecard[calculated_overall_star_score])", "0.00", "Multi-AMC demonstration score; not a CMS methodology reproduction."),
+        ("Demo Scenario Score", "MAX(fact_star_rating_scorecard[scenario_score])", "0.00", "Illustrative improvement scenario; not an official CMS projection."),
+        ("Gap to Four Stars", "MAX(0, 4 - [Published Overall Star Rating])", "0.0", "Distance from the CMS-published rating to four stars."),
+    ],
+}
+
+FOUNDATION_TABLES = list(TABLES)
+CMS_TABLES = [
+    "dim_date",
+    "dim_organization",
+    "dim_facility",
+    "dim_cms_measure",
+    "fact_cms_measure_result",
+    "fact_cms_benchmark",
+    "fact_star_rating_scorecard",
+]
+
+
+def stable_uuid(value: str) -> str:
+    return str(uuid.uuid5(NAMESPACE, value))
+
+
+def stable_int(value: str) -> str:
+    raw = hashlib.sha256(value.encode("utf-8")).digest()[:8]
+    return str(int.from_bytes(raw, "big") & 0x7FFF_FFFF_FFFF_FFFF or 1)
+
+
+def write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content.rstrip() + "\n", encoding="utf-8")
+
+
+def platform(display_name: str, item_type: str, description: str) -> str:
+    return json.dumps(
+        {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+            "metadata": {
+                "type": item_type,
+                "displayName": display_name,
+                "description": description,
+            },
+            "config": {
+                "version": "2.0",
+                "logicalId": stable_uuid(f"{item_type}:{display_name}"),
+            },
+        },
+        indent=2,
+    )
+
+
+def tmdl_type(source_type: str) -> str:
+    return {
+        "integer": "int64",
+        "long": "int64",
+        "double": "double",
+        "string": "string",
+        "boolean": "boolean",
+        "date": "dateTime",
+        "timestamp": "dateTime",
+    }[source_type]
+
+
+def table_tmdl(table_name: str) -> str:
+    schema, base_columns = TABLES[table_name]
+    columns = base_columns + PROVENANCE_COLUMNS
+    lines = [
+        f"table {table_name}",
+        f"\tlineageTag: {stable_uuid('table:' + table_name)}",
+        "",
+    ]
+    for name, expression, format_string, description in MEASURES.get(table_name, []):
+        lines.extend(
+            [
+                f"\t/// {description}",
+                f"\tmeasure '{name}' = {expression}",
+                f"\t\tformatString: {format_string}",
+                f"\t\tlineageTag: {stable_uuid('measure:' + table_name + ':' + name)}",
+                "",
+            ]
+        )
+    key = KEY_COLUMNS[table_name]
+    for column_name, source_type in columns:
+        lines.extend(
+            [
+                f"\tcolumn {column_name}",
+                f"\t\tdataType: {tmdl_type(source_type)}",
+                f"\t\tlineageTag: {stable_uuid('column:' + table_name + ':' + column_name)}",
+            ]
+        )
+        if column_name == key:
+            lines.extend(["\t\tisHidden", "\t\tisKey"])
+        elif column_name.endswith("_key") or column_name in {
+            "source_system",
+            "source_dataset",
+            "model_version",
+            "loaded_at",
+        }:
+            lines.append("\t\tisHidden")
+        lines.extend(
+            [
+                "\t\tsummarizeBy: none",
+                f"\t\tsourceColumn: {column_name}",
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            f"\tpartition {table_name} = entity",
+            "\t\tmode: directLake",
+            "\t\tsource",
+            f"\t\t\tentityName: {table_name}",
+            f"\t\t\tschemaName: {schema}",
+            "\t\t\texpressionSource: GoldLakehouseQuery",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def create_semantic_model(
+    folder_name: str,
+    display_name: str,
+    description: str,
+    table_names: list[str],
+) -> None:
+    root = MODELING_ROOT / folder_name
+    if root.exists():
+        shutil.rmtree(root)
+    write_text(root / ".platform", platform(display_name, "SemanticModel", description))
+    write_text(
+        root / "definition.pbism",
+        json.dumps(
+            {
+                "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
+                "version": "5.0",
+                "settings": {"qnaEnabled": True},
+            },
+            indent=2,
+        ),
+    )
+    write_text(root / "definition" / "database.tmdl", "database\n\tcompatibilityLevel: 1604")
+    expression = (
+        "expression GoldLakehouseQuery =\n"
+        "\t\tlet\n"
+        f'\t\t    database = Sql.Database("{GOLD_SQL_SERVER}", "{GOLD_DATABASE}")\n'
+        "\t\tin\n"
+        "\t\t    database\n"
+        f"\tlineageTag: {stable_uuid('expression:' + display_name)}"
+    )
+    write_text(root / "definition" / "expressions.tmdl", expression)
+    refs = "\n".join(f"ref table {name}" for name in table_names)
+    model = (
+        "model Model\n"
+        "\tculture: en-US\n"
+        "\tdefaultPowerBIDataSourceVersion: powerBI_V3\n"
+        "\tdiscourageImplicitMeasures\n"
+        "\tdataAccessOptions\n"
+        "\t\tlegacyRedirects\n"
+        "\t\treturnErrorValuesAsNull\n\n"
+        'annotation PBI_ProTooling = ["Git","WebModelingEdit"]\n\n'
+        "annotation __PBI_TimeIntelligenceEnabled = 0\n\n"
+        f"{refs}"
+    )
+    write_text(root / "definition" / "model.tmdl", model)
+    selected = set(table_names)
+    relationships = []
+    for name, from_table, from_column, to_table, to_column in RELATIONSHIPS:
+        if from_table in selected and to_table in selected:
+            relationships.extend(
+                [
+                    f"relationship '{name}'",
+                    f"\tfromColumn: {from_table}.{from_column}",
+                    f"\ttoColumn: {to_table}.{to_column}",
+                    "",
+                ]
+            )
+    write_text(
+        root / "definition" / "relationships.tmdl",
+        "\n".join(relationships),
+    )
+    for table_name in table_names:
+        write_text(
+            root / "definition" / "tables" / f"{table_name}.tmdl",
+            table_tmdl(table_name),
+        )
+
+
+def ontology_type(source_type: str) -> str:
+    return {
+        "integer": "BigInt",
+        "long": "BigInt",
+        "double": "Double",
+        "string": "String",
+        "boolean": "Boolean",
+        "date": "DateTime",
+        "timestamp": "DateTime",
+    }[source_type]
+
+
+ONTOLOGY_ENTITIES = {
+    "Organization": ("dim_organization", ["organization_key", "health_system", "market_name", "region", "state"], "organization_key", "health_system"),
+    "Facility": ("dim_facility", ["facility_key", "organization_key", "facility_id", "cms_provider_id", "facility_name", "facility_type", "city", "state", "bed_size", "teaching_status", "market_name"], "facility_key", "facility_name"),
+    "Patient": ("dim_patient", ["patient_key", "patient_id", "age_group", "gender", "race", "ethnicity", "medicare_indicator", "risk_score"], "patient_key", "patient_id"),
+    "Provider": ("dim_provider", ["provider_key", "provider_id", "provider_name", "provider_type", "specialty", "department", "service_line"], "provider_key", "provider_name"),
+    "ServiceLine": ("dim_service_line", ["service_line_key", "service_line", "clinical_program"], "service_line_key", "service_line"),
+    "CMSMeasure": ("dim_cms_measure", ["measure_key", "measure_id", "measure_name", "cms_domain", "directionality", "measure_weight"], "measure_key", "measure_name"),
+    "MeasureResult": ("fact_cms_measure_result", ["measure_result_key", "measure_key", "facility_key", "measure_id", "cms_domain", "score_numeric", "denominator", "start_date", "end_date", "source_release"], "measure_result_key", "measure_id"),
+    "Benchmark": ("fact_cms_benchmark", ["benchmark_key", "measure_key", "measure_id", "cms_domain", "benchmark_scope", "benchmark_geography", "average_value", "median_value", "benchmark_target", "source_release"], "benchmark_key", "measure_id"),
+    "ReportingPeriod": ("dim_date", ["date_key", "full_date", "calendar_year", "fiscal_period", "cms_reporting_period"], "date_key", "cms_reporting_period"),
+    "StarRatingAssessment": ("fact_star_rating_scorecard", ["scorecard_key", "facility_key", "date_key", "source_release", "published_overall_star_score", "calculated_overall_star_score", "overall_star_score", "benchmark_target", "scenario_score"], "scorecard_key", "source_release"),
+}
+
+ONTOLOGY_RELATIONSHIPS = [
+    ("Organization contains Facility", "Organization", "Facility", "dim_facility", "organization_key", "facility_key"),
+    ("Facility has Measure Result", "Facility", "MeasureResult", "fact_cms_measure_result", "facility_key", "measure_result_key"),
+    ("CMS Measure has Measure Result", "CMSMeasure", "MeasureResult", "fact_cms_measure_result", "measure_key", "measure_result_key"),
+    ("CMS Measure has Benchmark", "CMSMeasure", "Benchmark", "fact_cms_benchmark", "measure_key", "benchmark_key"),
+    ("Facility has Star Rating Assessment", "Facility", "StarRatingAssessment", "fact_star_rating_scorecard", "facility_key", "scorecard_key"),
+    ("Reporting Period has Star Rating Assessment", "ReportingPeriod", "StarRatingAssessment", "fact_star_rating_scorecard", "date_key", "scorecard_key"),
+]
+
+
+def create_ontology() -> None:
+    display_name = "Multi-AMC Shared Ontology"
+    description = "Common healthcare quality vocabulary for hackathon teams to extend."
+    root = MODELING_ROOT / f"{display_name}.Ontology"
+    if root.exists():
+        shutil.rmtree(root)
+    write_text(root / ".platform", platform(display_name, "Ontology", description))
+    write_text(root / "definition.json", "{}")
+    entity_ids: dict[str, str] = {}
+    property_ids: dict[tuple[str, str], str] = {}
+
+    for entity_name, (table_name, property_names, key_name, label_name) in ONTOLOGY_ENTITIES.items():
+        entity_id = stable_int(f"entity:{entity_name}")
+        entity_ids[entity_name] = entity_id
+        source_columns = dict(TABLES[table_name][1] + PROVENANCE_COLUMNS)
+        properties = []
+        for property_name in property_names:
+            property_id = stable_int(f"property:{entity_name}:{property_name}")
+            property_ids[(entity_name, property_name)] = property_id
+            properties.append(
+                {
+                    "id": property_id,
+                    "name": property_name,
+                    "redefines": None,
+                    "baseTypeNamespaceType": None,
+                    "valueType": ontology_type(source_columns[property_name]),
+                }
+            )
+        entity_definition = {
+            "id": entity_id,
+            "namespace": "usertypes",
+            "baseEntityTypeId": None,
+            "name": entity_name,
+            "entityIdParts": [property_ids[(entity_name, key_name)]],
+            "displayNamePropertyId": property_ids[(entity_name, label_name)],
+            "namespaceType": "Custom",
+            "visibility": "Visible",
+            "properties": properties,
+            "timeseriesProperties": [],
+        }
+        write_text(
+            root / "EntityTypes" / entity_id / "definition.json",
+            json.dumps(entity_definition, indent=2),
+        )
+        schema = TABLES[table_name][0]
+        binding = {
+            "id": stable_uuid(f"binding:{entity_name}"),
+            "dataBindingConfiguration": {
+                "dataBindingType": "NonTimeSeries",
+                "propertyBindings": [
+                    {
+                        "sourceColumnName": property_name,
+                        "targetPropertyId": property_ids[(entity_name, property_name)],
+                    }
+                    for property_name in property_names
+                ],
+                "sourceTableProperties": {
+                    "sourceType": "LakehouseTable",
+                    "workspaceId": SOURCE_WORKSPACE_ID,
+                    "itemId": GOLD_LAKEHOUSE_ID,
+                    "sourceTableName": table_name,
+                    "sourceSchema": schema,
+                },
+            },
+        }
+        write_text(
+            root
+            / "EntityTypes"
+            / entity_id
+            / "DataBindings"
+            / f"{binding['id']}.json",
+            json.dumps(binding, indent=2),
+        )
+
+    for (
+        relationship_name,
+        source_entity,
+        target_entity,
+        binding_table,
+        source_column,
+        target_column,
+    ) in ONTOLOGY_RELATIONSHIPS:
+        relationship_id = stable_int(f"relationship:{relationship_name}")
+        definition = {
+            "namespace": "usertypes",
+            "id": relationship_id,
+            "name": relationship_name.replace(" ", "_"),
+            "namespaceType": "Custom",
+            "source": {"entityTypeId": entity_ids[source_entity]},
+            "target": {"entityTypeId": entity_ids[target_entity]},
+        }
+        write_text(
+            root / "RelationshipTypes" / relationship_id / "definition.json",
+            json.dumps(definition, indent=2),
+        )
+        contextualization_id = stable_uuid(f"context:{relationship_name}")
+        schema = TABLES[binding_table][0]
+        contextualization = {
+            "id": contextualization_id,
+            "dataBindingTable": {
+                "workspaceId": SOURCE_WORKSPACE_ID,
+                "itemId": GOLD_LAKEHOUSE_ID,
+                "sourceTableName": binding_table,
+                "sourceSchema": schema,
+                "sourceType": "LakehouseTable",
+            },
+            "sourceKeyRefBindings": [
+                {
+                    "sourceColumnName": source_column,
+                    "targetPropertyId": property_ids[
+                        (source_entity, ONTOLOGY_ENTITIES[source_entity][2])
+                    ],
+                }
+            ],
+            "targetKeyRefBindings": [
+                {
+                    "sourceColumnName": target_column,
+                    "targetPropertyId": property_ids[
+                        (target_entity, ONTOLOGY_ENTITIES[target_entity][2])
+                    ],
+                }
+            ],
+        }
+        write_text(
+            root
+            / "RelationshipTypes"
+            / relationship_id
+            / "Contextualizations"
+            / f"{contextualization_id}.json",
+            json.dumps(contextualization, indent=2),
+        )
+
+
+def main() -> None:
+    create_semantic_model(
+        "Multi-AMC Shared Foundation.SemanticModel",
+        "Multi-AMC Shared Foundation",
+        "Certified Direct Lake foundation with conformed dimensions and domain facts.",
+        FOUNDATION_TABLES,
+    )
+    create_semantic_model(
+        "Multi-AMC CMS Stars Reference.SemanticModel",
+        "Multi-AMC CMS Stars Reference",
+        "Governed CMS results, benchmarks, published ratings, and labeled demo scenarios.",
+        CMS_TABLES,
+    )
+    create_ontology()
+    print("Generated shared semantic models and Fabric IQ ontology.")
+
+
+if __name__ == "__main__":
+    main()

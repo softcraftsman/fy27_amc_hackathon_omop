@@ -1,0 +1,12 @@
+{
+  "namespace": "usertypes",
+  "id": "3398515000155490637",
+  "name": "Facility_has_Measure_Result",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "6007671704101005172"
+  },
+  "target": {
+    "entityTypeId": "214096568156948667"
+  }
+}

@@ -1,0 +1,100 @@
+table dim_provider
+	lineageTag: 9b24730e-0b8e-5785-a243-e384d9e31dc6
+
+	column provider_key
+		dataType: int64
+		lineageTag: ca7c03fc-a936-5302-ba29-710591db5c46
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column provider_id
+		dataType: string
+		lineageTag: aef47e9a-ba47-5bb6-8194-2232ad03d246
+		summarizeBy: none
+		sourceColumn: provider_id
+
+	column facility_id
+		dataType: string
+		lineageTag: d6db4c12-4253-58fd-a4eb-faeeb5494152
+		summarizeBy: none
+		sourceColumn: facility_id
+
+	column provider_name
+		dataType: string
+		lineageTag: 827e0244-024f-5be1-8231-8dd3b847c7fb
+		summarizeBy: none
+		sourceColumn: provider_name
+
+	column provider_type
+		dataType: string
+		lineageTag: 9087198c-5d8a-53dd-a524-7fc6ca24a9b1
+		summarizeBy: none
+		sourceColumn: provider_type
+
+	column specialty
+		dataType: string
+		lineageTag: ee883bcc-5406-5388-a8d2-2598daeeacde
+		summarizeBy: none
+		sourceColumn: specialty
+
+	column department
+		dataType: string
+		lineageTag: 7f092930-2925-5a64-bbb8-6c5a4f0b29da
+		summarizeBy: none
+		sourceColumn: department
+
+	column service_line_key
+		dataType: int64
+		lineageTag: f5280f7c-f3d0-56f8-a41f-d7884da07783
+		isHidden
+		summarizeBy: none
+		sourceColumn: service_line_key
+
+	column service_line
+		dataType: string
+		lineageTag: b4dd6086-8a9c-5f3b-b243-ec535b217a3d
+		summarizeBy: none
+		sourceColumn: service_line
+
+	column source_system
+		dataType: string
+		lineageTag: a1e1f201-f114-5595-affc-715f6184b197
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 60999b28-ef4a-5558-b703-0361ff9ebc40
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: cdddc655-1d7a-513a-ab6d-56e0f5c1ee26
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: afaded88-2fd0-5642-a23f-05676e2814e0
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 26ed78f8-c50b-5e82-bece-5fbafcb0f670
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_provider = entity
+		mode: directLake
+		source
+			entityName: dim_provider
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery

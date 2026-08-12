@@ -1,0 +1,153 @@
+table fact_readmission
+	lineageTag: 7c14d9ca-bb07-5e5c-86c5-be2ad94a4ead
+
+	/// Index inpatient discharges eligible for the demo readmission analysis.
+	measure 'Eligible Discharges' = COUNTROWS(fact_readmission)
+		formatString: #,0
+		lineageTag: 2935fad2-c990-5251-9471-b18cf14c3749
+
+	/// Discharges followed by an inpatient readmission within 30 days.
+	measure '30-Day Readmissions' = CALCULATE(COUNTROWS(fact_readmission), fact_readmission[readmitted_30_days_flag] = TRUE())
+		formatString: #,0
+		lineageTag: 1c68ba8e-1349-567f-83f5-9c3e121f5d39
+
+	/// Share of eligible discharges readmitted within 30 days.
+	measure '30-Day Readmission Rate' = DIVIDE([30-Day Readmissions], [Eligible Discharges])
+		formatString: 0.0%
+		lineageTag: c87a2ff3-27a0-5dd8-b003-09c206b01690
+
+	/// Share of eligible discharges followed by an emergency visit within 30 days.
+	measure 'Post-Discharge ED Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[ed_visit_after_discharge_flag] = TRUE()), [Eligible Discharges])
+		formatString: 0.0%
+		lineageTag: ca365310-056a-5d87-a322-8e6c4e7dc5a0
+
+	/// Average length of stay in days.
+	measure 'Average Length of Stay' = AVERAGE(fact_readmission[length_of_stay])
+		formatString: 0.0
+		lineageTag: c74658fa-298c-5731-81f2-9878c4cd187f
+
+	column readmission_fact_key
+		dataType: int64
+		lineageTag: b5db6f61-c76c-5034-903b-02990c544567
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: readmission_fact_key
+
+	column discharge_encounter_id
+		dataType: string
+		lineageTag: 4618b02c-2ba6-5d9c-b13f-48357d52db80
+		summarizeBy: none
+		sourceColumn: discharge_encounter_id
+
+	column patient_key
+		dataType: int64
+		lineageTag: d4fa1797-916f-57b8-9e8b-6403ea8df984
+		isHidden
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 62f19aab-3f9b-5444-89d2-cc8544154fc2
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column provider_key
+		dataType: int64
+		lineageTag: 4422492e-e5f0-53d3-ae64-16840146a8bc
+		isHidden
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column diagnosis_key
+		dataType: int64
+		lineageTag: ab42af14-1804-52c0-bf59-df1f31d4b7ce
+		isHidden
+		summarizeBy: none
+		sourceColumn: diagnosis_key
+
+	column date_key
+		dataType: int64
+		lineageTag: a42e6cbe-d114-5f63-85bc-6dd87e8f741c
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column length_of_stay
+		dataType: double
+		lineageTag: 71eb3f58-2327-504d-a63b-cf9bc3adfc9d
+		summarizeBy: none
+		sourceColumn: length_of_stay
+
+	column readmitted_30_days_flag
+		dataType: boolean
+		lineageTag: a0b1538d-3efe-5851-97eb-6c5b8be9bc3b
+		summarizeBy: none
+		sourceColumn: readmitted_30_days_flag
+
+	column readmission_days
+		dataType: int64
+		lineageTag: 42c1ed70-543e-5353-bb02-cfd888512872
+		summarizeBy: none
+		sourceColumn: readmission_days
+
+	column ed_visit_after_discharge_flag
+		dataType: boolean
+		lineageTag: b848f02a-e0ba-5ca2-9867-e8a6c54347d6
+		summarizeBy: none
+		sourceColumn: ed_visit_after_discharge_flag
+
+	column risk_score
+		dataType: double
+		lineageTag: 437f6193-40bd-54b3-84d3-617580c3b991
+		summarizeBy: none
+		sourceColumn: risk_score
+
+	column preventable_risk_flag
+		dataType: boolean
+		lineageTag: 00b154f3-0985-5fda-9de9-f256dd9add55
+		summarizeBy: none
+		sourceColumn: preventable_risk_flag
+
+	column source_system
+		dataType: string
+		lineageTag: a255951c-ba61-5ec6-8cc9-d075273ead15
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 26d83040-be6d-5b32-ae53-c7410e21b6d1
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 8403a99f-00ba-57bf-8d65-79769e2563b1
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 3fc88de2-2e58-57e7-a3a1-ae2ce85ac30a
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 0b5d0b32-3804-594d-ba60-165e39d94904
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_readmission = entity
+		mode: directLake
+		source
+			entityName: fact_readmission
+			schemaName: quality
+			expressionSource: GoldLakehouseQuery

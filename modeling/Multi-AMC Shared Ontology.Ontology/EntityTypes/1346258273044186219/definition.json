@@ -1,0 +1,36 @@
+{
+  "id": "1346258273044186219",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "ServiceLine",
+  "entityIdParts": [
+    "8631590682725609177"
+  ],
+  "displayNamePropertyId": "1914819994456601380",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "8631590682725609177",
+      "name": "service_line_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "1914819994456601380",
+      "name": "service_line",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "6495073562511499261",
+      "name": "clinical_program",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    }
+  ],
+  "timeseriesProperties": []
+}

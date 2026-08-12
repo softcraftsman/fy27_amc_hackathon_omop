@@ -1,0 +1,87 @@
+table dim_diagnosis
+	lineageTag: 69dc90fd-c43a-5740-8582-cb740d9d630c
+
+	column diagnosis_key
+		dataType: int64
+		lineageTag: 38e2dd0a-6b9a-5081-b988-4309567a7597
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: diagnosis_key
+
+	column system
+		dataType: string
+		lineageTag: d7bfbdeb-abb6-5098-a25b-c4a4122f97d7
+		summarizeBy: none
+		sourceColumn: system
+
+	column code
+		dataType: string
+		lineageTag: e2e715b9-5a41-5931-afba-9706bc363819
+		summarizeBy: none
+		sourceColumn: code
+
+	column description
+		dataType: string
+		lineageTag: ce053379-44a7-57d2-80b2-91ce0b1bb133
+		summarizeBy: none
+		sourceColumn: description
+
+	column icd10_code
+		dataType: string
+		lineageTag: 5ac94c4f-b66a-5d33-9394-3bc121b7a83f
+		summarizeBy: none
+		sourceColumn: icd10_code
+
+	column condition_category
+		dataType: string
+		lineageTag: faee5dbe-6782-5c7f-a802-957569502b93
+		summarizeBy: none
+		sourceColumn: condition_category
+
+	column cms_inclusion_category
+		dataType: string
+		lineageTag: 75a500c3-ca9f-57ba-b90f-a18b9bd7ce13
+		summarizeBy: none
+		sourceColumn: cms_inclusion_category
+
+	column source_system
+		dataType: string
+		lineageTag: d8b9cbeb-8d48-56e7-bee8-82a3aa7183df
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 40ac78ca-71dd-5008-810e-185bf368ec2a
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 9421268e-3bce-5902-ad0e-d4c5a4157cdf
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: a4bc7205-3cbd-5f18-b191-4c91b63dea0c
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: e79b8d23-efa1-51d7-ab86-b136f29bf517
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_diagnosis = entity
+		mode: directLake
+		source
+			entityName: dim_diagnosis
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery

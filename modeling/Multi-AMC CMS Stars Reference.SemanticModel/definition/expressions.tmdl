@@ -1,0 +1,6 @@
+expression GoldLakehouseQuery =
+		let
+		    database = Sql.Database("fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com", "GoldLakehouse")
+		in
+		    database
+	lineageTag: a521f6e2-49b7-54b2-8055-9754927a8877

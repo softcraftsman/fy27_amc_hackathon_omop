@@ -1,0 +1,87 @@
+table dim_payer
+	lineageTag: 21c81955-7e3a-57f5-a3f5-8c75850d5212
+
+	column payer_key
+		dataType: int64
+		lineageTag: fd7c74bc-40c9-5d07-a13b-bc652bf0793a
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: payer_key
+
+	column payer_id
+		dataType: string
+		lineageTag: c73465e1-2189-513a-9bfa-43463dd28588
+		summarizeBy: none
+		sourceColumn: payer_id
+
+	column payer_name
+		dataType: string
+		lineageTag: 989ff2d5-773f-5307-b13b-7b9ee684d56b
+		summarizeBy: none
+		sourceColumn: payer_name
+
+	column payer_type
+		dataType: string
+		lineageTag: 1320a08f-28a4-589d-aa68-e04c4cdabbe8
+		summarizeBy: none
+		sourceColumn: payer_type
+
+	column medicare_program
+		dataType: string
+		lineageTag: 41d9c18b-1952-5c52-88a3-e89a41c269d9
+		summarizeBy: none
+		sourceColumn: medicare_program
+
+	column ownership
+		dataType: string
+		lineageTag: cf091955-d10e-573b-9036-d4dcdad3ddc2
+		summarizeBy: none
+		sourceColumn: ownership
+
+	column state_headquartered
+		dataType: string
+		lineageTag: 6f9dac3e-4081-582d-8145-db09e880220e
+		summarizeBy: none
+		sourceColumn: state_headquartered
+
+	column source_system
+		dataType: string
+		lineageTag: 21190e8f-da05-5f42-8ee3-bb6ac863f85e
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 2a3b820a-5866-5e81-85e9-3f8e6ab6aaf6
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 645eb249-7e89-5285-b18b-90a64eba6843
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: cdbcb6c7-93aa-56b0-a146-125aa7ab220c
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 043a9b56-8eed-5d5a-83f4-dc65f21c0532
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_payer = entity
+		mode: directLake
+		source
+			entityName: dim_payer
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery

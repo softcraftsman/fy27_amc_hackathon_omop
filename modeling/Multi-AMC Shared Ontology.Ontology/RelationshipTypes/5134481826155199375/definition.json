@@ -1,0 +1,12 @@
+{
+  "namespace": "usertypes",
+  "id": "5134481826155199375",
+  "name": "Organization_contains_Facility",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "3359035285118293178"
+  },
+  "target": {
+    "entityTypeId": "6007671704101005172"
+  }
+}

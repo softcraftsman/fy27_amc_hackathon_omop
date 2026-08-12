@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Multi-AMC Shared Foundation",
+    "description": "Certified Direct Lake foundation with conformed dimensions and domain facts."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d954b200-2c83-5d63-bdeb-911c51ffa321"
+  }
+}

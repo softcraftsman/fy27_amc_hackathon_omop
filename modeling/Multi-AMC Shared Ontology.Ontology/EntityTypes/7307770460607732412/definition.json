@@ -1,0 +1,64 @@
+{
+  "id": "7307770460607732412",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "Provider",
+  "entityIdParts": [
+    "4026215233901346684"
+  ],
+  "displayNamePropertyId": "9153399119529044262",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "4026215233901346684",
+      "name": "provider_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "2264796290588362134",
+      "name": "provider_id",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "9153399119529044262",
+      "name": "provider_name",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "5455229635476304749",
+      "name": "provider_type",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "7332711473667987270",
+      "name": "specialty",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "3875977288031471460",
+      "name": "department",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "1616898152412899965",
+      "name": "service_line",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    }
+  ],
+  "timeseriesProperties": []
+}

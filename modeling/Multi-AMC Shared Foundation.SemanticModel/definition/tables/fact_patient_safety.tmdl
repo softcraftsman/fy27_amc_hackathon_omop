@@ -1,0 +1,125 @@
+table fact_patient_safety
+	lineageTag: 6af88dda-c164-569b-a224-b67c1eb0bd5f
+
+	/// Synthetic patient-safety events.
+	measure 'Safety Events' = COUNTROWS(fact_patient_safety)
+		formatString: #,0
+		lineageTag: 5d495c01-c892-5310-a34a-bd978c0dd64d
+
+	/// Synthetic healthcare-associated infection events.
+	measure 'HAI Events' = CALCULATE(COUNTROWS(fact_patient_safety), fact_patient_safety[hai_flag] = TRUE())
+		formatString: #,0
+		lineageTag: 636f560f-ea01-55a6-98ad-3358039eea80
+
+	column event_key
+		dataType: int64
+		lineageTag: f15e5b12-8531-53e0-b265-3eb427ef9603
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: event_key
+
+	column patient_key
+		dataType: int64
+		lineageTag: 6521203f-48ee-53e1-ad28-dd4d86a52d58
+		isHidden
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 1afb552e-bca9-5018-babf-a4d74bae849b
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column provider_key
+		dataType: int64
+		lineageTag: 42532775-28c9-540d-84e1-6e5e45368a4a
+		isHidden
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column date_key
+		dataType: int64
+		lineageTag: 90b4f084-3820-53f9-91a3-aa746ddb6fda
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column event_type
+		dataType: string
+		lineageTag: f4b0c52d-4f93-5045-bfbc-b0820c71a414
+		summarizeBy: none
+		sourceColumn: event_type
+
+	column harm_level
+		dataType: string
+		lineageTag: b778168d-8a7a-55b5-9b4d-c6aa41cb71c7
+		summarizeBy: none
+		sourceColumn: harm_level
+
+	column hai_flag
+		dataType: boolean
+		lineageTag: e9c8ca76-c621-5028-81a9-992e8c78b77e
+		summarizeBy: none
+		sourceColumn: hai_flag
+
+	column fall_flag
+		dataType: boolean
+		lineageTag: df99dc9f-6db2-59b6-9044-d6989d07de52
+		summarizeBy: none
+		sourceColumn: fall_flag
+
+	column pressure_injury_flag
+		dataType: boolean
+		lineageTag: 9efd28f0-557c-58a4-bb47-fca6e1c38b59
+		summarizeBy: none
+		sourceColumn: pressure_injury_flag
+
+	column medication_event_flag
+		dataType: boolean
+		lineageTag: f0f4b1df-a711-5d87-b530-45c84c8d6f8d
+		summarizeBy: none
+		sourceColumn: medication_event_flag
+
+	column source_system
+		dataType: string
+		lineageTag: 4f7d1075-fa91-597a-8de8-0b6f518ca110
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 0b0c6094-7415-5b1d-916b-97dd199b3a10
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 93988594-c145-56be-b0d8-e3d197167539
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: d847a17c-c855-5c2e-aad1-3abb139d8f21
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 97dd9506-159c-5ed6-a1a5-ffc3b3556a29
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_patient_safety = entity
+		mode: directLake
+		source
+			entityName: fact_patient_safety
+			schemaName: quality
+			expressionSource: GoldLakehouseQuery

@@ -1,0 +1,55 @@
+{
+  "id": "776c1cd3-df75-5be0-9724-4fbf4990d51c",
+  "dataBindingConfiguration": {
+    "dataBindingType": "NonTimeSeries",
+    "propertyBindings": [
+      {
+        "sourceColumnName": "measure_result_key",
+        "targetPropertyId": "76662039147350992"
+      },
+      {
+        "sourceColumnName": "measure_key",
+        "targetPropertyId": "6947549131911036266"
+      },
+      {
+        "sourceColumnName": "facility_key",
+        "targetPropertyId": "7483847243047382089"
+      },
+      {
+        "sourceColumnName": "measure_id",
+        "targetPropertyId": "4832411388113970992"
+      },
+      {
+        "sourceColumnName": "cms_domain",
+        "targetPropertyId": "5084774178152318065"
+      },
+      {
+        "sourceColumnName": "score_numeric",
+        "targetPropertyId": "7627574959043933521"
+      },
+      {
+        "sourceColumnName": "denominator",
+        "targetPropertyId": "5998127740522763573"
+      },
+      {
+        "sourceColumnName": "start_date",
+        "targetPropertyId": "8638626975625710832"
+      },
+      {
+        "sourceColumnName": "end_date",
+        "targetPropertyId": "1379001268642047467"
+      },
+      {
+        "sourceColumnName": "source_release",
+        "targetPropertyId": "548058294080925257"
+      }
+    ],
+    "sourceTableProperties": {
+      "sourceType": "LakehouseTable",
+      "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+      "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+      "sourceTableName": "fact_cms_measure_result",
+      "sourceSchema": "benchmark"
+    }
+  }
+}

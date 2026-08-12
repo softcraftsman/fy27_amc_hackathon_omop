@@ -1,0 +1,85 @@
+{
+  "id": "8951715459200756517",
+  "namespace": "usertypes",
+  "baseEntityTypeId": null,
+  "name": "Benchmark",
+  "entityIdParts": [
+    "3803305219097457391"
+  ],
+  "displayNamePropertyId": "4132320783083420932",
+  "namespaceType": "Custom",
+  "visibility": "Visible",
+  "properties": [
+    {
+      "id": "3803305219097457391",
+      "name": "benchmark_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "2945374512323839116",
+      "name": "measure_key",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
+      "id": "4132320783083420932",
+      "name": "measure_id",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "5676674720142184454",
+      "name": "cms_domain",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "8359946718661227306",
+      "name": "benchmark_scope",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "2240358206772897528",
+      "name": "benchmark_geography",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    },
+    {
+      "id": "7014603195260668743",
+      "name": "average_value",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "5402704466804387815",
+      "name": "median_value",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "791624389867654696",
+      "name": "benchmark_target",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "Double"
+    },
+    {
+      "id": "1124061813426598665",
+      "name": "source_release",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
+    }
+  ],
+  "timeseriesProperties": []
+}

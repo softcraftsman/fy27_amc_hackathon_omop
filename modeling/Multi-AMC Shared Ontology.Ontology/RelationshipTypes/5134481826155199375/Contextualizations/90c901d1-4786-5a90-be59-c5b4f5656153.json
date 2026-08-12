@@ -1,0 +1,22 @@
+{
+  "id": "90c901d1-4786-5a90-be59-c5b4f5656153",
+  "dataBindingTable": {
+    "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+    "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+    "sourceTableName": "dim_facility",
+    "sourceSchema": "conformed",
+    "sourceType": "LakehouseTable"
+  },
+  "sourceKeyRefBindings": [
+    {
+      "sourceColumnName": "organization_key",
+      "targetPropertyId": "2135230427277740691"
+    }
+  ],
+  "targetKeyRefBindings": [
+    {
+      "sourceColumnName": "facility_key",
+      "targetPropertyId": "7928536864770692380"
+    }
+  ]
+}

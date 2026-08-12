@@ -1,0 +1,147 @@
+table fact_mortality
+	lineageTag: baa283a4-2df3-5ffd-a88d-141b2cbcf520
+
+	/// Inpatient encounters in the mortality fact.
+	measure 'Inpatient Encounters' = COUNTROWS(fact_mortality)
+		formatString: #,0
+		lineageTag: 3455d18a-18f4-5c0f-8b32-76c42b96199f
+
+	/// Observed deaths in the demo mortality window.
+	measure 'Observed Deaths' = CALCULATE(COUNTROWS(fact_mortality), fact_mortality[mortality_flag] = TRUE())
+		formatString: #,0
+		lineageTag: 83a840cd-c6d3-51ad-a434-1697d4abc247
+
+	/// Observed deaths divided by inpatient encounters.
+	measure 'Observed Mortality Rate' = DIVIDE([Observed Deaths], [Inpatient Encounters])
+		formatString: 0.0%
+		lineageTag: c74c60bd-2ec1-5353-9ec9-6f17e5f211ea
+
+	/// Sum of expected mortality probabilities from the demo risk model.
+	measure 'Expected Deaths' = SUM(fact_mortality[expected_mortality])
+		formatString: 0.0
+		lineageTag: 52c11524-4f13-57fe-bffa-0261f2da8741
+
+	/// Observed deaths divided by expected deaths.
+	measure 'Observed to Expected Mortality' = DIVIDE([Observed Deaths], [Expected Deaths])
+		formatString: 0.00
+		lineageTag: 9685531f-54dd-5dee-a10e-674e21bd23f3
+
+	column mortality_fact_key
+		dataType: int64
+		lineageTag: 78d74d55-e07b-5680-9bf8-9992596ec2cf
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: mortality_fact_key
+
+	column encounter_id
+		dataType: string
+		lineageTag: 5743b0b0-cfc6-5139-a258-2f9a3028c0d4
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+	column patient_key
+		dataType: int64
+		lineageTag: 86a52940-0157-596b-b80f-5d58ab1113fc
+		isHidden
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 6aecc91e-23e8-58b0-904c-39d067dcb216
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column provider_key
+		dataType: int64
+		lineageTag: 0a3b0dce-24bf-5936-adba-82754837b45a
+		isHidden
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column diagnosis_key
+		dataType: int64
+		lineageTag: 4fd4aead-6ada-59b1-8be2-4bb486eed761
+		isHidden
+		summarizeBy: none
+		sourceColumn: diagnosis_key
+
+	column date_key
+		dataType: int64
+		lineageTag: 49066e59-3e2a-5437-bbda-d8a8c4122deb
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column mortality_flag
+		dataType: boolean
+		lineageTag: eb19aa88-deed-5451-9ea6-0d0f37551c1c
+		summarizeBy: none
+		sourceColumn: mortality_flag
+
+	column expected_mortality
+		dataType: double
+		lineageTag: 8ac1c7a4-d4dc-5f60-88cb-621b2e9d50e5
+		summarizeBy: none
+		sourceColumn: expected_mortality
+
+	column risk_adjusted_mortality
+		dataType: double
+		lineageTag: ddcf2773-a67b-59ac-8ec1-55e6f7e6b992
+		summarizeBy: none
+		sourceColumn: risk_adjusted_mortality
+
+	column icu_flag
+		dataType: boolean
+		lineageTag: fe5ec99c-3e53-5bcd-b3f2-ea9d3ce170ad
+		summarizeBy: none
+		sourceColumn: icu_flag
+
+	column sepsis_flag
+		dataType: boolean
+		lineageTag: 9200501a-0a42-5f0f-b812-b5b6c7de9de7
+		summarizeBy: none
+		sourceColumn: sepsis_flag
+
+	column source_system
+		dataType: string
+		lineageTag: 80496519-ab21-5c63-aa71-06acae7f0d31
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: a3ded0a6-f73b-5774-b173-ff87bff34a9f
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 09ce86cb-05b1-53ad-8c64-8f50e5f482f4
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: f571b519-6b9f-5324-91aa-6581c6fd8914
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 4b91665c-89ab-540d-83e1-17f9d59e2c9d
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_mortality = entity
+		mode: directLake
+		source
+			entityName: fact_mortality
+			schemaName: quality
+			expressionSource: GoldLakehouseQuery

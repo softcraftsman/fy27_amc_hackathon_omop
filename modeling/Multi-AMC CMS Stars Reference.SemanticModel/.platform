@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Multi-AMC CMS Stars Reference",
+    "description": "Governed CMS results, benchmarks, published ratings, and labeled demo scenarios."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6363db09-3d68-5a95-87fa-ee5a31cf269e"
+  }
+}

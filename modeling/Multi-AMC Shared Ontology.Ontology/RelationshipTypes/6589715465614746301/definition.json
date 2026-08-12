@@ -1,0 +1,12 @@
+{
+  "namespace": "usertypes",
+  "id": "6589715465614746301",
+  "name": "Reporting_Period_has_Star_Rating_Assessment",
+  "namespaceType": "Custom",
+  "source": {
+    "entityTypeId": "999040553614491192"
+  },
+  "target": {
+    "entityTypeId": "3868769225300809445"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "dfea9f22-0047-5da5-9cbc-51a262c615a4",
+  "dataBindingConfiguration": {
+    "dataBindingType": "NonTimeSeries",
+    "propertyBindings": [
+      {
+        "sourceColumnName": "patient_key",
+        "targetPropertyId": "7914869633079017331"
+      },
+      {
+        "sourceColumnName": "patient_id",
+        "targetPropertyId": "235624150521581767"
+      },
+      {
+        "sourceColumnName": "age_group",
+        "targetPropertyId": "3760766650313476566"
+      },
+      {
+        "sourceColumnName": "gender",
+        "targetPropertyId": "773774646963456768"
+      },
+      {
+        "sourceColumnName": "race",
+        "targetPropertyId": "7320157929323093719"
+      },
+      {
+        "sourceColumnName": "ethnicity",
+        "targetPropertyId": "2467001441325691433"
+      },
+      {
+        "sourceColumnName": "medicare_indicator",
+        "targetPropertyId": "1168714347778546624"
+      },
+      {
+        "sourceColumnName": "risk_score",
+        "targetPropertyId": "1905395579096013928"
+      }
+    ],
+    "sourceTableProperties": {
+      "sourceType": "LakehouseTable",
+      "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",
+      "itemId": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+      "sourceTableName": "dim_patient",
+      "sourceSchema": "conformed"
+    }
+  }
+}
