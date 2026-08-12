@@ -36,17 +36,20 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 
+CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
+SILVER_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.silver_lakehouse_name)
+GOLD_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.gold_lakehouse_name)
 SILVER_ROOT = (
-    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    f"abfss://{SILVER_LAKEHOUSE.workspaceId}"
     "@onelake.dfs.fabric.microsoft.com/"
-    "63475156-c4ea-484c-a066-f68083f8cfee/Tables"
+    f"{SILVER_LAKEHOUSE.id}/Tables"
 )
 GOLD_ROOT = (
-    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    f"abfss://{GOLD_LAKEHOUSE.workspaceId}"
     "@onelake.dfs.fabric.microsoft.com/"
-    "f883eac5-f5b3-4426-9a27-f005ac3935da/Tables"
+    f"{GOLD_LAKEHOUSE.id}/Tables"
 )
-MODEL_VERSION = "multi-amc-gold-v1"
+MODEL_VERSION = CONFIG.gold_model_version
 PUBLISH_RESULTS = []
 
 

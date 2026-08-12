@@ -38,13 +38,15 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 
+CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
 SOURCE_ROOT = "Files/synthea"
 FHIR_ROOT = "Files/synthea_fhir"
 REFERENCE_ROOT = "Files/synthea_reference"
+SILVER_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.silver_lakehouse_name)
 TARGET_ROOT = (
-    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    f"abfss://{SILVER_LAKEHOUSE.workspaceId}"
     "@onelake.dfs.fabric.microsoft.com/"
-    "63475156-c4ea-484c-a066-f68083f8cfee/Tables/dbo"
+    f"{SILVER_LAKEHOUSE.id}/Tables/dbo"
 )
 
 EXPECTED_DATASETS = [

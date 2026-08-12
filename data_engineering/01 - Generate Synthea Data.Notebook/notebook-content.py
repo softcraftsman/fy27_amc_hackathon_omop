@@ -38,7 +38,8 @@ import subprocess
 import zipfile
 
 
-SYNTHEA_STATE = "North Carolina"
+CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
+SYNTHEA_STATE = CONFIG.synthea_state
 MARKETS = [
     {"city": "Charlotte", "seed": 12345},
     {"city": "Raleigh", "seed": 12346},
@@ -46,8 +47,8 @@ MARKETS = [
     {"city": "Greensboro", "seed": 12348},
     {"city": "Winston-Salem", "seed": 12349},
 ]
-PATIENTS_PER_MARKET = int(os.environ.get("SYNTHEA_PATIENTS_PER_MARKET", "1000"))
-FORCE_RELOAD = os.environ.get("SYNTHEA_FORCE_RELOAD", "true").lower() == "true"
+PATIENTS_PER_MARKET = CONFIG.synthea_patients_per_market
+FORCE_RELOAD = CONFIG.synthea_force_reload
 
 SYNTHEA_DIR = Path("/tmp/synthea")
 RUNS_DIR = SYNTHEA_DIR / "runs"
@@ -60,7 +61,6 @@ SYNTHEA_JAR_URL = (
     "master-branch-latest/synthea-with-dependencies.jar"
 )
 SYNTHEA_JAR = SYNTHEA_DIR / "synthea-with-dependencies.jar"
-BASE_PROPERTIES = Path(f"{notebookutils.nbResPath}/builtin/synthea.properties")
 
 PROVIDER_FILES = {
     "hospitals.csv": "Acute Care Hospital",
@@ -83,6 +83,17 @@ print(f"Markets: {', '.join(market['city'] for market in MARKETS)}")
 print(f"Force reload: {FORCE_RELOAD}")
 
 
+def read_base_properties() -> str:
+    with zipfile.ZipFile(SYNTHEA_JAR) as jar:
+        candidates = [
+            name for name in jar.namelist()
+            if name == "synthea.properties" or name.endswith("/synthea.properties")
+        ]
+        if not candidates:
+            raise FileNotFoundError("synthea.properties was not found in the Synthea JAR")
+        return jar.read(candidates[0]).decode("utf-8")
+
+
 def run_synthea(market: dict) -> tuple[Path, Path]:
     slug = market["city"].lower().replace(" ", "-")
     run_dir = RUNS_DIR / slug
@@ -92,7 +103,7 @@ def run_synthea(market: dict) -> tuple[Path, Path]:
     properties_path = run_dir / "synthea.properties"
 
     run_dir.mkdir(parents=True, exist_ok=True)
-    properties_text = BASE_PROPERTIES.read_text(encoding="utf-8")
+    properties_text = read_base_properties()
     overrides = f"""
 
 # Multi-AMC Hack deterministic multi-market overrides

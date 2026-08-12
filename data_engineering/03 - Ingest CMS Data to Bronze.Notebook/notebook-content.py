@@ -23,8 +23,8 @@
 # MARKDOWN ********************
 
 # # 03 - Ingest CMS Data to Bronze
-#  
-#  Downloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse.
+ 
+ Downloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse.
 
 
 # CELL ********************
@@ -36,6 +36,7 @@ import shutil
 from urllib.request import Request, urlopen
 
 
+CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
 CMS_DATASETS = {
     "hospital_general_information": "xubh-q36u",
     "hcahps_hospital": "dgck-syfz",
@@ -46,10 +47,8 @@ CMS_DATASETS = {
 }
 
 LOCAL_ROOT = Path("/tmp/cms_provider_data")
-BRONZE_ROOT = "Files/cms"
-METADATA_API = (
-    "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items"
-)
+BRONZE_ROOT = CONFIG.bronze_cms_root
+METADATA_API = CONFIG.cms_metadata_api
 
 
 def download(url: str, destination: Path) -> None:

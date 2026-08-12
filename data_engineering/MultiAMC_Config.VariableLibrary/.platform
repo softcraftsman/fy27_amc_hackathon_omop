@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "VariableLibrary",
+    "displayName": "MultiAMC_Config",
+    "description": "Portable runtime configuration for the Multi-AMC medallion pipeline."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9d8b6efd-c2b3-b610-48d4-adcd57aba5af"
+  }
+}

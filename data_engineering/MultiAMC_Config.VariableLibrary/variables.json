@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "environment_name",
+      "note": "Human-readable environment selected by the active value set.",
+      "type": "String",
+      "value": "FauxUni"
+    },
+    {
+      "name": "bronze_lakehouse_name",
+      "note": "Schema-enabled Bronze lakehouse in the current workspace.",
+      "type": "String",
+      "value": "BronzeLakehouse"
+    },
+    {
+      "name": "silver_lakehouse_name",
+      "note": "Schema-enabled Silver lakehouse in the current workspace.",
+      "type": "String",
+      "value": "SilverLakehouse"
+    },
+    {
+      "name": "gold_lakehouse_name",
+      "note": "Schema-enabled Gold lakehouse in the current workspace.",
+      "type": "String",
+      "value": "GoldLakehouse"
+    },
+    {
+      "name": "bronze_cms_root",
+      "note": "CMS landing folder relative to the notebook default Bronze lakehouse.",
+      "type": "String",
+      "value": "Files/cms"
+    },
+    {
+      "name": "bronze_synthetic_root",
+      "note": "Supplemental synthetic landing folder relative to the default Bronze lakehouse.",
+      "type": "String",
+      "value": "Files/demo_supplemental"
+    },
+    {
+      "name": "cms_metadata_api",
+      "note": "CMS Provider Data Catalog metadata endpoint.",
+      "type": "String",
+      "value": "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items"
+    },
+    {
+      "name": "synthea_state",
+      "note": "State passed to the Synthea generator.",
+      "type": "String",
+      "value": "North Carolina"
+    },
+    {
+      "name": "synthea_patients_per_market",
+      "note": "Requested Synthea population for each configured market.",
+      "type": "Integer",
+      "value": 1000
+    },
+    {
+      "name": "synthea_force_reload",
+      "note": "Regenerate and replace Bronze Synthea data when notebook 01 runs.",
+      "type": "Boolean",
+      "value": true
+    },
+    {
+      "name": "synthetic_version",
+      "note": "Provenance version applied to supplemental synthetic Silver events.",
+      "type": "String",
+      "value": "multi-amc-demo-v1"
+    },
+    {
+      "name": "gold_model_version",
+      "note": "Provenance version applied to Gold model outputs.",
+      "type": "String",
+      "value": "multi-amc-gold-v1"
+    }
+  ]
+}

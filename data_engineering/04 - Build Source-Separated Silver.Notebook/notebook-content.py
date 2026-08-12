@@ -38,14 +38,16 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
 
-BRONZE_CMS_ROOT = "Files/cms"
-BRONZE_SYNTHETIC_ROOT = "Files/demo_supplemental"
+CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
+BRONZE_CMS_ROOT = CONFIG.bronze_cms_root
+BRONZE_SYNTHETIC_ROOT = CONFIG.bronze_synthetic_root
+SILVER_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.silver_lakehouse_name)
 SILVER_TABLES_ROOT = (
-    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    f"abfss://{SILVER_LAKEHOUSE.workspaceId}"
     "@onelake.dfs.fabric.microsoft.com/"
-    "63475156-c4ea-484c-a066-f68083f8cfee/Tables"
+    f"{SILVER_LAKEHOUSE.id}/Tables"
 )
-SYNTHETIC_VERSION = "multi-amc-demo-v1"
+SYNTHETIC_VERSION = CONFIG.synthetic_version
 
 SYNTHEA_TABLES = [
     "allergies",
