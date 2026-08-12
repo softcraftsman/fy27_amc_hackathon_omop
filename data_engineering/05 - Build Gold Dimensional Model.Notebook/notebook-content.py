@@ -8,17 +8,8 @@
 # META   },
 # META   "dependencies": {
 # META     "lakehouse": {
-# META       "default_lakehouse": "f883eac5-f5b3-4426-9a27-f005ac3935da",
 # META       "default_lakehouse_name": "GoldLakehouse",
-# META       "default_lakehouse_workspace_id": "6e9e526b-57c7-466e-819d-840ff2a02198",
-# META       "known_lakehouses": [
-# META         {
-# META           "id": "63475156-c4ea-484c-a066-f68083f8cfee"
-# META         },
-# META         {
-# META           "id": "f883eac5-f5b3-4426-9a27-f005ac3935da"
-# META         }
-# META       ]
+# META       "known_lakehouses": []
 # META     }
 # META   }
 # META }
