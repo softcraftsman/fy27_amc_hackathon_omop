@@ -29,6 +29,25 @@ The data-engineering artifacts resolve lakehouses through the
 additional rebinding step because semantic-model and ontology source bindings
 contain workspace-specific endpoint and item references.
 
+`MultiAMC_Config.VariableLibrary` is deployed from `/data_engineering`. Its
+`Established Corp` value set must define or inherit:
+
+- `environment_name`
+- `bronze_lakehouse_name`
+- `silver_lakehouse_name`
+- `gold_lakehouse_name`
+- `bronze_cms_root`
+- `bronze_synthetic_root`
+- `cms_metadata_api`
+- `synthea_state`
+- `synthea_patients_per_market`
+- `synthea_force_reload`
+- `synthetic_version`
+- `gold_model_version`
+
+Activate `Established Corp` in the target workspace before running the
+data-engineering notebooks.
+
 1. Deploy and populate the Established Corp Bronze, Silver, and Gold
    lakehouses.
 2. Verify the target Gold table schemas match the source.
@@ -38,7 +57,9 @@ contain workspace-specific endpoint and item references.
 5. Deploy the `/modeling` definitions.
 6. Validate model relationships and DAX measures.
 7. Refresh or rebuild the ontology graph.
-8. Apply target permissions and endorsement.
+8. Apply target permissions.
+9. Complete the same functional review used for FauxUni, then endorse the
+   models.
 
 The generator is located at
 `hackathon_guidance/tools/generate_shared_platform.py`. Update its target
@@ -59,9 +80,16 @@ Participants ordinarily need:
 - Build permission on shared semantic models
 - Read access to the Gold data required by their selected learning path
 
+The Day 2 executive integration team needs Contributor access to its
+integration workspace, Build permission on both shared models, access to
+approved team outputs, and read access to the shared ontology. Platform owners
+grant these permissions.
+
 ## Operational validation
 
-After a data rebuild or model deployment:
+Platform owners run this checklist after the initial deployment, after every
+Gold rebuild that changes schema or governed calculations, and after every
+shared model or ontology deployment:
 
 - Confirm `scorecard.model_validation` contains no failed checks.
 - Confirm semantic models remain in Direct Lake mode.

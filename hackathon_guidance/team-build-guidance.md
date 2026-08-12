@@ -39,8 +39,9 @@ Suggested Fabric work:
 - Mortality ontology extension
 - Clinical-quality agent
 
-The existing expected-mortality value is a demonstration risk model and must
-not be described as a validated clinical risk-adjustment methodology.
+The `quality.fact_mortality.expected_mortality` value is produced by a
+demonstration risk model and must not be described as a validated clinical
+risk-adjustment methodology.
 
 ## Patient Experience
 
@@ -131,3 +132,6 @@ Each team should publish:
 
 The executive integration team combines these outputs. It should not need to
 reverse-engineer team-specific metric definitions.
+
+Across every domain, teams must not imply that synthetic patient events caused
+real CMS facility performance.

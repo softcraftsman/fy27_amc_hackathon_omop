@@ -58,8 +58,12 @@ Shared responsibilities:
 - Facility-level CMS results
 - National and North Carolina benchmark distributions
 - CMS-published overall ratings
-- Clearly labeled Multi-AMC demo scores
+- The exact labels **Published Overall Star Rating**, **Demo Calculated Star
+  Score**, and **Demo Scenario Score**
 - Consistent facility and reporting-period context
+
+These labels are mandatory in reports and agents. See
+[CMS Stars guidance](cms-stars-guidance.md) for usage rules.
 
 ## Shared Fabric IQ vocabulary
 

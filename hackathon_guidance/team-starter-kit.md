@@ -72,8 +72,12 @@ Every published measure should include:
 - Rates use explicit numerators and denominators.
 - Measures do not sum percentages or ratings.
 - Reporting-period filters are visible.
-- CMS-published and demo values are visually distinct.
+- CMS values use the exact labels **Published Overall Star Rating**, **Demo
+  Calculated Star Score**, and **Demo Scenario Score**, and are visually
+  distinct.
 - Synthetic events are labeled.
+- Reports and agents do not imply that synthetic patient events caused real
+  CMS facility performance.
 - Patient or provider attributes are used appropriately.
 - Provider analysis is not presented as individual performance evaluation.
 - The demo works from a clean browser session.
