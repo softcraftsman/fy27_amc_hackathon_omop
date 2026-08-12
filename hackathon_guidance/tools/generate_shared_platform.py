@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import os
 import shutil
 import uuid
 from pathlib import Path
@@ -9,14 +11,97 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODELING_ROOT = REPO_ROOT / "modeling"
-SOURCE_WORKSPACE_ID = "6e9e526b-57c7-466e-819d-840ff2a02198"
-GOLD_LAKEHOUSE_ID = "f883eac5-f5b3-4426-9a27-f005ac3935da"
-GOLD_SQL_SERVER = (
-    "fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta."
-    "datawarehouse.fabric.microsoft.com"
-)
-GOLD_DATABASE = "GoldLakehouse"
+
+# Default bindings describe the FauxUni reference tenant. Every value can be
+# overridden by environment variable, by --target-config JSON, or by an explicit
+# command-line flag so that the same generator can emit artifacts for any tenant.
+DEFAULT_TARGET = {
+    "source_workspace_id": "6e9e526b-57c7-466e-819d-840ff2a02198",
+    "gold_lakehouse_id": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+    "gold_sql_server": (
+        "fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta."
+        "datawarehouse.fabric.microsoft.com"
+    ),
+    "gold_database": "GoldLakehouse",
+}
+ENV_PREFIX = "MULTIAMC_"
+
+SOURCE_WORKSPACE_ID = DEFAULT_TARGET["source_workspace_id"]
+GOLD_LAKEHOUSE_ID = DEFAULT_TARGET["gold_lakehouse_id"]
+GOLD_SQL_SERVER = DEFAULT_TARGET["gold_sql_server"]
+GOLD_DATABASE = DEFAULT_TARGET["gold_database"]
 NAMESPACE = uuid.UUID("f1240bc4-e5a2-4b71-a12f-6dc267025e0c")
+
+
+def _validate_guid(name: str, value: str) -> str:
+    try:
+        uuid.UUID(value)
+    except (ValueError, AttributeError, TypeError) as error:
+        raise SystemExit(f"{name} must be a GUID, got {value!r}") from error
+    return value
+
+
+def resolve_target(argv: list[str] | None = None) -> dict[str, str]:
+    """Resolve target bindings from defaults, config file, env vars, then flags."""
+    parser = argparse.ArgumentParser(
+        description=(
+            "Generate the shared Multi-AMC semantic models and Fabric IQ "
+            "ontology. Target bindings default to the FauxUni reference tenant."
+        )
+    )
+    parser.add_argument(
+        "--target-config",
+        type=Path,
+        default=os.environ.get(f"{ENV_PREFIX}TARGET_CONFIG"),
+        help="JSON file supplying any of the target binding keys.",
+    )
+    for key in DEFAULT_TARGET:
+        parser.add_argument(
+            f"--{key.replace('_', '-')}",
+            dest=key,
+            default=None,
+            help=f"Override {key} (env: {ENV_PREFIX}{key.upper()}).",
+        )
+    args = parser.parse_args(argv)
+
+    target = dict(DEFAULT_TARGET)
+
+    if args.target_config:
+        config_path = Path(args.target_config)
+        if not config_path.is_file():
+            raise SystemExit(f"--target-config file not found: {config_path}")
+        file_values = json.loads(config_path.read_text(encoding="utf-8"))
+        unknown = sorted(set(file_values) - set(DEFAULT_TARGET))
+        if unknown:
+            raise SystemExit(
+                f"Unknown key(s) in {config_path}: {', '.join(unknown)}. "
+                f"Expected any of: {', '.join(sorted(DEFAULT_TARGET))}"
+            )
+        target.update({key: str(value) for key, value in file_values.items()})
+
+    for key in DEFAULT_TARGET:
+        env_value = os.environ.get(f"{ENV_PREFIX}{key.upper()}")
+        if env_value:
+            target[key] = env_value
+        flag_value = getattr(args, key, None)
+        if flag_value:
+            target[key] = flag_value
+
+    for key in ("source_workspace_id", "gold_lakehouse_id"):
+        _validate_guid(key, target[key])
+    for key in ("gold_sql_server", "gold_database"):
+        if not str(target[key]).strip():
+            raise SystemExit(f"{key} must not be empty")
+
+    return target
+
+
+def apply_target(target: dict[str, str]) -> None:
+    global SOURCE_WORKSPACE_ID, GOLD_LAKEHOUSE_ID, GOLD_SQL_SERVER, GOLD_DATABASE
+    SOURCE_WORKSPACE_ID = target["source_workspace_id"]
+    GOLD_LAKEHOUSE_ID = target["gold_lakehouse_id"]
+    GOLD_SQL_SERVER = target["gold_sql_server"]
+    GOLD_DATABASE = target["gold_database"]
 
 
 TABLES = {
@@ -838,6 +923,8 @@ def create_ontology() -> None:
 
 
 def main() -> None:
+    target = resolve_target()
+    apply_target(target)
     create_semantic_model(
         "Multi-AMC Shared Foundation.SemanticModel",
         "Multi-AMC Shared Foundation",
@@ -852,6 +939,10 @@ def main() -> None:
     )
     create_ontology()
     print("Generated shared semantic models and Fabric IQ ontology.")
+    print(f"  source_workspace_id: {SOURCE_WORKSPACE_ID}")
+    print(f"  gold_lakehouse_id:   {GOLD_LAKEHOUSE_ID}")
+    print(f"  gold_sql_server:     {GOLD_SQL_SERVER}")
+    print(f"  gold_database:       {GOLD_DATABASE}")
 
 
 if __name__ == "__main__":

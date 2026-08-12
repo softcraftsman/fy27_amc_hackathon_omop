@@ -1,11 +1,55 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
   "name": "FauxUni",
-  "description": "FauxUni authoring and demonstration environment.",
+  "description": "FauxUni authoring and demonstration environment. Every variable is overridden explicitly so value sets stay comparable side by side.",
   "variableOverrides": [
     {
       "name": "environment_name",
       "value": "FauxUni"
+    },
+    {
+      "name": "bronze_lakehouse_name",
+      "value": "BronzeLakehouse"
+    },
+    {
+      "name": "silver_lakehouse_name",
+      "value": "SilverLakehouse"
+    },
+    {
+      "name": "gold_lakehouse_name",
+      "value": "GoldLakehouse"
+    },
+    {
+      "name": "bronze_cms_root",
+      "value": "Files/cms"
+    },
+    {
+      "name": "bronze_synthetic_root",
+      "value": "Files/demo_supplemental"
+    },
+    {
+      "name": "cms_metadata_api",
+      "value": "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items"
+    },
+    {
+      "name": "synthea_state",
+      "value": "North Carolina"
+    },
+    {
+      "name": "synthea_patients_per_market",
+      "value": 1000
+    },
+    {
+      "name": "synthea_force_reload",
+      "value": true
+    },
+    {
+      "name": "synthetic_version",
+      "value": "multi-amc-demo-v1"
+    },
+    {
+      "name": "gold_model_version",
+      "value": "multi-amc-gold-v1"
     }
   ]
 }
