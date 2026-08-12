@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node (deck build scripts)
+node_modules/
+npm-debug.log*
+.npm/
+
+# Generated decks are build outputs of the scripts in hackathon_guidance
+hackathon_guidance/**/*.pptx.tmp

@@ -1,0 +1,20 @@
+# Keep generated Fabric and modeling artifacts byte-stable across platforms, so
+# regenerating on Windows does not produce a whole-file diff against Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pptx binary
+*.jar binary
+*.zip binary
+*.ndjson text eol=lf
+
+*.tmdl text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf

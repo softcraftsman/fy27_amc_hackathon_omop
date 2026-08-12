@@ -1,0 +1,19 @@
+{
+  "name": "multi-amc-hackathon-decks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build scripts for the Multi-AMC hackathon PowerPoint decks.",
+  "license": "MIT",
+  "scripts": {
+    "build:hackathon-deck": "node hackathon_guidance/tools/build_hackathon_deck.js",
+    "build:vscode-deck": "node hackathon_guidance/vscode_setup/build_vscode_fabric_deck.js",
+    "build:decks": "npm run build:hackathon-deck && npm run build:vscode-deck",
+    "check": "node --check hackathon_guidance/tools/build_hackathon_deck.js && node --check hackathon_guidance/vscode_setup/build_vscode_fabric_deck.js && node --check hackathon_guidance/shared/theme.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

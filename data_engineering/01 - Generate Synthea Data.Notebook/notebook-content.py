@@ -26,24 +26,46 @@
 
 import csv
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import urllib.request
 import zipfile
 
 
 CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
 SYNTHEA_STATE = CONFIG.synthea_state
-MARKETS = [
-    {"city": "Charlotte", "seed": 12345},
-    {"city": "Raleigh", "seed": 12346},
-    {"city": "Durham", "seed": 12347},
-    {"city": "Greensboro", "seed": 12348},
-    {"city": "Winston-Salem", "seed": 12349},
-]
+# Markets travel with the state. Previously the cities were hardcoded to North
+# Carolina while synthea_state was configurable, so changing the state produced a
+# population whose geography contradicted its cities.
+MARKETS = json.loads(CONFIG.synthea_markets)
+if not MARKETS:
+    raise ValueError("synthea_markets must contain at least one {city, seed} entry")
+for market in MARKETS:
+    missing_keys = {"city", "seed"} - set(market)
+    if missing_keys:
+        raise ValueError(
+            f"synthea_markets entry {market} is missing {sorted(missing_keys)}"
+        )
 PATIENTS_PER_MARKET = CONFIG.synthea_patients_per_market
 FORCE_RELOAD = CONFIG.synthea_force_reload
+# A pinned release tag makes the population reproducible. master-branch-latest is
+# a rolling tag, so two runs weeks apart silently used different generators.
+SYNTHEA_RELEASE = CONFIG.synthea_release
+EXPECTED_JAR_SHA256 = (CONFIG.synthea_jar_sha256 or "").strip().lower()
+
+# Bronze is resolved from configuration like Silver and Gold. Relying on the
+# notebook's default lakehouse binding instead made bronze_lakehouse_name dead
+# configuration, so a target tenant that renamed the lakehouse would silently
+# keep writing to whichever lakehouse Git auto-bound.
+BRONZE_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.bronze_lakehouse_name)
+BRONZE_FILES = (
+    f"abfss://{BRONZE_LAKEHOUSE.workspaceId}"
+    "@onelake.dfs.fabric.microsoft.com/"
+    f"{BRONZE_LAKEHOUSE.id}/Files"
+)
 
 SYNTHEA_DIR = Path("/tmp/synthea")
 RUNS_DIR = SYNTHEA_DIR / "runs"
@@ -53,9 +75,11 @@ FHIR_OUTPUT = CONSOLIDATED_DIR / "fhir"
 REFERENCE_OUTPUT = CONSOLIDATED_DIR / "reference"
 SYNTHEA_JAR_URL = (
     "https://github.com/synthetichealth/synthea/releases/download/"
-    "master-branch-latest/synthea-with-dependencies.jar"
+    f"{SYNTHEA_RELEASE}/synthea-with-dependencies.jar"
 )
-SYNTHEA_JAR = SYNTHEA_DIR / "synthea-with-dependencies.jar"
+# The cache path carries the release, so switching releases cannot silently reuse
+# a JAR downloaded by an earlier session.
+SYNTHEA_JAR = SYNTHEA_DIR / f"synthea-with-dependencies-{SYNTHEA_RELEASE}.jar"
 
 PROVIDER_FILES = {
     "hospitals.csv": "Acute Care Hospital",
@@ -72,9 +96,10 @@ PROVIDER_FILES = {
 
 print(
     f"Generating {PATIENTS_PER_MARKET * len(MARKETS):,} patients across "
-    f"{len(MARKETS)} North Carolina markets"
+    f"{len(MARKETS)} {SYNTHEA_STATE} markets"
 )
 print(f"Markets: {', '.join(market['city'] for market in MARKETS)}")
+print(f"Synthea release: {SYNTHEA_RELEASE}")
 print(f"Force reload: {FORCE_RELOAD}")
 
 
@@ -340,35 +365,105 @@ def replace_lakehouse_folder(local_source: Path, lakehouse_destination: str) -> 
         print(f"Copied {source_path.name} -> {destination_path}")
 
 
+def sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def ensure_synthea_jar() -> str:
+    """Download the pinned Synthea JAR and prove it is the expected artifact."""
+    if not SYNTHEA_JAR.exists():
+        print(f"Downloading Synthea {SYNTHEA_RELEASE}...")
+        temporary_path = SYNTHEA_JAR.with_suffix(".jar.partial")
+        # urllib removes the undeclared dependency on the wget binary, and the
+        # partial file keeps an interrupted download from being cached as valid.
+        try:
+            with urllib.request.urlopen(SYNTHEA_JAR_URL, timeout=300) as response:
+                with temporary_path.open("wb") as handle:
+                    shutil.copyfileobj(response, handle)
+        except Exception:
+            temporary_path.unlink(missing_ok=True)
+            raise
+        temporary_path.replace(SYNTHEA_JAR)
+
+    checksum = sha256_of(SYNTHEA_JAR)
+    if EXPECTED_JAR_SHA256 and checksum != EXPECTED_JAR_SHA256:
+        SYNTHEA_JAR.unlink(missing_ok=True)
+        raise ValueError(
+            f"Synthea {SYNTHEA_RELEASE} checksum mismatch. "
+            f"Expected {EXPECTED_JAR_SHA256}, got {checksum}. "
+            "Update synthea_jar_sha256 if the pinned release changed."
+        )
+    if not EXPECTED_JAR_SHA256:
+        print(
+            "synthea_jar_sha256 is empty; recording the checksum without "
+            "enforcing it"
+        )
+    return checksum
+
+
 SYNTHEA_DIR.mkdir(parents=True, exist_ok=True)
-if not SYNTHEA_JAR.exists():
-    print("Downloading the current Synthea JAR...")
-    subprocess.run(
-        ["wget", "-q", "-O", str(SYNTHEA_JAR), SYNTHEA_JAR_URL],
-        check=True,
-    )
-print(f"Synthea JAR: {SYNTHEA_JAR.stat().st_size / 1024 / 1024:.1f} MB")
+jar_checksum = ensure_synthea_jar()
+print(
+    f"Synthea JAR: {SYNTHEA_JAR.stat().st_size / 1024 / 1024:.1f} MB, "
+    f"sha256 {jar_checksum}"
+)
 
 if FORCE_RELOAD:
     for directory in (RUNS_DIR, CONSOLIDATED_DIR):
         if directory.exists():
             shutil.rmtree(directory)
 
-csv_outputs = []
-fhir_outputs = []
-for market in MARKETS:
-    csv_dir, fhir_dir = run_synthea(market)
-    csv_outputs.append(csv_dir)
-    fhir_outputs.append(fhir_dir)
+# synthea_force_reload previously only deleted temporary directories; generation
+# ran unconditionally, so the variable did not do what its name promised.
+reusable_population = (
+    not FORCE_RELOAD
+    and CSV_OUTPUT.exists()
+    and any(CSV_OUTPUT.glob("*.csv"))
+)
+if reusable_population:
+    print(
+        "synthea_force_reload is false and a consolidated population already "
+        "exists; reusing it instead of regenerating"
+    )
+else:
+    csv_outputs = []
+    fhir_outputs = []
+    for market in MARKETS:
+        csv_dir, fhir_dir = run_synthea(market)
+        csv_outputs.append(csv_dir)
+        fhir_outputs.append(fhir_dir)
 
-consolidate_csvs(csv_outputs, CSV_OUTPUT)
-consolidate_fhir(fhir_outputs, FHIR_OUTPUT)
-extract_provider_references(REFERENCE_OUTPUT)
-create_facility_supplement(REFERENCE_OUTPUT)
+    consolidate_csvs(csv_outputs, CSV_OUTPUT)
+    consolidate_fhir(fhir_outputs, FHIR_OUTPUT)
+    extract_provider_references(REFERENCE_OUTPUT)
+    create_facility_supplement(REFERENCE_OUTPUT)
 
-replace_lakehouse_folder(CSV_OUTPUT, "Files/synthea")
-replace_lakehouse_folder(FHIR_OUTPUT, "Files/synthea_fhir")
-replace_lakehouse_folder(REFERENCE_OUTPUT, "Files/synthea_reference")
+# Records exactly which generator and inputs produced this Bronze population.
+REFERENCE_OUTPUT.mkdir(parents=True, exist_ok=True)
+(REFERENCE_OUTPUT / "synthea_manifest.json").write_text(
+    json.dumps(
+        {
+            "synthea_release": SYNTHEA_RELEASE,
+            "synthea_jar_url": SYNTHEA_JAR_URL,
+            "synthea_jar_sha256": jar_checksum,
+            "synthea_state": SYNTHEA_STATE,
+            "patients_per_market": PATIENTS_PER_MARKET,
+            "markets": MARKETS,
+            "regenerated": not reusable_population,
+        },
+        indent=2,
+        sort_keys=True,
+    ),
+    encoding="utf-8",
+)
+
+replace_lakehouse_folder(CSV_OUTPUT, f"{BRONZE_FILES}/synthea")
+replace_lakehouse_folder(FHIR_OUTPUT, f"{BRONZE_FILES}/synthea_fhir")
+replace_lakehouse_folder(REFERENCE_OUTPUT, f"{BRONZE_FILES}/synthea_reference")
 
 print(
     f"Completed Bronze refresh: {len(list(CSV_OUTPUT.glob('*.csv')))} CSV files, "

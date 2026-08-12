@@ -30,8 +30,17 @@ from pyspark.sql import functions as F
 
 
 CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
-BRONZE_CMS_ROOT = CONFIG.bronze_cms_root
-BRONZE_SYNTHETIC_ROOT = CONFIG.bronze_synthetic_root
+# Bronze is resolved from configuration like Silver, so bronze_lakehouse_name is
+# honoured rather than being dead configuration behind the Git auto-bound
+# default lakehouse.
+BRONZE_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.bronze_lakehouse_name)
+BRONZE_ROOT = (
+    f"abfss://{BRONZE_LAKEHOUSE.workspaceId}"
+    "@onelake.dfs.fabric.microsoft.com/"
+    f"{BRONZE_LAKEHOUSE.id}"
+)
+BRONZE_CMS_ROOT = f"{BRONZE_ROOT}/{CONFIG.bronze_cms_root}"
+BRONZE_SYNTHETIC_ROOT = f"{BRONZE_ROOT}/{CONFIG.bronze_synthetic_root}"
 SILVER_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.silver_lakehouse_name)
 SILVER_TABLES_ROOT = (
     f"abfss://{SILVER_LAKEHOUSE.workspaceId}"
@@ -506,10 +515,14 @@ write_delta(
 )
 
 # Generate clearly labeled supplemental events at the grains required by Gold.
-DEBUG_ROOT = "Files/_silver_build_checkpoints"
+# Checkpoints are wiped at the start of every run rather than at the end, so a
+# failed run leaves its breadcrumbs behind for diagnosis without them ever
+# accumulating across runs.
+DEBUG_ROOT = f"{BRONZE_ROOT}/Files/_silver_build_checkpoints"
 if notebookutils.fs.exists(DEBUG_ROOT):
     notebookutils.fs.rm(DEBUG_ROOT, recurse=True)
 notebookutils.fs.mkdirs(DEBUG_ROOT)
+print(f"Build checkpoints: {DEBUG_ROOT}")
 
 
 def checkpoint(name: str) -> None:
@@ -832,7 +845,6 @@ for table_name, df in synthetic_tables.items():
         spark.read.parquet(raw_path),
     )
 
-notebookutils.fs.rm(DEBUG_ROOT, recurse=True)
 print("Source-separated Silver publication completed")
 
 

@@ -55,7 +55,15 @@ REQUIRED_COLUMNS = {
 }
 
 LOCAL_ROOT = Path("/tmp/cms_provider_data")
-BRONZE_ROOT = CONFIG.bronze_cms_root
+# Bronze is resolved from configuration like Silver and Gold, so
+# bronze_lakehouse_name is honoured rather than being dead configuration behind
+# the notebook's Git auto-bound default lakehouse.
+BRONZE_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.bronze_lakehouse_name)
+BRONZE_ROOT = (
+    f"abfss://{BRONZE_LAKEHOUSE.workspaceId}"
+    "@onelake.dfs.fabric.microsoft.com/"
+    f"{BRONZE_LAKEHOUSE.id}/{CONFIG.bronze_cms_root}"
+)
 METADATA_API = CONFIG.cms_metadata_api
 DOWNLOAD_ATTEMPTS = 3
 

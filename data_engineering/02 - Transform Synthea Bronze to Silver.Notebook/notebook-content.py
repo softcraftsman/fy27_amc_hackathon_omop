@@ -31,9 +31,17 @@ from pyspark.sql import functions as F
 
 
 CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
-SOURCE_ROOT = "Files/synthea"
-FHIR_ROOT = "Files/synthea_fhir"
-REFERENCE_ROOT = "Files/synthea_reference"
+# Bronze is resolved from configuration like Silver, so bronze_lakehouse_name is
+# honoured instead of silently falling back to the Git auto-bound default.
+BRONZE_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.bronze_lakehouse_name)
+BRONZE_FILES = (
+    f"abfss://{BRONZE_LAKEHOUSE.workspaceId}"
+    "@onelake.dfs.fabric.microsoft.com/"
+    f"{BRONZE_LAKEHOUSE.id}/Files"
+)
+SOURCE_ROOT = f"{BRONZE_FILES}/synthea"
+FHIR_ROOT = f"{BRONZE_FILES}/synthea_fhir"
+REFERENCE_ROOT = f"{BRONZE_FILES}/synthea_reference"
 SILVER_LAKEHOUSE = notebookutils.lakehouse.get(CONFIG.silver_lakehouse_name)
 TARGET_ROOT = (
     f"abfss://{SILVER_LAKEHOUSE.workspaceId}"

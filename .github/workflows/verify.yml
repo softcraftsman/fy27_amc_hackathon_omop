@@ -1,0 +1,40 @@
+name: Verify shared platform
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # verify_platform.py compares the regenerated /modeling artifacts
+          # against what is committed, which needs the working tree's history.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check notebook and tool syntax
+        run: python -m compileall -q data_engineering hackathon_guidance
+
+      - name: Install deck build dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check deck build scripts
+        run: npm run check
+
+      - name: Verify shared platform
+        # JSON validity, generator determinism, the Gold-notebook-to-semantic-
+        # model column contract, Variable Library completeness, single-key TMDL
+        # tables, and portability.
+        run: python hackathon_guidance/tools/verify_platform.py

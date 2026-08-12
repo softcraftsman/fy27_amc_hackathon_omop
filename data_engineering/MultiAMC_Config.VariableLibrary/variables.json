@@ -50,6 +50,24 @@
       "value": "North Carolina"
     },
     {
+      "name": "synthea_markets",
+      "note": "JSON array of {city, seed} objects generated within synthea_state. Change together with synthea_state so the geography stays consistent.",
+      "type": "String",
+      "value": "[{\"city\": \"Charlotte\", \"seed\": 12345}, {\"city\": \"Raleigh\", \"seed\": 12346}, {\"city\": \"Durham\", \"seed\": 12347}, {\"city\": \"Greensboro\", \"seed\": 12348}, {\"city\": \"Winston-Salem\", \"seed\": 12349}]"
+    },
+    {
+      "name": "synthea_release",
+      "note": "Pinned Synthea GitHub release tag. Use a version tag, not master-branch-latest, so a rerun reproduces the same population.",
+      "type": "String",
+      "value": "v4.0.0"
+    },
+    {
+      "name": "synthea_jar_sha256",
+      "note": "Expected SHA-256 of synthea-with-dependencies.jar for synthea_release. Set to an empty string to record the checksum without enforcing it.",
+      "type": "String",
+      "value": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+    },
+    {
       "name": "synthea_patients_per_market",
       "note": "Requested Synthea population for each configured market.",
       "type": "Integer",
@@ -57,7 +75,7 @@
     },
     {
       "name": "synthea_force_reload",
-      "note": "Regenerate and replace Bronze Synthea data when notebook 01 runs.",
+      "note": "Regenerate Synthea data even when a consolidated population already exists in the session. When false, an existing population is reused.",
       "type": "Boolean",
       "value": true
     },

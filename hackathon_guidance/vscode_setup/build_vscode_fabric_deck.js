@@ -1,8 +1,9 @@
 const pptxgen = require("pptxgenjs");
 const path = require("path");
-const { C, FONT, cardShadow, subtleShadow } = require(
-  "C:\\Users\\jobrown4\\OneDrive - Microsoft\\Work-Projects\\shared\\theme.js"
-);
+const fs = require("fs");
+// The theme used to be required from one author's OneDrive profile, so this
+// deck could only be built on that machine.
+const { C, FONT, cardShadow, subtleShadow } = require("../shared/theme.js");
 
 const pptx = new pptxgen();
 pptx.layout = "LAYOUT_16x9";
@@ -16,7 +17,10 @@ pptx.theme = { headFontFace: FONT.heading, bodyFontFace: FONT.body, lang: "en-US
 const ROOT = __dirname;
 const IMG = path.join(ROOT, "images");
 const OUT = path.join(ROOT, "Multi-AMC_VSCode_Fabric_Setup_v1.pptx");
-const FABRIC_ICON = "C:\\Users\\jobrown4\\OneDrive - Microsoft\\Work-Projects\\shared\\icons\\fabric.png";
+// Optional decoration. The icon used to be an absolute path into another
+// author's profile, which crashed the build everywhere else.
+const FABRIC_ICON = path.join(IMG, "fabric.png");
+const HAS_FABRIC_ICON = fs.existsSync(FABRIC_ICON);
 const TOTAL = 17;
 
 const X = {
@@ -158,7 +162,9 @@ function codeBox(slide, x, y, w, h, lines, label, fontSize = 9.1) {
     x: 8.1, y: 0.75, w: 1.45, h: 1.45,
     fill: { color: X.green }, line: { color: X.green, transparency: 100 },
   });
-  s.addImage({ path: FABRIC_ICON, x: 8.46, y: 1.1, w: 0.73, h: 0.73, altText: "Microsoft Fabric icon" });
+  if (HAS_FABRIC_ICON) {
+    s.addImage({ path: FABRIC_ICON, x: 8.46, y: 1.1, w: 0.73, h: 0.73, altText: "Microsoft Fabric icon" });
+  }
   s.addText("PARTICIPANT SETUP GUIDE", {
     x: 0.62, y: 0.7, w: 4.2, h: 0.22, margin: 0,
     fontFace: FONT.body, fontSize: 11, bold: true, charSpacing: 2.4, color: X.mint,
