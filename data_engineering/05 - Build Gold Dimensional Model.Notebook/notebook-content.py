@@ -9,6 +9,7 @@
 # META   "dependencies": {
 # META     "lakehouse": {
 # META       "default_lakehouse_name": "GoldLakehouse",
+# META       "default_lakehouse_workspace_id": "",
 # META       "known_lakehouses": []
 # META     }
 # META   }
@@ -17,8 +18,7 @@
 # MARKDOWN ********************
 
 # # 05 - Build Gold Dimensional Model
- 
- Builds conformed dimensions, quality facts, CMS benchmarks, and the integrated Star Rating scorecard in GoldLakehouse.
+# # uilds conformed dimensions, quality facts, CMS benchmarks, and the integrated Star Rating scorecard in GoldLakehouse.
 
 
 # CELL ********************

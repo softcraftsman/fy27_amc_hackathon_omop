@@ -9,6 +9,7 @@
 # META   "dependencies": {
 # META     "lakehouse": {
 # META       "default_lakehouse_name": "BronzeLakehouse",
+# META       "default_lakehouse_workspace_id": "",
 # META       "known_lakehouses": []
 # META     }
 # META   }
@@ -17,8 +18,7 @@
 # MARKDOWN ********************
 
 # # 04 - Build Source-Separated Silver
- 
- Publishes source-separated Synthea, CMS, reference, and synthetic schemas in SilverLakehouse.
+# # ublishes source-separated Synthea, CMS, reference, and synthetic schemas in SilverLakehouse.
 
 
 # CELL ********************

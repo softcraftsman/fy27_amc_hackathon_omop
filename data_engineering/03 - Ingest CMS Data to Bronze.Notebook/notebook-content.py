@@ -9,6 +9,7 @@
 # META   "dependencies": {
 # META     "lakehouse": {
 # META       "default_lakehouse_name": "BronzeLakehouse",
+# META       "default_lakehouse_workspace_id": "",
 # META       "known_lakehouses": []
 # META     }
 # META   }
@@ -17,8 +18,7 @@
 # MARKDOWN ********************
 
 # # 03 - Ingest CMS Data to Bronze
- 
- Downloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse.
+# # ownloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse.
 
 
 # CELL ********************
