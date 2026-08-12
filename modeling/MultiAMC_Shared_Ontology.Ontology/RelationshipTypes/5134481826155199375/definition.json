@@ -1,4 +1,5 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
   "namespace": "usertypes",
   "id": "5134481826155199375",
   "name": "Organization_contains_Facility",

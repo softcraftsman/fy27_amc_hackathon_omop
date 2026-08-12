@@ -1,4 +1,5 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/dataBinding/1.0.0/schema.json",
   "id": "396c36d5-fe90-5616-8406-1e1310c908b6",
   "dataBindingConfiguration": {
     "dataBindingType": "NonTimeSeries",

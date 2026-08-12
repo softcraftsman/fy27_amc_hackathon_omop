@@ -1,4 +1,5 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/contextualization/1.0.0/schema.json",
   "id": "8d8c7f4f-18e7-58b3-a4c5-1c69b8431aa7",
   "dataBindingTable": {
     "workspaceId": "6e9e526b-57c7-466e-819d-840ff2a02198",

@@ -1,4 +1,5 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
   "namespace": "usertypes",
   "id": "2963144181725623619",
   "name": "CMS_Measure_has_Benchmark",

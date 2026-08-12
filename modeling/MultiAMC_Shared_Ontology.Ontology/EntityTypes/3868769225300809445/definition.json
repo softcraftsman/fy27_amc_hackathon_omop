@@ -1,4 +1,5 @@
 {
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/entityType/1.0.0/schema.json",
   "id": "3868769225300809445",
   "namespace": "usertypes",
   "baseEntityTypeId": null,
@@ -74,5 +75,6 @@
       "valueType": "Double"
     }
   ],
-  "timeseriesProperties": []
+  "timeseriesProperties": [],
+  "untypedProperties": []
 }
