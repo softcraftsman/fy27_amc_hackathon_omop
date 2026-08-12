@@ -501,7 +501,10 @@ def tmdl_type(source_type: str) -> str:
 
 def table_tmdl(table_name: str) -> str:
     schema, base_columns = TABLES[table_name]
-    columns = base_columns + PROVENANCE_COLUMNS
+    base_names = {name for name, _ in base_columns}
+    columns = base_columns + [
+        column for column in PROVENANCE_COLUMNS if column[0] not in base_names
+    ]
     lines = [
         f"table {table_name}",
         f"\tlineageTag: {stable_uuid('table:' + table_name)}",

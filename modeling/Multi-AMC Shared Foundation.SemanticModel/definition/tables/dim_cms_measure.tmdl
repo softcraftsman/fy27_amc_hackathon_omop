@@ -59,13 +59,6 @@ table dim_cms_measure
 		summarizeBy: none
 		sourceColumn: source_system
 
-	column source_dataset
-		dataType: string
-		lineageTag: 342adce2-c589-568f-8ee2-3f0e2b013f96
-		isHidden
-		summarizeBy: none
-		sourceColumn: source_dataset
-
 	column is_synthetic
 		dataType: boolean
 		lineageTag: 62b98fa2-bd1a-59fb-b680-fcb45f3c67c0
