@@ -1,8 +1,8 @@
 table fact_cms_benchmark
 	lineageTag: 33b32ab1-a04a-5e45-bd61-d37c7a0a22a9
 
-	/// Direction-aware benchmark target derived from CMS facility distributions.
-	measure 'CMS Benchmark Target' = AVERAGE(fact_cms_benchmark[benchmark_target])
+	/// Direction-aware benchmark target. Blank unless a single measure and benchmark scope are selected, because targets differ by unit and by national or state scope.
+	measure 'CMS Benchmark Target' = IF(HASONEVALUE(dim_cms_measure[measure_id]) && HASONEVALUE(fact_cms_benchmark[benchmark_scope]), AVERAGE(fact_cms_benchmark[benchmark_target]))
 		formatString: 0.00
 		lineageTag: 6c3601b6-893a-590d-8fbb-7d091a4198de
 

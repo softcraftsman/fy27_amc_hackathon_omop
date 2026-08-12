@@ -1,143 +1,251 @@
 relationship 'Facility Organization'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: dim_facility.organization_key
 	toColumn: dim_organization.organization_key
 
 relationship 'Readmission Patient'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_readmission.patient_key
 	toColumn: dim_patient.patient_key
 
 relationship 'Readmission Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_readmission.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Readmission Provider'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_readmission.provider_key
 	toColumn: dim_provider.provider_key
 
 relationship 'Readmission Diagnosis'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_readmission.diagnosis_key
 	toColumn: dim_diagnosis.diagnosis_key
 
 relationship 'Readmission Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_readmission.date_key
 	toColumn: dim_date.date_key
 
 relationship 'Mortality Patient'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_mortality.patient_key
 	toColumn: dim_patient.patient_key
 
 relationship 'Mortality Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_mortality.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Mortality Provider'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_mortality.provider_key
 	toColumn: dim_provider.provider_key
 
 relationship 'Mortality Diagnosis'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_mortality.diagnosis_key
 	toColumn: dim_diagnosis.diagnosis_key
 
 relationship 'Mortality Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_mortality.date_key
 	toColumn: dim_date.date_key
 
 relationship 'HCAHPS Patient'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_hcahps.patient_key
 	toColumn: dim_patient.patient_key
 
 relationship 'HCAHPS Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_hcahps.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'HCAHPS Provider'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_hcahps.provider_key
 	toColumn: dim_provider.provider_key
 
 relationship 'HCAHPS Service Line'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_hcahps.service_line_key
 	toColumn: dim_service_line.service_line_key
 
 relationship 'HCAHPS Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_hcahps.date_key
 	toColumn: dim_date.date_key
 
 relationship 'Safety Patient'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_patient_safety.patient_key
 	toColumn: dim_patient.patient_key
 
 relationship 'Safety Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_patient_safety.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Safety Provider'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_patient_safety.provider_key
 	toColumn: dim_provider.provider_key
 
 relationship 'Safety Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_patient_safety.date_key
 	toColumn: dim_date.date_key
 
 relationship 'Preventive Patient'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_preventive_care.patient_key
 	toColumn: dim_patient.patient_key
 
 relationship 'Preventive Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_preventive_care.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Preventive Provider'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_preventive_care.provider_key
 	toColumn: dim_provider.provider_key
 
 relationship 'Preventive Measure'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_preventive_care.measure_key
 	toColumn: dim_cms_measure.measure_key
 
 relationship 'Preventive Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_preventive_care.date_key
 	toColumn: dim_date.date_key
 
 relationship 'Access Patient'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_access_effectiveness.patient_key
 	toColumn: dim_patient.patient_key
 
 relationship 'Access Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_access_effectiveness.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Access Provider'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_access_effectiveness.provider_key
 	toColumn: dim_provider.provider_key
 
 relationship 'Access Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_access_effectiveness.date_key
 	toColumn: dim_date.date_key
 
 relationship 'CMS Result Measure'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_measure_result.measure_key
 	toColumn: dim_cms_measure.measure_key
 
 relationship 'CMS Result Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_measure_result.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'CMS Result Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_measure_result.date_key
 	toColumn: dim_date.date_key
 
 relationship 'CMS Benchmark Measure'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_benchmark.measure_key
 	toColumn: dim_cms_measure.measure_key
 
 relationship 'CMS Benchmark Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_benchmark.date_key
 	toColumn: dim_date.date_key
 
 relationship 'Scorecard Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_star_rating_scorecard.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Scorecard Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_star_rating_scorecard.date_key
 	toColumn: dim_date.date_key

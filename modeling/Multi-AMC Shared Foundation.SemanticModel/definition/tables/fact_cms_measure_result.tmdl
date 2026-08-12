@@ -6,8 +6,8 @@ table fact_cms_measure_result
 		formatString: #,0
 		lineageTag: 778d9434-8f98-5d7a-adf5-b2b6ee811aee
 
-	/// Average numeric CMS result in the current measure context.
-	measure 'Average CMS Result' = AVERAGE(fact_cms_measure_result[score_numeric])
+	/// Average numeric CMS result. Blank unless a single measure is selected, because CMS measures do not share units.
+	measure 'Average CMS Result' = IF(HASONEVALUE(dim_cms_measure[measure_id]), AVERAGE(fact_cms_measure_result[score_numeric]))
 		formatString: 0.00
 		lineageTag: 32dd3e6e-6b15-5027-ad9c-57b694422815
 

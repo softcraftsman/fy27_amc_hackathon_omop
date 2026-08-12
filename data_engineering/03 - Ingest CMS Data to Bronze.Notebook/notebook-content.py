@@ -24,9 +24,12 @@
 # CELL ********************
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 import shutil
+import time
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
@@ -40,15 +43,43 @@ CMS_DATASETS = {
     "timely_effective_care": "yv7e-xc69",
 }
 
+# Minimum schema contract per dataset. A CMS release that drops one of these
+# columns must fail ingestion loudly rather than silently producing empty Silver.
+REQUIRED_COLUMNS = {
+    "hospital_general_information": {"Facility ID", "Facility Name", "State"},
+    "hcahps_hospital": {"Facility ID", "HCAHPS Measure ID"},
+    "complications_deaths_hospital": {"Facility ID", "Measure ID"},
+    "unplanned_hospital_visits": {"Facility ID", "Measure ID"},
+    "healthcare_associated_infections": {"Facility ID", "Measure ID"},
+    "timely_effective_care": {"Facility ID", "Measure ID"},
+}
+
 LOCAL_ROOT = Path("/tmp/cms_provider_data")
 BRONZE_ROOT = CONFIG.bronze_cms_root
 METADATA_API = CONFIG.cms_metadata_api
+DOWNLOAD_ATTEMPTS = 3
 
 
 def download(url: str, destination: Path) -> None:
     request = Request(url, headers={"User-Agent": "Multi-AMC-Hack-Fabric/1.0"})
-    with urlopen(request, timeout=180) as response:
-        destination.write_bytes(response.read())
+    last_error: Exception | None = None
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            with urlopen(request, timeout=180) as response:
+                destination.write_bytes(response.read())
+            return
+        except (URLError, TimeoutError, OSError) as error:
+            last_error = error
+            if attempt < DOWNLOAD_ATTEMPTS:
+                backoff = 2**attempt
+                print(
+                    f"  attempt {attempt} for {url} failed ({error}); "
+                    f"retrying in {backoff}s"
+                )
+                time.sleep(backoff)
+    raise RuntimeError(
+        f"Failed to download {url} after {DOWNLOAD_ATTEMPTS} attempts"
+    ) from last_error
 
 
 if LOCAL_ROOT.exists():
@@ -71,27 +102,58 @@ for dataset_key, dataset_id in CMS_DATASETS.items():
     if not distributions:
         raise ValueError(f"CMS dataset {dataset_id} has no CSV distribution")
 
-    distribution_url = distributions[0]["downloadURL"]
+    # Distribution order is not guaranteed by the API, so select deterministically
+    # instead of trusting the first element.
+    distribution = sorted(
+        distributions,
+        key=lambda item: (
+            item.get("title") or "",
+            item.get("downloadURL") or "",
+        ),
+    )[0]
+    distribution_url = distribution["downloadURL"]
+    released = metadata.get("released") or metadata.get("modified")
+    if not released:
+        raise ValueError(
+            f"CMS dataset {dataset_id} metadata has no released or modified date; "
+            "release provenance cannot be recorded"
+        )
     print(f"Downloading {metadata['title']} ({dataset_id})...")
     download(distribution_url, csv_path)
     if csv_path.stat().st_size == 0:
         raise ValueError(f"CMS dataset {dataset_id} downloaded as an empty file")
 
+    # Checksum every payload so a published release can be reproduced and
+    # verified later instead of only being described by a date string.
+    digest = hashlib.sha256()
+    with csv_path.open("rb") as binary_file:
+        for chunk in iter(lambda: binary_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    checksum = digest.hexdigest()
+
     with csv_path.open("r", encoding="utf-8-sig", newline="") as source_file:
         header = next(csv.reader(source_file), None)
-    if not header or "Facility ID" not in header:
-        raise ValueError(f"Unexpected CMS CSV header for {dataset_id}: {header}")
+    if not header:
+        raise ValueError(f"CMS dataset {dataset_id} has no header row")
+    required_columns = REQUIRED_COLUMNS.get(dataset_key, {"Facility ID"})
+    missing_columns = sorted(required_columns - set(header))
+    if missing_columns:
+        raise ValueError(
+            f"CMS dataset {dataset_id} is missing required column(s) "
+            f"{missing_columns}. Header was: {header}"
+        )
 
     manifest.append(
         {
             "dataset_key": dataset_key,
             "dataset_id": dataset_id,
             "title": metadata["title"],
-            "released": metadata.get("released"),
+            "released": released,
             "modified": metadata.get("modified"),
             "download_url": distribution_url,
-            "data_dictionary_url": distributions[0].get("describedBy"),
+            "data_dictionary_url": distribution.get("describedBy"),
             "file_size_bytes": csv_path.stat().st_size,
+            "sha256": checksum,
         }
     )
 
@@ -115,7 +177,6 @@ print(
     f"CMS Bronze ingestion completed: {len(CMS_DATASETS)} datasets, "
     f"release {max(item['released'] for item in manifest)}"
 )
-
 
 # METADATA ********************
 

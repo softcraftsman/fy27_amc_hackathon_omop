@@ -468,8 +468,60 @@ write_gold(
 # ---------------------------------------------------------------------------
 # Domain facts
 # ---------------------------------------------------------------------------
-patient_risk = dim_patient.select("patient_id", "patient_key", "risk_score")
+patient_keys = dim_patient.select("patient_id", "patient_key")
 inpatient = encounters.filter(F.lower("encounterclass") == "inpatient")
+
+# dim_patient.risk_score is a current (Type 1) attribute. Joining it to
+# historical encounters would apply present-day age and present-day chronic
+# burden retroactively to encounters that happened years earlier, leaking the
+# future into any model trained on these facts. Encounter facts therefore carry
+# a risk score recomputed as of the encounter start date.
+encounter_risk = (
+    inpatient.select(
+        F.col("id").alias("risk_encounter_id"),
+        F.col("patient").alias("risk_patient"),
+        F.to_date("start").alias("risk_as_of"),
+    )
+    .join(
+        conditions.select(
+            F.col("patient").alias("condition_patient"),
+            F.col("code").alias("condition_code"),
+            F.to_date("start").alias("condition_start"),
+            F.to_date("stop").alias("condition_stop"),
+        ),
+        (F.col("risk_patient") == F.col("condition_patient"))
+        & (F.col("condition_start") <= F.col("risk_as_of"))
+        & (
+            F.col("condition_stop").isNull()
+            | (F.col("condition_stop") >= F.col("risk_as_of"))
+        ),
+        "left",
+    )
+    .groupBy("risk_encounter_id", "risk_patient", "risk_as_of")
+    .agg(
+        F.countDistinct("condition_code").alias("active_chronic_condition_count")
+    )
+    .join(
+        patients.select(
+            F.col("id").alias("risk_patient_id"), F.col("birthdate")
+        ),
+        F.col("risk_patient") == F.col("risk_patient_id"),
+        "left",
+    )
+    .withColumn(
+        "age_at_encounter",
+        F.floor(F.months_between(F.col("risk_as_of"), F.col("birthdate")) / 12),
+    )
+    .withColumn(
+        "risk_score",
+        F.least(
+            F.lit(100.0),
+            F.coalesce("active_chronic_condition_count", F.lit(0)) * 10
+            + F.coalesce(F.col("age_at_encounter"), F.lit(0)) / 10,
+        ),
+    )
+    .select("risk_encounter_id", "risk_score")
+)
 inpatient_window = Window.partitionBy("patient").orderBy("start")
 inpatient_index = (
     inpatient.withColumn("next_inpatient_start", F.lead("start").over(inpatient_window))
@@ -499,7 +551,12 @@ ed_after_discharge = (
 
 fact_readmission = (
     inpatient_index.alias("e")
-    .join(patient_risk.alias("p"), F.col("e.patient") == F.col("p.patient_id"), "left")
+    .join(patient_keys.alias("p"), F.col("e.patient") == F.col("p.patient_id"), "left")
+    .join(
+        encounter_risk.alias("r"),
+        F.col("e.id") == F.col("r.risk_encounter_id"),
+        "left",
+    )
     .join(
         ed_after_discharge.alias("ed"),
         F.col("e.id") == F.col("ed.index_encounter_id"),
@@ -530,10 +587,10 @@ fact_readmission = (
         F.col("ed.first_ed_after_discharge")
         .isNotNull()
         .alias("ed_visit_after_discharge_flag"),
-        F.col("p.risk_score"),
+        F.col("r.risk_score"),
         (
             F.col("readmission_days").between(0, 30)
-            & (F.col("p.risk_score") < 50)
+            & (F.col("r.risk_score") < 50)
         ).alias("preventable_risk_flag"),
     )
 )
@@ -555,7 +612,12 @@ sepsis_encounters = (
 )
 fact_mortality = (
     inpatient.alias("e")
-    .join(patient_risk.alias("r"), F.col("e.patient") == F.col("r.patient_id"), "left")
+    .join(patient_keys.alias("k"), F.col("e.patient") == F.col("k.patient_id"), "left")
+    .join(
+        encounter_risk.alias("r"),
+        F.col("e.id") == F.col("r.risk_encounter_id"),
+        "left",
+    )
     .join(
         patients.select("id", "deathdate").alias("p"),
         F.col("e.patient") == F.col("p.id"),
@@ -567,10 +629,15 @@ fact_mortality = (
         "left",
     )
     .withColumn(
+        # Survivors must be an explicit false, not null, so that they remain in
+        # the denominator of every mortality rate and training set.
         "mortality_flag",
-        F.col("p.deathdate").between(
-            F.to_date("e.start"),
-            F.date_add(F.to_date("e.stop"), 30),
+        F.coalesce(
+            F.col("p.deathdate").between(
+                F.to_date("e.start"),
+                F.date_add(F.to_date("e.stop"), 30),
+            ),
+            F.lit(False),
         ),
     )
     .withColumn(
@@ -580,7 +647,7 @@ fact_mortality = (
     .select(
         surrogate_key("e.id", F.lit("MORTALITY")).alias("mortality_fact_key"),
         F.col("e.id").alias("encounter_id"),
-        F.col("r.patient_key"),
+        F.col("k.patient_key"),
         surrogate_key("e.organization").alias("facility_key"),
         surrogate_key("e.provider").alias("provider_key"),
         F.when(
@@ -916,7 +983,7 @@ scored_results = (
 )
 
 domain_scores = (
-    scored_results.groupBy("facility_key", "reporting_date", "source_release")
+    scored_results.groupBy("facility_key")
     .agg(
         F.avg(
             F.when(
@@ -960,21 +1027,39 @@ domain_scores = (
                 F.col("score_numeric"),
             )
         ).alias("published_overall_star_score"),
+        # The six CMS datasets publish independently, so a facility can carry a
+        # different source_release per domain. Aggregating to one row per
+        # facility keeps the scorecard an integrated cross-domain assessment
+        # instead of several partial rows, while preserving release provenance.
+        F.max("source_release").alias("publication_release"),
+        F.concat_ws(
+            ",", F.array_sort(F.collect_set("source_release"))
+        ).alias("source_release_set"),
+        F.countDistinct("source_release").alias("contributing_release_count"),
     )
+    .withColumn("reporting_date", F.to_date("publication_release"))
 )
-performance_columns = [
-    "readmission_performance",
-    "mortality_performance",
-    "hcahps_performance",
-    "safety_performance",
-    "preventive_care_performance",
-    "timeliness_performance",
-]
-available_sum = sum(
-    [F.coalesce(F.col(column), F.lit(0.0)) for column in performance_columns]
+
+# CMS Overall Star Rating group weights for the documented methodology release.
+# Preventive Care is a hackathon domain, not a CMS Overall Star group, so it is
+# scored and surfaced separately and excluded from the overall demo score.
+CMS_GROUP_WEIGHTS = {
+    "readmission_performance": 0.22,
+    "mortality_performance": 0.22,
+    "hcahps_performance": 0.22,
+    "safety_performance": 0.22,
+    "timeliness_performance": 0.12,
+}
+weighted_performance_sum = sum(
+    F.coalesce(F.col(column) * F.lit(weight), F.lit(0.0))
+    for column, weight in CMS_GROUP_WEIGHTS.items()
 )
-available_count = sum(
-    [F.col(column).isNotNull().cast("int") for column in performance_columns]
+available_group_weight = sum(
+    F.when(F.col(column).isNotNull(), F.lit(weight)).otherwise(F.lit(0.0))
+    for column, weight in CMS_GROUP_WEIGHTS.items()
+)
+available_group_count = sum(
+    F.col(column).isNotNull().cast("int") for column in CMS_GROUP_WEIGHTS
 )
 fact_star_rating_scorecard = (
     domain_scores.withColumn(
@@ -987,9 +1072,15 @@ fact_star_rating_scorecard = (
         "preventive_care_score", 1 + 4 * F.col("preventive_care_performance")
     )
     .withColumn("timeliness_score", 1 + 4 * F.col("timeliness_performance"))
+    .withColumn("available_group_count", available_group_count)
+    # Weighted across available CMS groups with redistribution. Null when no
+    # group is available, so an Overall-only row is not published as 1.0 star.
     .withColumn(
         "calculated_overall_star_score",
-        1 + 4 * available_sum / F.greatest(available_count, F.lit(1)),
+        F.when(
+            available_group_weight > 0,
+            1 + 4 * weighted_performance_sum / available_group_weight,
+        ),
     )
     .withColumn(
         "overall_star_score",
@@ -997,16 +1088,35 @@ fact_star_rating_scorecard = (
             "published_overall_star_score", "calculated_overall_star_score"
         ),
     )
+    # Make the authority of the blended field explicit rather than inferred.
+    .withColumn(
+        "overall_star_score_source",
+        F.when(
+            F.col("published_overall_star_score").isNotNull(),
+            F.lit("CMS published"),
+        ).when(
+            F.col("calculated_overall_star_score").isNotNull(),
+            F.lit("Demo calculated"),
+        ),
+    )
     .withColumn("benchmark_target", F.lit(4.0))
     .withColumn(
         "scenario_score",
-        F.least(F.lit(5.0), F.col("overall_star_score") + F.lit(0.5)),
+        F.when(
+            F.col("overall_star_score").isNotNull(),
+            F.least(F.lit(5.0), F.col("overall_star_score") + F.lit(0.5)),
+        ),
     )
     .select(
-        surrogate_key("facility_key", "source_release").alias("scorecard_key"),
+        surrogate_key("facility_key", "publication_release").alias(
+            "scorecard_key"
+        ),
         "facility_key",
         date_key("reporting_date").alias("date_key"),
-        "source_release",
+        F.col("publication_release").alias("source_release"),
+        "source_release_set",
+        "contributing_release_count",
+        "available_group_count",
         "readmission_score",
         "mortality_score",
         "hcahps_score",
@@ -1016,6 +1126,7 @@ fact_star_rating_scorecard = (
         "published_overall_star_score",
         "calculated_overall_star_score",
         "overall_star_score",
+        "overall_star_score_source",
         "benchmark_target",
         "scenario_score",
     )

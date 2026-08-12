@@ -21,6 +21,10 @@
         "targetPropertyId": "1477609913848915606"
       },
       {
+        "sourceColumnName": "available_group_count",
+        "targetPropertyId": "5157416520393341757"
+      },
+      {
         "sourceColumnName": "published_overall_star_score",
         "targetPropertyId": "9079331411882674723"
       },
@@ -31,6 +35,10 @@
       {
         "sourceColumnName": "overall_star_score",
         "targetPropertyId": "5112726010822074188"
+      },
+      {
+        "sourceColumnName": "overall_star_score_source",
+        "targetPropertyId": "4980502876221474672"
       },
       {
         "sourceColumnName": "benchmark_target",

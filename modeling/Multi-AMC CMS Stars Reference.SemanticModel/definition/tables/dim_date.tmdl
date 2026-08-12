@@ -1,17 +1,18 @@
 table dim_date
 	lineageTag: 49755f50-fa4b-5f0d-94bf-f544a2182bfc
+	dataCategory: Time
 
 	column date_key
 		dataType: int64
 		lineageTag: 29e544de-bb0f-5db0-815c-aa5be747a16b
 		isHidden
-		isKey
 		summarizeBy: none
 		sourceColumn: date_key
 
 	column full_date
 		dataType: dateTime
 		lineageTag: 99085ab0-8bd3-5790-8e6d-ef6ee7ebd041
+		isKey
 		summarizeBy: none
 		sourceColumn: full_date
 
@@ -24,6 +25,7 @@ table dim_date
 	column day_name
 		dataType: string
 		lineageTag: 40133cb2-464e-5ec9-b136-43eb52a96c87
+		sortByColumn: day_of_week_number
 		summarizeBy: none
 		sourceColumn: day_name
 
@@ -42,6 +44,7 @@ table dim_date
 	column month_name
 		dataType: string
 		lineageTag: 05d30124-7110-5480-bb95-c29b805fd672
+		sortByColumn: month_number
 		summarizeBy: none
 		sourceColumn: month_name
 

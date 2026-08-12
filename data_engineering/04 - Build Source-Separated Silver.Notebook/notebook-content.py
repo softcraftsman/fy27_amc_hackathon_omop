@@ -621,14 +621,30 @@ access_events = (
         ).alias("days_to_appointment"),
         (
             F.pmod(F.xxhash64("id", F.lit("treatment")), F.lit(240)) + 15
-        ).alias("time_to_treatment_minutes"),
+        ).alias("_candidate_treatment_minutes"),
         (
             F.pmod(F.xxhash64("id", F.lit("referral")), F.lit(10)) != 0
-        ).alias("referral_conversion_flag"),
+        ).alias("_candidate_referral_conversion"),
         (
             F.pmod(F.xxhash64("id", F.lit("noshow")), F.lit(20)) == 0
         ).alias("no_show_flag"),
     )
+    # The no-show flag is authoritative. Realized-care attributes are derived
+    # from it so a row can never be a no-show that also received treatment or
+    # converted a referral.
+    .withColumn(
+        "time_to_treatment_minutes",
+        F.when(
+            ~F.col("no_show_flag"), F.col("_candidate_treatment_minutes")
+        ),
+    )
+    .withColumn(
+        "referral_conversion_flag",
+        F.when(F.col("no_show_flag"), F.lit(False)).otherwise(
+            F.col("_candidate_referral_conversion")
+        ),
+    )
+    .drop("_candidate_treatment_minutes", "_candidate_referral_conversion")
     .withColumn(
         "appointment_created_date",
         F.expr(
@@ -638,8 +654,23 @@ access_events = (
 )
 checkpoint("03_access_constructed")
 
+# One explicit measurement period anchors preventive eligibility, completion
+# windows, and opportunity identity. Previously the identity hash embedded a
+# literal 2026 while ages and dates used the runtime date, so reruns in a
+# different year silently reused identifiers for different results.
+MEASUREMENT_PERIOD_END = F.current_date()
+MEASUREMENT_YEAR = F.year(MEASUREMENT_PERIOD_END)
+# Clinically appropriate lookback windows, in months, for "currently up to
+# date" rather than "ever happened".
+PREVENTIVE_LOOKBACK_MONTHS = {
+    "PREV_FLU": 12,
+    "PREV_CRC": 120,
+    "PREV_MAMMO": 24,
+    "PREV_BP": 12,
+}
+
 patient_age = F.floor(
-    F.months_between(F.current_date(), F.col("birthdate")) / F.lit(12)
+    F.months_between(MEASUREMENT_PERIOD_END, F.col("birthdate")) / F.lit(12)
 )
 patient_base = patients.select("id", "gender", "birthdate").withColumn(
     "age", patient_age
@@ -659,9 +690,8 @@ patient_events = (
         spark.read.format("delta")
         .load(f"{SILVER_TABLES_ROOT}/synthea/immunizations")
         .filter(F.lower("description").contains("influenza"))
-        .select("patient")
-        .dropDuplicates()
-        .withColumn("has_flu", F.lit(True)),
+        .groupBy("patient")
+        .agg(F.max(F.to_date("date")).alias("last_flu")),
         "patient",
         "left",
     )
@@ -672,11 +702,17 @@ patient_events = (
         .groupBy("patient")
         .agg(
             F.max(
-                F.lower("description").contains("colonoscopy").cast("int")
-            ).alias("has_crc"),
+                F.when(
+                    F.lower("description").contains("colonoscopy"),
+                    F.to_date("start"),
+                )
+            ).alias("last_crc"),
             F.max(
-                F.lower("description").contains("mammogram").cast("int")
-            ).alias("has_mammo"),
+                F.when(
+                    F.lower("description").contains("mammogram"),
+                    F.to_date("start"),
+                )
+            ).alias("last_mammo"),
         ),
         "patient",
         "left",
@@ -685,9 +721,8 @@ patient_events = (
         spark.read.format("delta")
         .load(f"{SILVER_TABLES_ROOT}/synthea/observations")
         .filter(F.lower("description").contains("blood pressure"))
-        .select("patient")
-        .dropDuplicates()
-        .withColumn("has_bp", F.lit(True)),
+        .groupBy("patient")
+        .agg(F.max(F.to_date("date")).alias("last_bp")),
         "patient",
         "left",
     )
@@ -717,34 +752,48 @@ preventive_opportunities = (
         "left",
     )
     .withColumn(
+        "last_qualifying_event_date",
+        F.when(F.col("measure_id") == "PREV_FLU", F.col("last_flu"))
+        .when(F.col("measure_id") == "PREV_CRC", F.col("last_crc"))
+        .when(F.col("measure_id") == "PREV_MAMMO", F.col("last_mammo"))
+        .when(F.col("measure_id") == "PREV_BP", F.col("last_bp")),
+    )
+    .withColumn(
+        "lookback_months",
+        F.when(F.col("measure_id") == "PREV_FLU", F.lit(PREVENTIVE_LOOKBACK_MONTHS["PREV_FLU"]))
+        .when(F.col("measure_id") == "PREV_CRC", F.lit(PREVENTIVE_LOOKBACK_MONTHS["PREV_CRC"]))
+        .when(F.col("measure_id") == "PREV_MAMMO", F.lit(PREVENTIVE_LOOKBACK_MONTHS["PREV_MAMMO"]))
+        .when(F.col("measure_id") == "PREV_BP", F.lit(PREVENTIVE_LOOKBACK_MONTHS["PREV_BP"])),
+    )
+    .withColumn(
+        # Complete means "up to date within the clinical lookback window", not
+        # "this ever happened at any point in the patient's life".
         "completed_flag",
-        F.when(
-            F.col("measure_id") == "PREV_FLU",
-            F.coalesce(F.col("has_flu"), F.lit(False)),
-        )
-        .when(
-            F.col("measure_id") == "PREV_CRC",
-            F.coalesce(F.col("has_crc"), F.lit(0)) > 0,
-        )
-        .when(
-            F.col("measure_id") == "PREV_MAMMO",
-            F.coalesce(F.col("has_mammo"), F.lit(0)) > 0,
-        )
-        .when(
-            F.col("measure_id") == "PREV_BP",
-            F.coalesce(F.col("has_bp"), F.lit(False)),
-        )
-        .otherwise(False),
+        F.coalesce(
+            F.col("last_qualifying_event_date").isNotNull()
+            & (
+                F.months_between(
+                    MEASUREMENT_PERIOD_END, F.col("last_qualifying_event_date")
+                )
+                <= F.col("lookback_months")
+            ),
+            F.lit(False),
+        ),
     )
     .select(
         F.sha2(
-            F.concat_ws("|", F.col("pb.id"), "measure_id", F.lit("2026")),
+            F.concat_ws(
+                "|", F.col("pb.id"), "measure_id", MEASUREMENT_YEAR
+            ),
             256,
         ).alias("opportunity_id"),
         F.col("pb.id").alias("patient"),
         "measure_id",
         "measure_name",
-        F.current_date().alias("opportunity_date"),
+        MEASUREMENT_PERIOD_END.alias("opportunity_date"),
+        MEASUREMENT_YEAR.alias("measurement_year"),
+        "lookback_months",
+        "last_qualifying_event_date",
         "eligible_flag",
         "completed_flag",
         F.when(F.col("completed_flag"), F.lit(100.0))

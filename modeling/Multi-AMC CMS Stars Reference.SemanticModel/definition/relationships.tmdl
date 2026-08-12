@@ -1,31 +1,55 @@
 relationship 'Facility Organization'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: dim_facility.organization_key
 	toColumn: dim_organization.organization_key
 
 relationship 'CMS Result Measure'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_measure_result.measure_key
 	toColumn: dim_cms_measure.measure_key
 
 relationship 'CMS Result Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_measure_result.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'CMS Result Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_measure_result.date_key
 	toColumn: dim_date.date_key
 
 relationship 'CMS Benchmark Measure'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_benchmark.measure_key
 	toColumn: dim_cms_measure.measure_key
 
 relationship 'CMS Benchmark Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_cms_benchmark.date_key
 	toColumn: dim_date.date_key
 
 relationship 'Scorecard Facility'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_star_rating_scorecard.facility_key
 	toColumn: dim_facility.facility_key
 
 relationship 'Scorecard Date'
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
 	fromColumn: fact_star_rating_scorecard.date_key
 	toColumn: dim_date.date_key

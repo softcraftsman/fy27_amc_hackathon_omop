@@ -389,6 +389,9 @@ TABLES = {
             ("facility_key", "long"),
             ("date_key", "integer"),
             ("source_release", "string"),
+            ("source_release_set", "string"),
+            ("contributing_release_count", "integer"),
+            ("available_group_count", "integer"),
             ("readmission_score", "double"),
             ("mortality_score", "double"),
             ("hcahps_score", "double"),
@@ -398,6 +401,7 @@ TABLES = {
             ("published_overall_star_score", "double"),
             ("calculated_overall_star_score", "double"),
             ("overall_star_score", "double"),
+            ("overall_star_score_source", "string"),
             ("benchmark_target", "double"),
             ("scenario_score", "double"),
         ],
@@ -411,6 +415,19 @@ PROVENANCE_COLUMNS = [
     ("model_version", "string"),
     ("loaded_at", "timestamp"),
 ]
+
+# Marks the conformed date table so DAX time intelligence works while the
+# auto date/time hierarchy stays disabled.
+DATE_TABLE_MARKING = {"dim_date": "full_date"}
+
+# String columns that must sort by their numeric counterpart instead of
+# alphabetically.
+SORT_BY_COLUMNS = {
+    "dim_date": {
+        "month_name": "month_number",
+        "day_name": "day_of_week_number",
+    },
+}
 
 KEY_COLUMNS = {
     "dim_date": "date_key",
@@ -515,16 +532,17 @@ MEASURES = {
     ],
     "fact_cms_measure_result": [
         ("CMS Measure Results", "COUNTROWS(fact_cms_measure_result)", "#,0", "Authoritative CMS facility-measure result rows."),
-        ("Average CMS Result", "AVERAGE(fact_cms_measure_result[score_numeric])", "0.00", "Average numeric CMS result in the current measure context."),
+        ("Average CMS Result", "IF(HASONEVALUE(dim_cms_measure[measure_id]), AVERAGE(fact_cms_measure_result[score_numeric]))", "0.00", "Average numeric CMS result. Blank unless a single measure is selected, because CMS measures do not share units."),
     ],
     "fact_cms_benchmark": [
-        ("CMS Benchmark Target", "AVERAGE(fact_cms_benchmark[benchmark_target])", "0.00", "Direction-aware benchmark target derived from CMS facility distributions."),
+        ("CMS Benchmark Target", "IF(HASONEVALUE(dim_cms_measure[measure_id]) && HASONEVALUE(fact_cms_benchmark[benchmark_scope]), AVERAGE(fact_cms_benchmark[benchmark_target]))", "0.00", "Direction-aware benchmark target. Blank unless a single measure and benchmark scope are selected, because targets differ by unit and by national or state scope."),
     ],
     "fact_star_rating_scorecard": [
-        ("Published Overall Star Rating", "MAX(fact_star_rating_scorecard[published_overall_star_score])", "0.0", "CMS-published overall hospital star rating when available."),
-        ("Demo Calculated Star Score", "MAX(fact_star_rating_scorecard[calculated_overall_star_score])", "0.00", "Multi-AMC demonstration score; not a CMS methodology reproduction."),
-        ("Demo Scenario Score", "MAX(fact_star_rating_scorecard[scenario_score])", "0.00", "Illustrative improvement scenario; not an official CMS projection."),
-        ("Gap to Four Stars", "MAX(0, 4 - [Published Overall Star Rating])", "0.0", "Distance from the CMS-published rating to four stars."),
+        ("Published Overall Star Rating", "AVERAGE(fact_star_rating_scorecard[published_overall_star_score])", "0.0", "CMS-published overall hospital star rating, averaged across facilities in context."),
+        ("Demo Calculated Star Score", "AVERAGE(fact_star_rating_scorecard[calculated_overall_star_score])", "0.00", "Multi-AMC demonstration score; not a CMS methodology reproduction."),
+        ("Demo Scenario Score", "AVERAGE(fact_star_rating_scorecard[scenario_score])", "0.00", "Illustrative improvement scenario; not an official CMS projection."),
+        ("Rated Facilities", "CALCULATE(DISTINCTCOUNT(fact_star_rating_scorecard[facility_key]), NOT ISBLANK(fact_star_rating_scorecard[published_overall_star_score]))", "#,0", "Facilities carrying a CMS-published overall star rating."),
+        ("Gap to Four Stars", "IF(ISBLANK([Published Overall Star Rating]), BLANK(), MAX(0, 4 - [Published Overall Star Rating]))", "0.0", "Distance from the CMS-published rating to four stars. Blank when the facility is unrated."),
     ],
 }
 
@@ -598,8 +616,12 @@ def table_tmdl(table_name: str) -> str:
     lines = [
         f"table {table_name}",
         f"\tlineageTag: {stable_uuid('table:' + table_name)}",
-        "",
     ]
+    if table_name in DATE_TABLE_MARKING:
+        # Marking the date table is what enables DAX time intelligence while
+        # auto date/time tables stay disabled.
+        lines.append("\tdataCategory: Time")
+    lines.append("")
     for name, expression, format_string, description in MEASURES.get(table_name, []):
         lines.extend(
             [
@@ -611,6 +633,8 @@ def table_tmdl(table_name: str) -> str:
             ]
         )
     key = KEY_COLUMNS[table_name]
+    date_key_column = DATE_TABLE_MARKING.get(table_name)
+    sort_by = SORT_BY_COLUMNS.get(table_name, {})
     for column_name, source_type in columns:
         lines.extend(
             [
@@ -619,8 +643,14 @@ def table_tmdl(table_name: str) -> str:
                 f"\t\tlineageTag: {stable_uuid('column:' + table_name + ':' + column_name)}",
             ]
         )
-        if column_name == key:
-            lines.extend(["\t\tisHidden", "\t\tisKey"])
+        if column_name == date_key_column:
+            lines.append("\t\tisKey")
+        elif column_name == key:
+            # A marked date table must declare exactly one key column, which is
+            # the date column, so the surrogate key is only hidden here.
+            lines.append("\t\tisHidden")
+            if date_key_column is None:
+                lines.append("\t\tisKey")
         elif column_name.endswith("_key") or column_name in {
             "source_system",
             "source_dataset",
@@ -628,6 +658,9 @@ def table_tmdl(table_name: str) -> str:
             "loaded_at",
         }:
             lines.append("\t\tisHidden")
+        if column_name in sort_by:
+            # Without this, month and day names sort alphabetically.
+            lines.append(f"\t\tsortByColumn: {sort_by[column_name]}")
         lines.extend(
             [
                 "\t\tsummarizeBy: none",
@@ -700,6 +733,9 @@ def create_semantic_model(
             relationships.extend(
                 [
                     f"relationship '{name}'",
+                    "\tfromCardinality: many",
+                    "\ttoCardinality: one",
+                    "\tcrossFilteringBehavior: oneDirection",
                     f"\tfromColumn: {from_table}.{from_column}",
                     f"\ttoColumn: {to_table}.{to_column}",
                     "",
@@ -738,7 +774,7 @@ ONTOLOGY_ENTITIES = {
     "MeasureResult": ("fact_cms_measure_result", ["measure_result_key", "measure_key", "facility_key", "measure_id", "cms_domain", "score_numeric", "denominator", "start_date", "end_date", "source_release"], "measure_result_key", "measure_id"),
     "Benchmark": ("fact_cms_benchmark", ["benchmark_key", "measure_key", "measure_id", "cms_domain", "benchmark_scope", "benchmark_geography", "average_value", "median_value", "benchmark_target", "source_release"], "benchmark_key", "measure_id"),
     "ReportingPeriod": ("dim_date", ["date_key", "full_date", "calendar_year", "fiscal_period", "cms_reporting_period"], "date_key", "cms_reporting_period"),
-    "StarRatingAssessment": ("fact_star_rating_scorecard", ["scorecard_key", "facility_key", "date_key", "source_release", "published_overall_star_score", "calculated_overall_star_score", "overall_star_score", "benchmark_target", "scenario_score"], "scorecard_key", "source_release"),
+    "StarRatingAssessment": ("fact_star_rating_scorecard", ["scorecard_key", "facility_key", "date_key", "source_release", "available_group_count", "published_overall_star_score", "calculated_overall_star_score", "overall_star_score", "overall_star_score_source", "benchmark_target", "scenario_score"], "scorecard_key", "source_release"),
     "ReadmissionEvent": ("fact_readmission", ["readmission_fact_key", "discharge_encounter_id", "length_of_stay", "readmitted_30_days_flag", "readmission_days", "ed_visit_after_discharge_flag", "risk_score", "preventable_risk_flag"], "readmission_fact_key", "discharge_encounter_id"),
     "MortalityEncounter": ("fact_mortality", ["mortality_fact_key", "encounter_id", "mortality_flag", "expected_mortality", "risk_adjusted_mortality", "icu_flag", "sepsis_flag"], "mortality_fact_key", "encounter_id"),
     "ExperienceSurvey": ("fact_hcahps", ["survey_key", "overall_score", "nurse_communication_score", "physician_communication_score", "responsiveness_score", "care_transition_score", "recommend_hospital_flag", "comment_text"], "survey_key", "survey_key"),

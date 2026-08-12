@@ -1,23 +1,28 @@
 table fact_star_rating_scorecard
 	lineageTag: f1112469-b9a8-5feb-b614-216e7988b450
 
-	/// CMS-published overall hospital star rating when available.
-	measure 'Published Overall Star Rating' = MAX(fact_star_rating_scorecard[published_overall_star_score])
+	/// CMS-published overall hospital star rating, averaged across facilities in context.
+	measure 'Published Overall Star Rating' = AVERAGE(fact_star_rating_scorecard[published_overall_star_score])
 		formatString: 0.0
 		lineageTag: a622253f-70b3-546d-b19d-70d013f4b9a2
 
 	/// Multi-AMC demonstration score; not a CMS methodology reproduction.
-	measure 'Demo Calculated Star Score' = MAX(fact_star_rating_scorecard[calculated_overall_star_score])
+	measure 'Demo Calculated Star Score' = AVERAGE(fact_star_rating_scorecard[calculated_overall_star_score])
 		formatString: 0.00
 		lineageTag: 0c699ffe-4925-5ca8-ad7d-f9828699ecbf
 
 	/// Illustrative improvement scenario; not an official CMS projection.
-	measure 'Demo Scenario Score' = MAX(fact_star_rating_scorecard[scenario_score])
+	measure 'Demo Scenario Score' = AVERAGE(fact_star_rating_scorecard[scenario_score])
 		formatString: 0.00
 		lineageTag: 41254a74-6aa9-5cd5-8606-a2504a5659cf
 
-	/// Distance from the CMS-published rating to four stars.
-	measure 'Gap to Four Stars' = MAX(0, 4 - [Published Overall Star Rating])
+	/// Facilities carrying a CMS-published overall star rating.
+	measure 'Rated Facilities' = CALCULATE(DISTINCTCOUNT(fact_star_rating_scorecard[facility_key]), NOT ISBLANK(fact_star_rating_scorecard[published_overall_star_score]))
+		formatString: #,0
+		lineageTag: 4eb2f439-60c1-53c6-b6f9-074c32d11a2b
+
+	/// Distance from the CMS-published rating to four stars. Blank when the facility is unrated.
+	measure 'Gap to Four Stars' = IF(ISBLANK([Published Overall Star Rating]), BLANK(), MAX(0, 4 - [Published Overall Star Rating]))
 		formatString: 0.0
 		lineageTag: 1b899101-aaf0-5834-95aa-61d6e8e3f071
 
@@ -48,6 +53,24 @@ table fact_star_rating_scorecard
 		lineageTag: 5bf8a657-7ccc-5d06-bdf5-0505cd8aac86
 		summarizeBy: none
 		sourceColumn: source_release
+
+	column source_release_set
+		dataType: string
+		lineageTag: bde8a636-c0d4-5226-8e86-c02c9fdbcffc
+		summarizeBy: none
+		sourceColumn: source_release_set
+
+	column contributing_release_count
+		dataType: int64
+		lineageTag: 8999ce79-7469-5a03-8740-3430aab32031
+		summarizeBy: none
+		sourceColumn: contributing_release_count
+
+	column available_group_count
+		dataType: int64
+		lineageTag: 94d87816-0973-51dd-adcd-af6fe34809e9
+		summarizeBy: none
+		sourceColumn: available_group_count
 
 	column readmission_score
 		dataType: double
@@ -102,6 +125,12 @@ table fact_star_rating_scorecard
 		lineageTag: 5a45d3b2-d39b-5e94-a167-18e65283e8ef
 		summarizeBy: none
 		sourceColumn: overall_star_score
+
+	column overall_star_score_source
+		dataType: string
+		lineageTag: e2f36460-c2cb-558c-a3a3-f754b1d971f1
+		summarizeBy: none
+		sourceColumn: overall_star_score_source
 
 	column benchmark_target
 		dataType: double

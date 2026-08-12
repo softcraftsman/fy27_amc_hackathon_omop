@@ -40,6 +40,13 @@
       "valueType": "String"
     },
     {
+      "id": "5157416520393341757",
+      "name": "available_group_count",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "BigInt"
+    },
+    {
       "id": "9079331411882674723",
       "name": "published_overall_star_score",
       "redefines": null,
@@ -59,6 +66,13 @@
       "redefines": null,
       "baseTypeNamespaceType": null,
       "valueType": "Double"
+    },
+    {
+      "id": "4980502876221474672",
+      "name": "overall_star_score_source",
+      "redefines": null,
+      "baseTypeNamespaceType": null,
+      "valueType": "String"
     },
     {
       "id": "3566374346057789713",
