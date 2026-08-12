@@ -43,15 +43,77 @@ CMS_DATASETS = {
     "timely_effective_care": "yv7e-xc69",
 }
 
-# Minimum schema contract per dataset. A CMS release that drops one of these
-# columns must fail ingestion loudly rather than silently producing empty Silver.
+# Schema contract per dataset. A CMS release that drops one of these columns must
+# fail ingestion loudly rather than surfacing as an opaque AnalysisException in
+# notebook 04. This is the full set notebook 04 dereferences, not a subset.
+COMMON_RESULT_COLUMNS = {"Facility ID", "Facility Name", "State"}
 REQUIRED_COLUMNS = {
-    "hospital_general_information": {"Facility ID", "Facility Name", "State"},
-    "hcahps_hospital": {"Facility ID", "HCAHPS Measure ID"},
-    "complications_deaths_hospital": {"Facility ID", "Measure ID"},
-    "unplanned_hospital_visits": {"Facility ID", "Measure ID"},
-    "healthcare_associated_infections": {"Facility ID", "Measure ID"},
-    "timely_effective_care": {"Facility ID", "Measure ID"},
+    "hospital_general_information": COMMON_RESULT_COLUMNS
+    | {
+        "Hospital overall rating",
+        "Hospital overall rating footnote",
+        "Hospital Type",
+        "Hospital Ownership",
+    },
+    "hcahps_hospital": COMMON_RESULT_COLUMNS
+    | {
+        "HCAHPS Measure ID",
+        "HCAHPS Question",
+        "HCAHPS Linear Mean Value",
+        "HCAHPS Answer Percent",
+        "Patient Survey Star Rating",
+        "HCAHPS Answer Percent Footnote",
+        "Patient Survey Star Rating Footnote",
+        "Number of Completed Surveys",
+        "Start Date",
+        "End Date",
+    },
+    "complications_deaths_hospital": COMMON_RESULT_COLUMNS
+    | {
+        "Measure ID",
+        "Measure Name",
+        "Score",
+        "Denominator",
+        "Compared to National",
+        "Lower Estimate",
+        "Higher Estimate",
+        "Footnote",
+        "Start Date",
+        "End Date",
+    },
+    "unplanned_hospital_visits": COMMON_RESULT_COLUMNS
+    | {
+        "Measure ID",
+        "Measure Name",
+        "Score",
+        "Denominator",
+        "Compared to National",
+        "Lower Estimate",
+        "Higher Estimate",
+        "Footnote",
+        "Start Date",
+        "End Date",
+    },
+    "healthcare_associated_infections": COMMON_RESULT_COLUMNS
+    | {
+        "Measure ID",
+        "Measure Name",
+        "Score",
+        "Compared to National",
+        "Footnote",
+        "Start Date",
+        "End Date",
+    },
+    "timely_effective_care": COMMON_RESULT_COLUMNS
+    | {
+        "Measure ID",
+        "Measure Name",
+        "Score",
+        "Sample",
+        "Footnote",
+        "Start Date",
+        "End Date",
+    },
 }
 
 LOCAL_ROOT = Path("/tmp/cms_provider_data")

@@ -58,8 +58,10 @@ Open `MultiAMC_Config` and activate the appropriate value set:
 
 Review the selected value set before execution if lakehouse names, source
 locations, Synthea volume, or model-version settings differ in the target
-environment. The notebooks resolve lakehouses by name and use Git
-auto-binding, so notebook source does not require tenant-specific IDs.
+environment. The notebooks resolve every lakehouse by name through
+`notebookutils.lakehouse.get`, so notebook source contains no tenant-specific
+IDs and `bronze_lakehouse_name` is honoured rather than relying on the Git
+auto-bound default lakehouse.
 
 ### 3. Connect the modeling workspace
 
@@ -90,8 +92,11 @@ in this order:
 
 After notebook `05` completes:
 
-1. Confirm `GoldLakehouse.scorecard.model_validation` contains only `PASS`
-   results.
+1. Confirm `GoldLakehouse.scorecard.publication_state` shows `COMPLETE` for the
+   latest `publication_run_id`, and that
+   `GoldLakehouse.scorecard.model_validation` contains only `PASS` and `INFO`
+   results. `INFO` rows report expected coverage gaps, such as CMS facilities
+   outside the Synthea network, and are not failures.
 2. Synchronize or refresh the modeling workspace.
 3. Confirm both semantic models use Direct Lake against the target Gold
    Lakehouse.

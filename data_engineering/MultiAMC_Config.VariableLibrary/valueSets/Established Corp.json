@@ -37,15 +37,27 @@
     },
     {
       "name": "synthea_markets",
-      "value": "[{\"city\": \"Charlotte\", \"seed\": 12345}, {\"city\": \"Raleigh\", \"seed\": 12346}, {\"city\": \"Durham\", \"seed\": 12347}, {\"city\": \"Greensboro\", \"seed\": 12348}, {\"city\": \"Winston-Salem\", \"seed\": 12349}]"
+      "value": "[{\"city\": \"Charlotte\", \"seed\": 12345, \"market_name\": \"Charlotte Metro\", \"nearby_cities\": [\"Concord\", \"Gastonia\"]}, {\"city\": \"Raleigh\", \"seed\": 12346, \"market_name\": \"Research Triangle\", \"nearby_cities\": [\"Chapel Hill\", \"Cary\"]}, {\"city\": \"Durham\", \"seed\": 12347, \"market_name\": \"Research Triangle\", \"nearby_cities\": []}, {\"city\": \"Greensboro\", \"seed\": 12348, \"market_name\": \"Piedmont Triad\", \"nearby_cities\": [\"High Point\"]}, {\"city\": \"Winston-Salem\", \"seed\": 12349, \"market_name\": \"Piedmont Triad\", \"nearby_cities\": []}]"
+    },
+    {
+      "name": "synthea_state_abbreviation",
+      "value": "NC"
+    },
+    {
+      "name": "synthea_health_systems",
+      "value": "[\"Carolina Academic Health Network\", \"Piedmont Community Health\", \"Triangle Regional Medical\", \"Queen City Care Alliance\", \"Blue Ridge Health Partners\"]"
     },
     {
       "name": "synthea_release",
-      "value": "v4.0.0"
+      "value": "v3.4.0"
+    },
+    {
+      "name": "synthea_reference_date",
+      "value": ""
     },
     {
       "name": "synthea_jar_sha256",
-      "value": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+      "value": "38678aab1e667d26671163824aad60ee5e30fa366f3d59d5ea5765ebb5702432"
     },
     {
       "name": "synthea_patients_per_market",

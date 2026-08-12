@@ -19,7 +19,7 @@
 
 # # Generate Enhanced Synthea Data
 # 
-# Generates 5,000 deterministic patients across five North Carolina markets, stages header-safe CSV data, extracts provider references, exports FHIR R4 Organization/Location resources, and creates explicitly synthetic facility supplements.
+# Generates a deterministic patient population across the configured synthea_markets, stages header-safe CSV data, extracts provider references, exports FHIR R4 Organization/Location resources, and creates explicitly synthetic facility supplements.
 
 
 # CELL ********************
@@ -29,6 +29,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import urllib.request
@@ -37,6 +38,14 @@ import zipfile
 
 CONFIG = notebookutils.variableLibrary.getLibrary("MultiAMC_Config")
 SYNTHEA_STATE = CONFIG.synthea_state
+# Synthea takes the full state name but its bundled provider references are keyed
+# by the two-letter postal abbreviation, so both have to travel together.
+SYNTHEA_STATE_ABBREVIATION = CONFIG.synthea_state_abbreviation.strip().upper()
+if len(SYNTHEA_STATE_ABBREVIATION) != 2:
+    raise ValueError(
+        "synthea_state_abbreviation must be a two-letter postal code, got "
+        f"{CONFIG.synthea_state_abbreviation!r}"
+    )
 # Markets travel with the state. Previously the cities were hardcoded to North
 # Carolina while synthea_state was configurable, so changing the state produced a
 # population whose geography contradicted its cities.
@@ -44,11 +53,30 @@ MARKETS = json.loads(CONFIG.synthea_markets)
 if not MARKETS:
     raise ValueError("synthea_markets must contain at least one {city, seed} entry")
 for market in MARKETS:
-    missing_keys = {"city", "seed"} - set(market)
+    missing_keys = {"city", "seed", "market_name"} - set(market)
     if missing_keys:
         raise ValueError(
             f"synthea_markets entry {market} is missing {sorted(missing_keys)}"
         )
+# Organizations appear in cities beyond the seeded ones, so each market declares
+# the surrounding cities it absorbs. Anything unmatched rolls up to "<state> Other".
+CITY_TO_MARKET = {}
+for market in MARKETS:
+    for city in [market["city"], *market.get("nearby_cities", [])]:
+        CITY_TO_MARKET[city.strip().upper()] = market["market_name"]
+UNASSIGNED_MARKET_NAME = f"{SYNTHEA_STATE} Other"
+HEALTH_SYSTEMS = json.loads(CONFIG.synthea_health_systems)
+if not HEALTH_SYSTEMS:
+    raise ValueError("synthea_health_systems must contain at least one name")
+# Empty means "simulate up to today", which keeps the data looking current but
+# makes the encounter set depend on the run date. Set a yyyyMMdd value for a
+# fully reproducible population.
+SYNTHEA_REFERENCE_DATE = (CONFIG.synthea_reference_date or "").strip()
+if SYNTHEA_REFERENCE_DATE and not re.fullmatch(r"\d{8}", SYNTHEA_REFERENCE_DATE):
+    raise ValueError(
+        "synthea_reference_date must be empty or yyyyMMdd, got "
+        f"{SYNTHEA_REFERENCE_DATE!r}"
+    )
 PATIENTS_PER_MARKET = CONFIG.synthea_patients_per_market
 FORCE_RELOAD = CONFIG.synthea_force_reload
 # A pinned release tag makes the population reproducible. master-branch-latest is
@@ -152,9 +180,16 @@ generate.log_patients.detail = none
         str(PATIENTS_PER_MARKET),
         "-s",
         str(market["seed"]),
-        SYNTHEA_STATE,
-        market["city"],
+        # -s seeds the patient stream only. clinicianSeed and referenceTime both
+        # default to System.currentTimeMillis(), so without these the clinician
+        # UUIDs behind dim_provider.provider_key churn on every run and the
+        # simulation end date moves, which the release pin alone cannot prevent.
+        "-cs",
+        str(market.get("clinician_seed", market["seed"] + 1)),
     ]
+    if SYNTHEA_REFERENCE_DATE:
+        command += ["-r", SYNTHEA_REFERENCE_DATE]
+    command += [SYNTHEA_STATE, market["city"]]
     print(
         f"Generating {PATIENTS_PER_MARKET:,} patients for {market['city']} "
         f"(seed {market['seed']})..."
@@ -248,7 +283,10 @@ def extract_provider_references(destination: Path) -> None:
                     if column not in fieldnames:
                         fieldnames.append(column)
                 for row in reader:
-                    if row.get("state", "").strip().upper() != "NC":
+                    if (
+                        row.get("state", "").strip().upper()
+                        != SYNTHEA_STATE_ABBREVIATION
+                    ):
                         continue
                     row["source_file"] = file_name
                     row["facility_type"] = facility_type
@@ -261,8 +299,10 @@ def extract_provider_references(destination: Path) -> None:
         writer.writeheader()
         writer.writerows(rows)
     if not rows:
-        raise ValueError("No North Carolina provider reference rows were extracted")
-    print(f"Extracted {len(rows):,} North Carolina provider reference rows")
+        raise ValueError(
+            f"No {SYNTHEA_STATE} provider reference rows were extracted"
+        )
+    print(f"Extracted {len(rows):,} {SYNTHEA_STATE} provider reference rows")
 
 
 def normalize_match(value: str) -> str:
@@ -286,11 +326,8 @@ def create_facility_supplement(destination: Path) -> None:
         organizations = list(csv.DictReader(organizations_file))
 
     systems = [
-        ("SYNTH-SYS-01", "Carolina Academic Health Network"),
-        ("SYNTH-SYS-02", "Piedmont Community Health"),
-        ("SYNTH-SYS-03", "Triangle Regional Medical"),
-        ("SYNTH-SYS-04", "Queen City Care Alliance"),
-        ("SYNTH-SYS-05", "Blue Ridge Health Partners"),
+        (f"SYNTH-SYS-{index:02d}", name)
+        for index, name in enumerate(HEALTH_SYSTEMS, start=1)
     ]
     ownership_types = ["Nonprofit", "Public", "For Profit"]
     urban_cities = {market["city"].upper() for market in MARKETS}
@@ -318,14 +355,7 @@ def create_facility_supplement(destination: Path) -> None:
             teaching_status = "Non-Teaching"
 
         city_upper = city.upper()
-        if city_upper in {"RALEIGH", "DURHAM", "CHAPEL HILL", "CARY"}:
-            market_name = "Research Triangle"
-        elif city_upper in {"GREENSBORO", "WINSTON-SALEM", "HIGH POINT"}:
-            market_name = "Piedmont Triad"
-        elif city_upper in {"CHARLOTTE", "CONCORD", "GASTONIA"}:
-            market_name = "Charlotte Metro"
-        else:
-            market_name = "North Carolina Other"
+        market_name = CITY_TO_MARKET.get(city_upper, UNASSIGNED_MARKET_NAME)
 
         output_rows.append(
             {
@@ -354,12 +384,23 @@ def create_facility_supplement(destination: Path) -> None:
 
 
 def replace_lakehouse_folder(local_source: Path, lakehouse_destination: str) -> None:
+    # Validate the source before deleting the destination. Removing first meant a
+    # missing local folder destroyed good Bronze data and only then raised.
+    if not local_source.is_dir():
+        raise FileNotFoundError(
+            f"{local_source} does not exist, so {lakehouse_destination} was left "
+            "untouched. Set synthea_force_reload to true and rerun."
+        )
+    source_files = [path for path in sorted(local_source.iterdir()) if path.is_file()]
+    if not source_files:
+        raise FileNotFoundError(
+            f"{local_source} contains no files, so {lakehouse_destination} was "
+            "left untouched. Set synthea_force_reload to true and rerun."
+        )
     if notebookutils.fs.exists(lakehouse_destination):
         notebookutils.fs.rm(lakehouse_destination, recurse=True)
     notebookutils.fs.mkdirs(lakehouse_destination)
-    for source_path in sorted(local_source.iterdir()):
-        if not source_path.is_file():
-            continue
+    for source_path in source_files:
         destination_path = f"{lakehouse_destination}/{source_path.name}"
         notebookutils.fs.cp(f"file:{source_path}", destination_path, recurse=False)
         print(f"Copied {source_path.name} -> {destination_path}")
@@ -405,29 +446,125 @@ def ensure_synthea_jar() -> str:
     return checksum
 
 
+def required_java_major(jar_path: Path) -> int:
+    """Read the class-file major version the JAR was compiled against."""
+    with zipfile.ZipFile(jar_path) as jar:
+        class_names = [
+            name
+            for name in jar.namelist()
+            if name.startswith("org/mitre/synthea/") and name.endswith(".class")
+        ]
+        if not class_names:
+            raise ValueError(f"{jar_path.name} contains no Synthea classes")
+        with jar.open(sorted(class_names)[0]) as handle:
+            header = handle.read(8)
+    # Class-file major 55 is Java 11, 61 is Java 17, 65 is Java 21.
+    return int.from_bytes(header[6:8], "big")
+
+
+def installed_java_major() -> int | None:
+    """Return the running JVM feature version, or None if java is unavailable."""
+    try:
+        completed = subprocess.run(
+            ["java", "-version"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (FileNotFoundError, subprocess.SubprocessError):
+        return None
+    match = re.search(r'version "(\d+)(?:\.(\d+))?', completed.stderr + completed.stdout)
+    if not match:
+        return None
+    major = int(match.group(1))
+    # Java 8 and earlier report as 1.8.0_xxx.
+    if major == 1 and match.group(2):
+        major = int(match.group(2))
+    return major
+
+
+def assert_java_compatible() -> None:
+    """Fail fast with an actionable message instead of UnsupportedClassVersionError.
+
+    Fabric Runtime 1.3 ships Java 11 and Runtime 2.0 ships Java 21. Synthea
+    v4.0.0 and later are compiled for Java 17, so pinning a newer release
+    without also moving the notebook to Runtime 2.0 fails at generation time.
+    """
+    class_major = required_java_major(SYNTHEA_JAR)
+    needed = class_major - 44
+    installed = installed_java_major()
+    if installed is None:
+        raise RuntimeError(
+            "java was not found on the Spark driver. Attach the notebook to a "
+            "Fabric runtime that provides a JVM."
+        )
+    if installed < needed:
+        raise RuntimeError(
+            f"Synthea {SYNTHEA_RELEASE} is compiled for Java {needed} but this "
+            f"runtime provides Java {installed}. Either pin synthea_release to a "
+            "Java-{installed}-compatible version (v3.4.0 targets Java 11) or "
+            "attach this notebook to Fabric Runtime 2.0, which ships Java 21."
+        )
+    print(f"Java {installed} satisfies Synthea {SYNTHEA_RELEASE} (needs {needed})")
+
+
 SYNTHEA_DIR.mkdir(parents=True, exist_ok=True)
 jar_checksum = ensure_synthea_jar()
 print(
     f"Synthea JAR: {SYNTHEA_JAR.stat().st_size / 1024 / 1024:.1f} MB, "
     f"sha256 {jar_checksum}"
 )
+assert_java_compatible()
 
 if FORCE_RELOAD:
     for directory in (RUNS_DIR, CONSOLIDATED_DIR):
         if directory.exists():
             shutil.rmtree(directory)
 
+# Written only after every consolidation step succeeds, so a run interrupted
+# midway through consolidate_csvs cannot be mistaken for a complete population.
+COMPLETION_SENTINEL = CONSOLIDATED_DIR / "generation_complete.json"
+GENERATION_INPUTS = {
+    "synthea_release": SYNTHEA_RELEASE,
+    "synthea_jar_sha256": jar_checksum,
+    "synthea_state": SYNTHEA_STATE,
+    "synthea_state_abbreviation": SYNTHEA_STATE_ABBREVIATION,
+    "synthea_reference_date": SYNTHEA_REFERENCE_DATE,
+    "patients_per_market": PATIENTS_PER_MARKET,
+    "markets": MARKETS,
+    "health_systems": HEALTH_SYSTEMS,
+}
+
+
+def reusable_population_available() -> bool:
+    """A previous population may only be reused if it is complete and matching."""
+    if FORCE_RELOAD or not COMPLETION_SENTINEL.exists():
+        return False
+    try:
+        previous = json.loads(COMPLETION_SENTINEL.read_text(encoding="utf-8"))
+    except ValueError:
+        print("Completion sentinel is unreadable; regenerating")
+        return False
+    if previous.get("inputs") != GENERATION_INPUTS:
+        print("Configuration changed since the cached population; regenerating")
+        return False
+    # Every downstream folder must still be present, because the upload step
+    # replaces all three Bronze folders regardless of which path produced them.
+    for directory in (CSV_OUTPUT, FHIR_OUTPUT, REFERENCE_OUTPUT):
+        if not directory.exists() or not any(directory.iterdir()):
+            print(f"{directory.name} is missing or empty; regenerating")
+            return False
+    return True
+
+
 # synthea_force_reload previously only deleted temporary directories; generation
 # ran unconditionally, so the variable did not do what its name promised.
-reusable_population = (
-    not FORCE_RELOAD
-    and CSV_OUTPUT.exists()
-    and any(CSV_OUTPUT.glob("*.csv"))
-)
+reusable_population = reusable_population_available()
 if reusable_population:
     print(
-        "synthea_force_reload is false and a consolidated population already "
-        "exists; reusing it instead of regenerating"
+        "synthea_force_reload is false and a complete, matching population "
+        "already exists; reusing it instead of regenerating"
     )
 else:
     csv_outputs = []
@@ -441,18 +578,25 @@ else:
     consolidate_fhir(fhir_outputs, FHIR_OUTPUT)
     extract_provider_references(REFERENCE_OUTPUT)
     create_facility_supplement(REFERENCE_OUTPUT)
+    COMPLETION_SENTINEL.parent.mkdir(parents=True, exist_ok=True)
+    COMPLETION_SENTINEL.write_text(
+        json.dumps(
+            {"completed_at": datetime.now(timezone.utc).isoformat(), "inputs": GENERATION_INPUTS},
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )
 
 # Records exactly which generator and inputs produced this Bronze population.
+# On the reuse path the values come from the sentinel, so the manifest describes
+# the population that actually exists rather than the current configuration.
 REFERENCE_OUTPUT.mkdir(parents=True, exist_ok=True)
 (REFERENCE_OUTPUT / "synthea_manifest.json").write_text(
     json.dumps(
         {
-            "synthea_release": SYNTHEA_RELEASE,
+            **GENERATION_INPUTS,
             "synthea_jar_url": SYNTHEA_JAR_URL,
-            "synthea_jar_sha256": jar_checksum,
-            "synthea_state": SYNTHEA_STATE,
-            "patients_per_market": PATIENTS_PER_MARKET,
-            "markets": MARKETS,
             "regenerated": not reusable_population,
         },
         indent=2,

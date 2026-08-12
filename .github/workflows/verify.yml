@@ -30,8 +30,10 @@ jobs:
       - name: Install deck build dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Check deck build scripts
-        run: npm run check
+      - name: Build decks
+        # A full build resolves every require() and asset path. `node --check`
+        # only validates syntax and would pass an unresolvable local import.
+        run: npm run build:decks
 
       - name: Verify shared platform
         # JSON validity, generator determinism, the Gold-notebook-to-semantic-

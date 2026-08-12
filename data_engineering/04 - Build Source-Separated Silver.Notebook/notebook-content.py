@@ -685,6 +685,10 @@ PREVENTIVE_LOOKBACK_MONTHS = {
 patient_age = F.floor(
     F.months_between(MEASUREMENT_PERIOD_END, F.col("birthdate")) / F.lit(12)
 )
+# SNOMED codes Synthea uses for these screenings. Matching on code as well as
+# description keeps the measure working if a release renames the description.
+CRC_PROCEDURE_CODES = ["73761001", "310634005"]
+MAMMO_PROCEDURE_CODES = ["71651007", "24623002"]
 patient_base = patients.select("id", "gender", "birthdate").withColumn(
     "age", patient_age
 )
@@ -711,18 +715,26 @@ patient_events = (
     .join(
         spark.read.format("delta")
         .load(f"{SILVER_TABLES_ROOT}/synthea/procedures")
-        .filter(F.lower("description").rlike("colonoscopy|mammogram"))
+        # Synthea labels these "Colonoscopy (procedure)" and
+        # "Mammography (procedure)"/"Screening mammography (procedure)", so
+        # match on the word stems and the SNOMED codes rather than "mammogram".
+        .filter(
+            F.lower("description").rlike("colonoscopy|mammogra")
+            | F.col("code").isin(CRC_PROCEDURE_CODES + MAMMO_PROCEDURE_CODES)
+        )
         .groupBy("patient")
         .agg(
             F.max(
                 F.when(
-                    F.lower("description").contains("colonoscopy"),
+                    F.lower("description").contains("colonoscopy")
+                    | F.col("code").isin(CRC_PROCEDURE_CODES),
                     F.to_date("start"),
                 )
             ).alias("last_crc"),
             F.max(
                 F.when(
-                    F.lower("description").contains("mammogram"),
+                    F.lower("description").rlike("mammogra")
+                    | F.col("code").isin(MAMMO_PROCEDURE_CODES),
                     F.to_date("start"),
                 )
             ).alias("last_mammo"),

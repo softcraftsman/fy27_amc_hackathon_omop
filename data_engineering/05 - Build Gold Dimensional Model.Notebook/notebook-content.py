@@ -91,6 +91,21 @@ def date_key(column):
     return F.date_format(column, "yyyyMMdd").cast("int")
 
 
+# Synthea has emitted the condition coding system as "SNOMED-CT", "SNOMED" and
+# as a URI across releases. The dimension and every fact must hash the same
+# canonical value or the diagnosis foreign key can never resolve.
+CODE_SYSTEM_SNOMED = "SNOMED-CT"
+
+
+def canonical_code_system(column):
+    """Normalize any SNOMED spelling to one canonical coding-system value."""
+    source = F.col(column) if isinstance(column, str) else column
+    return F.when(
+        F.lower(source).rlike("snomed|snomed.info/sct"),
+        F.lit(CODE_SYSTEM_SNOMED),
+    ).otherwise(F.upper(F.trim(source)))
+
+
 def gold_provenance(
     df: DataFrame,
     source_system: str,
@@ -108,6 +123,7 @@ def gold_provenance(
 
 
 VALIDATION_TARGET = f"{GOLD_ROOT}/scorecard/model_validation"
+PUBLICATION_STATE_TARGET = f"{GOLD_ROOT}/scorecard/publication_state"
 
 
 def write_validation(metrics) -> None:
@@ -124,11 +140,29 @@ def write_validation(metrics) -> None:
     )
 
 
-# Claim the validation table before any Gold table is rewritten. Without this, a
-# run that fails partway leaves the previous run's PASS rows in place, which look
-# current to every downstream consumer. gold_provenance stamps the run id, so the
-# marker also identifies which run holds the claim.
-write_validation([("publication", "run_state", 0, "IN_PROGRESS")])
+def write_publication_state(state: str) -> None:
+    """Append the run's publication state without disturbing model_validation.
+
+    The claim has to be visible before any Gold table is rewritten, otherwise a
+    run that fails partway leaves the previous run's PASS rows looking current.
+    It is appended to a separate table rather than overwriting model_validation,
+    so a failed run cannot destroy the last known-good validation record while
+    the Gold tables it describes are still intact.
+    """
+    frame = spark.createDataFrame(
+        [(state,)],
+        ["publication_state"],
+    )
+    (
+        gold_provenance(frame, "Gold validation", "model publication state")
+        .write.format("delta")
+        .mode("append")
+        .option("mergeSchema", "true")
+        .save(PUBLICATION_STATE_TARGET)
+    )
+
+
+write_publication_state("IN_PROGRESS")
 
 patients = silver("synthea", "patients")
 encounters = silver("synthea", "encounters")
@@ -150,13 +184,23 @@ date_bounds = encounters.agg(
     F.min(F.to_date("start")).alias("minimum_date"),
     F.max(F.to_date("stop")).alias("maximum_date"),
 ).first()
+# Encounters alone do not bound the calendar. HCAHPS surveys land 14 days after
+# discharge and preventive opportunities are dated with current_date(), which is
+# later still whenever the Silver and Gold notebooks run on different days. Pad
+# both ends so no fact can emit a date_key outside dim_date.
+DATE_PADDING_DAYS = 400
 dim_date = (
     spark.range(1)
     .select(
         F.explode(
             F.sequence(
-                F.lit(date_bounds["minimum_date"]),
-                F.lit(date_bounds["maximum_date"]),
+                F.date_sub(F.lit(date_bounds["minimum_date"]), 1),
+                F.date_add(
+                    F.greatest(
+                        F.lit(date_bounds["maximum_date"]), F.current_date()
+                    ),
+                    DATE_PADDING_DAYS,
+                ),
             )
         ).alias("full_date")
     )
@@ -395,18 +439,50 @@ write_gold(
     gold_provenance(dim_provider, "Synthea + Derived", "providers"),
 )
 
-dim_diagnosis = (
+diagnosis_reference = (
     # The upstream reference deduplicates (system, code, description) but the
     # dimension keys on (system, code) only, so one code carrying two
     # descriptions would emit duplicate surrogate keys. Collapse to one row per
     # key deterministically.
-    diagnosis_classification.groupBy("system", "code")
+    diagnosis_classification.withColumn(
+        "system", canonical_code_system("system")
+    )
+    .groupBy("system", "code")
     .agg(
         F.min("description").alias("description"),
         F.min("icd10_code").alias("icd10_code"),
         F.min("condition_category").alias("condition_category"),
         F.min("cms_inclusion_category").alias("cms_inclusion_category"),
     )
+)
+# Facts key on encounters.reasoncode, which Synthea does not guarantee to be
+# present in conditions.csv. Add only the codes the reference is missing, so the
+# dimension is a superset of what the facts reference without overriding any
+# classified reference row.
+encounter_reason_diagnoses = (
+    encounters.filter(F.col("reasoncode").isNotNull())
+    .select(
+        F.lit(CODE_SYSTEM_SNOMED).alias("system"),
+        F.col("reasoncode").cast("string").alias("code"),
+        F.col("reasondescription").alias("description"),
+    )
+    .groupBy("system", "code")
+    .agg(F.min("description").alias("description"))
+    .join(diagnosis_reference.select("system", "code"), ["system", "code"], "left_anti")
+    .select(
+        "system",
+        "code",
+        F.coalesce(
+            F.col("description"), F.lit("Unclassified encounter reason")
+        ).alias("description"),
+        F.lit(None).cast("string").alias("icd10_code"),
+        F.lit("Other").alias("condition_category"),
+        F.lit("Not classified").alias("cms_inclusion_category"),
+    )
+)
+
+dim_diagnosis = (
+    diagnosis_reference.unionByName(encounter_reason_diagnoses)
     .select(
         surrogate_key("system", "code").alias("diagnosis_key"),
         "system",
@@ -428,7 +504,18 @@ write_gold(
 )
 
 dim_payer = (
-    payers.select(
+    # synthea.payers concatenates one export per market run. Payer UUIDs are
+    # deterministic across runs but the per-run financial columns are not, so a
+    # full-row dropDuplicates upstream cannot collapse them. Reduce to one row
+    # per payer id or the dimension key is not unique and Direct Lake cannot
+    # build the many-to-one relationships that reference it.
+    payers.groupBy("id")
+    .agg(
+        F.min("name").alias("name"),
+        F.min("ownership").alias("ownership"),
+        F.min("state_headquartered").alias("state_headquartered"),
+    )
+    .select(
         surrogate_key("id").alias("payer_key"),
         F.col("id").alias("payer_id"),
         F.col("name").alias("payer_name"),
@@ -643,7 +730,7 @@ fact_readmission = (
         surrogate_key("e.provider").alias("provider_key"),
         F.when(
             F.col("e.reasoncode").isNotNull(),
-            surrogate_key(F.lit("SNOMED"), "e.reasoncode"),
+            surrogate_key(F.lit(CODE_SYSTEM_SNOMED), "e.reasoncode"),
         ).alias("diagnosis_key"),
         surrogate_key(ENCOUNTER_PAYER).alias("payer_key"),
         date_key("e.stop").alias("date_key"),
@@ -722,7 +809,7 @@ fact_mortality = (
         surrogate_key("e.provider").alias("provider_key"),
         F.when(
             F.col("e.reasoncode").isNotNull(),
-            surrogate_key(F.lit("SNOMED"), "e.reasoncode"),
+            surrogate_key(F.lit(CODE_SYSTEM_SNOMED), "e.reasoncode"),
         ).alias("diagnosis_key"),
         surrogate_key(ENCOUNTER_PAYER).alias("payer_key"),
         date_key("e.stop").alias("date_key"),
@@ -1462,11 +1549,21 @@ failed_metrics = [
     if status == "FAIL"
 ]
 if failed_metrics:
-    # The IN_PROGRESS marker written at the start of the run stays in place, so
-    # the failure is visible downstream instead of being masked by a stale PASS.
+    # Restate the run as failed before publishing, so model_validation can never
+    # claim COMPLETE for a run that aborted.
+    validation_metrics = [
+        metric
+        for metric in validation_metrics
+        if metric[:2] != ("publication", "run_state")
+    ] + [("publication", "run_state", 0, "FAILED")]
+    # publication_state stays FAILED, so a consumer that trusts only COMPLETE
+    # runs is never misled, while operators can still see which checks failed.
+    write_publication_state("FAILED")
+    write_validation(validation_metrics)
     raise ValueError(f"Gold model validation failed: {failed_metrics}")
 
 write_validation(validation_metrics)
+write_publication_state("COMPLETE")
 PUBLISH_RESULTS.append(
     ("scorecard", "model_validation", len(validation_metrics))
 )

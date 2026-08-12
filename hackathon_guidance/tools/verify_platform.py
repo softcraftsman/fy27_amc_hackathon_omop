@@ -75,7 +75,7 @@ def load_generator_module():
 
 
 def check_json_parses(results: Results) -> None:
-    print("[1/7] JSON definitions parse")
+    print("[1/8] JSON definitions parse")
     count = 0
     for path in iter_files(REPO_ROOT, ".json"):
         count += 1
@@ -87,7 +87,7 @@ def check_json_parses(results: Results) -> None:
 
 
 def check_python_parses(results: Results) -> None:
-    print("[2/7] Python sources parse")
+    print("[2/8] Python sources parse")
     count = 0
     for path in iter_files(REPO_ROOT, ".py"):
         count += 1
@@ -102,7 +102,7 @@ def check_python_parses(results: Results) -> None:
 
 def check_generator_determinism(results: Results) -> None:
     """Regenerating with default bindings must not change tracked artifacts."""
-    print("[3/7] Generator is deterministic and matches checked-in artifacts")
+    print("[3/8] Generator is deterministic and matches checked-in artifacts")
     if shutil.which("git") is None:
         results.check("generator-determinism", True, "(skipped: git unavailable)")
         return
@@ -138,17 +138,34 @@ def check_generator_determinism(results: Results) -> None:
         shutil.rmtree(backup.parent, ignore_errors=True)
 
 
+def _leaf_name(value: str) -> str:
+    """Spark names a column by the segment after the last frame qualifier."""
+    return value.rsplit(".", 1)[-1]
+
+
+def _constant_str_arg(node: ast.Call) -> str | None:
+    if node.args and isinstance(node.args[0], ast.Constant):
+        value = node.args[0].value
+        if isinstance(value, str):
+            return value
+    return None
+
+
 def _alias_of(node: ast.AST) -> str | None:
     """Return the column name produced by a select() argument, if knowable."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
+        return _leaf_name(node.value)
     if isinstance(node, ast.Call):
         func = node.func
-        if isinstance(func, ast.Attribute) and func.attr in {"alias", "name"}:
-            if node.args and isinstance(node.args[0], ast.Constant):
-                value = node.args[0].value
-                if isinstance(value, str):
-                    return value
+        if isinstance(func, ast.Attribute):
+            # An explicit alias always wins over the underlying expression.
+            if func.attr in {"alias", "name"}:
+                value = _constant_str_arg(node)
+                return _leaf_name(value) if value is not None else None
+            # An unaliased F.col("frame.column") publishes "column".
+            if func.attr in {"col", "column"}:
+                value = _constant_str_arg(node)
+                return _leaf_name(value) if value is not None else None
         return None
     return None
 
@@ -192,7 +209,7 @@ def extract_notebook_schemas(source: str) -> dict[str, list[str]]:
 
 def check_gold_schema_contract(results: Results, generator) -> None:
     """The Gold notebook must publish exactly the columns the models declare."""
-    print("[4/7] Gold notebook columns match semantic model declarations")
+    print("[4/8] Gold notebook columns match semantic model declarations")
     notebook_schemas = extract_notebook_schemas(
         GOLD_NOTEBOOK.read_text(encoding="utf-8")
     )
@@ -202,6 +219,12 @@ def check_gold_schema_contract(results: Results, generator) -> None:
         expected = [name for name, _type in columns]
         actual = notebook_schemas.get(table_name)
         if actual is None:
+            # Silently skipping an unreadable frame would hide real drift.
+            results.check(
+                f"schema-contract:{table_name}",
+                False,
+                "could not extract the notebook select list for this table",
+            )
             continue
         compared += 1
         missing = [column for column in expected if column not in actual]
@@ -220,14 +243,14 @@ def check_gold_schema_contract(results: Results, generator) -> None:
             )
     results.check(
         "schema-contract-coverage",
-        compared >= 10,
-        f"compared {compared} tables against the notebook",
+        compared == len(declared),
+        f"compared {compared} of {len(declared)} declared tables against the notebook",
     )
 
 
 def check_value_sets(results: Results) -> None:
     """Every declared variable must be overridden explicitly in every value set."""
-    print("[5/7] Variable Library value sets are complete and well typed")
+    print("[5/8] Variable Library value sets are complete and well typed")
     variables = json.loads((VARIABLE_LIBRARY / "variables.json").read_text("utf-8"))[
         "variables"
     ]
@@ -259,7 +282,7 @@ def check_value_sets(results: Results) -> None:
 
 def check_tmdl_sanity(results: Results) -> None:
     """Each TMDL table declares exactly one key column."""
-    print("[6/7] TMDL tables declare exactly one key column")
+    print("[6/8] TMDL tables declare exactly one key column")
     tables = list(MODELING_ROOT.glob("*.SemanticModel/definition/tables/*.tmdl"))
     results.check("tmdl-tables-present", bool(tables), f"{len(tables)} table files")
     for path in tables:
@@ -274,7 +297,7 @@ def check_tmdl_sanity(results: Results) -> None:
 
 def check_portability(results: Results, generator) -> None:
     """No tenant-specific identifier or foreign absolute path outside the defaults."""
-    print("[7/7] No stray tenant identifiers or foreign absolute paths")
+    print("[7/8] No stray tenant identifiers or foreign absolute paths")
     default_values = set(generator.DEFAULT_TARGET.values())
     guid_pattern = re.compile(
         r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
@@ -282,10 +305,6 @@ def check_portability(results: Results, generator) -> None:
     )
     windows_path = re.compile(r"[A-Za-z]:\\\\?Users\\\\?[A-Za-z0-9._-]+")
 
-    tracked_defaults = {
-        generator.DEFAULT_TARGET["source_workspace_id"],
-        generator.DEFAULT_TARGET["gold_lakehouse_id"],
-    }
     offenders: list[str] = []
     for suffix in (".py", ".js", ".json", ".tmdl", ".md"):
         for path in iter_files(REPO_ROOT, suffix):
@@ -303,20 +322,29 @@ def check_portability(results: Results, generator) -> None:
         "; ".join(offenders[:5]) or "none",
     )
 
-    # Tenant GUIDs may only appear as generator defaults or inside /modeling,
-    # which is regenerated from those defaults.
+    # Any GUID outside the generator's defaults is a portability hazard, not just
+    # the FauxUni ones. /modeling is excluded because it is regenerated from
+    # DEFAULT_TARGET, and .platform logical IDs are Fabric item identities that
+    # travel with the repository by design.
+    allowed_guids = {
+        value
+        for value in generator.DEFAULT_TARGET.values()
+        if guid_pattern.fullmatch(str(value))
+    } | {str(generator.NAMESPACE)}
     stray: list[str] = []
-    for suffix in (".py", ".js", ".md"):
+    for suffix in (".py", ".js", ".md", ".json", ".yml", ".yaml"):
         for path in iter_files(REPO_ROOT, suffix):
-            if path == GENERATOR:
+            if path == GENERATOR or MODELING_ROOT in path.parents:
                 continue
             relative = path.relative_to(REPO_ROOT).as_posix()
+            if path.name == ".platform" or relative.endswith(".platform"):
+                continue
             try:
                 text = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
             for match in guid_pattern.finditer(text):
-                if match.group(0) in tracked_defaults:
+                if match.group(0) not in allowed_guids:
                     stray.append(f"{relative}: {match.group(0)}")
     results.check(
         "no-stray-tenant-guids",
@@ -328,6 +356,144 @@ def check_portability(results: Results, generator) -> None:
         len(default_values) == 4,
         f"{len(default_values)} default bindings",
     )
+
+
+def check_notebook_config_contract(results: Results) -> None:
+    """Notebook logic must derive geography and code systems from configuration."""
+    print("[8/8] Notebooks derive geography and code systems from configuration")
+    gold = GOLD_NOTEBOOK.read_text(encoding="utf-8")
+    silver = (
+        DATA_ENGINEERING_ROOT
+        / "04 - Build Source-Separated Silver.Notebook"
+        / "notebook-content.py"
+    ).read_text(encoding="utf-8")
+    synthea = (
+        DATA_ENGINEERING_ROOT
+        / "01 - Generate Synthea Data.Notebook"
+        / "notebook-content.py"
+    ).read_text(encoding="utf-8")
+
+    # The diagnosis dimension and every fact must hash one canonical coding
+    # system, or every diagnosis foreign key orphans at Gold build time.
+    results.check(
+        "diagnosis-code-system-canonical",
+        'F.lit("SNOMED")' not in gold and "CODE_SYSTEM_SNOMED" in gold,
+        "facts must hash CODE_SYSTEM_SNOMED, not a bare literal",
+    )
+    results.check(
+        "diagnosis-dimension-normalized",
+        "canonical_code_system(" in gold
+        and gold.count("canonical_code_system(") >= 2,
+        "dim_diagnosis must normalize the source system value",
+    )
+
+    # Preventive screening lookups must survive Synthea description wording.
+    silver_code = "\n".join(
+        line for line in silver.splitlines() if not line.strip().startswith("#")
+    )
+    results.check(
+        "preventive-mammography-pattern",
+        "mammogra" in silver_code and "mammogram" not in silver_code,
+        "match the mammograph* stem, not the exact word 'mammogram'",
+    )
+
+    # Geography must follow synthea_state rather than the original NC constants.
+    hardcoded_state = [
+        line.strip()
+        for line in synthea.splitlines()
+        if ("North Carolina" in line or '"NC"' in line) and not line.strip().startswith("#")
+    ]
+    results.check(
+        "synthea-state-not-hardcoded",
+        not hardcoded_state,
+        "; ".join(hardcoded_state[:3]) or "none",
+    )
+
+    # Synthea seeds only the patient stream from -s. Without -cs the clinician
+    # UUIDs behind dim_provider.provider_key change on every run.
+    results.check(
+        "synthea-clinician-seed-pinned",
+        '"-cs"' in synthea,
+        "run_synthea must pass -cs so provider keys are stable",
+    )
+
+    silver_transform = (
+        DATA_ENGINEERING_ROOT
+        / "02 - Transform Synthea Bronze to Silver.Notebook"
+        / "notebook-content.py"
+    ).read_text(encoding="utf-8")
+
+    # Synthea exports payers and organizations once per market run with differing
+    # per-run statistics, so both must be reduced to one row per id or the Gold
+    # dimension keys are not unique and Direct Lake cannot build relationships.
+    results.check(
+        "dim-payer-deduplicated",
+        'payers.groupBy("id")' in gold,
+        "dim_payer must reduce synthea.payers to one row per payer id",
+    )
+    results.check(
+        "organizations-deduplicated",
+        "organizations_raw" in silver_transform
+        and 'dropDuplicates(["organization_id"])' in silver_transform,
+        "organizations and facility_supplemental must be one row per id",
+    )
+
+    # dim_date must cover dates the facts emit beyond the encounter window.
+    results.check(
+        "dim-date-covers-fact-dates",
+        "DATE_PADDING_DAYS" in gold and "F.current_date()" in gold,
+        "dim_date must extend past max(encounter.stop) and current_date()",
+    )
+
+    # A failed run must not destroy the previous run's validation record.
+    results.check(
+        "publication-state-separate",
+        "PUBLICATION_STATE_TARGET" in gold
+        and 'write_validation([("publication", "run_state", 0, "IN_PROGRESS")])'
+        not in gold,
+        "the in-progress claim must not overwrite model_validation",
+    )
+
+    variables = json.loads((VARIABLE_LIBRARY / "variables.json").read_text("utf-8"))[
+        "variables"
+    ]
+    sources = [("variables.json", {item["name"]: item["value"] for item in variables})]
+    for path in sorted((VARIABLE_LIBRARY / "valueSets").glob("*.json")):
+        payload = json.loads(path.read_text("utf-8"))
+        sources.append(
+            (path.stem, {item["name"]: item["value"] for item in payload["variableOverrides"]})
+        )
+
+    for label, values in sources:
+        abbreviation = str(values.get("synthea_state_abbreviation", "")).strip()
+        results.check(
+            f"synthea-state-abbreviation:{label}",
+            len(abbreviation) == 2 and abbreviation.isalpha(),
+            f"got {abbreviation!r}",
+        )
+        try:
+            markets = json.loads(values["synthea_markets"])
+            systems = json.loads(values["synthea_health_systems"])
+        except (KeyError, ValueError) as error:
+            results.check(f"synthea-config-parses:{label}", False, str(error))
+            continue
+        results.check(f"synthea-config-parses:{label}", True, "")
+        market_ok = bool(markets) and all(
+            {"city", "seed", "market_name"} <= set(market)
+            and str(market["market_name"]).strip()
+            for market in markets
+        )
+        results.check(
+            f"synthea-markets-shape:{label}",
+            market_ok,
+            "each market needs city, seed and a non-empty market_name",
+        )
+        results.check(
+            f"synthea-health-systems-shape:{label}",
+            bool(systems)
+            and all(isinstance(name, str) and name.strip() for name in systems),
+            f"{len(systems) if isinstance(systems, list) else 'not a list'} systems",
+        )
 
 
 def main() -> int:
@@ -345,6 +511,7 @@ def main() -> int:
     check_value_sets(results)
     check_tmdl_sanity(results)
     check_portability(results, generator)
+    check_notebook_config_contract(results)
 
     print()
     if results.failures:

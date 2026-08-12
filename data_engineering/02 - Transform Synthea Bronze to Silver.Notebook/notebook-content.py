@@ -332,12 +332,39 @@ fhir_locations = fhir_location_raw.select(
 write_table("fhir_locations", fhir_locations)
 
 
-organizations = spark.read.format("delta").load(f"{TARGET_ROOT}/organizations")
+organizations_raw = spark.read.format("delta").load(f"{TARGET_ROOT}/organizations")
+# Synthea exports one organizations row per market run for any organization that
+# saw encounters in that run, and the per-run REVENUE/UTILIZATION columns differ,
+# so a full-row dropDuplicates cannot collapse them. Sum the run-scoped activity
+# and keep one row per organization id, otherwise the supplement join fans out
+# and dim_facility.facility_key is not unique.
+organization_window = Window.partitionBy("id").orderBy(
+    F.col("revenue").desc_nulls_last(), F.col("utilization").desc_nulls_last()
+)
+organization_totals = organizations_raw.groupBy("id").agg(
+    F.sum("revenue").alias("_total_revenue"),
+    F.sum("utilization").alias("_total_utilization"),
+)
+organizations = (
+    organizations_raw.withColumn("_rank", F.row_number().over(organization_window))
+    .filter(F.col("_rank") == 1)
+    .drop("_rank")
+    .join(organization_totals, "id")
+    # sum() widens decimal precision, so cast back to the declared Silver type.
+    .withColumn("revenue", F.col("_total_revenue").cast("decimal(18,2)"))
+    .withColumn("utilization", F.col("_total_utilization").cast("decimal(18,2)"))
+    .drop("_total_revenue", "_total_utilization")
+)
 references = spark.read.format("delta").load(
     f"{TARGET_ROOT}/provider_facilities_reference"
 )
-supplements = spark.read.format("delta").load(
-    f"{TARGET_ROOT}/facility_supplemental"
+supplements = (
+    spark.read.format("delta")
+    .load(f"{TARGET_ROOT}/facility_supplemental")
+    # The supplement is emitted once per organizations.csv row, so it inherits
+    # the same duplication. Its values are a deterministic function of
+    # organization_id, so keeping one row per id is lossless.
+    .dropDuplicates(["organization_id"])
 )
 fhir_orgs = spark.read.format("delta").load(f"{TARGET_ROOT}/fhir_organizations")
 fhir_locs = spark.read.format("delta").load(f"{TARGET_ROOT}/fhir_locations")

@@ -79,12 +79,14 @@ def resolve_target(argv: list[str] | None = None) -> dict[str, str]:
             )
         target.update({key: str(value) for key, value in file_values.items()})
 
+    # An explicitly supplied empty value must fail validation, not silently fall
+    # back to the reference tenant, so test for presence rather than truthiness.
     for key in DEFAULT_TARGET:
-        env_value = os.environ.get(f"{ENV_PREFIX}{key.upper()}")
-        if env_value:
-            target[key] = env_value
+        env_name = f"{ENV_PREFIX}{key.upper()}"
+        if env_name in os.environ:
+            target[key] = os.environ[env_name]
         flag_value = getattr(args, key, None)
-        if flag_value:
+        if flag_value is not None:
             target[key] = flag_value
 
     for key in ("source_workspace_id", "gold_lakehouse_id"):
@@ -92,6 +94,19 @@ def resolve_target(argv: list[str] | None = None) -> dict[str, str]:
     for key in ("gold_sql_server", "gold_database"):
         if not str(target[key]).strip():
             raise SystemExit(f"{key} must not be empty")
+
+    # A half-rebound model points some artifacts at the new tenant and the rest
+    # at the reference tenant, which fails at query time rather than build time.
+    # gold_database is excluded: "GoldLakehouse" is a legitimate name anywhere.
+    tenant_keys = ("source_workspace_id", "gold_lakehouse_id", "gold_sql_server")
+    changed = [key for key in tenant_keys if target[key] != DEFAULT_TARGET[key]]
+    if changed and len(changed) != len(tenant_keys):
+        stale = [key for key in tenant_keys if key not in changed]
+        raise SystemExit(
+            f"Partial target override: {', '.join(changed)} changed but "
+            f"{', '.join(stale)} still point at the reference tenant. "
+            f"Supply all of {', '.join(tenant_keys)} together, or none of them."
+        )
 
     return target
 
@@ -576,12 +591,15 @@ def stable_int(value: str) -> str:
 
 def write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content.rstrip() + "\n", encoding="utf-8")
+    # newline="\n" keeps the output byte-identical on Windows and Linux. Without
+    # it Python translates to CRLF locally, which conflicts with the repository's
+    # eol=lf normalization and makes every Windows regeneration look like drift.
+    path.write_text(content.rstrip() + "\n", encoding="utf-8", newline="\n")
 
 
 def write_ontology_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content.rstrip(), encoding="utf-8")
+    path.write_text(content.rstrip(), encoding="utf-8", newline="\n")
 
 
 def platform(display_name: str, item_type: str, description: str) -> str:
