@@ -38,7 +38,7 @@ flowchart LR
 | Workspace | Responsibility |
 |---|---|
 | Multi-AMC Hack | Bronze, Silver, Gold, source ingestion, transformation, validation |
-| Multi-AMC Hack Modeling | Certified shared semantic models and base Fabric IQ ontology |
+| Multi-AMC Hack Modeling | Governed shared semantic models and base Fabric IQ ontology |
 | Domain team workspaces | Team-owned models, reports, agents, notebooks, experiments, and ontology extensions |
 | Executive integration workspace | Cross-domain command center, integrated ontology, and executive agent |
 
@@ -71,7 +71,7 @@ Publishes analysis-ready schemas:
 
 ### Multi-AMC Shared Foundation
 
-The certified Direct Lake model exposes all conformed dimensions, six domain
+The governed Direct Lake model exposes all conformed dimensions, six domain
 facts, CMS results, benchmarks, and foundational measures. It is the default
 starting point for reports and team-owned semantic extensions.
 

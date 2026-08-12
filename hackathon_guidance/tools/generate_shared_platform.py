@@ -798,7 +798,7 @@ def main() -> None:
     create_semantic_model(
         "Multi-AMC Shared Foundation.SemanticModel",
         "Multi-AMC Shared Foundation",
-        "Certified Direct Lake foundation with conformed dimensions and domain facts.",
+        "Governed Direct Lake foundation with conformed dimensions and domain facts.",
         FOUNDATION_TABLES,
     )
     create_semantic_model(
