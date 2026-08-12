@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Separate GitHub Copilot and Microsoft Fabric authentication paths</title>
+<style>
+  :root{--navy:#0b2545;--blue:#134074;--teal:#13818a;--mint:#17b897;--green:#16a34a;--light:#eef4f8;--white:#fff;--ink:#2d3436;--gray:#636e72;--gold:#f39c12}
+  *{box-sizing:border-box} body{margin:0;background:#f7f9fb;font-family:Calibri,Arial,sans-serif;color:var(--ink)}
+  main{width:3840px;height:2160px;padding:150px 180px;display:grid;grid-template-rows:230px 1fr 230px;gap:85px}
+  h1{margin:0;font:700 116px Georgia,serif;color:var(--navy)} .subtitle{font-size:48px;color:var(--gray);margin-top:24px}
+  .paths{display:grid;grid-template-columns:1fr 210px 1fr;align-items:center}
+  .path{height:1040px;background:white;border-radius:44px;padding:70px 82px;box-shadow:0 24px 58px rgba(11,37,69,.13)}
+  .github{border-top:25px solid var(--navy)} .fabric{border-top:25px solid var(--green)}
+  .logo{width:125px;height:125px;border-radius:63px;display:grid;place-items:center;color:white;font-size:47px;font-weight:700;margin-bottom:42px}
+  .github .logo{background:var(--navy)}.fabric .logo{background:var(--green)}
+  h2{font:700 70px Georgia,serif;color:var(--navy);margin:0 0 34px}
+  .step{display:grid;grid-template-columns:72px 1fr;gap:28px;margin:34px 0;align-items:start}
+  .num{width:66px;height:66px;border-radius:33px;display:grid;place-items:center;color:white;font-size:32px;font-weight:700}
+  .github .num{background:var(--blue)}.fabric .num{background:var(--teal)}
+  .step strong{display:block;font-size:49px;color:var(--navy);margin-bottom:8px}.step span{font-size:43px;color:var(--gray);line-height:1.22}
+  .divider{display:grid;place-items:center;font-size:160px;color:var(--gold);font-weight:700}
+  footer{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+  .result{border-radius:30px;padding:36px 54px;font-size:47px;line-height:1.25;font-weight:700}
+  .result.left{background:#e7eef7;color:var(--navy)}.result.right{background:#dcfce7;color:#14532d}
+</style>
+</head>
+<body>
+<main aria-label="Authentication diagram with separate GitHub and Microsoft Fabric identities">
+  <header><h1>Two sign-ins. Two permission systems.</h1><div class="subtitle">Complete both paths; success in one does not grant access to the other.</div></header>
+  <section class="paths">
+    <article class="path github">
+      <div class="logo">GH</div><h2>GitHub identity</h2>
+      <div class="step"><div class="num">1</div><div><strong>Install Copilot</strong><span>GitHub Copilot and Copilot Chat extensions</span></div></div>
+      <div class="step"><div class="num">2</div><div><strong>Authorize in browser</strong><span>Use the account with Copilot entitlement</span></div></div>
+      <div class="step"><div class="num">3</div><div><strong>Verify policy</strong><span>Chat, Agent mode, and approved models are available</span></div></div>
+    </article>
+    <div class="divider" aria-hidden="true">≠</div>
+    <article class="path fabric">
+      <div class="logo">F</div><h2>Microsoft identity</h2>
+      <div class="step"><div class="num">1</div><div><strong>Run Fabric: Sign in</strong><span>Use the organization’s Microsoft Entra account</span></div></div>
+      <div class="step"><div class="num">2</div><div><strong>Select the tenant</strong><span>Switch tenant when the expected workspaces are missing</span></div></div>
+      <div class="step"><div class="num">3</div><div><strong>Verify Fabric RBAC</strong><span>Contributor on team workspace; Build/read on shared assets</span></div></div>
+    </article>
+  </section>
+  <footer>
+    <div class="result left">GitHub controls Copilot entitlement, models, features, and organization policy.</div>
+    <div class="result right">Microsoft Fabric controls tenant visibility, workspace roles, item permissions, and data access.</div>
+  </footer>
+</main>
+</body>
+</html>

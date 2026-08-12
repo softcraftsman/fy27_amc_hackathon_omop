@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local VS Code development flow for team-owned Microsoft Fabric items</title>
+<style>
+  :root{--navy:#0b2545;--blue:#134074;--teal:#13818a;--mint:#17b897;--green:#16a34a;--light:#eef4f8;--white:#fff;--ink:#2d3436;--gray:#636e72;--gold:#f39c12;--red:#e74c3c}
+  *{box-sizing:border-box} body{margin:0;background:var(--light);font-family:Calibri,Arial,sans-serif;color:var(--ink)}
+  main{width:3840px;height:2160px;padding:150px 170px;display:grid;grid-template-rows:230px 1fr 190px;gap:85px}
+  h1{margin:0;font:700 116px Georgia,serif;color:var(--navy);letter-spacing:-2px} .subtitle{font-size:48px;color:var(--gray);margin-top:26px}
+  .flow{display:grid;grid-template-columns:1.15fr 150px 1.25fr 150px 1.15fr;align-items:center}
+  .panel{height:1080px;background:var(--white);border-radius:42px;padding:62px;box-shadow:0 22px 55px rgba(11,37,69,.13);position:relative}
+  .panel.local{border-top:24px solid var(--blue)} .panel.tools{border-top:24px solid var(--teal)} .panel.fabric{border-top:24px solid var(--green)}
+  .badge{width:110px;height:110px;border-radius:55px;display:grid;place-items:center;color:white;font-size:48px;font-weight:700;margin-bottom:45px}
+  .local .badge{background:var(--blue)} .tools .badge{background:var(--teal)} .fabric .badge{background:var(--green)}
+  h2{font:700 65px Georgia,serif;color:var(--navy);margin:0 0 38px} h3{font-size:51px;margin:0 0 16px;color:var(--navy)}
+  .item{padding:28px 32px;background:var(--light);border-radius:24px;margin:22px 0;font-size:47px;line-height:1.2}
+  .tools .item{border-left:14px solid var(--teal)} .local .item{border-left:14px solid var(--blue)}
+  .arrow{font-size:110px;color:var(--teal);font-weight:700;text-align:center}
+  .workspace{padding:42px 38px;border-radius:28px;margin:30px 0}
+  .team{background:#dcfce7;border:5px solid var(--green)} .shared{background:#fff7e4;border:5px solid var(--gold)}
+  .workspace strong{display:block;font-size:49px;color:var(--navy);margin-bottom:12px}.workspace span{font-size:42px;line-height:1.24;color:var(--gray)}
+  .write{position:absolute;right:54px;top:56px;background:var(--green);color:white;border-radius:30px;padding:14px 28px;font-size:34px;font-weight:700}
+  .read{position:absolute;right:54px;bottom:48px;background:var(--gold);color:var(--navy);border-radius:30px;padding:14px 28px;font-size:34px;font-weight:700}
+  footer{background:var(--navy);border-radius:34px;display:flex;align-items:center;justify-content:center;color:white;font-size:47px;font-weight:700;letter-spacing:.3px}
+</style>
+</head>
+<body>
+<main aria-label="Diagram showing local VS Code, AI-assisted tools, and Fabric workspace boundaries">
+  <header><h1>Local authoring. Fabric execution. Clear boundaries.</h1><div class="subtitle">The user signs in to both GitHub and Microsoft Fabric, then writes only to the assigned team workspace.</div></header>
+  <section class="flow">
+    <article class="panel local">
+      <div class="badge">1</div><h2>Local VS Code</h2>
+      <div class="item"><h3>Editor + terminal</h3>Files, item definitions, Python, TMDL, and commands</div>
+      <div class="item"><h3>Optional team Git</h3>Version only team-owned source and artifacts</div>
+      <div class="item"><h3>Review surface</h3>Inspect diffs and validate generated changes</div>
+    </article>
+    <div class="arrow" aria-hidden="true">→</div>
+    <article class="panel tools">
+      <div class="badge">2</div><h2>AI-assisted tools</h2>
+      <div class="item"><h3>GitHub Copilot</h3>Understand, plan, implement, review, and validate</div>
+      <div class="item"><h3>Microsoft Fabric</h3>Browse workspaces and edit supported items</div>
+      <div class="item"><h3>Fabric MCP Server</h3>Expose Fabric APIs and item tools to Agent mode</div>
+    </article>
+    <div class="arrow" aria-hidden="true">→</div>
+    <article class="panel fabric">
+      <div class="badge">3</div><h2>Microsoft Fabric</h2>
+      <div class="workspace team"><strong>Team workspace</strong><span>Create notebooks, models, reports, agents, experiments, and extensions</span></div>
+      <div class="workspace shared"><strong>Shared platform</strong><span>Use semantic models, ontology, Gold data, and CMS context as governed resources</span></div>
+      <div class="write">WRITE</div><div class="read">READ / BUILD</div>
+    </article>
+  </section>
+  <footer>Git does not connect participant workspaces to the governed platform. Fabric permissions do.</footer>
+</main>
+</body>
+</html>
