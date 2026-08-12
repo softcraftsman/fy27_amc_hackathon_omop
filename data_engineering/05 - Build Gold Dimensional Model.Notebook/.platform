@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "05 - Build Gold Dimensional Model",
+    "description": "Builds conformed dimensions, quality facts, CMS benchmarks, and the integrated Star Rating scorecard in GoldLakehouse."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b89f709e-9c4c-8163-4002-60bdff7165ee"
+  }
+}

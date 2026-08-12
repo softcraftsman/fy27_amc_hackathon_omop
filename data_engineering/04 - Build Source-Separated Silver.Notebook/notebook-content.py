@@ -1,0 +1,802 @@
+# Fabric notebook source
+
+# METADATA ********************
+
+# META {
+# META   "kernel_info": {
+# META     "name": "synapse_pyspark"
+# META   },
+# META   "dependencies": {
+# META     "lakehouse": {
+# META       "default_lakehouse": "0248c1d4-8760-4ea9-b0b3-5fb6453b13c5",
+# META       "default_lakehouse_name": "BronzeLakehouse",
+# META       "default_lakehouse_workspace_id": "6e9e526b-57c7-466e-819d-840ff2a02198",
+# META       "known_lakehouses": [
+# META         {
+# META           "id": "0248c1d4-8760-4ea9-b0b3-5fb6453b13c5"
+# META         },
+# META         {
+# META           "id": "63475156-c4ea-484c-a066-f68083f8cfee"
+# META         }
+# META       ]
+# META     }
+# META   }
+# META }
+
+# MARKDOWN ********************
+
+# # 04 - Build Source-Separated Silver
+ 
+ Publishes source-separated Synthea, CMS, reference, and synthetic schemas in SilverLakehouse.
+
+
+# CELL ********************
+
+import re
+
+from pyspark.sql import DataFrame
+from pyspark.sql import functions as F
+
+
+BRONZE_CMS_ROOT = "Files/cms"
+BRONZE_SYNTHETIC_ROOT = "Files/demo_supplemental"
+SILVER_TABLES_ROOT = (
+    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    "@onelake.dfs.fabric.microsoft.com/"
+    "63475156-c4ea-484c-a066-f68083f8cfee/Tables"
+)
+SYNTHETIC_VERSION = "multi-amc-demo-v1"
+
+SYNTHEA_TABLES = [
+    "allergies",
+    "careplans",
+    "claims",
+    "claims_transactions",
+    "conditions",
+    "devices",
+    "encounters",
+    "facilities",
+    "fhir_locations",
+    "fhir_organizations",
+    "imaging_studies",
+    "immunizations",
+    "medications",
+    "observations",
+    "organizations",
+    "patient_expenses",
+    "patients",
+    "payer_transitions",
+    "payers",
+    "procedures",
+    "providers",
+    "supplies",
+]
+
+
+def normalize_column(name: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9]+", "_", name.strip()).strip("_").lower()
+
+
+def clean_strings(df: DataFrame) -> DataFrame:
+    expressions = []
+    for field in df.schema.fields:
+        if field.dataType.simpleString() == "string":
+            value = F.trim(F.col(field.name))
+            expressions.append(
+                F.when(
+                    value.isin(
+                        "",
+                        "Not Available",
+                        "Not Applicable",
+                        "N/A",
+                        "NULL",
+                        "null",
+                    ),
+                    F.lit(None),
+                )
+                .otherwise(value)
+                .alias(field.name)
+            )
+        else:
+            expressions.append(F.col(field.name))
+    return df.select(*expressions)
+
+
+def read_csv(path: str) -> DataFrame:
+    df = (
+        spark.read.option("header", True)
+        .option("multiLine", True)
+        .option("escape", '"')
+        .csv(path)
+    )
+    normalized = [normalize_column(column) for column in df.columns]
+    if len(normalized) != len(set(normalized)):
+        raise ValueError(f"Column collision in {path}: {normalized}")
+    return clean_strings(df.toDF(*normalized))
+
+
+def write_delta(schema_name: str, table_name: str, df: DataFrame) -> None:
+    target = f"{SILVER_TABLES_ROOT}/{schema_name}/{table_name}"
+    (
+        df.write.format("delta")
+        .mode("overwrite")
+        .option("overwriteSchema", "true")
+        .save(target)
+    )
+    print(f"Wrote {schema_name}.{table_name}: {df.count():,} rows")
+
+
+def add_provenance(
+    df: DataFrame,
+    source_system: str,
+    source_dataset: str,
+    source_release: str = None,
+    is_synthetic: bool = False,
+) -> DataFrame:
+    return (
+        df.withColumn("source_system", F.lit(source_system))
+        .withColumn("source_dataset", F.lit(source_dataset))
+        .withColumn("source_release", F.lit(source_release))
+        .withColumn("is_synthetic", F.lit(is_synthetic))
+        .withColumn(
+            "generation_version",
+            F.lit(SYNTHETIC_VERSION if is_synthetic else None),
+        )
+        .withColumn("loaded_at", F.current_timestamp())
+    )
+
+
+manifest = read_csv(f"{BRONZE_CMS_ROOT}/manifest.csv")
+release_by_dataset = {
+    row["dataset_key"]: row["released"]
+    for row in manifest.select("dataset_key", "released").collect()
+}
+
+# Preserve the current Synthea model under a source-specific schema.
+for table_name in SYNTHEA_TABLES:
+    source = spark.read.format("delta").load(
+        f"{SILVER_TABLES_ROOT}/dbo/{table_name}"
+    )
+    write_delta(
+        "synthea",
+        table_name,
+        add_provenance(source, "Synthea", table_name),
+    )
+
+provider_reference = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/dbo/provider_facilities_reference"
+)
+write_delta(
+    "reference",
+    "provider_facilities",
+    add_provenance(
+        provider_reference,
+        "Synthea",
+        "provider reference files",
+    ),
+)
+
+facility_supplemental = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/dbo/facility_supplemental"
+)
+
+# Normalize each authoritative CMS source independently.
+cms_tables = {}
+for dataset_key in release_by_dataset:
+    df = read_csv(f"{BRONZE_CMS_ROOT}/{dataset_key}.csv")
+    for date_column in ("start_date", "end_date"):
+        if date_column in df.columns:
+            df = df.withColumn(
+                date_column, F.to_date(F.col(date_column), "MM/dd/yyyy")
+            )
+    cms_tables[dataset_key] = add_provenance(
+        df,
+        "CMS Provider Data Catalog",
+        dataset_key,
+        release_by_dataset[dataset_key],
+    )
+    write_delta("cms", dataset_key, cms_tables[dataset_key])
+
+
+def numeric(column_name: str):
+    return F.regexp_replace(F.col(column_name), ",", "").cast("double")
+
+
+def common_result(
+    df: DataFrame,
+    dataset_key: str,
+    measure_id,
+    measure_name,
+    score_raw,
+    domain,
+    denominator=F.lit(None),
+    compared_to_national=F.lit(None),
+    lower_estimate=F.lit(None),
+    higher_estimate=F.lit(None),
+    footnote=F.lit(None),
+    start_date=F.lit(None).cast("date"),
+    end_date=F.lit(None).cast("date"),
+) -> DataFrame:
+    return df.select(
+        F.col("facility_id"),
+        F.col("facility_name"),
+        F.col("state"),
+        measure_id.alias("measure_id"),
+        measure_name.alias("measure_name"),
+        F.lit(domain).alias("cms_domain"),
+        score_raw.alias("score_raw"),
+        F.regexp_replace(score_raw, ",", "").cast("double").alias(
+            "score_numeric"
+        ),
+        F.regexp_replace(denominator, ",", "").cast("double").alias(
+            "denominator"
+        ),
+        compared_to_national.alias("compared_to_national"),
+        F.regexp_replace(lower_estimate, ",", "")
+        .cast("double")
+        .alias("lower_estimate"),
+        F.regexp_replace(higher_estimate, ",", "")
+        .cast("double")
+        .alias("higher_estimate"),
+        footnote.alias("footnote"),
+        start_date.alias("start_date"),
+        end_date.alias("end_date"),
+        F.lit(dataset_key).alias("source_dataset"),
+        F.lit(release_by_dataset[dataset_key]).alias("source_release"),
+        F.lit("CMS Provider Data Catalog").alias("source_system"),
+        F.lit(False).alias("is_synthetic"),
+        F.lit(None).cast("string").alias("generation_version"),
+        F.current_timestamp().alias("loaded_at"),
+    )
+
+
+general = cms_tables["hospital_general_information"]
+general_results = common_result(
+    general,
+    "hospital_general_information",
+    F.lit("HOSPITAL_OVERALL_RATING"),
+    F.lit("Hospital overall rating"),
+    F.col("hospital_overall_rating"),
+    "Overall",
+    footnote=F.col("hospital_overall_rating_footnote"),
+    end_date=F.to_date(F.lit(release_by_dataset["hospital_general_information"])),
+)
+
+hcahps = cms_tables["hcahps_hospital"]
+hcahps_score = F.coalesce(
+    F.col("hcahps_linear_mean_value"),
+    F.col("hcahps_answer_percent"),
+    F.col("patient_survey_star_rating"),
+)
+hcahps_results = common_result(
+    hcahps,
+    "hcahps_hospital",
+    F.col("hcahps_measure_id"),
+    F.col("hcahps_question"),
+    hcahps_score,
+    "Patient Experience",
+    denominator=F.col("number_of_completed_surveys"),
+    footnote=F.coalesce(
+        F.col("hcahps_answer_percent_footnote"),
+        F.col("patient_survey_star_rating_footnote"),
+    ),
+    start_date=F.col("start_date"),
+    end_date=F.col("end_date"),
+)
+
+complications = cms_tables["complications_deaths_hospital"]
+complications_domain = (
+    F.when(F.col("measure_id").startswith("MORT"), "Mortality")
+    .when(F.col("measure_id") == "Hybrid_HWM", "Mortality")
+    .otherwise("Safety")
+)
+complications_results = common_result(
+    complications,
+    "complications_deaths_hospital",
+    F.col("measure_id"),
+    F.col("measure_name"),
+    F.col("score"),
+    "Safety",
+    denominator=F.col("denominator"),
+    compared_to_national=F.col("compared_to_national"),
+    lower_estimate=F.col("lower_estimate"),
+    higher_estimate=F.col("higher_estimate"),
+    footnote=F.col("footnote"),
+    start_date=F.col("start_date"),
+    end_date=F.col("end_date"),
+).withColumn("cms_domain", complications_domain)
+
+unplanned = cms_tables["unplanned_hospital_visits"]
+unplanned_domain = F.when(
+    F.col("measure_id").rlike("^(READM|EDAC|Hybrid_HWR)"),
+    "Readmission",
+).otherwise("Timeliness & Effectiveness")
+unplanned_results = common_result(
+    unplanned,
+    "unplanned_hospital_visits",
+    F.col("measure_id"),
+    F.col("measure_name"),
+    F.col("score"),
+    "Readmission",
+    denominator=F.col("denominator"),
+    compared_to_national=F.col("compared_to_national"),
+    lower_estimate=F.col("lower_estimate"),
+    higher_estimate=F.col("higher_estimate"),
+    footnote=F.col("footnote"),
+    start_date=F.col("start_date"),
+    end_date=F.col("end_date"),
+).withColumn("cms_domain", unplanned_domain)
+
+hai = cms_tables["healthcare_associated_infections"]
+hai_results = common_result(
+    hai,
+    "healthcare_associated_infections",
+    F.col("measure_id"),
+    F.col("measure_name"),
+    F.col("score"),
+    "Safety",
+    compared_to_national=F.col("compared_to_national"),
+    footnote=F.col("footnote"),
+    start_date=F.col("start_date"),
+    end_date=F.col("end_date"),
+)
+
+timely = cms_tables["timely_effective_care"]
+timely_domain = F.when(
+    F.col("measure_id").rlike("^(IMM|TOB|SUB|PC_)")
+    | F.lower(F.col("measure_name")).rlike(
+        "prevent|vaccin|tobacco|screen"
+    ),
+    "Preventive Care",
+).otherwise("Timeliness & Effectiveness")
+timely_results = common_result(
+    timely,
+    "timely_effective_care",
+    F.col("measure_id"),
+    F.col("measure_name"),
+    F.col("score"),
+    "Timeliness & Effectiveness",
+    denominator=F.col("sample"),
+    footnote=F.col("footnote"),
+    start_date=F.col("start_date"),
+    end_date=F.col("end_date"),
+).withColumn("cms_domain", timely_domain)
+
+cms_measure_results = (
+    general_results.unionByName(hcahps_results)
+    .unionByName(complications_results)
+    .unionByName(unplanned_results)
+    .unionByName(hai_results)
+    .unionByName(timely_results)
+    .dropDuplicates(
+        ["facility_id", "measure_id", "start_date", "end_date", "source_dataset"]
+    )
+)
+write_delta("cms", "measure_results", cms_measure_results)
+
+lower_is_better = F.col("measure_id").rlike(
+    "^(MORT|READM|EDAC|HAI|PSI|COMP|OP_18|OP_22|OP_23)"
+)
+measure_catalog = (
+    cms_measure_results.select(
+        "measure_id",
+        "measure_name",
+        "cms_domain",
+        "source_dataset",
+        "source_release",
+    )
+    .dropDuplicates(["measure_id", "cms_domain"])
+    .withColumn(
+        "directionality",
+        F.when(lower_is_better, "Lower is better").otherwise(
+            "Higher is better"
+        ),
+    )
+    .withColumn("measure_weight", F.lit(1.0))
+    .withColumn("benchmark_method", F.lit("National distribution"))
+    .withColumn("source_system", F.lit("CMS Provider Data Catalog"))
+    .withColumn("is_synthetic", F.lit(False))
+    .withColumn("generation_version", F.lit(None).cast("string"))
+    .withColumn("loaded_at", F.current_timestamp())
+)
+write_delta("reference", "cms_measure_catalog", measure_catalog)
+
+facilities = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/synthea/facilities"
+)
+facility_crosswalk = (
+    facilities.select(
+        F.col("facility_id").alias("synthea_facility_id"),
+        F.col("facility_name").alias("synthea_facility_name"),
+        F.col("cms_provider_id"),
+        "npi",
+        "state",
+    )
+    .join(
+        general.select(
+            F.col("facility_id").alias("cms_provider_id"),
+            F.col("facility_name").alias("cms_facility_name"),
+            F.col("hospital_type"),
+            F.col("hospital_ownership"),
+            F.col("hospital_overall_rating"),
+        ),
+        "cms_provider_id",
+        "left",
+    )
+    .withColumn(
+        "match_status",
+        F.when(F.col("cms_facility_name").isNotNull(), "Matched").otherwise(
+            "No CMS hospital match"
+        ),
+    )
+)
+write_delta(
+    "reference",
+    "facility_cms_crosswalk",
+    add_provenance(
+        facility_crosswalk,
+        "Derived crosswalk",
+        "Synthea facility to CMS provider",
+        max(release_by_dataset.values()),
+    ),
+)
+
+conditions = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/synthea/conditions"
+)
+diagnosis_classification = (
+    conditions.select("system", "code", "description")
+    .dropDuplicates()
+    .withColumn(
+        "condition_category",
+        F.when(
+            F.lower("description").rlike("heart|cardiac|myocard"),
+            "Cardiovascular",
+        )
+        .when(F.lower("description").rlike("lung|pneum|asthma|copd"), "Respiratory")
+        .when(F.lower("description").rlike("diabetes|glucose"), "Endocrine")
+        .when(F.lower("description").rlike("cancer|carcinoma|neoplasm"), "Oncology")
+        .when(F.lower("description").rlike("mental|depress|anxiety"), "Behavioral Health")
+        .otherwise("Other"),
+    )
+    .withColumn(
+        "cms_inclusion_category",
+        F.when(
+            F.lower("description").rlike(
+                "heart failure|myocardial infarction|pneumonia|copd|stroke|sepsis"
+            ),
+            "Common CMS outcome cohort",
+        ).otherwise("Not classified"),
+    )
+    .withColumn("icd10_code", F.lit(None).cast("string"))
+)
+write_delta(
+    "reference",
+    "diagnosis_classification",
+    add_provenance(
+        diagnosis_classification,
+        "Derived reference",
+        "Synthea diagnosis classification",
+    ),
+)
+
+providers = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/synthea/providers"
+)
+service_line_mapping = (
+    providers.select(F.col("speciality").alias("provider_specialty"))
+    .filter(F.col("provider_specialty").isNotNull())
+    .dropDuplicates()
+    .withColumn(
+        "service_line",
+        F.when(F.lower("provider_specialty").rlike("card"), "Cardiology")
+        .when(F.lower("provider_specialty").rlike("ortho"), "Orthopedics")
+        .when(F.lower("provider_specialty").rlike("oncol"), "Oncology")
+        .when(
+            F.lower("provider_specialty").rlike("obstet|gynecol"),
+            "Women's Health",
+        )
+        .when(F.lower("provider_specialty").rlike("pediatr"), "Pediatrics")
+        .when(F.lower("provider_specialty").rlike("emergency"), "Emergency Care")
+        .otherwise("General Medicine"),
+    )
+    .withColumn("clinical_program", F.col("service_line"))
+)
+write_delta(
+    "reference",
+    "service_line_mapping",
+    add_provenance(
+        service_line_mapping,
+        "Derived reference",
+        "Provider specialty service-line mapping",
+    ),
+)
+
+# Generate clearly labeled supplemental events at the grains required by Gold.
+DEBUG_ROOT = "Files/_silver_build_checkpoints"
+if notebookutils.fs.exists(DEBUG_ROOT):
+    notebookutils.fs.rm(DEBUG_ROOT, recurse=True)
+notebookutils.fs.mkdirs(DEBUG_ROOT)
+
+
+def checkpoint(name: str) -> None:
+    notebookutils.fs.put(f"{DEBUG_ROOT}/{name}.txt", "ok", overwrite=True)
+
+
+encounters = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/synthea/encounters"
+)
+patients = spark.read.format("delta").load(
+    f"{SILVER_TABLES_ROOT}/synthea/patients"
+)
+
+inpatient = encounters.filter(F.lower("encounterclass") == "inpatient")
+hash_value = F.pmod(F.xxhash64("id"), F.lit(1000))
+
+hcahps_responses = (
+    inpatient.filter(hash_value % 3 == 0)
+    .select(
+        F.sha2(F.concat_ws("|", F.col("id"), F.lit("HCAHPS")), 256).alias(
+            "survey_id"
+        ),
+        F.col("patient"),
+        F.col("organization").alias("facility_id"),
+        F.col("provider"),
+        F.col("id").alias("encounter_id"),
+        F.date_add(F.to_date("stop"), 14).alias("survey_date"),
+        (F.pmod(F.xxhash64("id", F.lit("overall")), F.lit(5)) + 1).alias(
+            "overall_score"
+        ),
+        (F.pmod(F.xxhash64("id", F.lit("nurse")), F.lit(5)) + 1).alias(
+            "nurse_communication_score"
+        ),
+        (F.pmod(F.xxhash64("id", F.lit("physician")), F.lit(5)) + 1).alias(
+            "physician_communication_score"
+        ),
+        (F.pmod(F.xxhash64("id", F.lit("responsive")), F.lit(5)) + 1).alias(
+            "responsiveness_score"
+        ),
+        (F.pmod(F.xxhash64("id", F.lit("transition")), F.lit(5)) + 1).alias(
+            "care_transition_score"
+        ),
+    )
+    .withColumn("recommend_hospital_flag", F.col("overall_score") >= 4)
+    .withColumn(
+        "comment_text",
+        F.when(
+            F.col("overall_score") >= 4,
+            "The care team communicated clearly and supported my transition home.",
+        ).otherwise(
+            "Communication and responsiveness could have been more consistent."
+        ),
+    )
+)
+checkpoint("01_hcahps_constructed")
+
+event_type = F.element_at(
+    F.array(
+        F.lit("Healthcare-associated infection"),
+        F.lit("Patient fall"),
+        F.lit("Pressure injury"),
+        F.lit("Medication event"),
+    ),
+    (F.pmod(F.xxhash64("id", F.lit("event")), F.lit(4)) + 1).cast("int"),
+)
+safety_events = (
+    inpatient.filter(hash_value % 20 == 0)
+    .select(
+        F.sha2(F.concat_ws("|", F.col("id"), F.lit("SAFETY")), 256).alias(
+            "event_id"
+        ),
+        F.col("patient"),
+        F.col("organization").alias("facility_id"),
+        F.col("provider"),
+        F.col("id").alias("encounter_id"),
+        F.to_date("stop").alias("event_date"),
+        event_type.alias("event_type"),
+        F.element_at(
+            F.array(F.lit("None"), F.lit("Low"), F.lit("Moderate"), F.lit("Severe")),
+            (F.pmod(F.xxhash64("id", F.lit("harm")), F.lit(4)) + 1).cast(
+                "int"
+            ),
+        ).alias("harm_level"),
+    )
+    .withColumn(
+        "hai_flag", F.col("event_type") == "Healthcare-associated infection"
+    )
+    .withColumn("fall_flag", F.col("event_type") == "Patient fall")
+    .withColumn("pressure_injury_flag", F.col("event_type") == "Pressure injury")
+    .withColumn("medication_event_flag", F.col("event_type") == "Medication event")
+)
+checkpoint("02_safety_constructed")
+
+access_events = (
+    encounters.filter(
+        F.lower("encounterclass").isin("ambulatory", "outpatient", "wellness")
+    )
+    .select(
+        F.sha2(F.concat_ws("|", F.col("id"), F.lit("ACCESS")), 256).alias(
+            "scheduled_service_id"
+        ),
+        F.col("id").alias("encounter_id"),
+        F.col("patient"),
+        F.col("organization").alias("facility_id"),
+        F.col("provider"),
+        F.to_date("start").alias("appointment_date"),
+        (
+            F.pmod(F.xxhash64("id", F.lit("wait")), F.lit(45)) + 1
+        ).alias("days_to_appointment"),
+        (
+            F.pmod(F.xxhash64("id", F.lit("treatment")), F.lit(240)) + 15
+        ).alias("time_to_treatment_minutes"),
+        (
+            F.pmod(F.xxhash64("id", F.lit("referral")), F.lit(10)) != 0
+        ).alias("referral_conversion_flag"),
+        (
+            F.pmod(F.xxhash64("id", F.lit("noshow")), F.lit(20)) == 0
+        ).alias("no_show_flag"),
+    )
+    .withColumn(
+        "appointment_created_date",
+        F.expr(
+            "date_sub(appointment_date, cast(days_to_appointment as int))"
+        ),
+    )
+)
+checkpoint("03_access_constructed")
+
+patient_age = F.floor(
+    F.months_between(F.current_date(), F.col("birthdate")) / F.lit(12)
+)
+patient_base = patients.select("id", "gender", "birthdate").withColumn(
+    "age", patient_age
+)
+preventive_measures = spark.createDataFrame(
+    [
+        ("PREV_FLU", "Annual influenza vaccination"),
+        ("PREV_CRC", "Colorectal cancer screening"),
+        ("PREV_MAMMO", "Breast cancer screening"),
+        ("PREV_BP", "Blood pressure screening"),
+    ],
+    ["measure_id", "measure_name"],
+)
+patient_events = (
+    patients.select(F.col("id").alias("patient"))
+    .join(
+        spark.read.format("delta")
+        .load(f"{SILVER_TABLES_ROOT}/synthea/immunizations")
+        .filter(F.lower("description").contains("influenza"))
+        .select("patient")
+        .dropDuplicates()
+        .withColumn("has_flu", F.lit(True)),
+        "patient",
+        "left",
+    )
+    .join(
+        spark.read.format("delta")
+        .load(f"{SILVER_TABLES_ROOT}/synthea/procedures")
+        .filter(F.lower("description").rlike("colonoscopy|mammogram"))
+        .groupBy("patient")
+        .agg(
+            F.max(
+                F.lower("description").contains("colonoscopy").cast("int")
+            ).alias("has_crc"),
+            F.max(
+                F.lower("description").contains("mammogram").cast("int")
+            ).alias("has_mammo"),
+        ),
+        "patient",
+        "left",
+    )
+    .join(
+        spark.read.format("delta")
+        .load(f"{SILVER_TABLES_ROOT}/synthea/observations")
+        .filter(F.lower("description").contains("blood pressure"))
+        .select("patient")
+        .dropDuplicates()
+        .withColumn("has_bp", F.lit(True)),
+        "patient",
+        "left",
+    )
+)
+checkpoint("04_patient_events_constructed")
+preventive_opportunities = (
+    patient_base.alias("pb")
+    .crossJoin(preventive_measures.alias("pm"))
+    .withColumn(
+        "eligible_flag",
+        F.when(F.col("measure_id") == "PREV_FLU", F.col("age") >= 18)
+        .when(
+            F.col("measure_id") == "PREV_CRC",
+            F.col("age").between(45, 75),
+        )
+        .when(
+            F.col("measure_id") == "PREV_MAMMO",
+            (F.col("gender") == "F") & F.col("age").between(50, 74),
+        )
+        .when(F.col("measure_id") == "PREV_BP", F.col("age") >= 18)
+        .otherwise(False),
+    )
+    .filter("eligible_flag")
+    .join(
+        patient_events.alias("pe"),
+        F.col("pb.id") == F.col("pe.patient"),
+        "left",
+    )
+    .withColumn(
+        "completed_flag",
+        F.when(
+            F.col("measure_id") == "PREV_FLU",
+            F.coalesce(F.col("has_flu"), F.lit(False)),
+        )
+        .when(
+            F.col("measure_id") == "PREV_CRC",
+            F.coalesce(F.col("has_crc"), F.lit(0)) > 0,
+        )
+        .when(
+            F.col("measure_id") == "PREV_MAMMO",
+            F.coalesce(F.col("has_mammo"), F.lit(0)) > 0,
+        )
+        .when(
+            F.col("measure_id") == "PREV_BP",
+            F.coalesce(F.col("has_bp"), F.lit(False)),
+        )
+        .otherwise(False),
+    )
+    .select(
+        F.sha2(
+            F.concat_ws("|", F.col("pb.id"), "measure_id", F.lit("2026")),
+            256,
+        ).alias("opportunity_id"),
+        F.col("pb.id").alias("patient"),
+        "measure_id",
+        "measure_name",
+        F.current_date().alias("opportunity_date"),
+        "eligible_flag",
+        "completed_flag",
+        F.when(F.col("completed_flag"), F.lit(100.0))
+        .otherwise(F.lit(0.0))
+        .alias("compliance_percent"),
+        (~F.col("completed_flag")).alias("outreach_needed_flag"),
+    )
+)
+checkpoint("05_preventive_constructed")
+
+synthetic_tables = {
+    "facility_supplemental": facility_supplemental,
+    "hcahps_responses": hcahps_responses,
+    "patient_safety_events": safety_events,
+    "access_events": access_events,
+    "preventive_opportunities": preventive_opportunities,
+}
+
+if notebookutils.fs.exists(BRONZE_SYNTHETIC_ROOT):
+    notebookutils.fs.rm(BRONZE_SYNTHETIC_ROOT, recurse=True)
+notebookutils.fs.mkdirs(BRONZE_SYNTHETIC_ROOT)
+
+for table_name, df in synthetic_tables.items():
+    enriched = add_provenance(
+        df,
+        "Multi-AMC synthetic generator",
+        table_name,
+        SYNTHETIC_VERSION,
+        True,
+    )
+    raw_path = f"{BRONZE_SYNTHETIC_ROOT}/{table_name}"
+    enriched.write.mode("overwrite").parquet(raw_path)
+    write_delta(
+        "synthetic",
+        table_name,
+        spark.read.parquet(raw_path),
+    )
+
+notebookutils.fs.rm(DEBUG_ROOT, recurse=True)
+print("Source-separated Silver publication completed")
+
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

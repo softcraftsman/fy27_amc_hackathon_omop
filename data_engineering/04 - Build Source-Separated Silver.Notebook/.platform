@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "04 - Build Source-Separated Silver",
+    "description": "Publishes source-separated Synthea, CMS, reference, and synthetic schemas in SilverLakehouse."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7d670185-5ea0-908c-4282-299300175e7a"
+  }
+}

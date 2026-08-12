@@ -1,0 +1,1162 @@
+# Fabric notebook source
+
+# METADATA ********************
+
+# META {
+# META   "kernel_info": {
+# META     "name": "synapse_pyspark"
+# META   },
+# META   "dependencies": {
+# META     "lakehouse": {
+# META       "default_lakehouse": "f883eac5-f5b3-4426-9a27-f005ac3935da",
+# META       "default_lakehouse_name": "GoldLakehouse",
+# META       "default_lakehouse_workspace_id": "6e9e526b-57c7-466e-819d-840ff2a02198",
+# META       "known_lakehouses": [
+# META         {
+# META           "id": "63475156-c4ea-484c-a066-f68083f8cfee"
+# META         },
+# META         {
+# META           "id": "f883eac5-f5b3-4426-9a27-f005ac3935da"
+# META         }
+# META       ]
+# META     }
+# META   }
+# META }
+
+# MARKDOWN ********************
+
+# # 05 - Build Gold Dimensional Model
+ 
+ Builds conformed dimensions, quality facts, CMS benchmarks, and the integrated Star Rating scorecard in GoldLakehouse.
+
+
+# CELL ********************
+
+from pyspark.sql import DataFrame, Window
+from pyspark.sql import functions as F
+
+
+SILVER_ROOT = (
+    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    "@onelake.dfs.fabric.microsoft.com/"
+    "63475156-c4ea-484c-a066-f68083f8cfee/Tables"
+)
+GOLD_ROOT = (
+    "abfss://6e9e526b-57c7-466e-819d-840ff2a02198"
+    "@onelake.dfs.fabric.microsoft.com/"
+    "f883eac5-f5b3-4426-9a27-f005ac3935da/Tables"
+)
+MODEL_VERSION = "multi-amc-gold-v1"
+PUBLISH_RESULTS = []
+
+
+def silver(schema_name: str, table_name: str) -> DataFrame:
+    return spark.read.format("delta").load(
+        f"{SILVER_ROOT}/{schema_name}/{table_name}"
+    )
+
+
+def write_gold(schema_name: str, table_name: str, df: DataFrame) -> None:
+    target = f"{GOLD_ROOT}/{schema_name}/{table_name}"
+    (
+        df.write.format("delta")
+        .mode("overwrite")
+        .option("overwriteSchema", "true")
+        .save(target)
+    )
+    row_count = df.count()
+    PUBLISH_RESULTS.append((schema_name, table_name, row_count))
+    print(f"Wrote {schema_name}.{table_name}: {row_count:,} rows")
+
+
+def surrogate_key(*columns):
+    source_columns = [
+        F.col(column) if isinstance(column, str) else column
+        for column in columns
+    ]
+    normalized = [
+        F.coalesce(column.cast("string"), F.lit("<NULL>"))
+        for column in source_columns
+    ]
+    has_business_key = source_columns[0].isNotNull()
+    for column in source_columns[1:]:
+        has_business_key = has_business_key | column.isNotNull()
+    return F.when(has_business_key, F.xxhash64(*normalized))
+
+
+def date_key(column):
+    return F.date_format(column, "yyyyMMdd").cast("int")
+
+
+def gold_provenance(
+    df: DataFrame,
+    source_system: str,
+    source_dataset: str,
+    is_synthetic: bool = False,
+) -> DataFrame:
+    return (
+        df.withColumn("source_system", F.lit(source_system))
+        .withColumn("source_dataset", F.lit(source_dataset))
+        .withColumn("is_synthetic", F.lit(is_synthetic))
+        .withColumn("model_version", F.lit(MODEL_VERSION))
+        .withColumn("loaded_at", F.current_timestamp())
+    )
+
+
+patients = silver("synthea", "patients")
+encounters = silver("synthea", "encounters")
+conditions = silver("synthea", "conditions")
+facilities = silver("synthea", "facilities")
+providers = silver("synthea", "providers")
+payers = silver("synthea", "payers")
+payer_transitions = silver("synthea", "payer_transitions")
+service_line_mapping = silver("reference", "service_line_mapping")
+diagnosis_classification = silver("reference", "diagnosis_classification")
+measure_catalog = silver("reference", "cms_measure_catalog")
+facility_crosswalk = silver("reference", "facility_cms_crosswalk")
+cms_results = silver("cms", "measure_results")
+
+# ---------------------------------------------------------------------------
+# Conformed dimensions
+# ---------------------------------------------------------------------------
+date_bounds = encounters.agg(
+    F.min(F.to_date("start")).alias("minimum_date"),
+    F.max(F.to_date("stop")).alias("maximum_date"),
+).first()
+dim_date = (
+    spark.range(1)
+    .select(
+        F.explode(
+            F.sequence(
+                F.lit(date_bounds["minimum_date"]),
+                F.lit(date_bounds["maximum_date"]),
+            )
+        ).alias("full_date")
+    )
+    .select(
+        date_key("full_date").alias("date_key"),
+        "full_date",
+        F.dayofweek("full_date").alias("day_of_week_number"),
+        F.date_format("full_date", "EEEE").alias("day_name"),
+        F.weekofyear("full_date").alias("week_of_year"),
+        F.month("full_date").alias("month_number"),
+        F.date_format("full_date", "MMMM").alias("month_name"),
+        F.quarter("full_date").alias("quarter_number"),
+        F.year("full_date").alias("calendar_year"),
+        F.concat(F.lit("FY"), F.year("full_date")).alias("fiscal_period"),
+        F.concat(
+            F.year("full_date"),
+            F.lit(" Q"),
+            F.quarter("full_date"),
+        ).alias("cms_reporting_period"),
+    )
+)
+write_gold(
+    "conformed",
+    "dim_date",
+    gold_provenance(dim_date, "Derived", "Silver clinical dates"),
+)
+
+chronic_counts = (
+    conditions.filter(F.col("stop").isNull() | (F.col("stop") >= F.current_date()))
+    .groupBy("patient")
+    .agg(F.countDistinct("code").alias("chronic_condition_count"))
+)
+coverage = (
+    payer_transitions.alias("pt")
+    .join(
+        payers.select(
+            F.col("id").alias("payer_id"),
+            F.col("name").alias("payer_name"),
+        ),
+        F.col("pt.payer") == F.col("payer_id"),
+        "left",
+    )
+    .groupBy("pt.patient")
+    .agg(
+        F.max(F.lower("payer_name").contains("medicare").cast("int")).alias(
+            "medicare_indicator"
+        ),
+        F.max(
+            F.lower("payer_name").contains("dual").cast("int")
+        ).alias("dual_eligibility_indicator"),
+    )
+    .withColumnRenamed("patient", "coverage_patient")
+)
+dim_patient = (
+    patients.alias("p")
+    .join(chronic_counts, F.col("p.id") == F.col("patient"), "left")
+    .drop("patient")
+    .join(coverage, F.col("p.id") == F.col("coverage_patient"), "left")
+    .drop("coverage_patient")
+    .withColumn(
+        "age",
+        F.floor(F.months_between(F.current_date(), F.col("birthdate")) / 12),
+    )
+    .withColumn(
+        "age_group",
+        F.when(F.col("age") < 18, "0-17")
+        .when(F.col("age") < 45, "18-44")
+        .when(F.col("age") < 65, "45-64")
+        .when(F.col("age") < 75, "65-74")
+        .otherwise("75+"),
+    )
+    .withColumn(
+        "risk_score",
+        F.least(
+            F.lit(100.0),
+            F.coalesce("chronic_condition_count", F.lit(0)) * 10
+            + F.col("age") / 10,
+        ),
+    )
+    .select(
+        surrogate_key("p.id").alias("patient_key"),
+        F.col("p.id").alias("patient_id"),
+        "birthdate",
+        "deathdate",
+        "age",
+        "age_group",
+        "gender",
+        "race",
+        "ethnicity",
+        "city",
+        "state",
+        "zip",
+        F.coalesce("medicare_indicator", F.lit(0))
+        .cast("boolean")
+        .alias("medicare_indicator"),
+        F.coalesce("dual_eligibility_indicator", F.lit(0))
+        .cast("boolean")
+        .alias("dual_eligibility_indicator"),
+        F.coalesce("chronic_condition_count", F.lit(0)).alias(
+            "chronic_condition_count"
+        ),
+        "risk_score",
+    )
+)
+write_gold(
+    "conformed",
+    "dim_patient",
+    gold_provenance(dim_patient, "Synthea + Derived", "patients/conditions/coverage"),
+)
+
+dim_organization = (
+    facilities.select(
+        "health_system_id",
+        "health_system_name",
+        "market_name",
+        "state",
+    )
+    .filter(F.col("health_system_id").isNotNull())
+    .dropDuplicates(["health_system_id"])
+    .select(
+        surrogate_key("health_system_id").alias("organization_key"),
+        F.col("health_system_id").alias("organization_id"),
+        F.col("health_system_name").alias("health_system"),
+        "market_name",
+        F.col("market_name").alias("region"),
+        "state",
+    )
+)
+write_gold(
+    "conformed",
+    "dim_organization",
+    gold_provenance(
+        dim_organization,
+        "Synthea + Synthetic hierarchy",
+        "facilities",
+        True,
+    ),
+)
+
+dim_facility = facilities.select(
+    surrogate_key("facility_id").alias("facility_key"),
+    surrogate_key("health_system_id").alias("organization_key"),
+    "facility_id",
+    "cms_provider_id",
+    "npi",
+    "facility_name",
+    "facility_type",
+    "address",
+    "city",
+    "state",
+    "zip",
+    "bed_count",
+    F.when(F.col("bed_count") < 100, "Small")
+    .when(F.col("bed_count") < 300, "Medium")
+    .when(F.col("bed_count").isNotNull(), "Large")
+    .otherwise("Unknown")
+    .alias("bed_size"),
+    "teaching_status",
+    "ownership_type",
+    "market_name",
+    "rural_urban_classification",
+    "supplemental_is_synthetic",
+    "matched_provider_reference",
+    "has_fhir_organization",
+    "fhir_location_count",
+)
+write_gold(
+    "conformed",
+    "dim_facility",
+    gold_provenance(
+        dim_facility,
+        "Synthea + CMS reference + Synthetic supplement",
+        "facilities",
+        True,
+    ),
+)
+
+dim_service_line = (
+    service_line_mapping.select("service_line", "clinical_program")
+    .dropDuplicates()
+    .select(
+        surrogate_key("service_line").alias("service_line_key"),
+        "service_line",
+        "clinical_program",
+    )
+)
+write_gold(
+    "conformed",
+    "dim_service_line",
+    gold_provenance(
+        dim_service_line,
+        "Derived reference",
+        "service_line_mapping",
+    ),
+)
+
+dim_provider = (
+    providers.alias("p")
+    .join(
+        service_line_mapping.alias("sl"),
+        F.col("p.speciality") == F.col("sl.provider_specialty"),
+        "left",
+    )
+    .select(
+        surrogate_key("p.id").alias("provider_key"),
+        F.col("p.id").alias("provider_id"),
+        F.col("p.organization").alias("facility_id"),
+        F.col("p.name").alias("provider_name"),
+        F.col("p.speciality").alias("provider_type"),
+        F.col("p.speciality").alias("specialty"),
+        F.lit(None).cast("string").alias("department"),
+        surrogate_key("sl.service_line").alias("service_line_key"),
+        F.col("sl.service_line"),
+    )
+)
+write_gold(
+    "conformed",
+    "dim_provider",
+    gold_provenance(dim_provider, "Synthea + Derived", "providers"),
+)
+
+dim_diagnosis = diagnosis_classification.select(
+    surrogate_key("system", "code").alias("diagnosis_key"),
+    "system",
+    "code",
+    "description",
+    "icd10_code",
+    "condition_category",
+    "cms_inclusion_category",
+)
+write_gold(
+    "conformed",
+    "dim_diagnosis",
+    gold_provenance(
+        dim_diagnosis,
+        "Synthea + Derived",
+        "diagnosis_classification",
+    ),
+)
+
+dim_payer = (
+    payers.select(
+        surrogate_key("id").alias("payer_key"),
+        F.col("id").alias("payer_id"),
+        F.col("name").alias("payer_name"),
+        F.when(F.lower("name").contains("medicare"), "Medicare")
+        .when(F.lower("name").contains("medicaid"), "Medicaid")
+        .when(F.lower("name").contains("dual"), "Dual Eligible")
+        .otherwise("Commercial/Other")
+        .alias("payer_type"),
+        F.when(F.lower("name").contains("medicare"), F.col("name"))
+        .otherwise(F.lit(None))
+        .alias("medicare_program"),
+        "ownership",
+        "state_headquartered",
+    )
+)
+write_gold(
+    "conformed",
+    "dim_payer",
+    gold_provenance(dim_payer, "Synthea", "payers"),
+)
+
+supplemental_measures = spark.createDataFrame(
+    [
+        (
+            "PREV_FLU",
+            "Annual influenza vaccination",
+            "Preventive Care",
+            "Higher is better",
+            1.0,
+            "Demo eligibility rules",
+        ),
+        (
+            "PREV_CRC",
+            "Colorectal cancer screening",
+            "Preventive Care",
+            "Higher is better",
+            1.0,
+            "Demo eligibility rules",
+        ),
+        (
+            "PREV_MAMMO",
+            "Breast cancer screening",
+            "Preventive Care",
+            "Higher is better",
+            1.0,
+            "Demo eligibility rules",
+        ),
+        (
+            "PREV_BP",
+            "Blood pressure screening",
+            "Preventive Care",
+            "Higher is better",
+            1.0,
+            "Demo eligibility rules",
+        ),
+    ],
+    [
+        "measure_id",
+        "measure_name",
+        "cms_domain",
+        "directionality",
+        "measure_weight",
+        "benchmark_method",
+    ],
+).withColumn("source_dataset", F.lit("synthetic preventive catalog"))
+
+dim_cms_measure = (
+    measure_catalog.select(
+        "measure_id",
+        "measure_name",
+        "cms_domain",
+        "directionality",
+        "measure_weight",
+        "benchmark_method",
+        "source_dataset",
+    )
+    .unionByName(supplemental_measures)
+    .dropDuplicates(["measure_id", "cms_domain"])
+    .select(
+        surrogate_key("measure_id", "cms_domain").alias("measure_key"),
+        "measure_id",
+        "measure_name",
+        "cms_domain",
+        "directionality",
+        "measure_weight",
+        "benchmark_method",
+        "source_dataset",
+    )
+)
+write_gold(
+    "conformed",
+    "dim_cms_measure",
+    gold_provenance(
+        dim_cms_measure,
+        "CMS + Synthetic reference",
+        "cms_measure_catalog",
+    ),
+)
+
+# ---------------------------------------------------------------------------
+# Domain facts
+# ---------------------------------------------------------------------------
+patient_risk = dim_patient.select("patient_id", "patient_key", "risk_score")
+inpatient = encounters.filter(F.lower("encounterclass") == "inpatient")
+inpatient_window = Window.partitionBy("patient").orderBy("start")
+inpatient_index = (
+    inpatient.withColumn("next_inpatient_start", F.lead("start").over(inpatient_window))
+    .withColumn("next_inpatient_id", F.lead("id").over(inpatient_window))
+)
+ed_after_discharge = (
+    inpatient.select(
+        F.col("id").alias("index_encounter_id"),
+        F.col("patient"),
+        F.col("stop").alias("discharge_time"),
+    )
+    .join(
+        encounters.filter(F.lower("encounterclass") == "emergency").select(
+            F.col("patient").alias("ed_patient"),
+            F.col("start").alias("ed_start"),
+        ),
+        F.col("patient") == F.col("ed_patient"),
+        "left",
+    )
+    .filter(
+        (F.col("ed_start") > F.col("discharge_time"))
+        & (F.col("ed_start") <= F.col("discharge_time") + F.expr("INTERVAL 30 DAYS"))
+    )
+    .groupBy("index_encounter_id")
+    .agg(F.min("ed_start").alias("first_ed_after_discharge"))
+)
+
+fact_readmission = (
+    inpatient_index.alias("e")
+    .join(patient_risk.alias("p"), F.col("e.patient") == F.col("p.patient_id"), "left")
+    .join(
+        ed_after_discharge.alias("ed"),
+        F.col("e.id") == F.col("ed.index_encounter_id"),
+        "left",
+    )
+    .withColumn(
+        "readmission_days",
+        F.datediff(F.to_date("next_inpatient_start"), F.to_date("e.stop")),
+    )
+    .select(
+        surrogate_key("e.id", "e.patient").alias("readmission_fact_key"),
+        F.col("e.id").alias("discharge_encounter_id"),
+        F.col("p.patient_key"),
+        surrogate_key("e.organization").alias("facility_key"),
+        surrogate_key("e.provider").alias("provider_key"),
+        F.when(
+            F.col("e.reasoncode").isNotNull(),
+            surrogate_key(F.lit("SNOMED"), "e.reasoncode"),
+        ).alias("diagnosis_key"),
+        date_key("e.stop").alias("date_key"),
+        (
+            (F.unix_timestamp("e.stop") - F.unix_timestamp("e.start")) / 86400
+        ).alias("length_of_stay"),
+        (
+            F.col("readmission_days").between(0, 30)
+        ).alias("readmitted_30_days_flag"),
+        "readmission_days",
+        F.col("ed.first_ed_after_discharge")
+        .isNotNull()
+        .alias("ed_visit_after_discharge_flag"),
+        F.col("p.risk_score"),
+        (
+            F.col("readmission_days").between(0, 30)
+            & (F.col("p.risk_score") < 50)
+        ).alias("preventable_risk_flag"),
+    )
+)
+write_gold(
+    "quality",
+    "fact_readmission",
+    gold_provenance(
+        fact_readmission,
+        "Synthea + Derived",
+        "encounters",
+    ),
+)
+
+sepsis_encounters = (
+    conditions.filter(F.lower("description").contains("sepsis"))
+    .select("encounter")
+    .dropDuplicates()
+    .withColumn("sepsis_flag", F.lit(True))
+)
+fact_mortality = (
+    inpatient.alias("e")
+    .join(patient_risk.alias("r"), F.col("e.patient") == F.col("r.patient_id"), "left")
+    .join(
+        patients.select("id", "deathdate").alias("p"),
+        F.col("e.patient") == F.col("p.id"),
+        "left",
+    )
+    .join(
+        sepsis_encounters.alias("s"),
+        F.col("e.id") == F.col("s.encounter"),
+        "left",
+    )
+    .withColumn(
+        "mortality_flag",
+        F.col("p.deathdate").between(
+            F.to_date("e.start"),
+            F.date_add(F.to_date("e.stop"), 30),
+        ),
+    )
+    .withColumn(
+        "expected_mortality",
+        F.least(F.lit(0.95), F.lit(0.01) + F.col("r.risk_score") / 200),
+    )
+    .select(
+        surrogate_key("e.id", F.lit("MORTALITY")).alias("mortality_fact_key"),
+        F.col("e.id").alias("encounter_id"),
+        F.col("r.patient_key"),
+        surrogate_key("e.organization").alias("facility_key"),
+        surrogate_key("e.provider").alias("provider_key"),
+        F.when(
+            F.col("e.reasoncode").isNotNull(),
+            surrogate_key(F.lit("SNOMED"), "e.reasoncode"),
+        ).alias("diagnosis_key"),
+        date_key("e.stop").alias("date_key"),
+        F.col("mortality_flag"),
+        F.col("expected_mortality"),
+        (
+            F.col("mortality_flag").cast("double") - F.col("expected_mortality")
+        ).alias("risk_adjusted_mortality"),
+        F.lower("e.description")
+        .rlike("intensive|critical")
+        .alias("icu_flag"),
+        F.coalesce("s.sepsis_flag", F.lit(False)).alias("sepsis_flag"),
+    )
+)
+write_gold(
+    "quality",
+    "fact_mortality",
+    gold_provenance(
+        fact_mortality,
+        "Synthea + Demo risk model",
+        "encounters/patients/conditions",
+    ),
+)
+
+hcahps = silver("synthetic", "hcahps_responses")
+provider_service_line = dim_provider.select("provider_id", "service_line_key")
+fact_hcahps = (
+    hcahps.alias("h")
+    .join(
+        provider_service_line.alias("p"),
+        F.col("h.provider") == F.col("p.provider_id"),
+        "left",
+    )
+    .select(
+        surrogate_key("h.survey_id").alias("survey_key"),
+        surrogate_key("h.patient").alias("patient_key"),
+        surrogate_key("h.facility_id").alias("facility_key"),
+        surrogate_key("h.provider").alias("provider_key"),
+        F.col("p.service_line_key"),
+        date_key("h.survey_date").alias("date_key"),
+        "overall_score",
+        "nurse_communication_score",
+        "physician_communication_score",
+        "responsiveness_score",
+        "care_transition_score",
+        "recommend_hospital_flag",
+        "comment_text",
+    )
+)
+write_gold(
+    "quality",
+    "fact_hcahps",
+    gold_provenance(
+        fact_hcahps,
+        "Multi-AMC synthetic generator",
+        "hcahps_responses",
+        True,
+    ),
+)
+
+safety = silver("synthetic", "patient_safety_events")
+fact_patient_safety = safety.select(
+    surrogate_key("event_id").alias("event_key"),
+    surrogate_key("patient").alias("patient_key"),
+    surrogate_key("facility_id").alias("facility_key"),
+    surrogate_key("provider").alias("provider_key"),
+    date_key("event_date").alias("date_key"),
+    "event_type",
+    "harm_level",
+    "hai_flag",
+    "fall_flag",
+    "pressure_injury_flag",
+    "medication_event_flag",
+)
+write_gold(
+    "quality",
+    "fact_patient_safety",
+    gold_provenance(
+        fact_patient_safety,
+        "Multi-AMC synthetic generator",
+        "patient_safety_events",
+        True,
+    ),
+)
+
+latest_encounter_window = Window.partitionBy("patient").orderBy(F.col("start").desc())
+latest_patient_encounter = (
+    encounters.withColumn("_rank", F.row_number().over(latest_encounter_window))
+    .filter("_rank = 1")
+    .select("patient", "organization", "provider")
+)
+preventive = silver("synthetic", "preventive_opportunities")
+fact_preventive_care = (
+    preventive.alias("o")
+    .join(
+        latest_patient_encounter.alias("e"),
+        F.col("o.patient") == F.col("e.patient"),
+        "left",
+    )
+    .select(
+        surrogate_key("o.opportunity_id").alias("opportunity_key"),
+        surrogate_key("o.patient").alias("patient_key"),
+        surrogate_key("e.organization").alias("facility_key"),
+        surrogate_key("e.provider").alias("provider_key"),
+        date_key("o.opportunity_date").alias("date_key"),
+        surrogate_key("o.measure_id", F.lit("Preventive Care")).alias(
+            "measure_key"
+        ),
+        "eligible_flag",
+        "completed_flag",
+        "compliance_percent",
+        "outreach_needed_flag",
+    )
+)
+write_gold(
+    "quality",
+    "fact_preventive_care",
+    gold_provenance(
+        fact_preventive_care,
+        "Synthea + Demo eligibility rules",
+        "preventive_opportunities",
+        True,
+    ),
+)
+
+access = silver("synthetic", "access_events")
+fact_access_effectiveness = access.select(
+    surrogate_key("scheduled_service_id").alias("access_fact_key"),
+    "encounter_id",
+    surrogate_key("patient").alias("patient_key"),
+    surrogate_key("facility_id").alias("facility_key"),
+    surrogate_key("provider").alias("provider_key"),
+    date_key("appointment_date").alias("date_key"),
+    "appointment_created_date",
+    "appointment_date",
+    "days_to_appointment",
+    "referral_conversion_flag",
+    "time_to_treatment_minutes",
+    "no_show_flag",
+)
+write_gold(
+    "quality",
+    "fact_access_effectiveness",
+    gold_provenance(
+        fact_access_effectiveness,
+        "Multi-AMC synthetic generator",
+        "access_events",
+        True,
+    ),
+)
+
+# ---------------------------------------------------------------------------
+# Authoritative CMS results, benchmarks, and integrated scorecard
+# ---------------------------------------------------------------------------
+catalog_keys = dim_cms_measure.select(
+    "measure_key", "measure_id", "cms_domain", "directionality"
+)
+crosswalk_keys = facility_crosswalk.select(
+    "cms_provider_id", "synthea_facility_id"
+).dropDuplicates(["cms_provider_id"])
+
+fact_cms_measure_result = (
+    cms_results.alias("r")
+    .join(
+        catalog_keys.alias("m"),
+        (F.col("r.measure_id") == F.col("m.measure_id"))
+        & (F.col("r.cms_domain") == F.col("m.cms_domain")),
+        "left",
+    )
+    .join(
+        crosswalk_keys.alias("x"),
+        F.col("r.facility_id") == F.col("x.cms_provider_id"),
+        "left",
+    )
+    .select(
+        surrogate_key(
+            "r.facility_id",
+            "r.measure_id",
+            "r.start_date",
+            "r.end_date",
+            "r.source_dataset",
+        ).alias("measure_result_key"),
+        F.col("m.measure_key"),
+        surrogate_key("x.synthea_facility_id").alias("facility_key"),
+        F.col("r.facility_id").alias("cms_provider_id"),
+        F.col("r.measure_id"),
+        F.col("r.cms_domain"),
+        F.col("r.score_numeric"),
+        F.col("r.score_raw"),
+        F.col("r.denominator"),
+        F.col("r.compared_to_national"),
+        F.col("r.lower_estimate"),
+        F.col("r.higher_estimate"),
+        F.col("r.start_date"),
+        F.col("r.end_date"),
+        date_key("r.end_date").alias("date_key"),
+        F.col("r.source_release"),
+        F.col("r.source_dataset").alias("source_dataset_detail"),
+    )
+)
+write_gold(
+    "benchmark",
+    "fact_cms_measure_result",
+    gold_provenance(
+        fact_cms_measure_result,
+        "CMS Provider Data Catalog",
+        "measure_results",
+    ),
+)
+
+benchmark_source = cms_results.filter(F.col("score_numeric").isNotNull())
+national_benchmarks = (
+    benchmark_source.groupBy(
+        "measure_id",
+        "cms_domain",
+        "start_date",
+        "end_date",
+        "source_release",
+    )
+    .agg(
+        F.count("*").alias("facility_count"),
+        F.avg("score_numeric").alias("average_value"),
+        F.expr("percentile_approx(score_numeric, 0.25)").alias("p25_value"),
+        F.expr("percentile_approx(score_numeric, 0.5)").alias("median_value"),
+        F.expr("percentile_approx(score_numeric, 0.75)").alias("p75_value"),
+    )
+    .withColumn("benchmark_scope", F.lit("National"))
+    .withColumn("benchmark_geography", F.lit("US"))
+)
+state_benchmarks = (
+    benchmark_source.filter(F.col("state") == "NC")
+    .groupBy(
+        "measure_id",
+        "cms_domain",
+        "start_date",
+        "end_date",
+        "source_release",
+    )
+    .agg(
+        F.count("*").alias("facility_count"),
+        F.avg("score_numeric").alias("average_value"),
+        F.expr("percentile_approx(score_numeric, 0.25)").alias("p25_value"),
+        F.expr("percentile_approx(score_numeric, 0.5)").alias("median_value"),
+        F.expr("percentile_approx(score_numeric, 0.75)").alias("p75_value"),
+    )
+    .withColumn("benchmark_scope", F.lit("State"))
+    .withColumn("benchmark_geography", F.lit("NC"))
+)
+fact_cms_benchmark = (
+    national_benchmarks.unionByName(state_benchmarks)
+    .join(
+        catalog_keys.select(
+            "measure_id",
+            "cms_domain",
+            "measure_key",
+            "directionality",
+        ),
+        ["measure_id", "cms_domain"],
+        "left",
+    )
+    .withColumn(
+        "benchmark_target",
+        F.when(F.col("directionality") == "Lower is better", F.col("p25_value"))
+        .otherwise(F.col("p75_value")),
+    )
+    .select(
+        surrogate_key(
+            "measure_id",
+            "cms_domain",
+            "benchmark_scope",
+            "benchmark_geography",
+            "start_date",
+            "end_date",
+        ).alias("benchmark_key"),
+        "measure_key",
+        "measure_id",
+        "cms_domain",
+        "benchmark_scope",
+        "benchmark_geography",
+        "start_date",
+        "end_date",
+        date_key("end_date").alias("date_key"),
+        "facility_count",
+        "average_value",
+        "p25_value",
+        "median_value",
+        "p75_value",
+        "benchmark_target",
+        "source_release",
+    )
+)
+write_gold(
+    "benchmark",
+    "fact_cms_benchmark",
+    gold_provenance(
+        fact_cms_benchmark,
+        "CMS-derived benchmark",
+        "CMS hospital-level measure distribution",
+    ),
+)
+
+performance_window = Window.partitionBy(
+    "measure_id", "cms_domain", "source_release"
+).orderBy("score_numeric")
+scored_results = (
+    cms_results.filter(F.col("score_numeric").isNotNull())
+    .join(
+        catalog_keys.select(
+            "measure_id", "cms_domain", "directionality"
+        ),
+        ["measure_id", "cms_domain"],
+        "left",
+    )
+    .withColumn("_percent_rank", F.percent_rank().over(performance_window))
+    .withColumn(
+        "performance_percentile",
+        F.when(
+            F.col("directionality") == "Lower is better",
+            1 - F.col("_percent_rank"),
+        ).otherwise(F.col("_percent_rank")),
+    )
+    .join(
+        crosswalk_keys,
+        F.col("facility_id") == F.col("cms_provider_id"),
+        "inner",
+    )
+    .withColumn("facility_key", surrogate_key("synthea_facility_id"))
+    .withColumn("reporting_date", F.to_date("source_release"))
+)
+
+domain_scores = (
+    scored_results.groupBy("facility_key", "reporting_date", "source_release")
+    .agg(
+        F.avg(
+            F.when(
+                F.col("cms_domain") == "Readmission",
+                F.col("performance_percentile"),
+            )
+        ).alias("readmission_performance"),
+        F.avg(
+            F.when(
+                F.col("cms_domain") == "Mortality",
+                F.col("performance_percentile"),
+            )
+        ).alias("mortality_performance"),
+        F.avg(
+            F.when(
+                F.col("cms_domain") == "Patient Experience",
+                F.col("performance_percentile"),
+            )
+        ).alias("hcahps_performance"),
+        F.avg(
+            F.when(
+                F.col("cms_domain") == "Safety",
+                F.col("performance_percentile"),
+            )
+        ).alias("safety_performance"),
+        F.avg(
+            F.when(
+                F.col("cms_domain") == "Preventive Care",
+                F.col("performance_percentile"),
+            )
+        ).alias("preventive_care_performance"),
+        F.avg(
+            F.when(
+                F.col("cms_domain") == "Timeliness & Effectiveness",
+                F.col("performance_percentile"),
+            )
+        ).alias("timeliness_performance"),
+        F.max(
+            F.when(
+                F.col("measure_id") == "HOSPITAL_OVERALL_RATING",
+                F.col("score_numeric"),
+            )
+        ).alias("published_overall_star_score"),
+    )
+)
+performance_columns = [
+    "readmission_performance",
+    "mortality_performance",
+    "hcahps_performance",
+    "safety_performance",
+    "preventive_care_performance",
+    "timeliness_performance",
+]
+available_sum = sum(
+    [F.coalesce(F.col(column), F.lit(0.0)) for column in performance_columns]
+)
+available_count = sum(
+    [F.col(column).isNotNull().cast("int") for column in performance_columns]
+)
+fact_star_rating_scorecard = (
+    domain_scores.withColumn(
+        "readmission_score", 1 + 4 * F.col("readmission_performance")
+    )
+    .withColumn("mortality_score", 1 + 4 * F.col("mortality_performance"))
+    .withColumn("hcahps_score", 1 + 4 * F.col("hcahps_performance"))
+    .withColumn("safety_score", 1 + 4 * F.col("safety_performance"))
+    .withColumn(
+        "preventive_care_score", 1 + 4 * F.col("preventive_care_performance")
+    )
+    .withColumn("timeliness_score", 1 + 4 * F.col("timeliness_performance"))
+    .withColumn(
+        "calculated_overall_star_score",
+        1 + 4 * available_sum / F.greatest(available_count, F.lit(1)),
+    )
+    .withColumn(
+        "overall_star_score",
+        F.coalesce(
+            "published_overall_star_score", "calculated_overall_star_score"
+        ),
+    )
+    .withColumn("benchmark_target", F.lit(4.0))
+    .withColumn(
+        "scenario_score",
+        F.least(F.lit(5.0), F.col("overall_star_score") + F.lit(0.5)),
+    )
+    .select(
+        surrogate_key("facility_key", "source_release").alias("scorecard_key"),
+        "facility_key",
+        date_key("reporting_date").alias("date_key"),
+        "source_release",
+        "readmission_score",
+        "mortality_score",
+        "hcahps_score",
+        "safety_score",
+        "preventive_care_score",
+        "timeliness_score",
+        "published_overall_star_score",
+        "calculated_overall_star_score",
+        "overall_star_score",
+        "benchmark_target",
+        "scenario_score",
+    )
+)
+write_gold(
+    "scorecard",
+    "fact_star_rating_scorecard",
+    gold_provenance(
+        fact_star_rating_scorecard,
+        "CMS + Derived scenario",
+        "CMS measure results",
+    ),
+)
+
+# Fail the notebook if a required model surface is empty or a populated key
+# cannot resolve to its conformed dimension.
+empty_tables = [
+    f"{schema_name}.{table_name}"
+    for schema_name, table_name, row_count in PUBLISH_RESULTS
+    if row_count == 0
+]
+if empty_tables:
+    raise ValueError(f"Required Gold tables are empty: {empty_tables}")
+
+patient_fact_keys = (
+    fact_readmission.select("patient_key")
+    .unionByName(fact_mortality.select("patient_key"))
+    .unionByName(fact_hcahps.select("patient_key"))
+    .unionByName(fact_patient_safety.select("patient_key"))
+    .unionByName(fact_preventive_care.select("patient_key"))
+    .unionByName(fact_access_effectiveness.select("patient_key"))
+    .filter(F.col("patient_key").isNotNull())
+    .dropDuplicates()
+)
+patient_orphans = patient_fact_keys.join(
+    dim_patient.select("patient_key"),
+    "patient_key",
+    "left_anti",
+).count()
+
+facility_fact_keys = (
+    fact_readmission.select("facility_key")
+    .unionByName(fact_mortality.select("facility_key"))
+    .unionByName(fact_hcahps.select("facility_key"))
+    .unionByName(fact_patient_safety.select("facility_key"))
+    .unionByName(fact_preventive_care.select("facility_key"))
+    .unionByName(fact_access_effectiveness.select("facility_key"))
+    .unionByName(fact_cms_measure_result.select("facility_key"))
+    .unionByName(fact_star_rating_scorecard.select("facility_key"))
+    .filter(F.col("facility_key").isNotNull())
+    .dropDuplicates()
+)
+facility_orphans = facility_fact_keys.join(
+    dim_facility.select("facility_key"),
+    "facility_key",
+    "left_anti",
+).count()
+unmapped_cms_measures = fact_cms_measure_result.filter(
+    F.col("measure_key").isNull()
+).count()
+matched_cms_facilities = fact_cms_measure_result.filter(
+    F.col("facility_key").isNotNull()
+).select("facility_key").distinct().count()
+scorecard_facilities = fact_star_rating_scorecard.select(
+    "facility_key"
+).distinct().count()
+
+validation_metrics = [
+    (
+        "row_count",
+        f"{schema_name}.{table_name}",
+        row_count,
+        "PASS" if row_count > 0 else "FAIL",
+    )
+    for schema_name, table_name, row_count in PUBLISH_RESULTS
+] + [
+    (
+        "referential_integrity",
+        "patient_key_orphans",
+        patient_orphans,
+        "PASS" if patient_orphans == 0 else "FAIL",
+    ),
+    (
+        "referential_integrity",
+        "facility_key_orphans",
+        facility_orphans,
+        "PASS" if facility_orphans == 0 else "FAIL",
+    ),
+    (
+        "referential_integrity",
+        "unmapped_cms_measure_keys",
+        unmapped_cms_measures,
+        "PASS" if unmapped_cms_measures == 0 else "FAIL",
+    ),
+    (
+        "coverage",
+        "matched_cms_facilities",
+        matched_cms_facilities,
+        "PASS" if matched_cms_facilities > 0 else "FAIL",
+    ),
+    (
+        "coverage",
+        "scorecard_facilities",
+        scorecard_facilities,
+        "PASS" if scorecard_facilities > 0 else "FAIL",
+    ),
+]
+failed_metrics = [
+    metric_name
+    for _, metric_name, _, status in validation_metrics
+    if status == "FAIL"
+]
+if failed_metrics:
+    raise ValueError(f"Gold model validation failed: {failed_metrics}")
+
+model_validation = spark.createDataFrame(
+    validation_metrics,
+    ["metric_group", "metric_name", "metric_value", "validation_status"],
+)
+write_gold(
+    "scorecard",
+    "model_validation",
+    gold_provenance(
+        model_validation,
+        "Gold validation",
+        "model publication checks",
+    ),
+)
+
+print("Gold dimensional model publication completed")
+
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

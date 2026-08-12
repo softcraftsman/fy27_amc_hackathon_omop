@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "03 - Ingest CMS Data to Bronze",
+    "description": "Downloads current authoritative CMS hospital datasets and stages release metadata and CSV files in BronzeLakehouse."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0c4fb373-16b4-8e92-4fa9-c31c83b1ab77"
+  }
+}
