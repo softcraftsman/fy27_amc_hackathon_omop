@@ -14,6 +14,11 @@ Synthetic patient-level data is kept distinct from authoritative CMS aggregate
 data. Demo scores and scenarios must not be presented as official CMS ratings
 or forecasts.
 
+An end-to-end audit of the data model, notebooks, generated artifacts, and
+deployment configuration — with the defects found, how each was remediated, and
+what a first live run still has to confirm — is in
+[`docs/platform-audit.md`](docs/platform-audit.md).
+
 ## Repository layout
 
 | Folder | Fabric workspace | Contents |
