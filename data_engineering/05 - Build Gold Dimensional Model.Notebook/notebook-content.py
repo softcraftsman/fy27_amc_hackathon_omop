@@ -130,8 +130,24 @@ PUBLICATION_STATE_TARGET = f"{GOLD_ROOT}/scorecard/publication_state"
 
 
 def write_validation(metrics) -> None:
+    # metric_value is a bigint. Spark infers this column's type from the tuples,
+    # so a single float anywhere in the list makes inference fail with
+    # "Can not merge type LongType and DoubleType" -- and it fails *here*, after
+    # every Gold table has already been rewritten, leaving the run with no
+    # terminal publication_state row. Coerce explicitly so a ratio-valued metric
+    # can never abort a publication that otherwise succeeded. Express fractional
+    # metrics in scaled integer units (percent, basis points) instead.
+    coerced = [
+        (
+            metric_group,
+            metric_name,
+            int(metric_value) if metric_value is not None else None,
+            validation_status,
+        )
+        for metric_group, metric_name, metric_value, validation_status in metrics
+    ]
     frame = spark.createDataFrame(
-        metrics,
+        coerced,
         ["metric_group", "metric_name", "metric_value", "validation_status"],
     )
     (
@@ -1632,8 +1648,10 @@ validation_metrics += [
     ),
     (
         "coverage",
-        "cms_facility_coverage_pct",
-        round(cms_facility_coverage_rate * 100, 2),
+        # metric_value is a bigint, so the rate is reported in basis points
+        # rather than as a percentage float. 500 = 5.00%.
+        "cms_facility_coverage_basis_points",
+        int(round(cms_facility_coverage_rate * 10000)),
         "PASS"
         if cms_facility_coverage_rate >= CMS_FACILITY_COVERAGE_FLOOR
         else "INFO",
