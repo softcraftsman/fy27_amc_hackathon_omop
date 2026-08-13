@@ -44,6 +44,9 @@ GOLD_ROOT = (
     f"{GOLD_LAKEHOUSE.id}/Tables"
 )
 MODEL_VERSION = CONFIG.gold_model_version
+# CMS publishes State as a two-letter postal code, so the configured
+# abbreviation is a drop-in for the state benchmark scope.
+SYNTHEA_STATE_ABBREVIATION = CONFIG.synthea_state_abbreviation
 # Every table written by this run carries the same identifier, so a consumer can
 # prove the whole Gold layer came from one successful build rather than a mix of
 # a completed run and a later failed one.
@@ -1071,7 +1074,12 @@ national_benchmarks = (
     .withColumn("benchmark_geography", F.lit("US"))
 )
 state_benchmarks = (
-    benchmark_source.filter(F.col("state") == "NC")
+    # The state benchmark has to follow synthea_state_abbreviation. Leaving it
+    # on a literal would compare the configured state's facilities against North
+    # Carolina hospitals, and nothing would fail: the national scope still
+    # populates fact_cms_benchmark, so row_count validation stays green while
+    # benchmark_target feeds the scorecard from the wrong geography.
+    benchmark_source.filter(F.col("state") == SYNTHEA_STATE_ABBREVIATION)
     .groupBy(
         "measure_id",
         "cms_domain",
@@ -1087,7 +1095,7 @@ state_benchmarks = (
         F.expr("percentile_approx(score_numeric, 0.75)").alias("p75_value"),
     )
     .withColumn("benchmark_scope", F.lit("State"))
-    .withColumn("benchmark_geography", F.lit("NC"))
+    .withColumn("benchmark_geography", F.lit(SYNTHEA_STATE_ABBREVIATION))
 )
 fact_cms_benchmark = (
     national_benchmarks.unionByName(state_benchmarks)

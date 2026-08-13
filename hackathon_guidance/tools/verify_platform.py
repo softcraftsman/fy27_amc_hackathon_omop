@@ -75,7 +75,7 @@ def load_generator_module():
 
 
 def check_json_parses(results: Results) -> None:
-    print("[1/8] JSON definitions parse")
+    print("[1/9] JSON definitions parse")
     count = 0
     for path in iter_files(REPO_ROOT, ".json"):
         count += 1
@@ -87,7 +87,7 @@ def check_json_parses(results: Results) -> None:
 
 
 def check_python_parses(results: Results) -> None:
-    print("[2/8] Python sources parse")
+    print("[2/9] Python sources parse")
     count = 0
     for path in iter_files(REPO_ROOT, ".py"):
         count += 1
@@ -100,9 +100,67 @@ def check_python_parses(results: Results) -> None:
     results.check("python-parse", True, f"({count} files)")
 
 
+# Fabric injects these into notebook globals; nothing else may be undefined.
+FABRIC_INJECTED_GLOBALS = frozenset(
+    {"spark", "sc", "notebookutils", "mssparkutils", "display", "displayHTML"}
+)
+
+
+def check_undefined_names(results: Results) -> None:
+    """Catch NameError before a notebook burns an hour of compute to find it.
+
+    ast.parse only proves a file is syntactically valid. A notebook that calls
+    an unimported name parses cleanly, passes every other gate here, and then
+    dies at runtime partway through publication. That is precisely the class of
+    defect this platform cannot absorb during a live event, so it is a hard gate
+    rather than an advisory lint.
+    """
+    print("[3/9] Notebooks and tools have no undefined names")
+    try:
+        from pyflakes.api import check as pyflakes_check
+        from pyflakes.reporter import Reporter
+    except ImportError:
+        results.check(
+            "undefined-names",
+            False,
+            "pyflakes is not installed; run pip install -r requirements.txt",
+        )
+        return
+
+    class Collector(Reporter):
+        def __init__(self) -> None:
+            self.messages: list[str] = []
+
+        def unexpectedError(self, filename, msg):
+            self.messages.append(f"{filename}: {msg}")
+
+        def syntaxError(self, filename, msg, lineno, offset, text):
+            self.messages.append(f"{filename}:{lineno}: {msg}")
+
+        def flake(self, message):
+            from pyflakes import messages as pyflakes_messages
+
+            if not isinstance(message, pyflakes_messages.UndefinedName):
+                return
+            if message.message_args and message.message_args[0] in FABRIC_INJECTED_GLOBALS:
+                return
+            self.messages.append(str(message))
+
+    reporter = Collector()
+    count = 0
+    for path in iter_files(REPO_ROOT, ".py"):
+        count += 1
+        pyflakes_check(path.read_text(encoding="utf-8"), str(path), reporter)
+    results.check(
+        "undefined-names",
+        not reporter.messages,
+        "; ".join(reporter.messages[:5]) or f"({count} files)",
+    )
+
+
 def check_generator_determinism(results: Results) -> None:
     """Regenerating with default bindings must not change tracked artifacts."""
-    print("[3/8] Generator is deterministic and matches checked-in artifacts")
+    print("[4/9] Generator is deterministic and matches checked-in artifacts")
     if shutil.which("git") is None:
         results.check("generator-determinism", True, "(skipped: git unavailable)")
         return
@@ -264,7 +322,7 @@ def extract_notebook_schemas(source: str) -> dict[str, list[str]]:
 
 def check_gold_schema_contract(results: Results, generator) -> None:
     """The Gold notebook must publish exactly the columns the models declare."""
-    print("[4/8] Gold notebook columns match semantic model declarations")
+    print("[5/9] Gold notebook columns match semantic model declarations")
     notebook_schemas = extract_notebook_schemas(
         GOLD_NOTEBOOK.read_text(encoding="utf-8")
     )
@@ -305,7 +363,7 @@ def check_gold_schema_contract(results: Results, generator) -> None:
 
 def check_value_sets(results: Results) -> None:
     """Every declared variable must be overridden explicitly in every value set."""
-    print("[5/8] Variable Library value sets are complete and well typed")
+    print("[6/9] Variable Library value sets are complete and well typed")
     variables = json.loads((VARIABLE_LIBRARY / "variables.json").read_text("utf-8"))[
         "variables"
     ]
@@ -337,7 +395,7 @@ def check_value_sets(results: Results) -> None:
 
 def check_tmdl_sanity(results: Results) -> None:
     """Each TMDL table declares exactly one key column."""
-    print("[6/8] TMDL tables declare exactly one key column")
+    print("[7/9] TMDL tables declare exactly one key column")
     tables = list(MODELING_ROOT.glob("*.SemanticModel/definition/tables/*.tmdl"))
     results.check("tmdl-tables-present", bool(tables), f"{len(tables)} table files")
     for path in tables:
@@ -352,7 +410,7 @@ def check_tmdl_sanity(results: Results) -> None:
 
 def check_portability(results: Results, generator) -> None:
     """No tenant-specific identifier or foreign absolute path outside the defaults."""
-    print("[7/8] No stray tenant identifiers or foreign absolute paths")
+    print("[8/9] No stray tenant identifiers or foreign absolute paths")
     default_values = set(generator.DEFAULT_TARGET.values())
     guid_pattern = re.compile(
         r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
@@ -415,7 +473,7 @@ def check_portability(results: Results, generator) -> None:
 
 def check_notebook_config_contract(results: Results) -> None:
     """Notebook logic must derive geography and code systems from configuration."""
-    print("[8/8] Notebooks derive geography and code systems from configuration")
+    print("[9/9] Notebooks derive geography and code systems from configuration")
     gold = GOLD_NOTEBOOK.read_text(encoding="utf-8")
     silver = (
         DATA_ENGINEERING_ROOT
@@ -453,11 +511,18 @@ def check_notebook_config_contract(results: Results) -> None:
     )
 
     # Geography must follow synthea_state rather than the original NC constants.
-    hardcoded_state = [
-        line.strip()
-        for line in synthea.splitlines()
-        if ("North Carolina" in line or '"NC"' in line) and not line.strip().startswith("#")
-    ]
+    # Scanning only notebook 01 let the same defect survive in notebook 05's
+    # state benchmark, so every notebook is checked.
+    hardcoded_state = []
+    for notebook_path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
+        for number, line in enumerate(
+            notebook_path.read_text(encoding="utf-8").splitlines(), start=1
+        ):
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            if "North Carolina" in stripped or '"NC"' in stripped:
+                hardcoded_state.append(f"{notebook_path.parent.name}:{number}: {stripped}")
     results.check(
         "synthea-state-not-hardcoded",
         not hardcoded_state,
@@ -590,6 +655,7 @@ def main() -> int:
 
     check_json_parses(results)
     check_python_parses(results)
+    check_undefined_names(results)
     check_generator_determinism(results)
     check_gold_schema_contract(results, generator)
     check_value_sets(results)
