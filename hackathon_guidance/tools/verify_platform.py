@@ -392,6 +392,27 @@ def check_value_sets(results: Results) -> None:
                 f"expected {declared_types[name]}, got {type(value).__name__}",
             )
 
+    # A notebook reading CONFIG.does_not_exist parses cleanly, passes the
+    # undefined-name gate because CONFIG is defined, and then fails at runtime.
+    # This is the same failure class as a missing import: only the Fabric
+    # runtime would otherwise catch it, and only mid-run.
+    referenced: dict[str, set[str]] = {}
+    for path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
+        for name in re.findall(
+            r"\bCONFIG\.([A-Za-z_][A-Za-z0-9_]*)", path.read_text(encoding="utf-8")
+        ):
+            referenced.setdefault(name, set()).add(path.parent.name)
+    undeclared = sorted(
+        f"{name} ({', '.join(sorted(referenced[name]))})"
+        for name in referenced
+        if name not in declared_types
+    )
+    results.check(
+        "config-attributes-declared",
+        not undeclared,
+        "; ".join(undeclared) or f"({len(referenced)} attributes)",
+    )
+
 
 def check_tmdl_sanity(results: Results) -> None:
     """Each TMDL table declares exactly one key column."""
