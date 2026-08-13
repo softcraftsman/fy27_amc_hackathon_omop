@@ -398,9 +398,14 @@ def check_value_sets(results: Results) -> None:
     # runtime would otherwise catch it, and only mid-run.
     referenced: dict[str, set[str]] = {}
     for path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
-        for name in re.findall(
-            r"\bCONFIG\.([A-Za-z_][A-Za-z0-9_]*)", path.read_text(encoding="utf-8")
-        ):
+        source = path.read_text(encoding="utf-8")
+        names = re.findall(r"\bCONFIG\.([A-Za-z_][A-Za-z0-9_]*)", source)
+        # Optional values are read through getattr with a fallback, which the
+        # attribute pattern above cannot see. They still have to be declared.
+        names += re.findall(
+            r"\bgetattr\(\s*CONFIG\s*,\s*[\"']([A-Za-z_][A-Za-z0-9_]*)[\"']", source
+        )
+        for name in names:
             referenced.setdefault(name, set()).add(path.parent.name)
     undeclared = sorted(
         f"{name} ({', '.join(sorted(referenced[name]))})"
@@ -582,9 +587,18 @@ def check_notebook_config_contract(results: Results) -> None:
         "organizations-deduplicated",
         organizations_src is not None
         and "organization_totals" in organizations_src
-        and "row_number" in organizations_src
-        and 'dropDuplicates(["organization_id"])' in silver_transform,
+        and "row_number" in organizations_src,
         "organizations must join deduplicated attributes to summed totals",
+    )
+    # Scoped to the supplements assignment. A file-wide substring would be
+    # satisfied by the same text in a comment or an unrelated frame, and would
+    # report the organizations message for a supplements defect.
+    supplements_src = _assignment_source(silver_transform, "supplements")
+    results.check(
+        "supplements-deduplicated",
+        supplements_src is not None
+        and 'dropDuplicates(["organization_id"])' in supplements_src,
+        "facility_supplemental must be one row per organization_id",
     )
 
     # dim_date must cover dates the facts emit beyond the encounter window, so

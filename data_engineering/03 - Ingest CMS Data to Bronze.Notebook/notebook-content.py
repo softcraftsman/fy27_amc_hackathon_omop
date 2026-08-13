@@ -133,7 +133,13 @@ METADATA_API = CONFIG.cms_metadata_api
 # that drift a loud failure instead: the run stops and the operator decides
 # whether to accept the new release rather than discovering it in the numbers.
 # Leave it empty to accept whatever CMS is currently publishing.
-CMS_RELEASE_PIN = (CONFIG.cms_release_pin or "").strip()
+#
+# Read defensively: this variable is optional and was added after the first
+# deployments, so a workspace whose Variable Library predates it must fall back
+# to the previous behaviour rather than crash on an attribute that is allowed
+# to be absent. Every other CONFIG value is required, and failing loudly on
+# those is correct.
+CMS_RELEASE_PIN = (getattr(CONFIG, "cms_release_pin", "") or "").strip()
 DOWNLOAD_ATTEMPTS = 3
 
 
