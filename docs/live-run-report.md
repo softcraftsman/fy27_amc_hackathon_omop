@@ -53,7 +53,9 @@ class the audit exists to remove.
 
 All three lakehouses report `defaultSchema: dbo` (schema-enabled, which the notebooks
 require) and all three SQL endpoints provisioned with status `Success`. Gold SQL
-endpoint: `c6ytc3rkupvutkr3dj6sdnqg2e-rvuvi5yhxoseraknig7yxnsx3q.datawarehouse.fabric.microsoft.com`.
+endpoint: `c6ytc3rk…-rvuvi5yh….datawarehouse.fabric.microsoft.com` (abbreviated, as
+with the item ids above — the full hostname is tenant-specific and is recorded in the
+deployment journal rather than in the repository).
 
 **Items created — modeling (3):**
 
