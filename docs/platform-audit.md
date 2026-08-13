@@ -490,6 +490,44 @@ These are structurally safe in code but unprovable from source:
    facility-level results, and ontology key resolution.
 8. Actual counts vs. the deck's hardcoded `5,612` / `540` / `804K+`.
 
+### 6b. Live-run status — 2026-08-13
+
+The run happened. Branch `deploy/test-tenant`, tenant
+`6e31b117-…`, F64 capacity, SMOKE volume of **300
+patients/market** rather than the configured 1,000. All five notebooks completed;
+final publication run `6063faec-…` is `COMPLETE` with
+**99 PASS / 43 INFO / 0 FAIL**. Full narrative, defects and evidence:
+[`docs/live-run-report.md`](live-run-report.md).
+
+| § | Status | What the run actually measured |
+|---|---|---|
+| 1 | **Confirmed** | All 9 dimensions have unique, non-null keys; all 9 facts are unique on **both** surrogate and business keys. The round-2 `dim_payer` fix is load-bearing, not defensive: Silver holds 50 payer rows with only 10 distinct ids (5 market exports × 10 payers), so without the `groupBy("id")` the key would have duplicated fivefold. |
+| 2 | **Confirmed, with a caveat** | **39** foreign-key edges (not 37 — the enumeration grew with the model), **zero orphans**. Two high null rates were investigated and proven legitimate: `fact_cms_measure_result.facility_key` 99.6% null by construction, and `diagnosis_key` 20.1% null matching 364 source-null `reasoncode` values 1:1. The caveat is F-006: the orphan predicate still excludes nulls, so an all-null FK would still pass vacuously. The same weakness was found live on **grain** rather than referential integrity — the `fact_cms_measure_result` grain assertion reported PASS having examined 3,215 of 804,523 rows (0.4%). Partial-coverage assertions now report INFO, not PASS. |
+| 3 | **Confirmed — and the gate was proven inadequate** | `matched_cms_facilities = 23` of 459 (5.4%) recorded as **PASS**, because the gate asserts only `> 0`. The join is sound: 190 of 213 crosswalk CCNs are absent from Hospital Compare because they are not hospitals (96 SNF, 38 home health, 14 hospice/RHC, plus subunit codes). `ambiguous_cms_crosswalk_providers` reports 14, but only 2 of those 14 correspond to a real current CMS hospital. Coverage is now reported as a rate against a declared floor. |
+| 4 | **Confirmed** | `contributing_release_count = 1` for every scorecard row — no scorecard blends CMS releases. Pin `2026-08-13` matched the published release for all six datasets, so the republish-mismatch abort correctly did not fire. |
+| 5 | **Confirmed** | `dim_date` spans 1923-09-17 → 2027-09-17 gap-free, covers every fact date, with no sentinel or future values. |
+| 6 | **Confirmed** | 22 typed Silver tables from all 18 Synthea CSVs with no column-level failure, including `claims_transactions` at 560MB and `observations` at 194MB. Volume propagated correctly: 1,500 living + 192 deceased = **1,692** patients across exactly 5 cities. |
+| 7 | **Confirmed, and one platform behaviour found** | **25 of 25 partitions authored `mode: directLake`**, no DirectQuery fallback. Facility Count **460** and Patient Count **1,692** match Gold exactly. Ontology: 16 entities, 33 relationships, every binding resolves; Fabric IQ is available in this tenant and region. Published and demo measures stay distinct (4.06 / 3.05 / 4.33), so demo logic does not contaminate published ratings. **SQL endpoint metadata sync lags Delta writes by 3–4 minutes**, which sabotages the documented validation steps — see §7b. |
+| 8 | **Settled — two of three are wrong** | True values: **5,419** hospitals (deck says 5,612), **23** matched facilities (deck says 540 — larger than the entire 460-facility population), **804,523** CMS measure rows (deck's "804K+" survives). |
+
+**What the live run found that this section did not anticipate.** One blocker and
+ten high-severity findings, none of which static analysis could have found, because
+every one produced a plausible number rather than an error: 27 CMS measures scored
+with inverted directionality (including hospital-wide mortality and readmission,
+so more deaths ranked as better performance); a market rendered 81% invisible by
+one unnormalised hyphen; all five health systems labelled "Charlotte Metro" by an
+`F.min()` chosen for determinism; and zero-readmission facilities rendering BLANK
+instead of 0.0%, so the best clinical performers vanished from ranked reports. All
+are fixed in `7f9ac78`, `773c78b` and `dcee2ca` and re-verified against real data.
+`verify_platform.py` now reports **139 checks passing**.
+
+**Not verified by this run:** the Git-integration deployment path. Fabric rejected
+the only available GitHub credential (a `gho_` OAuth token; it requires `ghp_` or
+`github_pat_`), so items were deployed via the Fabric Items REST API instead. The
+definitions deployed are byte-identical to the committed Git representation, so the
+code under test is unaffected — but Fabric Git sync, auto-binding, and the README
+deployment instructions themselves remain unexercised.
+
 ---
 
 ## 7. Known-open items
@@ -535,6 +573,86 @@ Recorded honestly rather than quietly dropped:
 **Intentionally absent, not defects:** reports, agents, activators, team
 semantic models, and the executive command centre. Teams build these during the
 event.
+
+### 7b. Reconciled against the live run — 2026-08-13
+
+Evidence: [`docs/live-run-report.md`](live-run-report.md), the 39-row deployment
+finding ledger, and commits `7f9ac78`, `773c78b`, `dcee2ca`.
+
+**Closed by the run**
+
+- **Multi-market organization overlap is no longer data-dependent speculation.**
+  It is measured: **all 5** health systems span **all 4** markets
+  (`multi_market_organizations = 5`). The item is closed, but it closed by
+  exposing a defect rather than confirming health — `dim_organization` used
+  `F.min("market_name")`, which returned the alphabetically first market and
+  labelled every system "Charlotte Metro". Market-spanning systems are now
+  labelled "Multi-Market" (`7f9ac78`). The column was kept rather than dropped
+  because the ontology and both semantic models bind it.
+
+**Confirmed as written, now with numbers**
+
+- **Deck headline statistics.** Confirmed and worse than "cosmetic". 5,612 → true
+  **5,419**; 540 matched facilities → true **23**, a figure larger than the entire
+  460-facility population under every interpretation; 804K+ holds at **804,523**.
+  Still hardcoded in `build_hackathon_deck.js`, still not derived from a
+  publication manifest. Needs an owner decision on *which* metric the slide means.
+- **Publication is still non-atomic** — and the detection mechanism was exercised
+  for real. A run failed *after* writing all 14 Gold tables (a float into the
+  bigint `metric_value` column, self-inflicted while fixing a coverage metric).
+  It left `IN_PROGRESS` with no terminal row, exactly as the design intends.
+  Localisation came from cross-checking which Gold tables carried the new
+  `publication_run_id` — 13 of 14 did, `model_validation` did not. The immediate
+  cause is fixed in `773c78b`; non-atomicity stands.
+- **`IN_PROGRESS` on an abrupt kill.** Unchanged, and now materially riskier than
+  recorded here, because the SQL endpoint lag below makes a *successful* run look
+  killed for several minutes.
+
+**Superseded or amended**
+
+- **The runbook's `IN_PROGRESS` reading is not safe to apply immediately after a
+  run.** The Fabric SQL analytics endpoint lags Delta writes by 3–4 minutes.
+  Immediately after a successful notebook 05, the endpoint showed only an
+  `IN_PROGRESS` row and no `model_validation` table at all; four minutes later it
+  showed `COMPLETE` and 131 validation rows. OneLake DFS listing was authoritative
+  and correct throughout. The lag is now documented in `data_engineering/Readme.md`
+  (`7f9ac78`). Still open: promoting the `publication_run_id` cross-check to the
+  primary localisation step, since it is immediate and unambiguous. This trap
+  produced a confident wrong diagnosis in practice, an hour after being documented.
+- **Ontology Provider → Service Line is now moot in practice, not only in
+  navigation.** `reference.service_line_mapping` resolves to **one row** on real
+  Synthea v3.4.0 data, because every one of the 494 providers reports the literal
+  speciality `GENERAL PRACTICE`, so six of the seven mapping branches are
+  unreachable. Documenting the navigation model does not help while the dimension
+  is single-valued. `encounters.encounterclass` (10 distinct values) is a viable
+  alternative signal. Needs an owner decision.
+- **No orchestration artifact.** Unchanged, with one measurement in its favour:
+  notebooks 02 and 03 ran **concurrently** with no contention and no capacity
+  error (263s and 40s), so a pipeline that parallelises that edge is safe on F64.
+
+**New known-open items from the run**
+
+- **The generator-determinism check is environment-dependent.** Same tree, same
+  commit: `EXIT=0` without the `MULTIAMC_*` env vars, `EXIT=1` with them. Nothing
+  in the repository records which tenant the committed `/modeling` artifacts were
+  generated against, so the check silently assumes the FauxUni defaults and any
+  branch legitimately targeting another tenant goes red in CI. The check restores
+  `/modeling` from backup in its `finally` block, so it is non-destructive. Fix is
+  a committed target descriptor read by both the generator and the check.
+- **`modeling/Readme.md` is stale after any retarget** — it names the FauxUni
+  endpoint, and the generator regenerates item directories but not prose.
+- **Market configuration is incomplete.** After the hyphen fix, 125 of 494
+  organizations (25%) still fall into the "North Carolina Other" catch-all, because
+  `nearby_cities` lists 5 suburbs while the NC provider reference spans roughly 60
+  municipalities plainly inside the three configured metros.
+- **`facility_type` and CCN disagree.** 57 facilities are typed "Acute Care
+  Hospital" but only 23 can ever display CMS data; `match_status` explains it but
+  is not surfaced on `dim_facility`, so the blankness is unexplainable in a report.
+- **`subprocess.run` on the Synthea JAR still has no `timeout`** (F-008 in the
+  deployment ledger), so a hung market generation blocks the notebook indefinitely.
+- **Scorecard coverage intent is undefined.** 19 of 460 facilities receive a
+  scorecard. The arithmetic is fully explained and the scorecard is internally
+  sound; what is undefined is whether that is correct by design.
 
 ---
 

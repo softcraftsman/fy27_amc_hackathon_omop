@@ -75,7 +75,7 @@ def load_generator_module():
 
 
 def check_json_parses(results: Results) -> None:
-    print("[1/9] JSON definitions parse")
+    print("[1/10] JSON definitions parse")
     count = 0
     for path in iter_files(REPO_ROOT, ".json"):
         count += 1
@@ -87,7 +87,7 @@ def check_json_parses(results: Results) -> None:
 
 
 def check_python_parses(results: Results) -> None:
-    print("[2/9] Python sources parse")
+    print("[2/10] Python sources parse")
     count = 0
     for path in iter_files(REPO_ROOT, ".py"):
         count += 1
@@ -115,7 +115,7 @@ def check_undefined_names(results: Results) -> None:
     defect this platform cannot absorb during a live event, so it is a hard gate
     rather than an advisory lint.
     """
-    print("[3/9] Notebooks and tools have no undefined names")
+    print("[3/10] Notebooks and tools have no undefined names")
     try:
         from pyflakes.api import check as pyflakes_check
         from pyflakes.reporter import Reporter
@@ -160,7 +160,7 @@ def check_undefined_names(results: Results) -> None:
 
 def check_generator_determinism(results: Results) -> None:
     """Regenerating with default bindings must not change tracked artifacts."""
-    print("[4/9] Generator is deterministic and matches checked-in artifacts")
+    print("[4/10] Generator is deterministic and matches checked-in artifacts")
     if shutil.which("git") is None:
         results.check("generator-determinism", True, "(skipped: git unavailable)")
         return
@@ -322,7 +322,7 @@ def extract_notebook_schemas(source: str) -> dict[str, list[str]]:
 
 def check_gold_schema_contract(results: Results, generator) -> None:
     """The Gold notebook must publish exactly the columns the models declare."""
-    print("[5/9] Gold notebook columns match semantic model declarations")
+    print("[5/10] Gold notebook columns match semantic model declarations")
     notebook_schemas = extract_notebook_schemas(
         GOLD_NOTEBOOK.read_text(encoding="utf-8")
     )
@@ -363,7 +363,7 @@ def check_gold_schema_contract(results: Results, generator) -> None:
 
 def check_value_sets(results: Results) -> None:
     """Every declared variable must be overridden explicitly in every value set."""
-    print("[6/9] Variable Library value sets are complete and well typed")
+    print("[6/10] Variable Library value sets are complete and well typed")
     variables = json.loads((VARIABLE_LIBRARY / "variables.json").read_text("utf-8"))[
         "variables"
     ]
@@ -421,7 +421,7 @@ def check_value_sets(results: Results) -> None:
 
 def check_tmdl_sanity(results: Results) -> None:
     """Each TMDL table declares exactly one key column."""
-    print("[7/9] TMDL tables declare exactly one key column")
+    print("[7/10] TMDL tables declare exactly one key column")
     tables = list(MODELING_ROOT.glob("*.SemanticModel/definition/tables/*.tmdl"))
     results.check("tmdl-tables-present", bool(tables), f"{len(tables)} table files")
     for path in tables:
@@ -436,7 +436,7 @@ def check_tmdl_sanity(results: Results) -> None:
 
 def check_portability(results: Results, generator) -> None:
     """No tenant-specific identifier or foreign absolute path outside the defaults."""
-    print("[8/9] No stray tenant identifiers or foreign absolute paths")
+    print("[8/10] No stray tenant identifiers or foreign absolute paths")
     default_values = set(generator.DEFAULT_TARGET.values())
     guid_pattern = re.compile(
         r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
@@ -499,7 +499,7 @@ def check_portability(results: Results, generator) -> None:
 
 def check_notebook_config_contract(results: Results) -> None:
     """Notebook logic must derive geography and code systems from configuration."""
-    print("[9/9] Notebooks derive geography and code systems from configuration")
+    print("[9/10] Notebooks derive geography and code systems from configuration")
     gold = GOLD_NOTEBOOK.read_text(encoding="utf-8")
     silver = (
         DATA_ENGINEERING_ROOT
@@ -680,6 +680,579 @@ def check_notebook_config_contract(results: Results) -> None:
         )
 
 
+def _call_leaf_name(node: ast.Call) -> str | None:
+    if isinstance(node.func, ast.Name):
+        return node.func.id
+    if isinstance(node.func, ast.Attribute):
+        return node.func.attr
+    return None
+
+
+def _names_in(node: ast.AST) -> set[str]:
+    return {item.id for item in ast.walk(node) if isinstance(item, ast.Name)}
+
+
+def _calls_function(node: ast.AST, names: set[str]) -> bool:
+    return any(
+        isinstance(item, ast.Call) and _call_leaf_name(item) in names
+        for item in ast.walk(node)
+    )
+
+
+def _directionality_classifier(source: str) -> tuple[set[str], int]:
+    """Return the classifier's possible values and explicit branch count."""
+    tree = ast.parse(source)
+    for call in ast.walk(tree):
+        if (
+            not isinstance(call, ast.Call)
+            or _call_leaf_name(call) != "withColumn"
+            or _constant_str_arg(call) != "directionality"
+            or len(call.args) < 2
+        ):
+            continue
+        expression = call.args[1]
+        states: set[str] = set()
+        branch_count = 0
+        for branch in ast.walk(expression):
+            if not isinstance(branch, ast.Call):
+                continue
+            name = _call_leaf_name(branch)
+            value_index = 1 if name == "when" else 0
+            if name not in {"when", "otherwise"} or len(branch.args) <= value_index:
+                continue
+            value = branch.args[value_index]
+            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                states.add(value.value)
+                if name == "when":
+                    branch_count += 1
+        return states, branch_count
+    return set(), 0
+
+
+def _mentions_directionality(node: ast.AST) -> bool:
+    return any(
+        (isinstance(item, ast.Name) and item.id == "directionality")
+        or (isinstance(item, ast.Attribute) and item.attr == "directionality")
+        or (
+            isinstance(item, ast.Constant)
+            and item.value == "directionality"
+        )
+        for item in ast.walk(node)
+    )
+
+
+def _compared_directionality_states(node: ast.AST, states: set[str]) -> set[str]:
+    compared: set[str] = set()
+    for comparison in ast.walk(node):
+        if not isinstance(comparison, ast.Compare):
+            continue
+        operands = [comparison.left, *comparison.comparators]
+        for left, operator, right in zip(
+            operands, comparison.ops, operands[1:]
+        ):
+            if not isinstance(operator, ast.Eq):
+                continue
+            pairs = ((left, right), (right, left))
+            for possible_state, value in pairs:
+                if (
+                    isinstance(possible_state, ast.Constant)
+                    and possible_state.value in states
+                    and _mentions_directionality(value)
+                ):
+                    compared.add(possible_state.value)
+    return compared
+
+
+def _is_null_expression(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant):
+        return node.value is None
+    if not isinstance(node, ast.Call):
+        return False
+    if _call_leaf_name(node) == "lit" and node.args:
+        return _is_null_expression(node.args[0])
+    if (
+        _call_leaf_name(node) == "cast"
+        and isinstance(node.func, ast.Attribute)
+    ):
+        return _is_null_expression(node.func.value)
+    return False
+
+
+def _directionality_consumer_issues(
+    source: str, states: set[str], label: str
+) -> tuple[list[str], int]:
+    """Find when/otherwise consumers that collapse multiple domain states."""
+    tree = ast.parse(source)
+    issues: list[str] = []
+    consumers = 0
+    for call in ast.walk(tree):
+        if (
+            not isinstance(call, ast.Call)
+            or _call_leaf_name(call) != "otherwise"
+            or not isinstance(call.func, ast.Attribute)
+            or not call.args
+        ):
+            continue
+        compared = _compared_directionality_states(call.func.value, states)
+        if not compared:
+            continue
+        consumers += 1
+        missing = states - compared
+        # One state may deliberately use the terminal NULL fallback. Two or
+        # more missing states means a bare binary consumer has collapsed a
+        # multi-valued domain; a non-NULL fallback silently assigns a direction.
+        exhaustive = not missing or (
+            len(missing) == 1 and _is_null_expression(call.args[0])
+        )
+        if not exhaustive:
+            issues.append(
+                f"{label}:{call.lineno}: compared={sorted(compared)} "
+                f"missing={sorted(missing)}"
+            )
+    return issues, consumers
+
+
+def _function_node(source: str, name: str) -> ast.FunctionDef | None:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == name:
+            return node
+    return None
+
+
+def _assigned_node(scope: ast.AST, name: str) -> ast.AST | None:
+    assigned: ast.AST | None = None
+    for node in ast.walk(scope):
+        if not isinstance(node, ast.Assign):
+            continue
+        if any(
+            isinstance(target, ast.Name) and target.id == name
+            for target in node.targets
+        ):
+            assigned = node.value
+    return assigned
+
+
+def _is_integral_or_none(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant):
+        return node.value is None or (
+            isinstance(node.value, int) and not isinstance(node.value, bool)
+        )
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "int"
+    ):
+        return True
+    if isinstance(node, ast.IfExp):
+        return _is_integral_or_none(node.body) and _is_integral_or_none(node.orelse)
+    return False
+
+
+def _validation_writer_coerces_metric_values(source: str) -> bool:
+    writer = _function_node(source, "write_validation")
+    if writer is None:
+        return False
+    frame_inputs: list[ast.AST] = []
+    for call in ast.walk(writer):
+        if (
+            isinstance(call, ast.Call)
+            and _call_leaf_name(call) == "createDataFrame"
+            and call.args
+        ):
+            value = call.args[0]
+            if isinstance(value, ast.Name):
+                value = _assigned_node(writer, value.id) or value
+            frame_inputs.append(value)
+    if not frame_inputs:
+        return False
+    for value in frame_inputs:
+        if not isinstance(value, ast.ListComp):
+            return False
+        if not isinstance(value.elt, ast.Tuple) or len(value.elt.elts) < 3:
+            return False
+        if not _is_integral_or_none(value.elt.elts[2]):
+            return False
+    return True
+
+
+def _is_partial_coverage_test(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Compare) or len(node.ops) != 1:
+        return False
+    left, right = node.left, node.comparators[0]
+    operator = node.ops[0]
+    return (
+        isinstance(left, ast.Name)
+        and left.id == "tested_rows"
+        and isinstance(right, ast.Name)
+        and right.id == "total_rows"
+        and isinstance(operator, (ast.Lt, ast.NotEq))
+    ) or (
+        isinstance(left, ast.Name)
+        and left.id == "total_rows"
+        and isinstance(right, ast.Name)
+        and right.id == "tested_rows"
+        and isinstance(operator, ast.Gt)
+    )
+
+
+def _grain_checks_are_coverage_aware(source: str) -> tuple[bool, str]:
+    counter = _function_node(source, "duplicate_key_count")
+    status = _function_node(source, "grain_status")
+    if counter is None or status is None:
+        return False, "duplicate_key_count/grain_status helper missing"
+
+    returns_counts = any(
+        isinstance(node, ast.Return)
+        and isinstance(node.value, ast.Tuple)
+        and len(node.value.elts) == 3
+        and {"tested_rows", "total_rows"} <= _names_in(node.value)
+        for node in ast.walk(counter)
+    )
+    partial_is_not_pass = False
+    for branch in ast.walk(status):
+        if not isinstance(branch, ast.If) or not _is_partial_coverage_test(branch.test):
+            continue
+        values = {
+            item.value.value
+            for statement in branch.body
+            for item in ast.walk(statement)
+            if isinstance(item, ast.Return)
+            and isinstance(item.value, ast.Constant)
+            and isinstance(item.value.value, str)
+        }
+        partial_is_not_pass = bool(values) and "PASS" not in values
+
+    tree = ast.parse(source)
+    uniqueness_statuses: list[ast.AST] = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Tuple)
+            and len(node.elts) >= 4
+            and isinstance(node.elts[0], ast.Constant)
+            and isinstance(node.elts[0].value, str)
+            and node.elts[0].value.endswith("uniqueness")
+        ):
+            uniqueness_statuses.append(node.elts[3])
+    callers_use_status = bool(uniqueness_statuses) and all(
+        isinstance(value, ast.Call) and _call_leaf_name(value) == "grain_status"
+        for value in uniqueness_statuses
+    )
+    detail = (
+        f"returns_counts={returns_counts} partial_nonpass={partial_is_not_pass} "
+        f"coverage_aware_statuses={sum(isinstance(value, ast.Call) and _call_leaf_name(value) == 'grain_status' for value in uniqueness_statuses)}"
+        f"/{len(uniqueness_statuses)}"
+    )
+    return returns_counts and partial_is_not_pass and callers_use_status, detail
+
+
+def _division(node: ast.AST) -> ast.BinOp | None:
+    if isinstance(node, ast.IfExp):
+        return _division(node.body)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        return node
+    return None
+
+
+def _positive_zero_gate(node: ast.AST, name: str) -> bool:
+    for comparison in ast.walk(node):
+        if not isinstance(comparison, ast.Compare) or len(comparison.ops) != 1:
+            continue
+        left, right = comparison.left, comparison.comparators[0]
+        if (
+            isinstance(left, ast.Name)
+            and left.id == name
+            and isinstance(right, ast.Constant)
+            and right.value == 0
+            and isinstance(comparison.ops[0], ast.Gt)
+        ):
+            return True
+        if (
+            isinstance(left, ast.Constant)
+            and left.value == 0
+            and isinstance(right, ast.Name)
+            and right.id == name
+            and isinstance(comparison.ops[0], ast.Lt)
+        ):
+            return True
+    return False
+
+
+def _rate_has_floor_gate(node: ast.AST, rate_name: str) -> bool:
+    for comparison in ast.walk(node):
+        if not isinstance(comparison, ast.Compare) or len(comparison.ops) != 1:
+            continue
+        left, right = comparison.left, comparison.comparators[0]
+        operator = comparison.ops[0]
+        if not (
+            isinstance(left, ast.Name)
+            and left.id == rate_name
+            and isinstance(operator, (ast.Gt, ast.GtE))
+        ):
+            continue
+        if isinstance(right, ast.Name) and "FLOOR" in right.id.upper():
+            return True
+        if (
+            isinstance(right, ast.Constant)
+            and isinstance(right.value, (int, float))
+            and right.value > 0
+        ):
+            return True
+    return False
+
+
+def _coverage_gate_issues(source: str) -> tuple[list[str], int]:
+    tree = ast.parse(source)
+    rates_by_numerator: dict[str, set[str]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+            continue
+        target = node.targets[0]
+        division = _division(node.value)
+        if not isinstance(target, ast.Name) or division is None:
+            continue
+        for numerator in _names_in(division.left):
+            rates_by_numerator.setdefault(numerator, set()).add(target.id)
+
+    coverage_metrics = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Tuple)
+        and len(node.elts) >= 4
+        and isinstance(node.elts[0], ast.Constant)
+        and node.elts[0].value == "coverage"
+    ]
+    issues: list[str] = []
+    checked = 0
+    for metric in coverage_metrics:
+        value = metric.elts[2]
+        status = metric.elts[3]
+        if (
+            not isinstance(value, ast.Name)
+            or value.id not in rates_by_numerator
+            or not _positive_zero_gate(status, value.id)
+        ):
+            continue
+        checked += 1
+        companions = [
+            candidate
+            for candidate in coverage_metrics
+            if candidate is not metric
+            and any(
+                rate_name in _names_in(candidate.elts[2])
+                and _rate_has_floor_gate(candidate.elts[3], rate_name)
+                for rate_name in rates_by_numerator[value.id]
+            )
+        ]
+        if not companions:
+            metric_name = (
+                metric.elts[1].value
+                if isinstance(metric.elts[1], ast.Constant)
+                else value.id
+            )
+            issues.append(
+                f"{metric_name}: > 0 gate has a rate but no reported floor gate"
+            )
+    return issues, checked
+
+
+def _punctuation_normalizers(tree: ast.AST) -> set[str]:
+    normalizers: set[str] = set()
+    for function in ast.walk(tree):
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        for call in ast.walk(function):
+            if (
+                not isinstance(call, ast.Call)
+                or _call_leaf_name(call) != "sub"
+                or len(call.args) < 2
+            ):
+                continue
+            pattern, replacement = call.args[:2]
+            if (
+                isinstance(pattern, ast.Constant)
+                and isinstance(pattern.value, str)
+                and "[^" in pattern.value
+                and "0-9" in pattern.value
+                and (
+                    "A-Z" in pattern.value
+                    or "a-z" in pattern.value
+                    or "\\w" in pattern.value
+                )
+                and isinstance(replacement, ast.Constant)
+                and replacement.value == ""
+            ):
+                normalizers.add(function.name)
+    return normalizers
+
+
+def _config_json_collections(tree: ast.AST) -> set[str]:
+    collections: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+            continue
+        target = node.targets[0]
+        if (
+            isinstance(target, ast.Name)
+            and isinstance(node.value, ast.Call)
+            and _call_leaf_name(node.value) == "loads"
+            and node.value.args
+            and "CONFIG" in _names_in(node.value.args[0])
+        ):
+            collections.add(target.id)
+    return collections
+
+
+def _place_lookup_issues(source: str) -> tuple[list[str], int]:
+    tree = ast.parse(source)
+    parents = {
+        child: parent
+        for parent in ast.walk(tree)
+        for child in ast.iter_child_nodes(parent)
+    }
+    collections = _config_json_collections(tree)
+    normalizers = _punctuation_normalizers(tree)
+    empty_dicts = {
+        target.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and isinstance(node.value, ast.Dict)
+        and not node.value.keys
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    }
+
+    writes: dict[str, list[ast.AST]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if (
+                not isinstance(target, ast.Subscript)
+                or not isinstance(target.value, ast.Name)
+                or target.value.id not in empty_dicts
+            ):
+                continue
+            ancestor = parents.get(node)
+            derived_from_config = False
+            while ancestor is not None:
+                if (
+                    isinstance(ancestor, ast.For)
+                    and collections & _names_in(ancestor.iter)
+                ):
+                    derived_from_config = True
+                    break
+                ancestor = parents.get(ancestor)
+            if derived_from_config:
+                writes.setdefault(target.value.id, []).append(target.slice)
+
+    assignments: dict[str, list[ast.AST]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                assignments.setdefault(target.id, []).append(node.value)
+
+    def normalized(node: ast.AST) -> bool:
+        if _calls_function(node, normalizers):
+            return True
+        if isinstance(node, ast.Name):
+            values = assignments.get(node.id, [])
+            return bool(values) and all(_calls_function(value, normalizers) for value in values)
+        return False
+
+    issues: list[str] = []
+    for dictionary, keys in writes.items():
+        for key in keys:
+            if not normalized(key):
+                issues.append(f"{dictionary}: config-derived key is not normalized")
+        lookups = [
+            call
+            for call in ast.walk(tree)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr == "get"
+            and isinstance(call.func.value, ast.Name)
+            and call.func.value.id == dictionary
+            and call.args
+        ]
+        if not lookups:
+            issues.append(f"{dictionary}: no lookup found")
+        for lookup in lookups:
+            if not normalized(lookup.args[0]):
+                issues.append(
+                    f"{dictionary}:{lookup.lineno}: lookup key is not normalized"
+                )
+    return issues, len(writes)
+
+
+def check_live_run_regressions(results: Results) -> None:
+    """Structural gates for defect classes first exposed by a live Fabric run."""
+    print("[10/10] Live-run defect classes remain structurally guarded")
+    silver_path = (
+        DATA_ENGINEERING_ROOT
+        / "04 - Build Source-Separated Silver.Notebook"
+        / "notebook-content.py"
+    )
+    synthea_path = (
+        DATA_ENGINEERING_ROOT
+        / "01 - Generate Synthea Data.Notebook"
+        / "notebook-content.py"
+    )
+    silver = silver_path.read_text(encoding="utf-8")
+    gold = GOLD_NOTEBOOK.read_text(encoding="utf-8")
+    synthea = synthea_path.read_text(encoding="utf-8")
+
+    states, classifier_branches = _directionality_classifier(silver)
+    results.check(
+        "directionality-classification-multistate",
+        len(states) >= 3 and classifier_branches >= 2,
+        f"states={sorted(states)} explicit_branches={classifier_branches}",
+    )
+
+    consumer_issues: list[str] = []
+    consumer_count = 0
+    for path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
+        issues, count = _directionality_consumer_issues(
+            path.read_text(encoding="utf-8"), states, path.parent.name
+        )
+        consumer_issues.extend(issues)
+        consumer_count += count
+    results.check(
+        "directionality-consumers-exhaustive",
+        bool(states) and consumer_count > 0 and not consumer_issues,
+        "; ".join(consumer_issues) or f"{consumer_count} consumers over {len(states)} states",
+    )
+
+    results.check(
+        "validation-metric-values-integral",
+        _validation_writer_coerces_metric_values(gold),
+        "write_validation must coerce metric_value to int before createDataFrame",
+    )
+
+    grain_ok, grain_detail = _grain_checks_are_coverage_aware(gold)
+    results.check(
+        "grain-uniqueness-coverage-aware",
+        grain_ok,
+        grain_detail,
+    )
+
+    coverage_issues, coverage_count = _coverage_gate_issues(gold)
+    results.check(
+        "coverage-gates-have-rate-floor",
+        coverage_count > 0 and not coverage_issues,
+        "; ".join(coverage_issues) or f"{coverage_count} numerator gate(s) checked",
+    )
+
+    place_issues, place_lookup_count = _place_lookup_issues(synthea)
+    results.check(
+        "config-place-keys-normalized",
+        place_lookup_count > 0 and not place_issues,
+        "; ".join(place_issues) or f"{place_lookup_count} lookup map(s) checked",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", action="store_true")
@@ -697,6 +1270,7 @@ def main() -> int:
     check_tmdl_sanity(results)
     check_portability(results, generator)
     check_notebook_config_contract(results)
+    check_live_run_regressions(results)
 
     print()
     if results.failures:
