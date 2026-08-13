@@ -116,13 +116,3 @@ Library settings.
 Start with the [hackathon guidance](hackathon_guidance/README.md) for the
 overall architecture, team learning paths, challenge definitions, and Day 2
 integration contract.
-
-## Participant Codespaces
-
-The repository includes a GitHub Codespaces development container for
-team-owned notebooks, ML, semantic-model source, ontology definitions, reports,
-Fabric CLI, and Fabric MCP workflows. Codespaces standardizes the engineering
-environment; Fabric remains the runtime and visual authoring surface.
-
-See the [Codespaces team environment guide](hackathon_guidance/codespaces-team-environment.md)
-and begin team work under [`team_solution`](team_solution/README.md).

@@ -216,7 +216,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-
-# Team Codespaces runtime output
-mlruns/
-team-config.local.json
