@@ -318,7 +318,7 @@ with a null facility key. **The defect that mattered was the gate, not the join.
 | **F-028** | medium | `ambiguous_cms_crosswalk_providers` reports 14, but only 2 of the 14 provider ids correspond to a real current CMS hospital — a ~7× overstatement. The ambiguity is many Synthea facilities collapsing onto one provider id, never the reverse; several are the same hospital under different Synthea UUIDs. Resolved by `F.min` on facility id: deterministic, stable, and business-arbitrary. | open |
 | **F-029** | medium | Only 19 of 459 facilities receive a scorecard; the semantic model reports 18. Arithmetic fully explained (25 matched → 23 distinct providers → 4 with only non-numeric results → 19; one more lacks a 5th measure group). The scorecard itself is internally sound. What is undefined is **intent** — should a scorecard cover every facility, every unique CMS hospital, or only scoreable acute-care hospitals? | open — needs owner |
 | **F-032** | medium | 57 facilities are typed "Acute Care Hospital" but only 23 can ever display CMS data, because `facility_type` is inherited from Synthea reference data rather than derived from the CCN provider-type digit. A user filtering on it sees 34 facilities render blank with no explanation. The platform already computes `match_status` (25 Matched / 434 no match) but does not surface it on `dim_facility`. | open |
-| **F-039 / F-025 / F-019** | high / medium | Deck headline statistics are hardcoded and wrong. Deck says 5,612 hospitals / 540 matched facilities / 804K+ results. True: **5,419 / 23 / 804,523**. The 540 figure is the worst — it exceeds the entire facility population (460) under every interpretation, and overstates real CMS coverage by ~23×. Only the 804K+ magnitude survives contact with real data. | open — needs owner |
+| **F-039 / F-025 / F-019** | ~~high~~ **medium** | **This finding was overstated and is retracted in its original form — see §9.** Deck headline statistics are hardcoded, but they are *accurate for a default-volume run* and merely drift. Deck says 5,612 patients / 540 matched facilities / 804K+ results. At 1,000 patients/market the live figures are **5,668 / 527 matched (543 total) / 804,523** — every one within ~2.4%, and 804K+ exact. The original "540 exceeds the entire facility population" verdict was an artefact of judging a default-volume statistic against smoke-volume data. | open — derive from manifest |
 | **F-002** | medium | `verify_platform.py` check [4/9] (generator determinism) is environment-dependent: same tree, same commit, EXIT=0 without `MULTIAMC_*` env vars and EXIT=1 with them. Nothing in the repo records which tenant the committed `/modeling` artifacts target, so the check silently assumes the FauxUni defaults and any branch legitimately targeting another tenant goes red. The check restores `/modeling` from backup in its `finally` block, so it is non-destructive. Fix: a committed target descriptor read by both generator and check. | open |
 | **F-003** | low | `modeling/Readme.md` states the checked-in definitions point at the FauxUni endpoint — stale immediately after any retarget, because the generator regenerates item directories but not prose. | open |
 | **F-008** | medium | The `subprocess.run` invoking the Synthea JAR has no `timeout`, so a hung market generation blocks the notebook indefinitely with no diagnostic. | open |
@@ -461,7 +461,7 @@ These need a decision, not a patch.
 | # | Item | Decision needed | Finding |
 |---|---|---|---|
 | 1 | **GitHub PAT for Fabric Git integration** | Issue a classic (`ghp_`) or fine-grained (`github_pat_`) PAT so the documented Git deployment path can be exercised at all. Until then the README/deployment-guide instructions are unverified. | F-004, F-005 |
-| 2 | **Deck headline statistics** | Decide which metric the "matched facilities" slide should show (facility total 460? provider-reference matches 444? CMS-star matches 23? scorecard 19?) and re-label it. Better: derive deck stats from the publication manifest so they cannot drift. | F-039, F-025, F-019 |
+| 2 | **Deck headline statistics** | ~~Decide which metric "matched facilities" should show.~~ **Largely resolved by the full-volume run (§9): the stats are correct for default volume.** The remaining, narrower decision is whether to derive deck stats from the publication manifest so they cannot go stale, or accept ~2% drift between Synthea runs. | F-039, F-025, F-019 |
 | 3 | **Scorecard coverage intent** | Is a scorecard meant to cover every facility, every unique CMS hospital, or only scoreable acute-care hospitals? 19 of 460 is either correct-by-design or a failure, and the answer determines the gate threshold. | F-029, F-027 |
 | 4 | **Service line signal** | `providers.speciality` is single-valued in Synthea v3.4.0, so the service-line dimension is a single bar at 100%. Switch to `encounters.encounterclass` (10 distinct values), curate a mapping, or accept a degenerate dimension for the event. | F-018 |
 | 5 | **`nearby_cities` completeness** | Extend the market configuration to the ~60 NC municipalities inside the three configured metros, or accept that ~25% of organizations sit in the catch-all and label it as such. | F-015 |
@@ -503,11 +503,81 @@ classifier (46 cases, 0 misclassified); generator regeneration scope check (only
 2. Every number in this report comes from the deployment journal, the finding ledger,
    the verification ledger, or a commit message. Where two sources disagree, or where a
    figure is missing, that is said explicitly rather than reconciled silently.
-3. All results are at **SMOKE volume** (300 patients/market, not the configured 1,000).
-   Row counts scale with it; the defect classes do not.
+3. The defect findings above were established at **SMOKE volume** (300 patients/market).
+   A subsequent **full-volume run at the configured 1,000/market** (§9) reproduced every
+   fix and found no new defect class.
 4. The **Git-integration deployment path is unverified** (F-005).
-5. `cms_release_pin = 2026-08-13` — CMS republication changes counts, and the hospital
-   count has already drifted once (5,612 → 5,419).
+5. `cms_release_pin = 2026-08-13` — CMS republication changes counts.
 6. Only the fix commits listed above are candidates for backport to `audit/first-pass`.
    `91a79c7` (tenant retarget) must **not** be backported — it would reintroduce the
    hardcoded-binding defect class that branch exists to remove.
+
+---
+
+## 9. The full-volume run — and the finding it retracted
+
+Everything in §1–§8 was established at smoke volume, 300 patients per market. The
+platform was then re-run at its configured default of **1,000 per market** — 3.3×
+the data. Run `8b8ed82b-8b3d-4383-b548-67d51d478dc5`.
+
+### Result: no new defects
+
+| Notebook | Smoke | Full volume |
+|---|---|---|
+| 01 Generate Synthea | 324s | 487s |
+| 02 Bronze → Silver | 284s | 405s |
+| 03 Ingest CMS | 61s | **41s** |
+| 04 Source-Separated Silver | 304s | 344s |
+| 05 Gold Dimensional Model | 284s | 385s |
+
+Publication **COMPLETE**, **99 PASS / 43 INFO / 0 FAIL** — an identical status
+distribution to smoke. All nine fixes held: five balanced markets (1,100–1,167
+patients each, so F-014 stays fixed), `dim_organization` a single `Multi-Market`
+row (F-020), directionality a genuine three-state domain at 97 / 60 / 16 (F-022),
+and all four corrected measures — `Hybrid_HWM`, `Hybrid_HWR`, `OP_23`,
+`SAFE_USE_OF_OPIOIDS` — carrying their corrected direction.
+
+Two observations worth keeping. Durations scaled about **1.3× for 3.3× the data**,
+so Spark job startup dominates at these sizes rather than data volume. And
+notebook 03 ran *faster* concurrently (41s) than it had alone sequentially (61s) —
+the 01/02 branch never starved it, so on an F64 there is no capacity contention to
+confuse with a code defect.
+
+### The finding it retracted — F-039
+
+**F-039 claimed the deck's "540 matched facilities" exceeded the entire facility
+population and was "indefensible under every interpretation." That was wrong.**
+
+The error was methodological, and it is the most instructive thing in this report.
+The deck's statistics were generated from a run at the repository's **default**
+volume. They were then reconciled against **smoke** data, where the facility
+population genuinely is only 460 — so a claim of 540 looked arithmetically
+impossible. It was not impossible; it was measured against the wrong baseline.
+
+At default volume:
+
+| Deck claim | Live value | Delta |
+|---|---|---|
+| 5,612 synthetic patients | 5,668 `dim_patient` | 1.0% |
+| 540 matched facilities | 527 `matched_provider_reference` (543 total) | 2.4% |
+| 804K+ CMS result rows | 804,523 | exact |
+
+Every figure is within Synthea's run-to-run variance. The real defect is far
+narrower than recorded: the statistics are **hardcoded**, so they drift silently
+as the generator varies. Severity drops from high to medium, and the owner
+decision — "which metric should the slide show?" — largely evaporates.
+
+The general lesson: **a reconciliation is only as good as the baseline it reconciles
+against.** Comparing a production-configuration statistic against smoke-configuration
+data manufactures a defect that does not exist. This is the third time in this
+exercise that a conclusion was drawn from an experiment that did not test what it
+appeared to test (see F-036, and the mutation-test misfire in the deployment
+journal). Documented rather than quietly corrected, because the pattern matters
+more than the individual error.
+
+### One small mystery closed (F-041)
+
+The report previously noted "one `model_validation` row per run unaccounted for by
+PASS/INFO/FAIL." It is a sentinel row carrying `validation_status = 'COMPLETE'`
+written alongside the 142 real metric rows: 99 + 43 + 1 = 143. Benign and by
+design.
