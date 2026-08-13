@@ -61,10 +61,20 @@ for market in MARKETS:
         )
 # Organizations appear in cities beyond the seeded ones, so each market declares
 # the surrounding cities it absorbs. Anything unmatched rolls up to "<state> Other".
+# Source city names are not punctuated consistently: the Synthea provider
+# reference spells the same city both "WINSTON SALEM" and "WINSTON-SALEM", so
+# matching on case alone stranded 38 organizations in the catch-all and left a
+# seeded market reporting 62 facilities instead of 100. Fold away every
+# non-alphanumeric character on both sides of the lookup so spelling variants
+# collapse onto one key.
+def market_city_key(city: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", str(city).upper())
+
+
 CITY_TO_MARKET = {}
 for market in MARKETS:
     for city in [market["city"], *market.get("nearby_cities", [])]:
-        CITY_TO_MARKET[city.strip().upper()] = market["market_name"]
+        CITY_TO_MARKET[market_city_key(city)] = market["market_name"]
 UNASSIGNED_MARKET_NAME = f"{SYNTHEA_STATE} Other"
 HEALTH_SYSTEMS = json.loads(CONFIG.synthea_health_systems)
 if not HEALTH_SYSTEMS:
@@ -331,7 +341,7 @@ def create_facility_supplement(destination: Path) -> None:
         for index, name in enumerate(HEALTH_SYSTEMS, start=1)
     ]
     ownership_types = ["Nonprofit", "Public", "For Profit"]
-    urban_cities = {market["city"].upper() for market in MARKETS}
+    urban_cities = {market_city_key(market["city"]) for market in MARKETS}
     output_rows = []
 
     for organization in organizations:
@@ -355,8 +365,8 @@ def create_facility_supplement(destination: Path) -> None:
         else:
             teaching_status = "Non-Teaching"
 
-        city_upper = city.upper()
-        market_name = CITY_TO_MARKET.get(city_upper, UNASSIGNED_MARKET_NAME)
+        city_key = market_city_key(city)
+        market_name = CITY_TO_MARKET.get(city_key, UNASSIGNED_MARKET_NAME)
 
         output_rows.append(
             {
@@ -367,7 +377,7 @@ def create_facility_supplement(destination: Path) -> None:
                 "teaching_status": teaching_status,
                 "ownership_type": ownership_types[digest % len(ownership_types)],
                 "rural_urban_classification": (
-                    "Urban" if city_upper in urban_cities else "Suburban/Rural"
+                    "Urban" if city_key in urban_cities else "Suburban/Rural"
                 ),
                 "supplemental_is_synthetic": "true",
                 "supplemental_source": (

@@ -376,8 +376,40 @@ cms_measure_results = (
 )
 write_delta("cms", "measure_results", cms_measure_results)
 
-lower_is_better = F.col("measure_id").rlike(
-    "^(MORT|READM|EDAC|HAI|PSI|COMP|OP_18|OP_22|OP_23)"
+# Directionality is classified explicitly, never inferred by default.
+# An earlier revision inferred direction from an anchored prefix regex and sent
+# everything unmatched to "Higher is better". A live run against CMS release
+# 2026-08-13 showed 27 measures scored backwards, including H_RECMND_DN
+# ("patients who reported NO, they would probably not or definitely not
+# recommend the hospital") and, worse, Hybrid_HWM and Hybrid_HWR -- a mortality
+# rate and a readmission rate that escaped the ^(MORT|READM|...) prefixes
+# because CMS publishes them under a Hybrid_ prefix. The listed prefixes were
+# all correct; the *unsafe default* was the defect. Anything not positively
+# classified is now "Not directional" and is excluded from benchmark targets
+# and percentiles rather than being silently scored.
+
+lower_is_better = (
+    # Outcome and safety families where a higher rate is unambiguously worse.
+    F.col("measure_id").rlike("^(MORT|READM|EDAC|HAI|PSI|COMP|OP_18|OP_22|OP_23)")
+    # CMS publishes hospital-wide mortality and readmission under a Hybrid_
+    # prefix, which the family prefixes above do not reach.
+    | F.col("measure_id").rlike("^(Hybrid_HWM|Hybrid_HWR)$")
+    # Hospital Harm events: hyper/hypoglycaemia, opioid adverse events.
+    | F.col("measure_id").rlike("^HH_")
+    # Outpatient measures expressed as unplanned-visit or admission rates.
+    | F.col("measure_id").rlike("^(OP_32|OP_35_ADM|OP_35_ED|OP_36)$")
+    # HCAHPS bottom-box responses. The suffix carries the polarity:
+    #   _SN_P  "Sometimes or Never"      _N_P  "NO, they did not"
+    #   _DN    "definitely/probably not" _0_6  hospital rated 6 or lower
+    | F.col("measure_id").rlike("(_SN_P|_N_P|_DN|_0_6)$")
+)
+# Middle-box and volume measures have no direction of goodness at all. Scoring
+# them in either direction is a fabricated judgement, so they are excluded.
+not_directional = (
+    # HCAHPS middle box: "Usually", a 7-8 rating, "probably would recommend".
+    F.col("measure_id").rlike("(_U_P|_7_8|_PY)$")
+    # Emergency department volume is a census, not a quality result.
+    | (F.col("measure_id") == F.lit("EDV"))
 )
 measure_catalog = (
     cms_measure_results.select(
@@ -390,9 +422,9 @@ measure_catalog = (
     .dropDuplicates(["measure_id", "cms_domain"])
     .withColumn(
         "directionality",
-        F.when(lower_is_better, "Lower is better").otherwise(
-            "Higher is better"
-        ),
+        F.when(lower_is_better, "Lower is better")
+        .when(not_directional, "Not directional")
+        .otherwise("Higher is better"),
     )
     .withColumn("measure_weight", F.lit(1.0))
     .withColumn("benchmark_method", F.lit("National distribution"))

@@ -344,7 +344,15 @@ dim_organization = (
     .groupBy("health_system_id")
     .agg(
         F.min("health_system_name").alias("health_system_name"),
-        F.min("market_name").alias("market_name"),
+        # F.min("market_name") was deterministic but systematically wrong: it
+        # returns the alphabetically first market, which put all five systems in
+        # "Charlotte Metro" on the live run even though each operates in four
+        # markets. Label span honestly instead of picking a winner.
+        F.when(
+            F.countDistinct("market_name") > 1, F.lit("Multi-Market")
+        )
+        .otherwise(F.min("market_name"))
+        .alias("market_name"),
         F.min("state").alias("state"),
     )
     .select(
@@ -1111,8 +1119,12 @@ fact_cms_benchmark = (
     )
     .withColumn(
         "benchmark_target",
+        # "Not directional" measures (HCAHPS middle box, ED volume) have no
+        # direction of goodness, so neither percentile is a target. Emitting
+        # NULL is honest; defaulting to p75 would invent a goal.
         F.when(F.col("directionality") == "Lower is better", F.col("p25_value"))
-        .otherwise(F.col("p75_value")),
+        .when(F.col("directionality") == "Higher is better", F.col("p75_value"))
+        .otherwise(F.lit(None).cast("double")),
     )
     .select(
         surrogate_key(
@@ -1165,10 +1177,18 @@ scored_results = (
     .withColumn("_percent_rank", F.percent_rank().over(performance_window))
     .withColumn(
         "performance_percentile",
+        # A percentile only means something once a direction is established.
+        # Unclassified measures get NULL rather than a rank that would read as
+        # good or bad performance.
         F.when(
             F.col("directionality") == "Lower is better",
             1 - F.col("_percent_rank"),
-        ).otherwise(F.col("_percent_rank")),
+        )
+        .when(
+            F.col("directionality") == "Higher is better",
+            F.col("_percent_rank"),
+        )
+        .otherwise(F.lit(None).cast("double")),
     )
     .join(
         crosswalk_keys,
@@ -1397,11 +1417,40 @@ ADDITIONAL_GRAINS = [
 ]
 
 
-def duplicate_key_count(frame: DataFrame, key_columns) -> int:
+def duplicate_key_count(frame: DataFrame, key_columns):
+    """Return (duplicates, tested_rows, total_rows) for a key or grain.
+
+    Rows with a NULL key component are excluded from the test because a NULL is
+    not an identity -- grouping them would collapse genuinely distinct entities
+    into one bucket and manufacture duplicates. The consequence is that the test
+    can silently examine a fraction of the table: on the live run,
+    fact_cms_measure_result reported 0 duplicates having tested 3,215 of 804,523
+    rows, because facility_key is null wherever a CMS provider has no Synthea
+    counterpart. The tested and total counts are returned so callers can report
+    coverage instead of presenting a partial check as a clean pass.
+    """
+    total_rows = frame.count()
     keyed = frame
     for column in key_columns:
         keyed = keyed.filter(F.col(column).isNotNull())
-    return keyed.groupBy(*key_columns).count().filter(F.col("count") > 1).count()
+    tested_rows = keyed.count()
+    duplicates = (
+        keyed.groupBy(*key_columns).count().filter(F.col("count") > 1).count()
+    )
+    return duplicates, tested_rows, total_rows
+
+
+def grain_status(duplicates: int, tested_rows: int, total_rows: int) -> str:
+    """PASS only when the check actually covered the table it claims to cover."""
+    if duplicates > 0:
+        return "FAIL"
+    if total_rows == 0:
+        return "INFO"
+    if tested_rows < total_rows:
+        # Uniqueness holds over the rows that could be tested, but calling that
+        # a PASS would overstate what was verified.
+        return "INFO"
+    return "PASS"
 
 
 def null_count(frame: DataFrame, column: str) -> int:
@@ -1440,14 +1489,16 @@ validation_metrics = [
 ]
 
 for dimension_name, (dimension_frame, key_column) in DIMENSIONS.items():
-    duplicates = duplicate_key_count(dimension_frame, [key_column])
+    duplicates, tested_rows, total_rows = duplicate_key_count(
+        dimension_frame, [key_column]
+    )
     nulls = null_count(dimension_frame, key_column)
     validation_metrics.append(
         (
             "dimension_key_uniqueness",
             f"{dimension_name}.{key_column}_duplicates",
             duplicates,
-            "PASS" if duplicates == 0 else "FAIL",
+            grain_status(duplicates, tested_rows, total_rows),
         )
     )
     validation_metrics.append(
@@ -1460,24 +1511,44 @@ for dimension_name, (dimension_frame, key_column) in DIMENSIONS.items():
     )
 
 for fact_name, (fact_frame, grain_columns) in FACTS.items():
-    duplicates = duplicate_key_count(fact_frame, grain_columns)
+    duplicates, tested_rows, total_rows = duplicate_key_count(
+        fact_frame, grain_columns
+    )
     validation_metrics.append(
         (
             "fact_grain_uniqueness",
             f"{fact_name}.{'+'.join(grain_columns)}_duplicates",
             duplicates,
-            "PASS" if duplicates == 0 else "FAIL",
+            grain_status(duplicates, tested_rows, total_rows),
+        )
+    )
+    validation_metrics.append(
+        (
+            "fact_grain_coverage",
+            f"{fact_name}.{'+'.join(grain_columns)}_rows_tested",
+            tested_rows,
+            "PASS" if tested_rows == total_rows else "INFO",
         )
     )
 
 for fact_name, fact_frame, grain_columns in ADDITIONAL_GRAINS:
-    duplicates = duplicate_key_count(fact_frame, grain_columns)
+    duplicates, tested_rows, total_rows = duplicate_key_count(
+        fact_frame, grain_columns
+    )
     validation_metrics.append(
         (
             "fact_grain_uniqueness",
             f"{fact_name}.{'+'.join(grain_columns)}_duplicates",
             duplicates,
-            "PASS" if duplicates == 0 else "FAIL",
+            grain_status(duplicates, tested_rows, total_rows),
+        )
+    )
+    validation_metrics.append(
+        (
+            "fact_grain_coverage",
+            f"{fact_name}.{'+'.join(grain_columns)}_rows_tested",
+            tested_rows,
+            "PASS" if tested_rows == total_rows else "INFO",
         )
     )
 
@@ -1531,6 +1602,20 @@ matched_cms_facilities = (
 scorecard_facilities = fact_star_rating_scorecard.select(
     "facility_key"
 ).distinct().count()
+# The crosswalk gate used to assert only "> 0", so 23 matched facilities out of
+# 459 passed exactly as cleanly as 450 would have. Report the rate as well as
+# the count, and reserve PASS for coverage that clears a declared floor. The
+# floor is deliberately low and the shortfall is INFO rather than FAIL, because
+# most CMS providers in this crosswalk are legitimately not hospitals (skilled
+# nursing, home health, hospice) and Hospital Compare publishes hospital
+# measures only -- a low match rate is expected, but it must be *visible*.
+CMS_FACILITY_COVERAGE_FLOOR = 0.02
+total_facilities_for_coverage = dim_facility.select("facility_key").distinct().count()
+cms_facility_coverage_rate = (
+    matched_cms_facilities / total_facilities_for_coverage
+    if total_facilities_for_coverage
+    else 0.0
+)
 
 validation_metrics += [
     (
@@ -1544,6 +1629,14 @@ validation_metrics += [
         "matched_cms_facilities",
         matched_cms_facilities,
         "PASS" if matched_cms_facilities > 0 else "FAIL",
+    ),
+    (
+        "coverage",
+        "cms_facility_coverage_pct",
+        round(cms_facility_coverage_rate * 100, 2),
+        "PASS"
+        if cms_facility_coverage_rate >= CMS_FACILITY_COVERAGE_FLOOR
+        else "INFO",
     ),
     (
         "coverage",

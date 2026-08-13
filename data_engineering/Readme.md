@@ -51,17 +51,32 @@ After syncing into a new workspace:
 1. Confirm all three lakehouses are schema-enabled.
 2. Open `MultiAMC_Config` and activate the environment's value set.
 3. Run notebooks `01` through `05` in order.
+
+> **Wait about five minutes after notebook `05` before running steps 4-6.**
+> Fabric syncs Delta metadata into the SQL analytics endpoint asynchronously, so
+> for the first few minutes after a *successful* publication the endpoint can
+> still show `publication_state` with only an `IN_PROGRESS` row and no
+> `model_validation` table at all. Read literally, step 5 then tells you the run
+> was killed when it in fact completed cleanly. This was observed on a live run:
+> the terminal `COMPLETE` row and 131 validation rows appeared roughly four
+> minutes later with no further action. If you need an immediate answer, list
+> the Delta folders in OneLake directly -- OneLake is authoritative and correct
+> as soon as the notebook finishes; only the SQL endpoint lags.
+
 4. Confirm `GoldLakehouse.scorecard.model_validation` contains only `PASS` and
    `INFO` results and that `run_state` is `COMPLETE`. A `FAILED` row means the
    run stopped deliberately and the Gold tables are a mixture of runs.
+   An `INFO` on a `*_uniqueness` check means the check passed but could not
+   cover every row -- see `fact_grain_coverage` for how many rows were tested.
 5. Confirm the newest `publication_run_id` in
    `GoldLakehouse.scorecard.publication_state` has both an `IN_PROGRESS` and a
    `COMPLETE` row. A `FAILED` row means the notebook detected a problem and
    stopped; an `IN_PROGRESS` with no terminal row means the run was killed
-   before it could record an outcome. In both cases `model_validation` may
-   still describe the *previous* publication and must not be read as current.
-   `publication_state` is append-only and is the only record a failed run
-   cannot overwrite.
+   before it could record an outcome **or that the endpoint has not yet caught
+   up** -- re-check after a few minutes before concluding failure. In both cases
+   `model_validation` may still describe the *previous* publication and must not
+   be read as current. `publication_state` is append-only and is the only record
+   a failed run cannot overwrite.
 6. Confirm every Gold table carries that same `publication_run_id`. A table on
    an older run id was not rewritten by the last publication.
 

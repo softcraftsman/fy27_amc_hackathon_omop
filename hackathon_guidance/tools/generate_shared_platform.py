@@ -520,14 +520,14 @@ MEASURES = {
     ],
     "fact_readmission": [
         ("Eligible Discharges", "COUNTROWS(fact_readmission)", "#,0", "Index inpatient discharges eligible for the demo readmission analysis."),
-        ("30-Day Readmissions", "CALCULATE(COUNTROWS(fact_readmission), fact_readmission[readmitted_30_days_flag] = TRUE())", "#,0", "Discharges followed by an inpatient readmission within 30 days."),
+        ("30-Day Readmissions", "COALESCE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[readmitted_30_days_flag] = TRUE()), 0)", "#,0", "Discharges followed by an inpatient readmission within 30 days. COALESCE to 0 because COUNTROWS returns BLANK when no rows match, and DIVIDE propagates that BLANK -- which made facilities with a perfect zero readmission rate disappear from ranked reports while poor performers stayed visible. Facilities with no eligible discharges still blank out, because the denominator is BLANK."),
         ("30-Day Readmission Rate", "DIVIDE([30-Day Readmissions], [Eligible Discharges])", "0.0%", "Share of eligible discharges readmitted within 30 days."),
-        ("Post-Discharge ED Rate", "DIVIDE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[ed_visit_after_discharge_flag] = TRUE()), [Eligible Discharges])", "0.0%", "Share of eligible discharges followed by an emergency visit within 30 days."),
+        ("Post-Discharge ED Rate", "DIVIDE(COALESCE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[ed_visit_after_discharge_flag] = TRUE()), 0), [Eligible Discharges])", "0.0%", "Share of eligible discharges followed by an emergency visit within 30 days."),
         ("Average Length of Stay", "AVERAGE(fact_readmission[length_of_stay])", "0.0", "Average length of stay in days."),
     ],
     "fact_mortality": [
         ("Inpatient Encounters", "COUNTROWS(fact_mortality)", "#,0", "Inpatient encounters in the mortality fact."),
-        ("Observed Deaths", "CALCULATE(COUNTROWS(fact_mortality), fact_mortality[mortality_flag] = TRUE())", "#,0", "Observed deaths in the demo mortality window."),
+        ("Observed Deaths", "COALESCE(CALCULATE(COUNTROWS(fact_mortality), fact_mortality[mortality_flag] = TRUE()), 0)", "#,0", "Observed deaths in the demo mortality window. COALESCE to 0 so facilities with no observed deaths report 0.0% rather than blanking out of ranked reports."),
         ("Observed Mortality Rate", "DIVIDE([Observed Deaths], [Inpatient Encounters])", "0.0%", "Observed deaths divided by inpatient encounters."),
         ("Expected Deaths", "SUM(fact_mortality[expected_mortality])", "0.0", "Sum of expected mortality probabilities from the demo risk model."),
         ("Observed to Expected Mortality", "DIVIDE([Observed Deaths], [Expected Deaths])", "0.00", "Observed deaths divided by expected deaths."),

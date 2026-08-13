@@ -6,8 +6,8 @@ table fact_readmission
 		formatString: #,0
 		lineageTag: 2935fad2-c990-5251-9471-b18cf14c3749
 
-	/// Discharges followed by an inpatient readmission within 30 days.
-	measure '30-Day Readmissions' = CALCULATE(COUNTROWS(fact_readmission), fact_readmission[readmitted_30_days_flag] = TRUE())
+	/// Discharges followed by an inpatient readmission within 30 days. COALESCE to 0 because COUNTROWS returns BLANK when no rows match, and DIVIDE propagates that BLANK -- which made facilities with a perfect zero readmission rate disappear from ranked reports while poor performers stayed visible. Facilities with no eligible discharges still blank out, because the denominator is BLANK.
+	measure '30-Day Readmissions' = COALESCE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[readmitted_30_days_flag] = TRUE()), 0)
 		formatString: #,0
 		lineageTag: 1c68ba8e-1349-567f-83f5-9c3e121f5d39
 
@@ -17,7 +17,7 @@ table fact_readmission
 		lineageTag: c87a2ff3-27a0-5dd8-b003-09c206b01690
 
 	/// Share of eligible discharges followed by an emergency visit within 30 days.
-	measure 'Post-Discharge ED Rate' = DIVIDE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[ed_visit_after_discharge_flag] = TRUE()), [Eligible Discharges])
+	measure 'Post-Discharge ED Rate' = DIVIDE(COALESCE(CALCULATE(COUNTROWS(fact_readmission), fact_readmission[ed_visit_after_discharge_flag] = TRUE()), 0), [Eligible Discharges])
 		formatString: 0.0%
 		lineageTag: ca365310-056a-5d87-a322-8e6c4e7dc5a0
 

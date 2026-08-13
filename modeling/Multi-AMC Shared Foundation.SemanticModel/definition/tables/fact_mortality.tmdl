@@ -6,8 +6,8 @@ table fact_mortality
 		formatString: #,0
 		lineageTag: 3455d18a-18f4-5c0f-8b32-76c42b96199f
 
-	/// Observed deaths in the demo mortality window.
-	measure 'Observed Deaths' = CALCULATE(COUNTROWS(fact_mortality), fact_mortality[mortality_flag] = TRUE())
+	/// Observed deaths in the demo mortality window. COALESCE to 0 so facilities with no observed deaths report 0.0% rather than blanking out of ranked reports.
+	measure 'Observed Deaths' = COALESCE(CALCULATE(COUNTROWS(fact_mortality), fact_mortality[mortality_flag] = TRUE()), 0)
 		formatString: #,0
 		lineageTag: 83a840cd-c6d3-51ad-a434-1697d4abc247
 
