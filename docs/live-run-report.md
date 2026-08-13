@@ -518,7 +518,7 @@ classifier (46 cases, 0 misclassified); generator regeneration scope check (only
 
 Everything in §1–§8 was established at smoke volume, 300 patients per market. The
 platform was then re-run at its configured default of **1,000 per market** — 3.3×
-the data. Run `8b8ed82b-8b3d-4383-b548-67d51d478dc5`.
+the data. Run `8b8ed82b`.
 
 ### Result: no new defects
 
