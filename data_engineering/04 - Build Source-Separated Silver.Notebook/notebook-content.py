@@ -390,7 +390,14 @@ write_delta("cms", "measure_results", cms_measure_results)
 
 lower_is_better = (
     # Outcome and safety families where a higher rate is unambiguously worse.
-    F.col("measure_id").rlike("^(MORT|READM|EDAC|HAI|PSI|COMP|OP_18|OP_22|OP_23)")
+    # OP_23 is deliberately NOT in this list: it sits between OP_22 and OP_29 by
+    # id but it is "Head CT results", the percentage of stroke patients whose
+    # scan was interpreted within 45 minutes, so a higher score is better. It
+    # was in the original prefix list and scored backwards from the start.
+    # Scores confirm the reading: OP_23 spans 0-100 averaging 70.5, the shape of
+    # SEP_1 (a higher-is-better percentage), whereas the genuine delay measure
+    # OP_18b spans 42-413 minutes.
+    F.col("measure_id").rlike("^(MORT|READM|EDAC|HAI|PSI|COMP|OP_18|OP_22)")
     # CMS publishes hospital-wide mortality and readmission under a Hybrid_
     # prefix, which the family prefixes above do not reach.
     | F.col("measure_id").rlike("^(Hybrid_HWM|Hybrid_HWR)$")
@@ -398,6 +405,11 @@ lower_is_better = (
     | F.col("measure_id").rlike("^HH_")
     # Outpatient measures expressed as unplanned-visit or admission rates.
     | F.col("measure_id").rlike("^(OP_32|OP_35_ADM|OP_35_ED|OP_36)$")
+    # Concurrent opioid/benzodiazepine prescribing. The name reads as a positive
+    # ("Safe Use of Opioids") but the measure reports the rate of unsafe
+    # concurrent prescribing, so lower is better. Scores average 15% with a
+    # 57% ceiling, consistent with an adverse rate rather than a compliance rate.
+    | (F.col("measure_id") == F.lit("SAFE_USE_OF_OPIOIDS"))
     # HCAHPS bottom-box responses. The suffix carries the polarity:
     #   _SN_P  "Sometimes or Never"      _N_P  "NO, they did not"
     #   _DN    "definitely/probably not" _0_6  hospital rated 6 or lower
