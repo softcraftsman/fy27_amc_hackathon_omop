@@ -11,6 +11,7 @@ Multi-AMC healthcare quality hackathon.
 4. [Team build guidance](team-build-guidance.md)
 5. [CMS Stars guidance](cms-stars-guidance.md)
 6. [Deployment and operations](deployment-guide.md)
+7. [Workspace architecture diagram](Multi-AMC_Workspace_Overview.excalidraw)
 
 ## Guiding principle
 
