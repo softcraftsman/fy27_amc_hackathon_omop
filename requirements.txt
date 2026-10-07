@@ -1,4 +1,4 @@
-# Verification dependencies for hackathon_guidance/tools/verify_platform.py.
+# Verification dependencies for organizer/tools/verify_platform.py.
 # The notebooks themselves run on the Fabric runtime and pull nothing from here.
 #
 # pyflakes backs the undefined-name gate. Syntax checks alone let a notebook

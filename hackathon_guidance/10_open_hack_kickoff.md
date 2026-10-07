@@ -1,4 +1,15 @@
-# Team Starter Kit
+# Open Hack Kickoff
+
+You have completed the four guided labs. Now you apply them. Each team picks
+one healthcare-quality challenge (page 11) and builds its own solution. Use the
+labs as your reference:
+
+| Skill | Where you learned it |
+|---|---|
+| Explore data with Copilot | [Lab 1](04_lab1_notebook_ai.md) |
+| Prepare a semantic model for AI | [Lab 2](07_lab2_ai_ready_model.md) |
+| Build a report | [Lab 3](08_lab3_report.md) |
+| Build a Data Agent | [Lab 4](09_lab4_data_agent.md) |
 
 ## Workspace preparation
 
@@ -13,18 +24,18 @@ Each team receives its own Fabric-capacity workspace with:
 
 Recommended workspace names:
 
-- `Multi-AMC Readmissions`
-- `Multi-AMC Mortality`
-- `Multi-AMC Patient Experience`
-- `Multi-AMC Safety`
-- `Multi-AMC Preventive Care`
-- `Multi-AMC Access and Effectiveness`
+- `AMC Readmissions`
+- `AMC Mortality`
+- `AMC Patient Experience`
+- `AMC Safety`
+- `AMC Preventive Care`
+- `AMC Access and Effectiveness`
 
 ## Two supported starting paths
 
 ### Starter path
 
-Connect a thin Power BI report or Data Agent to **Multi-AMC Shared
+Connect a thin Power BI report or Data Agent to **AMC Shared
 Foundation**. This path is appropriate when the team wants to focus on report,
 agent, or Fabric IQ skills without rebuilding the model.
 
@@ -37,10 +48,10 @@ part of the team's learning objective.
 The advanced model must preserve the shared table grains, keys, provenance,
 and CMS definitions.
 
-## Suggested day-one sequence
+## Suggested open-hack sequence
 
-1. Inspect the assigned fact table and its grain.
-2. Connect to the shared semantic model or create a domain model.
+1. Inspect the assigned fact table and its grain (as in Lab 1).
+2. Connect to the shared semantic model or create a domain model (as in Lab 2).
 3. Reconcile baseline counts with the shared model.
 4. Define the team's primary question and success metric.
 5. Build one trustworthy analytical view before adding AI.
@@ -93,3 +104,5 @@ Each team should be able to explain:
 4. The insight or decision enabled.
 5. How provenance and limitations are communicated.
 6. How the output could participate in the Day 2 executive experience.
+
+**Next:** [11 Open hack challenges](11_open_hack_challenges.md)

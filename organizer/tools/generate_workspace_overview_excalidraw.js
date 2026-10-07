@@ -132,7 +132,7 @@ function workspaceFrame(id, number, title, subtitle, x, y, width, height, fill, 
 }
 
 // Canvas title and premise.
-text("title", "Multi-AMC Hackathon — Workspace Architecture", 80, 45, 1660, 54, 38, colors.ink);
+text("title", "AMC Data Engineeringathon — Workspace Architecture", 80, 45, 1660, 54, 38, colors.ink);
 text(
   "subtitle",
   "Governed shared platform → team-owned innovation → Day 2 executive integration",
@@ -156,7 +156,7 @@ itemCard("source-reference", "Reference", "Provider, organization, FHIR, supplem
 workspaceFrame(
   "data-workspace",
   1,
-  "Multi-AMC Hack",
+  "AMC Data Engineering",
   "Shared Data Engineering Workspace",
   370,
   195,
@@ -182,7 +182,7 @@ arrow("silver-to-gold", 630, 690, 630, 715, colors.gold);
 workspaceFrame(
   "modeling-workspace",
   2,
-  "Multi-AMC Hack Modeling",
+  "AMC Modeling",
   "Shared Modeling + Fabric IQ Workspace",
   970,
   195,

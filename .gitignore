@@ -223,4 +223,4 @@ npm-debug.log*
 .npm/
 
 # Generated decks are build outputs of the scripts in hackathon_guidance
-hackathon_guidance/**/*.pptx.tmp
+organizer/**/*.pptx.tmp

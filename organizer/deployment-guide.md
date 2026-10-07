@@ -4,16 +4,17 @@
 
 | Workspace | Git directory | Purpose |
 |---|---|---|
-| Multi-AMC Hack | `/data_engineering` | Medallion lakehouses and notebooks |
-| Multi-AMC Hack Modeling | `/modeling` | Shared semantic models and ontology |
+| AMC Data Engineering | `/data_engineering` | Medallion lakehouses and notebooks |
+| AMC Modeling | `/modeling` | Shared semantic models and ontology |
 
-The participant guidance in `/hackathon_guidance` is repository documentation
-and is not synchronized as a Fabric workspace.
+The participant guidance in `/hackathon_guidance` and the organizer material in
+`/organizer` are repository documentation and are not synchronized as Fabric
+workspaces.
 
 ## FauxUni deployment
 
 1. Run the data-engineering notebooks in order and verify Gold validation.
-2. Synchronize **Multi-AMC Hack Modeling** from `/modeling`.
+2. Synchronize **AMC Modeling** from `/modeling`.
 3. Confirm both semantic models are present.
 4. Confirm their Direct Lake source resolves to the Gold SQL endpoint.
 5. Open the models and verify tables, relationships, and measures.
@@ -62,7 +63,7 @@ data-engineering notebooks.
    models.
 
 The generator is located at
-`hackathon_guidance/tools/generate_shared_platform.py`. Update its target
+`organizer/tools/generate_shared_platform.py`. Update its target
 constants before regenerating definitions for another environment.
 
 ## Required permissions
@@ -104,7 +105,7 @@ shared model or ontology deployment:
 Run:
 
 ```powershell
-python .\hackathon_guidance\tools\generate_shared_platform.py
+python .\organizer\tools\generate_shared_platform.py
 ```
 
 The generator deterministically recreates the semantic-model and ontology

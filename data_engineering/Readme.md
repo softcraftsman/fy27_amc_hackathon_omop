@@ -1,7 +1,7 @@
-# Multi-AMC Data Engineering
+# AMC Data Engineering
 
 This folder contains the source-controlled Fabric lakehouses, notebooks, and
-`MultiAMC_Config` Variable Library for the Multi-AMC medallion pipeline.
+`MultiAMC_Config` Variable Library for the AMC medallion pipeline.
 
 ## Environment configuration
 

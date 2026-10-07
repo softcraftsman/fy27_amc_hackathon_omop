@@ -25,7 +25,7 @@ jobs:
           node-version: "20"
 
       - name: Check notebook and tool syntax
-        run: python -m compileall -q data_engineering hackathon_guidance
+        run: python -m compileall -q data_engineering organizer
 
       - name: Install Python verification dependencies
         run: python -m pip install --quiet -r requirements.txt
@@ -42,4 +42,4 @@ jobs:
         # JSON validity, undefined names, generator determinism, the Gold-
         # notebook-to-semantic-model column contract, Variable Library
         # completeness, single-key TMDL tables, and portability.
-        run: python hackathon_guidance/tools/verify_platform.py
+        run: python organizer/tools/verify_platform.py

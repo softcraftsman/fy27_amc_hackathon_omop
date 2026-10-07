@@ -1,4 +1,4 @@
-// Shared deck theme for the Multi-AMC hackathon decks.
+// Shared deck theme for the AMC hackathon decks.
 //
 // This replaces a require() of a theme file that lived under one author's
 // OneDrive profile, which meant the VS Code deck could only be built on that

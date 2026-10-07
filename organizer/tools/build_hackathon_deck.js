@@ -3,10 +3,10 @@ const path = require("path");
 
 const pptx = new pptxgen();
 pptx.layout = "LAYOUT_WIDE";
-pptx.author = "Multi-AMC Hackathon";
-pptx.company = "Multi-AMC";
+pptx.author = "AMC Data Engineeringathon";
+pptx.company = "AMC";
 pptx.subject = "Shared Microsoft Fabric environment and healthcare quality challenges";
-pptx.title = "Multi-AMC Data & AI Hackathon";
+pptx.title = "AMC Data & AI Hackathon";
 pptx.lang = "en-US";
 pptx.theme = {
   headFontFace: "Trebuchet MS",
@@ -69,7 +69,7 @@ function addSlideNumber(slide, number, dark = false) {
   });
 }
 
-function addFooter(slide, number, source = "Multi-AMC hackathon guidance", dark = false) {
+function addFooter(slide, number, source = "AMC hackathon guidance", dark = false) {
   slide.addText(source, {
     x: 0.55, y: 7.08, w: 5.6, h: 0.18,
     margin: 0, fontFace: "Aptos", fontSize: 9,
@@ -106,7 +106,7 @@ function addTitle(slide, title, kicker, number, dark = false) {
     color: dark ? C.white : C.ink, fit: "shrink",
   });
   addPulse(slide, dark);
-  addFooter(slide, number, "Multi-AMC hackathon guidance", dark);
+  addFooter(slide, number, "AMC hackathon guidance", dark);
 }
 
 function addCard(slide, x, y, w, h, title, body, accent, options = {}) {
@@ -199,7 +199,7 @@ function addNotes(slide, text) {
     x: 10.0, y: 1.58, w: 1.4, h: 1.4,
     fill: { color: C.gold }, line: { color: C.gold, transparency: 100 },
   });
-  slide.addText("MULTI-AMC", {
+  slide.addText("AMC", {
     x: 0.7, y: 0.66, w: 4.5, h: 0.3, margin: 0,
     fontFace: "Aptos", fontSize: 15, bold: true, charSpacing: 3.2, color: C.aqua,
   });
@@ -244,8 +244,8 @@ function addNotes(slide, text) {
   slide.background = { color: C.cream };
   addTitle(slide, "Four workspace roles, one connected environment", "Environment", 3);
   const boxes = [
-    { x: 0.72, title: "Data Engineering", sub: "Multi-AMC Hack", color: C.teal, body: "Bronze · Silver · Gold\nNotebooks · validation" },
-    { x: 3.82, title: "Shared Modeling", sub: "Multi-AMC Hack Modeling", color: C.violet, body: "2 semantic models\nFabric IQ ontology" },
+    { x: 0.72, title: "Data Engineering", sub: "AMC Data Engineering", color: C.teal, body: "Bronze · Silver · Gold\nNotebooks · validation" },
+    { x: 3.82, title: "Shared Modeling", sub: "AMC Modeling", color: C.violet, body: "2 semantic models\nFabric IQ ontology" },
     { x: 6.92, title: "Domain Teams", sub: "Six team workspaces", color: C.coral, body: "Team-owned Fabric items\nExperiments · experiences" },
     { x: 10.02, title: "Executive Integration", sub: "Day 2 workspace", color: C.gold, body: "Command center\nCross-domain agent" },
   ];
@@ -531,7 +531,7 @@ function addNotes(slide, text) {
   addTitle(slide, "Trust depends on saying exactly what the data is", "Guardrails", 9);
   const rows = [
     { y: 1.55, label: "Published Overall Star Rating", tag: "AUTHORITATIVE", color: C.teal, desc: "A rating published by CMS for a real facility." },
-    { y: 2.72, label: "Demo Calculated Star Score", tag: "DEMONSTRATION", color: C.gold, desc: "A Multi-AMC score derived from available CMS results; not a CMS replica." },
+    { y: 2.72, label: "Demo Calculated Star Score", tag: "DEMONSTRATION", color: C.gold, desc: "A AMC score derived from available CMS results; not a CMS replica." },
     { y: 3.89, label: "Demo Scenario Score", tag: "ILLUSTRATIVE", color: C.coral, desc: "A learning scenario; not a forecast of an official rating change." },
   ];
   rows.forEach((r) => {
@@ -939,7 +939,7 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
   addPill(slide, 3.65, 4.7, 1.65, "ASK WHY", C.violet);
   addPill(slide, 5.52, 4.7, 1.65, "BUILD TRUST", C.teal);
   addPill(slide, 7.39, 4.7, 1.65, "SHOW IMPACT", C.coral);
-  slide.addText("Multi-AMC Data & AI Hackathon", {
+  slide.addText("AMC Data & AI Hackathon", {
     x: 4.2, y: 6.43, w: 4.93, h: 0.3, margin: 0,
     fontFace: "Aptos", fontSize: 14, color: C.aqua, align: "center",
   });

@@ -404,7 +404,7 @@ failure and never accumulate.
 
 | Finding | Resolution |
 |---|---|
-| VS Code deck required a theme from one author's OneDrive profile and could not build on any other machine | Theme checked in at `hackathon_guidance/shared/theme.js`; icon made optional. **Both decks now build on a clean machine** — verified. |
+| VS Code deck required a theme from one author's OneDrive profile and could not build on any other machine | Theme checked in at `organizer/shared/theme.js`; icon made optional. **Both decks now build on a clean machine** — verified. |
 | `pptxgenjs` needed with no manifest or lockfile | `package.json` + `package-lock.json` with `build` and `check` scripts |
 | No CI, no drift detection | `.github/workflows/verify.yml` running syntax checks, deck script checks, and the 78-check suite on every push and PR |
 | Generated artifacts not byte-stable across platforms | `.gitattributes` |
@@ -415,7 +415,7 @@ failure and never accumulate.
 
 ## 4. The verification harness
 
-Static claims are worthless without a way to re-check them. `hackathon_guidance/tools/verify_platform.py` (new, 358 lines) runs **78 checks**:
+Static claims are worthless without a way to re-check them. `organizer/tools/verify_platform.py` (new, 358 lines) runs **78 checks**:
 
 | Check | What it prevents |
 |---|---|
@@ -497,7 +497,7 @@ The run happened. Branch `deploy/test-tenant`, tenant
 patients/market** rather than the configured 1,000. All five notebooks completed;
 final publication run `6063faec-…` is `COMPLETE` with
 **99 PASS / 43 INFO / 0 FAIL**. Full narrative, defects and evidence:
-[`docs/live-run-report.md`](live-run-report.md).
+[`organizer/reports/live-run-report.md`](live-run-report.md).
 
 | § | Status | What the run actually measured |
 |---|---|---|
@@ -576,7 +576,7 @@ event.
 
 ### 7b. Reconciled against the live run — 2026-08-13
 
-Evidence: [`docs/live-run-report.md`](live-run-report.md), the 39-row deployment
+Evidence: [`organizer/reports/live-run-report.md`](live-run-report.md), the 39-row deployment
 finding ledger, and commits `7f9ac78`, `773c78b`, `dcee2ca`.
 
 **Closed by the run**

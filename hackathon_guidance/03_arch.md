@@ -37,8 +37,8 @@ flowchart LR
 
 | Workspace | Responsibility |
 |---|---|
-| Multi-AMC Hack | Bronze, Silver, Gold, source ingestion, transformation, validation |
-| Multi-AMC Hack Modeling | Governed shared semantic models and base Fabric IQ ontology |
+| AMC Data Engineering | Bronze, Silver, Gold, source ingestion, transformation, validation |
+| AMC Modeling | Governed shared semantic models and base Fabric IQ ontology |
 | Domain team workspaces | Team-owned models, reports, agents, notebooks, experiments, and ontology extensions |
 | Executive integration workspace | Cross-domain command center, integrated ontology, and executive agent |
 
@@ -98,3 +98,5 @@ published CMS performance.
 Data-engineering notebooks resolve lakehouses through the Variable Library.
 Semantic-model and ontology definitions contain Fabric data-source bindings,
 which must be rebound when deployed to a different tenant or workspace.
+
+**Next:** [04 Lab 1: Explore the data with Copilot](04_lab1_notebook_ai.md)

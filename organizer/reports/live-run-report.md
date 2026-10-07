@@ -93,7 +93,7 @@ wrapper over the same API, so this is strictly more capable, not a downgrade.
 are byte-identical to the committed Git representation, so the notebook and model code
 under test is unaffected. What is **not** tested is Fabric's Git sync, its auto-binding
 behaviour, and the deployment instructions in `README.md` and
-`hackathon_guidance/deployment-guide.md`. Those remain unexercised.
+`organizer/deployment-guide.md`. Those remain unexercised.
 
 One deployment retry was needed, and the cause was in our helper, not Fabric:
 PowerShell 7 returns `Headers['Location']` as a string array, which broke the

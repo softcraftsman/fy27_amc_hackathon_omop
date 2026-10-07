@@ -1,4 +1,4 @@
-# Multi-AMC Data and AI Hackathon
+# AMC Data and AI Hackathon
 
 This repository provides a source-controlled Microsoft Fabric foundation for a
 multi-academic-medical-center healthcare quality hackathon. It includes:
@@ -17,15 +17,16 @@ or forecasts.
 An end-to-end audit of the data model, notebooks, generated artifacts, and
 deployment configuration — with the defects found, how each was remediated, and
 what a first live run still has to confirm — is in
-[`docs/platform-audit.md`](docs/platform-audit.md).
+[`organizer/reports/platform-audit.md`](organizer/reports/platform-audit.md).
 
 ## Repository layout
 
 | Folder | Fabric workspace | Contents |
 |---|---|---|
-| [`data_engineering`](data_engineering/Readme.md) | Multi-AMC Hack | Lakehouses, notebooks, and Variable Library |
-| [`modeling`](modeling/Readme.md) | Multi-AMC Hack Modeling | Shared semantic models and Fabric IQ ontology |
-| [`hackathon_guidance`](hackathon_guidance/README.md) | Not synchronized to Fabric | Architecture, deployment, team, and presentation guidance |
+| [`data_engineering`](data_engineering/Readme.md) | AMC Data Engineering | Lakehouses, notebooks, and Variable Library |
+| [`modeling`](modeling/Readme.md) | AMC Modeling | Shared semantic models and Fabric IQ ontology |
+| [`hackathon_guidance`](hackathon_guidance/README.md) | Not synchronized to Fabric | Participant-facing architecture, team, and CMS guidance |
+| [`organizer`](organizer/README.md) | Not synchronized to Fabric | Organizer-only deployment guide, tooling, decks, and reports |
 
 ## Prerequisites
 
@@ -78,7 +79,7 @@ auto-bound default lakehouse.
    ontology bindings to the target Gold SQL endpoint, workspace, and
    lakehouse.
 
-See the complete [deployment guide](hackathon_guidance/deployment-guide.md)
+See the complete [deployment guide](organizer/deployment-guide.md)
 for target-tenant permissions, rebinding, and operational checks.
 
 ## Initialize the data

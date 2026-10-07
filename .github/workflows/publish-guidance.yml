@@ -1,0 +1,68 @@
+name: Publish participant guidance
+
+# Publishes only the built HTML of hackathon_guidance/ to the public
+# fabric_workshop_codespace repo (gh-pages branch, /amc-hack/ folder).
+# Requires the PUBLIC_REPO_TOKEN secret: a fine-grained token with
+# Contents read/write on softcraftsman/fabric_workshop_codespace only.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "hackathon_guidance/*.md"
+      - "organizer/tools/build_site.py"
+      - ".github/workflows/publish-guidance.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-guidance
+  cancel-in-progress: false
+
+env:
+  PUBLIC_REPO: softcraftsman/fabric_workshop_codespace
+  PUBLIC_FOLDER: amc-hack
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install --quiet markdown
+
+      - name: Build site
+        run: python organizer/tools/build_site.py "$RUNNER_TEMP/site"
+
+      - name: Publish to public repo
+        env:
+          TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${TOKEN}@github.com/${PUBLIC_REPO}.git"
+          git clone --quiet --depth 1 --branch gh-pages "$url" "$RUNNER_TEMP/pub" 2>/dev/null || {
+            git init --quiet "$RUNNER_TEMP/pub"
+            git -C "$RUNNER_TEMP/pub" checkout --quiet --orphan gh-pages
+            git -C "$RUNNER_TEMP/pub" remote add origin "$url"
+          }
+          cd "$RUNNER_TEMP/pub"
+          rm -rf "$PUBLIC_FOLDER"
+          mkdir -p "$PUBLIC_FOLDER"
+          cp -r "$RUNNER_TEMP/site/." "$PUBLIC_FOLDER/"
+          cp "$RUNNER_TEMP/site/robots.txt" robots.txt
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit --quiet -m "Publish ${PUBLIC_FOLDER} guidance"
+            git push --quiet origin gh-pages
+          fi

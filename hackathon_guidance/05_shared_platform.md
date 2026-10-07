@@ -63,7 +63,7 @@ Shared responsibilities:
 - Consistent facility and reporting-period context
 
 These labels are mandatory in reports and agents. See
-[CMS Stars guidance](cms-stars-guidance.md) for usage rules.
+[CMS Stars guidance](06_cms_stars.md) for usage rules.
 
 ## Shared Fabric IQ vocabulary
 
@@ -129,3 +129,5 @@ certified shared model only when it has:
 3. Correct synthetic or authoritative provenance.
 4. Validation across facilities and reporting periods.
 5. A unique name that does not conflict with an existing governed measure.
+
+**Next:** [06 CMS Stars guidance](06_cms_stars.md)

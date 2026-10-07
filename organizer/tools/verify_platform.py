@@ -6,8 +6,8 @@ the semantic models, malformed Fabric item definitions, and non-portable
 hardcoded values are caught before deployment.
 
 Usage:
-    python hackathon_guidance/tools/verify_platform.py
-    python hackathon_guidance/tools/verify_platform.py --verbose
+    python organizer/tools/verify_platform.py
+    python organizer/tools/verify_platform.py --verbose
 
 Exit code 0 means every check passed.
 """
@@ -26,7 +26,7 @@ import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-GENERATOR = REPO_ROOT / "hackathon_guidance" / "tools" / "generate_shared_platform.py"
+GENERATOR = REPO_ROOT / "organizer" / "tools" / "generate_shared_platform.py"
 MODELING_ROOT = REPO_ROOT / "modeling"
 DATA_ENGINEERING_ROOT = REPO_ROOT / "data_engineering"
 GOLD_NOTEBOOK = (

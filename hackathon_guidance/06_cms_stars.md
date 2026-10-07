@@ -7,7 +7,7 @@ The platform exposes three distinct concepts:
 | Value | Meaning |
 |---|---|
 | Published Overall Star Rating | Authoritative rating published by CMS |
-| Demo Calculated Star Score | Multi-AMC demonstration score derived from available CMS results |
+| Demo Calculated Star Score | AMC demonstration score derived from available CMS results |
 | Demo Scenario Score | Illustrative improvement scenario |
 
 The latter two are not reproductions or forecasts of an official CMS rating.
@@ -87,3 +87,5 @@ not implemented only as interactive DAX.
 
 - [CMS Overall Hospital Quality Star Rating resources](https://qualitynet.cms.gov/inpatient/public-reporting/overall-ratings/resources)
 - [CMS Provider Data Catalog: Overall hospital quality star rating](https://data.cms.gov/provider-data/topics/hospitals/overall-hospital-quality-star-rating/)
+
+**Next:** [07 Lab 2: Make a semantic model AI-ready](07_lab2_ai_ready_model.md)

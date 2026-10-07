@@ -1,7 +1,18 @@
-# Team Build Guidance
+# Open Hack Challenges
 
 Teams own the analytical and experiential layer for their assigned domain.
 The examples below are starting points, not required implementations.
+
+Each challenge builds on the guided labs. The Readmissions team can start from
+the lab results directly; other teams repeat the same steps on their own fact
+table.
+
+| Lab skill | Apply it to your domain by... |
+|---|---|
+| Lab 1: Explore | Profiling your primary fact table and its grain |
+| Lab 2: AI-ready model | Building a model over your fact and the shared dimensions |
+| Lab 3: Report | Building a report that answers your team's primary question |
+| Lab 4: Data Agent | Building an agent for your domain's questions |
 
 ## Readmissions
 
