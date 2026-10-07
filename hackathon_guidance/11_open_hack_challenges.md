@@ -130,9 +130,9 @@ Suggested Fabric work:
 - Operations or Data Agent
 - Event-driven access alert
 
-## Day 2 integration contract
+## Demo contract
 
-Each team should publish:
+Each team presents at the end of the day and should show:
 
 - One report or user experience
 - One reusable semantic or analytical artifact
@@ -141,8 +141,11 @@ Each team should publish:
   notebook function, API, or MCP tool
 - A list of assumptions, limitations, and provenance
 
-The executive integration team combines these outputs. It should not need to
-reverse-engineer team-specific metric definitions.
+Teams that finish early are encouraged to extend into the stretch work on
+[page 12](12_foundry_stretch.md). Other teams should be able to understand
+your metric definitions without reverse-engineering them.
 
 Across every domain, teams must not imply that synthetic patient events caused
 real CMS facility performance.
+
+**Next:** [12 Foundry and agent stretch work](12_foundry_stretch.md)

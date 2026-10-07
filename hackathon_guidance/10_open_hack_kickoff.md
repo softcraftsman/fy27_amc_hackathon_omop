@@ -103,6 +103,6 @@ Each team should be able to explain:
 3. The data and measures used.
 4. The insight or decision enabled.
 5. How provenance and limitations are communicated.
-6. How the output could participate in the Day 2 executive experience.
+6. What you would build next with more time.
 
 **Next:** [11 Open hack challenges](11_open_hack_challenges.md)

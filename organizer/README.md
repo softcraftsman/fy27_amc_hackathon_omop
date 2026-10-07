@@ -6,6 +6,8 @@ participants.
 | Item | Purpose |
 |---|---|
 | [`deployment-guide.md`](deployment-guide.md) | Deploying and operating the platform in a tenant |
+| [`facilitator-agenda.md`](facilitator-agenda.md) | Single-day, 8-hour agenda and pre-day checklist |
+| [`solutions-delivery.md`](solutions-delivery.md) | Plan for staged release of lab solutions |
 | [`workshop-delivery-risks.md`](workshop-delivery-risks.md) | Delivery risks and pre-workshop checklist |
 | [`reports/platform-audit.md`](reports/platform-audit.md) | Audit and remediation report |
 | [`reports/live-run-report.md`](reports/live-run-report.md) | Live-run report |

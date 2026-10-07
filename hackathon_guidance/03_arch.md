@@ -23,7 +23,7 @@ flowchart LR
     F --> V[Preventive Care Workspace]
     F --> A[Access and Effectiveness Workspace]
 
-    R --> E[Day 2 Executive Integration]
+    R --> E[Team Demos]
     M --> E
     H --> E
     P --> E
@@ -40,7 +40,7 @@ flowchart LR
 | AMC Data Engineering | Bronze, Silver, Gold, source ingestion, transformation, validation |
 | AMC Modeling | Governed shared semantic models and base Fabric IQ ontology |
 | Domain team workspaces | Team-owned models, reports, agents, notebooks, experiments, and ontology extensions |
-| Executive integration workspace | Cross-domain command center, integrated ontology, and executive agent |
+| Shared Foundry project (optional) | One shared project and model deployment that teams can call from notebooks or agents |
 
 ## Data layers
 

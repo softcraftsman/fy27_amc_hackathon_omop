@@ -125,5 +125,5 @@ Library settings.
   and six domain event entities.
 
 Start with the [hackathon guidance](hackathon_guidance/README.md) for the
-overall architecture, team learning paths, challenge definitions, and Day 2
+overall architecture, team learning paths, challenge definitions, and demo
 integration contract.

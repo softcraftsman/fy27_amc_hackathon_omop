@@ -81,10 +81,8 @@ Participants ordinarily need:
 - Build permission on shared semantic models
 - Read access to the Gold data required by their selected learning path
 
-The Day 2 executive integration team needs Contributor access to its
-integration workspace, Build permission on both shared models, access to
-approved team outputs, and read access to the shared ontology. Platform owners
-grant these permissions.
+Teams that want to call the shared Foundry project need the Azure AI User role
+(or equivalent) on that project. Platform owners grant these permissions.
 
 ## Operational validation
 

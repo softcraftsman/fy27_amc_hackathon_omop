@@ -19,6 +19,7 @@ workshop.
 | 09 | [Lab 4: Build a Data Agent](09_lab4_data_agent.md) | Guided lab |
 | 10 | [Open hack kickoff](10_open_hack_kickoff.md) | Open hack |
 | 11 | [Open hack challenges](11_open_hack_challenges.md) | Open hack |
+| 12 | [Foundry and agent stretch work](12_foundry_stretch.md) | Optional stretch |
 
 Organizer-only material (deployment, tooling, decks, reports) is in
 [`/organizer`](../organizer/README.md).
@@ -35,7 +36,6 @@ methods, scenarios, and recommendations.
 
 - Readmissions, Mortality, Patient Experience, Safety, Preventive Care, and
   Access and Effectiveness teams
-- Day 2 executive-integration team
 
 ## Source assets
 
