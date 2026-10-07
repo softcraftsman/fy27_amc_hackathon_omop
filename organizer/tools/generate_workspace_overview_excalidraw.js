@@ -132,10 +132,10 @@ function workspaceFrame(id, number, title, subtitle, x, y, width, height, fill, 
 }
 
 // Canvas title and premise.
-text("title", "AMC Data Engineeringathon — Workspace Architecture", 80, 45, 1660, 54, 38, colors.ink);
+text("title", "AMC Hackathon — Workspace Architecture", 80, 45, 1660, 54, 38, colors.ink);
 text(
   "subtitle",
-  "Governed shared platform → team-owned innovation → Day 2 executive integration",
+  "Governed shared platform → team-owned innovation → end-of-day demos",
   80,
   105,
   1500,
@@ -262,10 +262,10 @@ itemCard("team-ontology", "Ontology Extension", "Domain concepts and meaningful 
 itemCard("team-agent", "Agents + AI", "Data agents • investigation copilots • reusable capability", 1608, 670, 235, 120, colors.white, colors.green, "A");
 itemCard("team-other", "Other Fabric Items", "Pipelines • Activator • functions • workflows as needed", 1865, 670, 235, 120, colors.white, colors.silver, "+");
 rect("handoff-box", 1608, 820, 492, 122, colors.white, colors.teal, 2);
-text("handoff-title", "Day 2 handoff contract", 1628, 832, 240, 28, 20, colors.ink);
+text("handoff-title", "Team demo contract", 1628, 832, 240, 28, 20, colors.ink);
 text(
   "handoff-text",
-  "User + problem • reusable artifact • reviewed findings • provenance • limitations • integration instructions",
+  "User + problem • reusable artifact • reviewed findings • provenance • limitations • demo walkthrough",
   1628,
   870,
   445,
@@ -296,12 +296,12 @@ text(
 );
 arrow("cockpit-to-team", 1855, 1050, 1855, 985, colors.blue, "AUTHOR", true);
 
-// Day 2 integration callout.
+// Optional Foundry callout.
 rect("command-center", 970, 1050, 510, 135, colors.goldLight, colors.gold, 3);
-text("command-center-title", "Day 2: Star Rating Command Center", 995, 1065, 460, 32, 23, colors.ink);
+text("command-center-title", "Optional: Shared Foundry Project", 995, 1065, 460, 32, 23, colors.ink);
 text(
   "command-center-text",
-  "Integrates reviewed team capabilities with shared models and ontology.\nDecision support only — not an official CMS rating calculator.",
+  "Shared model deployment + sample agent that calls team Data Agents.\nSynthetic data only — not an official CMS rating calculator.",
   995,
   1104,
   460,
@@ -309,7 +309,7 @@ text(
   16,
   colors.gray
 );
-arrow("team-to-command-center", 1725, 985, 1450, 1050, colors.teal, "PUBLISH REVIEWED OUTPUTS");
+arrow("team-to-command-center", 1725, 985, 1450, 1050, colors.teal, "CALL DATA AGENTS");
 arrow("models-to-command-center", 1230, 985, 1230, 1050, colors.purple, "SHARED CONTEXT");
 
 // Guardrails.

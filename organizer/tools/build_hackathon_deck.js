@@ -3,9 +3,9 @@ const path = require("path");
 
 const pptx = new pptxgen();
 pptx.layout = "LAYOUT_WIDE";
-pptx.author = "AMC Data Engineeringathon";
+pptx.author = "AMC Hackathon";
 pptx.company = "AMC";
-pptx.subject = "Shared Microsoft Fabric environment and healthcare quality challenges";
+pptx.subject = "Shared Microsoft Fabric environment, guided labs, and healthcare quality challenges";
 pptx.title = "AMC Data & AI Hackathon";
 pptx.lang = "en-US";
 pptx.theme = {
@@ -15,6 +15,18 @@ pptx.theme = {
 };
 pptx.defineLayout({ name: "WIDE", width: 13.333, height: 7.5 });
 pptx.layout = "WIDE";
+
+// Slides are grouped into sections so the deck can be navigated by purpose.
+const originalAddSlide = pptx.addSlide.bind(pptx);
+let currentSection;
+function startSection(title) {
+  pptx.addSection({ title });
+  currentSection = title;
+}
+pptx.addSlide = (options = {}) => originalAddSlide({ ...options, sectionTitle: currentSection });
+
+let slideCount = 0;
+const nextNo = () => ++slideCount;
 
 const OUT = path.resolve(
   __dirname,
@@ -178,11 +190,16 @@ function addArrow(slide, x1, y1, x2, y2, color = C.slate, width = 2) {
   });
 }
 
-function addNotes(slide, text) {
-  slide.addNotes(text);
+// Presenter notes always end with the takeaways the audience should leave with.
+function addNotes(slide, text, takeaways) {
+  const list = takeaways.map((t) => `- ${t}`).join("\n");
+  slide.addNotes(`${text}\n\nTAKEAWAYS:\n${list}`);
 }
 
-// 1 — Title
+// ---------------------------------------------------------------- Context
+startSection("Context");
+
+// Title
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.ink };
@@ -208,7 +225,7 @@ function addNotes(slide, text) {
     fontFace: "Trebuchet MS", fontSize: 43, bold: true,
     color: C.white, breakLine: false, fit: "shrink",
   });
-  slide.addText("A shared Fabric foundation. Six healthcare quality challenges. One executive story.", {
+  slide.addText("One day. Four guided labs. Six healthcare quality challenges.", {
     x: 0.72, y: 3.62, w: 7.2, h: 0.72, margin: 0,
     fontFace: "Aptos", fontSize: 19, color: C.mint, fit: "shrink",
   });
@@ -219,35 +236,154 @@ function addNotes(slide, text) {
     x: 0.72, y: 6.52, w: 5.5, h: 0.26, margin: 0,
     fontFace: "Aptos", fontSize: 12, color: C.aqua,
   });
-  addSlideNumber(slide, 1, true);
-  addNotes(slide, "Welcome participants. Frame the event as a progression from governed data to team innovation to an integrated executive experience.");
+  addSlideNumber(slide, nextNo(), true);
+  addNotes(
+    slide,
+    "Welcome participants. Frame the day as a progression: understand the data, build confidence through four guided labs, then apply those skills to a team challenge and share the results in end-of-day demos.",
+    [
+      "Today is one day: guided labs first, open hack second.",
+      "The platform and data are ready, so your time goes to learning.",
+    ]
+  );
 }
 
-// 2 — Promise
+// Promise
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.paper };
-  addTitle(slide, "The platform is ready. The innovation is yours.", "Hackathon promise", 2);
+  addTitle(slide, "The platform is ready. The innovation is yours.", "Hackathon promise", nextNo());
   addCard(slide, 0.72, 1.68, 3.75, 3.7, "Start from trust", "A populated medallion architecture, common dimensions, six domain facts, authoritative CMS benchmarks, and working Direct Lake models.", C.teal, { icon: "1", titleSize: 19, bodySize: 15 });
   addCard(slide, 4.8, 1.68, 3.75, 3.7, "Learn by building", "Create Fabric items in your team workspace: models, reports, notebooks, ontology extensions, agents, workflows, or real-time experiences.", C.coral, { icon: "2", titleSize: 19, bodySize: 15 });
-  addCard(slide, 8.88, 1.68, 3.75, 3.7, "Integrate the story", "Publish reusable outputs so Day 2 can connect every domain into a Star Rating Command Center and executive agent.", C.violet, { icon: "3", titleSize: 19, bodySize: 15 });
+  addCard(slide, 8.88, 1.68, 3.75, 3.7, "Show what you built", "Demo a working report and agent at the end of the day, with clear assumptions and provenance.", C.violet, { icon: "3", titleSize: 19, bodySize: 15 });
   slide.addText("Common definitions create consistency. Team-owned experiences create the learning.", {
     x: 1.1, y: 5.88, w: 11.15, h: 0.5, margin: 0,
     fontFace: "Trebuchet MS", fontSize: 18, bold: true, color: C.ink, align: "center", fit: "shrink",
   });
-  addNotes(slide, "Set expectations: teams are not being handed finished domain solutions. They are receiving a reliable platform that lets them spend time learning and innovating.");
+  addNotes(
+    slide,
+    "Set expectations: teams are not being handed finished domain solutions. They are receiving a reliable platform that lets them spend time learning and innovating.",
+    [
+      "You start from governed, trustworthy data.",
+      "You learn by building your own Fabric items.",
+      "The day ends with a short demo of what you made.",
+    ]
+  );
 }
 
-// 3 — Environment
+// Agenda
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.cream };
-  addTitle(slide, "Four workspace roles, one connected environment", "Environment", 3);
+  addTitle(slide, "One day: build confidence first, then build freely", "The day", nextNo());
+  const rows = [
+    ["0:00", "Welcome and environment check", C.teal],
+    ["0:30", "Architecture and shared platform", C.teal],
+    ["1:00", "Lab 1 · Explore the data with Copilot", C.coral],
+    ["1:45", "CMS rules and break", C.slate],
+    ["2:00", "Lab 2 · Make a semantic model AI-ready", C.coral],
+    ["2:45", "Lab 3 · Build a report with Copilot", C.coral],
+    ["3:30", "Lab 4 · Build a Data Agent", C.coral],
+    ["4:15", "Lunch and open hack kickoff", "A66A00"],
+    ["5:00", "Open hack build", C.violet],
+    ["7:15", "Team demos and close", C.green],
+  ];
+  rows.forEach((r, i) => {
+    const y = 1.5 + i * 0.53;
+    slide.addShape(pptx.ShapeType.roundRect, {
+      x: 0.72, y, w: 7.9, h: 0.44, rectRadius: 0.06,
+      fill: { color: C.white }, line: { color: r[2], width: 1.2 },
+    });
+    slide.addShape(pptx.ShapeType.rect, {
+      x: 0.72, y, w: 0.1, h: 0.44,
+      fill: { color: r[2] }, line: { color: r[2], transparency: 100 },
+    });
+    slide.addText(r[0], {
+      x: 0.98, y: y + 0.09, w: 0.8, h: 0.26, margin: 0,
+      fontFace: "Trebuchet MS", fontSize: 14, bold: true, color: r[2],
+    });
+    slide.addText(r[1], {
+      x: 1.95, y: y + 0.1, w: 6.5, h: 0.24, margin: 0,
+      fontFace: "Aptos", fontSize: 14, color: C.ink, fit: "shrink",
+    });
+  });
+  slide.addText("Times show hours into the day", {
+    x: 0.72, y: 6.8, w: 4.5, h: 0.2, margin: 0,
+    fontFace: "Aptos", fontSize: 10, italic: true, color: C.slate,
+  });
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: 9.0, y: 1.5, w: 3.55, h: 5.2, rectRadius: 0.08,
+    fill: { color: C.ink }, line: { color: C.ink, transparency: 100 },
+  });
+  slide.addText("HOW THE DAY WORKS", {
+    x: 9.3, y: 1.85, w: 2.95, h: 0.3, margin: 0,
+    fontFace: "Aptos", fontSize: 12.5, bold: true, charSpacing: 1.4, color: C.aqua, align: "center",
+  });
+  slide.addText([
+    { text: "Labs 1–4 build skills in order", options: { bullet: true, breakLine: true } },
+    { text: "Each lab reuses the previous result", options: { bullet: true, breakLine: true } },
+    { text: "Checkpoints keep everyone moving", options: { bullet: true, breakLine: true } },
+    { text: "The open hack applies it to your challenge", options: { bullet: true, breakLine: true } },
+    { text: "Teams demo at the end of the day", options: { bullet: true } },
+  ], {
+    x: 9.3, y: 2.5, w: 2.95, h: 3.8, margin: 0,
+    fontFace: "Aptos", fontSize: 14, color: C.mint, paraSpaceAfterPt: 14, fit: "shrink",
+  });
+  addNotes(
+    slide,
+    "Walk through the day. Stress that the four labs build on each other and that a checkpoint exists for anyone who falls behind. Confirm the lunch time and when demos start, and adjust the times if the schedule changes.",
+    [
+      "Four guided labs come before the open hack.",
+      "You will have about two hours to build your own solution.",
+      "Demos at the end of the day close the workshop.",
+    ]
+  );
+}
+
+// Guided labs
+{
+  const slide = pptx.addSlide();
+  slide.background = { color: C.paper };
+  addTitle(slide, "Four guided labs build one skill at a time", "Guided labs", nextNo());
+  const labs = [
+    ["Explore with Copilot", "Ask questions in a notebook and verify the answers against the Gold data.", C.teal, "1"],
+    ["AI-ready model", "Add descriptions, measures, and AI instructions to a semantic model.", C.violet, "2"],
+    ["Report with Copilot", "Generate and refine a report page from your model.", C.gold, "3"],
+    ["Data Agent", "Build an agent that answers questions from your model.", C.coral, "4"],
+  ];
+  labs.forEach((l, i) => {
+    const x = 0.72 + i * 3.12;
+    addCard(slide, x, 1.75, 2.85, 3.5, l[0], l[1], l[2], { icon: l[3], titleSize: 15, bodySize: 14 });
+    if (i < labs.length - 1) addArrow(slide, x + 2.88, 3.5, x + 3.09, 3.5, C.slate, 2.2);
+  });
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: 1.65, y: 5.7, w: 10.05, h: 0.72, rectRadius: 0.08,
+    fill: { color: C.ink }, line: { color: C.ink, transparency: 100 },
+  });
+  slide.addText("Each lab reuses the last result. A checkpoint is ready if you fall behind.", {
+    x: 1.95, y: 5.92, w: 9.45, h: 0.25, margin: 0,
+    fontFace: "Aptos", fontSize: 15, bold: true, color: C.white, align: "center",
+  });
+  addNotes(
+    slide,
+    "Introduce the four labs in order. Explain that every lab uses the Readmissions slice so everyone gets comparable results, and that the model from Lab 2 feeds both the report and the agent. Remind participants where to find checkpoints and how they are released.",
+    [
+      "Each lab builds one skill: explore, prepare, visualize, converse.",
+      "Every lab reuses the result of the previous one.",
+      "If you fall behind, a checkpoint lets you keep going.",
+    ]
+  );
+}
+
+// Environment
+{
+  const slide = pptx.addSlide();
+  slide.background = { color: C.cream };
+  addTitle(slide, "Four workspace roles, one connected environment", "Environment", nextNo());
   const boxes = [
     { x: 0.72, title: "Data Engineering", sub: "AMC Data Engineering", color: C.teal, body: "Bronze · Silver · Gold\nNotebooks · validation" },
     { x: 3.82, title: "Shared Modeling", sub: "AMC Modeling", color: C.violet, body: "2 semantic models\nFabric IQ ontology" },
     { x: 6.92, title: "Domain Teams", sub: "Six team workspaces", color: C.coral, body: "Team-owned Fabric items\nExperiments · experiences" },
-    { x: 10.02, title: "Executive Integration", sub: "Day 2 workspace", color: C.gold, body: "Command center\nCross-domain agent" },
+    { x: 10.02, title: "Shared Foundry", sub: "Optional project", color: C.gold, body: "Shared model deployment\nSample agent for Data Agents" },
   ];
   boxes.forEach((b, i) => {
     slide.addShape(pptx.ShapeType.roundRect, {
@@ -268,7 +404,7 @@ function addNotes(slide, text) {
     });
     slide.addText(b.sub, {
       x: b.x + 0.2, y: 3.0, w: 2.15, h: 0.4, margin: 0,
-      fontFace: "Aptos", fontSize: 11.5, bold: true, color: b.color, align: "center", fit: "shrink",
+      fontFace: "Aptos", fontSize: 11.5, bold: true, color: b.color === C.gold ? "A66A00" : b.color, align: "center", fit: "shrink",
     });
     slide.addText(b.body, {
       x: b.x + 0.25, y: 3.58, w: 2.05, h: 0.76, margin: 0,
@@ -284,14 +420,25 @@ function addNotes(slide, text) {
     x: 1.95, y: 5.67, w: 9.45, h: 0.25, margin: 0,
     fontFace: "Aptos", fontSize: 15, bold: true, color: C.white, align: "center",
   });
-  addNotes(slide, "Explain that the workspace split is intentional: platform artifacts are governed centrally while teams have freedom in isolated workspaces.");
+  addNotes(
+    slide,
+    "Explain that the workspace split is intentional: platform artifacts are governed centrally while teams have freedom in isolated workspaces. The shared Foundry project is optional and is introduced again on the stretch slide.",
+    [
+      "Shared platform items are governed; your team workspace is yours.",
+      "Everyone starts from the same data and definitions.",
+      "An optional shared Foundry project is available for stretch work.",
+    ]
+  );
 }
 
-// 4 — Medallion
+// -------------------------------------------------------------- Education
+startSection("Education");
+
+// Medallion
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.paper };
-  addTitle(slide, "From source evidence to decision-ready context", "Architecture", 4);
+  addTitle(slide, "From source evidence to decision-ready context", "Architecture", nextNo());
   const layers = [
     { x: 0.7, w: 2.38, name: "SOURCES", color: C.slate, items: "Synthea\nCMS public data\nFHIR & references" },
     { x: 3.45, w: 2.38, name: "BRONZE", color: "A66A3F", items: "Raw source files\nRelease metadata\nReproducible landing" },
@@ -337,14 +484,22 @@ function addNotes(slide, text) {
     x: 1.5, y: 5.8, w: 10.3, h: 0.42, margin: 0,
     fontFace: "Aptos", fontSize: 16, bold: true, color: C.ink, align: "center",
   });
-  addNotes(slide, "Walk left to right. Bronze retains evidence; Silver separates and types sources; Gold is the analysis contract; Direct Lake exposes Gold without duplicating data.");
+  addNotes(
+    slide,
+    "Walk left to right. Bronze retains evidence; Silver separates and types sources; Gold is the analysis contract; Direct Lake exposes Gold without duplicating data.",
+    [
+      "Gold is the contract you build on.",
+      "Source separation keeps real CMS data distinct from synthetic data.",
+      "Direct Lake means no copy of the data is needed.",
+    ]
+  );
 }
 
-// 5 — Shared platform
+// Shared platform
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.cream };
-  addTitle(slide, "The shared platform gives every team the same truth", "Modeling foundation", 5);
+  addTitle(slide, "The shared platform gives every team the same truth", "Modeling foundation", nextNo());
   addCard(slide, 0.72, 1.62, 3.75, 3.78, "Shared Foundation", "Nine conformed dimensions\nSix domain facts\nCMS results & benchmarks\nFoundational measures\nBusiness-friendly relationships", C.teal, { icon: "F", titleSize: 20, bodySize: 15 });
   addCard(slide, 4.8, 1.62, 3.75, 3.78, "CMS Stars Reference", "Published ratings\nMeasure directionality\nNational & state benchmarks\nExplicit demo labels\nReporting-period context", C.gold, { icon: "★", titleSize: 20, bodySize: 15 });
   addCard(slide, 8.88, 1.62, 3.75, 3.78, "Fabric IQ Ontology", "16 common entities\n33 connected relationships\nSix domain event types\nShared business vocabulary\nReady for team extensions", C.violet, { icon: "IQ", titleSize: 20, bodySize: 15 });
@@ -352,14 +507,21 @@ function addNotes(slide, text) {
   addStat(slide, 4.15, 5.67, 2.0, "540", "matched facilities", C.coral);
   addStat(slide, 6.85, 5.67, 2.0, "804K+", "CMS result rows", "A66A00");
   addStat(slide, 9.55, 5.67, 2.0, "2", "Direct Lake models", C.violet);
-  addNotes(slide, "These are live working assets, not diagrams only. Mention that the model queries have been exercised against Gold.");
+  addNotes(
+    slide,
+    "These are live working assets, not diagrams only. The counts on this slide came from the original environment: confirm them against the target tenant after the notebooks finish, and update the numbers before presenting.",
+    [
+      "Everyone shares the same dimensions, facts, and CMS context.",
+      "The ontology gives you a ready vocabulary to extend.",
+    ]
+  );
 }
 
-// 6 — Split
+// Operating model
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.paper };
-  addTitle(slide, "Govern the foundation. Leave the discovery to teams.", "Operating model", 6);
+  addTitle(slide, "Govern the foundation. Leave the discovery to teams.", "Operating model", nextNo());
   slide.addShape(pptx.ShapeType.roundRect, {
     x: 0.72, y: 1.58, w: 5.75, h: 4.75, rectRadius: 0.08,
     fill: { color: "E5F7F6" }, line: { color: C.teal, width: 1.5 },
@@ -406,14 +568,24 @@ function addNotes(slide, text) {
     x: 6.28, y: 3.47, w: 0.75, h: 0.38, margin: 0,
     fontFace: "Trebuchet MS", fontSize: 25, bold: true, color: C.white, align: "center",
   });
-  addNotes(slide, "Emphasize the boundary. Teams can move fast because they do not need to renegotiate grains, keys, or CMS provenance.");
+  addNotes(
+    slide,
+    "Emphasize the boundary. Teams can move fast because they do not need to renegotiate grains, keys, or CMS provenance.",
+    [
+      "The foundation is shared and governed.",
+      "Everything analytical and creative is yours to build.",
+    ]
+  );
 }
 
-// 7 — Learning paths
+// ----------------------------------------------------------- Requirements
+startSection("Requirements");
+
+// Learning paths
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.ink };
-  addTitle(slide, "Choose your learning path", "How teams start", 7, true);
+  addTitle(slide, "Choose your learning path", "Open hack starting points", nextNo(), true);
   slide.addShape(pptx.ShapeType.roundRect, {
     x: 0.8, y: 1.62, w: 5.7, h: 4.6, rectRadius: 0.08,
     fill: { color: C.white, transparency: 3 }, line: { color: C.aqua, width: 2 },
@@ -452,14 +624,21 @@ function addNotes(slide, text) {
     x: 1.3, y: 6.55, w: 10.7, h: 0.32, margin: 0,
     fontFace: "Aptos", fontSize: 16, bold: true, color: C.mint, align: "center",
   });
-  addNotes(slide, "Teams should select a path based on learning goals, not perceived prestige. A high-quality thin report and agent can be as valuable as a custom semantic model.");
+  addNotes(
+    slide,
+    "Teams select a path based on learning goals, not perceived prestige. The guided labs followed the advanced path on a single fact table, so teams who want more practice can repeat that approach for their own domain. A high-quality thin report and agent can be as valuable as a custom semantic model.",
+    [
+      "Both paths are valid and meet the demo contract.",
+      "Pick the path that gives your team the most learning.",
+    ]
+  );
 }
 
-// 8 — CMS Stars
+// CMS Stars
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.cream };
-  addTitle(slide, "CMS Stars provide the common executive context", "CMS methodology", 8);
+  addTitle(slide, "CMS Stars provide the common reference point", "CMS methodology", nextNo());
   const weights = [
     ["Mortality", 22, C.violet],
     ["Safety of Care", 22, C.red],
@@ -521,17 +700,25 @@ function addNotes(slide, text) {
     x: 0.78, y: 6.34, w: 4.8, h: 0.25, margin: 0,
     fontFace: "Aptos", fontSize: 10.5, color: C.slate, italic: true,
   });
-  addNotes(slide, "Explain the five official groups and weights. Preventive Care is a hackathon domain, not a sixth CMS Overall Star group. CMS methodology is release-specific.");
+  addNotes(
+    slide,
+    "Explain the five official groups and weights. Preventive Care is a hackathon domain, not a sixth CMS Overall Star group. CMS methodology is release-specific.",
+    [
+      "CMS rates hospitals from five weighted measure groups.",
+      "Preventive Care is part of our challenges but is not a CMS Overall Star group.",
+      "Always check which CMS release a value comes from.",
+    ]
+  );
 }
 
-// 9 — Labels and provenance
+// Labels and provenance
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.paper };
-  addTitle(slide, "Trust depends on saying exactly what the data is", "Guardrails", 9);
+  addTitle(slide, "Trust depends on saying exactly what the data is", "Guardrails", nextNo());
   const rows = [
     { y: 1.55, label: "Published Overall Star Rating", tag: "AUTHORITATIVE", color: C.teal, desc: "A rating published by CMS for a real facility." },
-    { y: 2.72, label: "Demo Calculated Star Score", tag: "DEMONSTRATION", color: C.gold, desc: "A AMC score derived from available CMS results; not a CMS replica." },
+    { y: 2.72, label: "Demo Calculated Star Score", tag: "DEMONSTRATION", color: C.gold, desc: "An AMC score derived from available CMS results; not a CMS replica." },
     { y: 3.89, label: "Demo Scenario Score", tag: "ILLUSTRATIVE", color: C.coral, desc: "A learning scenario; not a forecast of an official rating change." },
   ];
   rows.forEach((r) => {
@@ -569,14 +756,93 @@ function addNotes(slide, text) {
     x: 1.65, y: 5.69, w: 10.0, h: 0.24, margin: 0,
     fontFace: "Aptos", fontSize: 14.5, bold: true, color: C.ink, align: "center",
   });
-  addNotes(slide, "Pause here. These labels are mandatory in reports and agents. The platform intentionally combines authoritative aggregate data with synthetic patient-level data, but it preserves provenance.");
+  addNotes(
+    slide,
+    "Pause here. These labels are mandatory in reports and agents. The platform intentionally combines authoritative aggregate data with synthetic patient-level data, but it preserves provenance.",
+    [
+      "Use the exact labels for CMS values in every report and agent.",
+      "Never imply synthetic patient events caused a real facility's rating.",
+    ]
+  );
 }
 
-// 10 — Challenge map
+// Demo contract
+{
+  const slide = pptx.addSlide();
+  slide.background = { color: C.cream };
+  addTitle(slide, "Show a working capability—not just a screenshot", "Demo contract", nextNo());
+  const outputs = [
+    ["1", "Experience", "One report or user experience", C.teal],
+    ["2", "Reusable asset", "A semantic or analytical artifact", C.coral],
+    ["3", "Finding", "A concise set of reviewed insights", C.gold],
+    ["4", "Machine capability", "Agent, ontology, notebook function, API, or MCP tool", C.violet],
+    ["5", "Trust record", "Assumptions, limitations, and provenance", C.blue],
+  ];
+  outputs.forEach((o, i) => {
+    const y = 1.48 + i * 1.0;
+    slide.addShape(pptx.ShapeType.ellipse, {
+      x: 0.86, y, w: 0.68, h: 0.68,
+      fill: { color: o[3] }, line: { color: C.white, width: 1.5 }, shadow: makeShadow(),
+    });
+    slide.addText(o[0], {
+      x: 0.86, y: y + 0.17, w: 0.68, h: 0.24, margin: 0,
+      fontFace: "Trebuchet MS", fontSize: 16, bold: true, color: C.white, align: "center",
+    });
+    slide.addText(o[1], {
+      x: 1.82, y: y + 0.02, w: 2.15, h: 0.3, margin: 0,
+      fontFace: "Trebuchet MS", fontSize: 16, bold: true, color: C.ink,
+    });
+    slide.addText(o[2], {
+      x: 4.15, y: y + 0.03, w: 4.45, h: 0.32, margin: 0,
+      fontFace: "Aptos", fontSize: 14.5, color: C.darkGray, fit: "shrink",
+    });
+    slide.addShape(pptx.ShapeType.line, {
+      x: 1.84, y: y + 0.65, w: 6.8, h: 0,
+      line: { color: C.gray, width: 0.8 },
+    });
+  });
+  slide.addShape(pptx.ShapeType.roundRect, {
+    x: 9.15, y: 1.55, w: 3.4, h: 4.83, rectRadius: 0.08,
+    fill: { color: C.ink }, line: { color: C.ink, transparency: 100 },
+  });
+  slide.addText("READY TO DEMO?", {
+    x: 9.65, y: 2.0, w: 2.4, h: 0.35, margin: 0,
+    fontFace: "Aptos", fontSize: 14, bold: true, charSpacing: 1.8, color: C.aqua, align: "center",
+  });
+  slide.addText("About 5 minutes. Show:", {
+    x: 9.65, y: 2.65, w: 2.4, h: 0.38, margin: 0,
+    fontFace: "Trebuchet MS", fontSize: 18, bold: true, color: C.white, align: "center",
+  });
+  slide.addText([
+    { text: "Problem and user", options: { bullet: true, breakLine: true } },
+    { text: "Reusable artifact", options: { bullet: true, breakLine: true } },
+    { text: "Data and measures", options: { bullet: true, breakLine: true } },
+    { text: "Reviewed findings", options: { bullet: true, breakLine: true } },
+    { text: "Limits and provenance", options: { bullet: true, breakLine: true } },
+    { text: "What you would build next", options: { bullet: true } },
+  ], {
+    x: 9.72, y: 3.25, w: 2.3, h: 2.25, margin: 0,
+    fontFace: "Aptos", fontSize: 13.5, color: C.mint, align: "left", paraSpaceAfterPt: 8, fit: "shrink",
+  });
+  addNotes(
+    slide,
+    "Use this as the team definition of done for the end-of-day demos, about five minutes per team. Other teams should be able to understand a team's metrics without reverse-engineering them, so ask teams to state definitions and provenance during the demo.",
+    [
+      "Your demo shows a working report and a machine-consumable capability.",
+      "Clear assumptions and provenance are part of the deliverable.",
+      "Plan to spend your last 15 minutes rehearsing a repeatable demo.",
+    ]
+  );
+}
+
+// ---------------------------------------------------- Solution application
+startSection("Solution application");
+
+// Challenge map
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.ink };
-  addTitle(slide, "Six domains. Six ways to improve care.", "The challenges", 10, true);
+  addTitle(slide, "Six domains. Six ways to improve care.", "The challenges", nextNo(), true);
   const domains = [
     ["Readmissions", "R", "Why are patients returning?", "quality.fact_readmission"],
     ["Mortality", "M", "Where is observed risk exceeding expectation?", "quality.fact_mortality"],
@@ -621,7 +887,14 @@ function addNotes(slide, text) {
     x: 1.25, y: 6.72, w: 10.8, h: 0.28, margin: 0,
     fontFace: "Aptos", fontSize: 15, bold: true, color: C.mint, align: "center",
   });
-  addNotes(slide, "Introduce all six challenges at a high level. The next slides give each team its problem frame, source fact, and possible Fabric builds.");
+  addNotes(
+    slide,
+    "Introduce all six challenges at a high level. The next slides give each team its problem frame, source fact, and possible Fabric builds. Teams apply the skills from the four guided labs to their own fact table.",
+    [
+      "Each team owns one domain and one primary fact table.",
+      "The labs gave you the skills to tackle any of the six.",
+    ]
+  );
 }
 
 function addChallengeSlide(number, domain, table, headline, questions, builds, caution) {
@@ -679,10 +952,18 @@ function addChallengeSlide(number, domain, table, headline, questions, builds, c
       fontFace: "Aptos", fontSize: 9.8, bold: true, color: C.ink, align: "center", fit: "shrink",
     });
   }
-  addNotes(slide, `Challenge introduction for ${domain}. Encourage the team to choose a focused question, build one trustworthy analytical view, then add an innovative Fabric capability.`);
+  addNotes(
+    slide,
+    `Challenge introduction for ${domain}. Encourage the team to choose a focused question, build one trustworthy analytical view, then add an innovative Fabric capability. The build ideas are options: with about two hours to build, a scoped report plus a Data Agent is a strong baseline and the rest are stretch goals.`,
+    [
+      `Your primary data is ${table}.`,
+      "Pick one focused question and build one trustworthy view first.",
+      "The build ideas are options, not requirements.",
+    ]
+  );
 }
 
-addChallengeSlide(11, "Readmissions", "quality.fact_readmission", "Find the avoidable return journey", [
+addChallengeSlide(nextNo(), "Readmissions", "quality.fact_readmission", "Find the avoidable return journey", [
   "Which diagnoses, populations, and facilities drive readmissions?",
   "Where are post-discharge emergency visits increasing?",
   "Which cohorts show the greatest preventable-risk opportunity?",
@@ -694,7 +975,7 @@ addChallengeSlide(11, "Readmissions", "quality.fact_readmission", "Find the avoi
   "Intervention scenario or outreach workflow",
 ]);
 
-addChallengeSlide(12, "Mortality", "quality.fact_mortality", "Explain observed risk—without overstating certainty", [
+addChallengeSlide(nextNo(), "Mortality", "quality.fact_mortality", "Explain observed risk—without overstating certainty", [
   "What drives observed-to-expected mortality?",
   "Which populations have elevated risk?",
   "How do sepsis and intensive-care indicators affect patterns?",
@@ -706,7 +987,7 @@ addChallengeSlide(12, "Mortality", "quality.fact_mortality", "Explain observed r
   "Clinical-quality agent",
 ], "expected_mortality is a demo risk value—not a validated clinical methodology");
 
-addChallengeSlide(13, "Patient Experience", "quality.fact_hcahps", "Turn patient voice into a care experience signal", [
+addChallengeSlide(nextNo(), "Patient Experience", "quality.fact_hcahps", "Turn patient voice into a care experience signal", [
   "Which experience dimensions are declining?",
   "What differs by facility or service line?",
   "What themes are present in synthetic comments?",
@@ -718,7 +999,7 @@ addChallengeSlide(13, "Patient Experience", "quality.fact_hcahps", "Turn patient
   "Experience Data Agent",
 ]);
 
-addChallengeSlide(14, "Safety", "quality.fact_patient_safety", "Detect emerging harm before it becomes a trend", [
+addChallengeSlide(nextNo(), "Safety", "quality.fact_patient_safety", "Detect emerging harm before it becomes a trend", [
   "Which event types and harm levels are emerging?",
   "Where are HAI, fall, pressure injury, or medication risks concentrated?",
   "Which signals should trigger investigation?",
@@ -730,7 +1011,7 @@ addChallengeSlide(14, "Safety", "quality.fact_patient_safety", "Detect emerging 
   "Safety investigation agent",
 ]);
 
-addChallengeSlide(15, "Preventive Care", "quality.fact_preventive_care", "Prioritize the next best outreach opportunity", [
+addChallengeSlide(nextNo(), "Preventive Care", "quality.fact_preventive_care", "Prioritize the next best outreach opportunity", [
   "Which populations have open care gaps?",
   "Which outreach cohorts should be prioritized?",
   "What factors are associated with lower completion?",
@@ -742,7 +1023,7 @@ addChallengeSlide(15, "Preventive Care", "quality.fact_preventive_care", "Priori
   "Intervention workflow",
 ], "Preventive Care is an enterprise domain—not a sixth CMS Overall Star group");
 
-addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectiveness", "Make the path to care visible", [
+addChallengeSlide(nextNo(), "Access & Effectiveness", "quality.fact_access_effectiveness", "Make the path to care visible", [
   "Which specialties or facilities have the longest waits?",
   "Where do referrals fail to convert?",
   "What contributes to no-shows and treatment delays?",
@@ -754,72 +1035,11 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
   "Event-driven access alert",
 ]);
 
-// 17 — Deliverables
-{
-  const slide = pptx.addSlide();
-  slide.background = { color: C.cream };
-  addTitle(slide, "Ship a reusable capability—not just a screenshot", "Team integration contract", 17);
-  const outputs = [
-    ["1", "Experience", "One report or user experience", C.teal],
-    ["2", "Reusable asset", "A semantic or analytical artifact", C.coral],
-    ["3", "Finding", "A concise set of reviewed insights", C.gold],
-    ["4", "Machine capability", "Agent, ontology, notebook function, API, or MCP tool", C.violet],
-    ["5", "Trust record", "Assumptions, limitations, and provenance", C.blue],
-  ];
-  outputs.forEach((o, i) => {
-    const y = 1.48 + i * 1.0;
-    slide.addShape(pptx.ShapeType.ellipse, {
-      x: 0.86, y, w: 0.68, h: 0.68,
-      fill: { color: o[3] }, line: { color: C.white, width: 1.5 }, shadow: makeShadow(),
-    });
-    slide.addText(o[0], {
-      x: 0.86, y: y + 0.17, w: 0.68, h: 0.24, margin: 0,
-      fontFace: "Trebuchet MS", fontSize: 16, bold: true, color: C.white, align: "center",
-    });
-    slide.addText(o[1], {
-      x: 1.82, y: y + 0.02, w: 2.15, h: 0.3, margin: 0,
-      fontFace: "Trebuchet MS", fontSize: 16, bold: true, color: C.ink,
-    });
-    slide.addText(o[2], {
-      x: 4.15, y: y + 0.03, w: 4.45, h: 0.32, margin: 0,
-      fontFace: "Aptos", fontSize: 14.5, color: C.darkGray, fit: "shrink",
-    });
-    slide.addShape(pptx.ShapeType.line, {
-      x: 1.84, y: y + 0.65, w: 6.8, h: 0,
-      line: { color: C.gray, width: 0.8 },
-    });
-  });
-  slide.addShape(pptx.ShapeType.roundRect, {
-    x: 9.15, y: 1.55, w: 3.4, h: 4.83, rectRadius: 0.08,
-    fill: { color: C.ink }, line: { color: C.ink, transparency: 100 },
-  });
-  slide.addText("READY FOR DAY 2?", {
-    x: 9.65, y: 2.0, w: 2.4, h: 0.35, margin: 0,
-    fontFace: "Aptos", fontSize: 14, bold: true, charSpacing: 1.8, color: C.aqua, align: "center",
-  });
-  slide.addText("Your handoff includes", {
-    x: 9.65, y: 2.65, w: 2.4, h: 0.38, margin: 0,
-    fontFace: "Trebuchet MS", fontSize: 18, bold: true, color: C.white, align: "center",
-  });
-  slide.addText([
-    { text: "Problem and user", options: { bullet: true, breakLine: true } },
-    { text: "Reusable artifact", options: { bullet: true, breakLine: true } },
-    { text: "Data and measures", options: { bullet: true, breakLine: true } },
-    { text: "Reviewed findings", options: { bullet: true, breakLine: true } },
-    { text: "Limits and provenance", options: { bullet: true, breakLine: true } },
-    { text: "Integration instructions", options: { bullet: true } },
-  ], {
-    x: 9.72, y: 3.25, w: 2.3, h: 2.25, margin: 0,
-    fontFace: "Aptos", fontSize: 13.5, color: C.mint, align: "left", paraSpaceAfterPt: 8, fit: "shrink",
-  });
-  addNotes(slide, "Use this as the team definition of done. The Day 2 integration team should not have to reverse-engineer metrics or scrape screenshots.");
-}
-
-// 18 — Day 2
+// Foundry stretch
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.paper };
-  addTitle(slide, "Day 2 connects domain intelligence into executive action", "Integration", 18);
+  addTitle(slide, "Go further with a shared Foundry project", "Optional stretch", nextNo());
   const domainNames = Object.keys(domainColors);
   domainNames.forEach((d, i) => {
     const angle = (Math.PI * 2 * i) / domainNames.length - Math.PI / 2;
@@ -839,11 +1059,11 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
     x: 5.55, y: 2.52, w: 3.0, h: 2.35, rectRadius: 0.08,
     fill: { color: C.ink }, line: { color: C.aqua, width: 2 }, shadow: makeShadow(),
   });
-  slide.addText("STAR RATING\nCOMMAND CENTER", {
+  slide.addText("FOUNDRY\nAGENT", {
     x: 5.9, y: 2.98, w: 2.3, h: 0.85, margin: 0,
     fontFace: "Trebuchet MS", fontSize: 21, bold: true, color: C.white, align: "center",
   });
-  slide.addText("Ontology + shared models + team capabilities", {
+  slide.addText("Calls your team's Data Agents", {
     x: 5.85, y: 4.03, w: 2.4, h: 0.38, margin: 0,
     fontFace: "Aptos", fontSize: 11.5, color: C.aqua, align: "center", fit: "shrink",
   });
@@ -852,34 +1072,42 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
     x: 9.38, y: 1.72, w: 3.1, h: 4.0, rectRadius: 0.08,
     fill: { color: "E5F7F6" }, line: { color: C.teal, width: 1.5 },
   });
-  slide.addText("EXECUTIVE QUESTIONS", {
+  slide.addText("STRETCH IDEAS", {
     x: 9.78, y: 2.12, w: 2.3, h: 0.32, margin: 0,
     fontFace: "Aptos", fontSize: 12.5, bold: true, charSpacing: 1.2, color: C.teal, align: "center",
   });
   slide.addText([
-    { text: "What is driving rating movement?", options: { bullet: true, breakLine: true } },
-    { text: "Where is the largest improvement opportunity?", options: { bullet: true, breakLine: true } },
-    { text: "Which domains should leadership prioritize?", options: { bullet: true, breakLine: true } },
-    { text: "What action should happen next?", options: { bullet: true } },
+    { text: "Call the shared model from a notebook", options: { bullet: true, breakLine: true } },
+    { text: "Register your Data Agent as a tool", options: { bullet: true, breakLine: true } },
+    { text: "Summarize synthetic survey comments", options: { bullet: true, breakLine: true } },
+    { text: "Draft outreach messages for a cohort", options: { bullet: true } },
   ], {
     x: 9.72, y: 2.82, w: 2.35, h: 2.15, margin: 0,
     fontFace: "Aptos", fontSize: 14, color: C.ink, paraSpaceAfterPt: 12, fit: "shrink",
   });
-  addNotes(slide, "Day 2 is integration, not rebuilding. Domain outputs become callable capabilities and trusted evidence for an executive command center and agent.");
+  addNotes(
+    slide,
+    "This is optional stretch work for teams that finish their report and agent early. Show the sample Foundry agent calling a Data Agent, then point teams to the shared project endpoint and model deployment. Remind everyone to send only synthetic data to the model.",
+    [
+      "A shared Foundry project and model are available if you want them.",
+      "One Foundry agent can call several Data Agents behind one conversation.",
+      "Send only synthetic data and metric definitions to the model.",
+    ]
+  );
 }
 
-// 19 — Start
+// Build plan
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.ink };
-  addTitle(slide, "Your first 90 minutes", "Start here", 19, true);
+  addTitle(slide, "Your open hack build plan", "Start here", nextNo(), true);
   const steps = [
-    ["01", "Open your workspace", "Confirm access, Git connection, and shared model permissions."],
-    ["02", "Inspect your fact", "Understand its grain, keys, flags, and provenance."],
-    ["03", "Pick one question", "Choose a focused outcome and success measure."],
-    ["04", "Reconcile a baseline", "Match counts and rates to the shared foundation."],
-    ["05", "Build one trusted view", "Get the analysis right before adding AI."],
-    ["06", "Add your innovation", "Agent, ontology, ML, workflow, RTI, or novel Fabric item."],
+    ["0:00", "Pick one question", "Choose a focused outcome and success measure."],
+    ["0:15", "Inspect your fact", "Confirm its grain, keys, flags, and provenance, as in Lab 1."],
+    ["0:30", "Build your model", "Reconcile counts to the shared foundation, as in Lab 2."],
+    ["1:00", "Report and agent", "Build one trusted view, then a Data Agent, as in Labs 3 and 4."],
+    ["1:45", "Add your innovation", "Stretch: ML, ontology, workflow, or a Foundry agent."],
+    ["2:00", "Prepare your demo", "Document assumptions and rehearse a repeatable path."],
   ];
   steps.forEach((s, i) => {
     const col = i % 2;
@@ -887,16 +1115,16 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
     const x = 0.82 + col * 6.18;
     const y = 1.52 + row * 1.65;
     slide.addText(s[0], {
-      x, y, w: 0.75, h: 0.58, margin: 0,
-      fontFace: "Trebuchet MS", fontSize: 25, bold: true,
+      x, y: y + 0.04, w: 0.9, h: 0.5, margin: 0,
+      fontFace: "Trebuchet MS", fontSize: 21, bold: true,
       color: i % 3 === 0 ? C.aqua : i % 3 === 1 ? C.coral : C.gold,
     });
     slide.addText(s[1], {
-      x: x + 0.92, y: y + 0.01, w: 4.7, h: 0.35, margin: 0,
+      x: x + 1.05, y: y + 0.01, w: 4.55, h: 0.35, margin: 0,
       fontFace: "Trebuchet MS", fontSize: 17, bold: true, color: C.white,
     });
     slide.addText(s[2], {
-      x: x + 0.92, y: y + 0.52, w: 4.75, h: 0.43, margin: 0,
+      x: x + 1.05, y: y + 0.52, w: 4.6, h: 0.43, margin: 0,
       fontFace: "Aptos", fontSize: 12.5, color: C.mint, fit: "shrink",
     });
     slide.addShape(pptx.ShapeType.line, {
@@ -912,10 +1140,21 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
     x: 2.62, y: 6.61, w: 8.1, h: 0.2, margin: 0,
     fontFace: "Aptos", fontSize: 14.5, bold: true, color: C.white, align: "center",
   });
-  addNotes(slide, "This is the practical kickoff. Teams should establish access and a reconciled baseline before experimenting.");
+  addNotes(
+    slide,
+    "This is the practical kickoff for the open hack build, about two hours and fifteen minutes. Times are minutes from the start of the build, not clock time. Teams should reconcile a baseline against the shared model before experimenting, and should start preparing the demo with at least 15 minutes left.",
+    [
+      "Reuse what you practiced in the four labs.",
+      "Reconcile a baseline before you experiment.",
+      "Reserve time at the end to prepare a repeatable demo.",
+    ]
+  );
 }
 
-// 20 — Close
+// --------------------------------------------------------------- Outcomes
+startSection("Outcomes");
+
+// Close
 {
   const slide = pptx.addSlide();
   slide.background = { color: C.ink };
@@ -943,8 +1182,15 @@ addChallengeSlide(16, "Access & Effectiveness", "quality.fact_access_effectivene
     x: 4.2, y: 6.43, w: 4.93, h: 0.3, margin: 0,
     fontFace: "Aptos", fontSize: 14, color: C.aqua, align: "center",
   });
-  addSlideNumber(slide, 20, true);
-  addNotes(slide, "Close with the desired mindset: use the trusted platform, bring domain expertise, and demonstrate an innovative Fabric capability that can be reused on Day 2.");
+  addSlideNumber(slide, nextNo(), true);
+  addNotes(
+    slide,
+    "Close with the desired mindset: use the trusted platform, bring domain expertise, and demonstrate an innovative Fabric capability in the end-of-day demos.",
+    [
+      "Trusted data plus your expertise plus Fabric makes something remarkable.",
+      "Show a working capability and be clear about what the data is.",
+    ]
+  );
 }
 
 pptx.writeFile({ fileName: OUT });
