@@ -12,6 +12,7 @@ on:
     paths:
       - "hackathon_guidance/*.md"
       - "organizer/tools/build_site.py"
+      - ".github/site/**"
       - ".github/workflows/publish-guidance.yml"
 
 permissions:
@@ -35,8 +36,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: python -m pip install --quiet markdown
-
       - name: Build site
         run: python organizer/tools/build_site.py "$RUNNER_TEMP/site"
 
@@ -55,8 +54,12 @@ jobs:
           rm -rf "$PUBLIC_FOLDER"
           mkdir -p "$PUBLIC_FOLDER"
           cp -r "$RUNNER_TEMP/site/." "$PUBLIC_FOLDER/"
-          cp "$RUNNER_TEMP/site/robots.txt" robots.txt
-          touch .nojekyll
+          # Shared Jekyll theme config and robots.txt live at the site root.
+          cp "$GITHUB_WORKSPACE/.github/site/_config.yml" _config.yml
+          mkdir -p _includes
+          cp "$GITHUB_WORKSPACE/.github/site/_includes/head-custom.html" _includes/head-custom.html
+          printf 'User-agent: *\nDisallow: /\n' > robots.txt
+          rm -f .nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
