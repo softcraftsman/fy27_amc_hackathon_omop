@@ -8,7 +8,7 @@ name: Publish participant guidance
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [host-environment]
     paths:
       - "hackathon_guidance/*.md"
       - "organizer/tools/build_site.py"
