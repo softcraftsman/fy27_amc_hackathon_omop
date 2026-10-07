@@ -1,110 +1,171 @@
 # Deployment and Operations
 
-## Current workspaces
+How to deploy the platform into a new Fabric tenant (a fresh tenant, or any
+tenant other than the one the checked-in definitions were authored in) and keep
+it healthy.
+
+## What is in the repo
 
 | Workspace | Git directory | Purpose |
 |---|---|---|
-| AMC Data Engineering | `/data_engineering` | Medallion lakehouses and notebooks |
+| AMC Data Engineering | `/data_engineering` | Medallion lakehouses, notebooks, `MultiAMC_Config` Variable Library |
 | AMC Modeling | `/modeling` | Shared semantic models and ontology |
 
-The participant guidance in `/hackathon_guidance` and the organizer material in
-`/organizer` are repository documentation and are not synchronized as Fabric
-workspaces.
+`/hackathon_guidance` and `/organizer` are documentation and are not
+synchronized to Fabric.
 
-## FauxUni deployment
+## What is portable and what is not
 
-1. Run the data-engineering notebooks in order and verify Gold validation.
-2. Synchronize **AMC Modeling** from `/modeling`.
-3. Confirm both semantic models are present.
-4. Confirm their Direct Lake source resolves to the Gold SQL endpoint.
-5. Open the models and verify tables, relationships, and measures.
-6. Confirm the shared ontology entities and relationships.
-7. Grant participants Build permission on the shared models.
-8. Grant the required OneLake or SQL endpoint read permissions.
-9. Endorse the models only after functional review.
+| Area | Portable? | How it adapts to a tenant |
+|---|---|---|
+| Notebooks 01–05 | Yes | Read `MultiAMC_Config` and resolve lakehouse and workspace IDs at runtime |
+| Lakehouses, Variable Library | Yes | Created by Git sync; the active value set selects settings |
+| Semantic models (Direct Lake) | **No** | `expressions.tmdl` holds the Gold SQL endpoint host |
+| Ontology data bindings | **No** | JSON holds the Gold workspace ID and lakehouse ID |
 
-## Established Corp deployment
+Fabric does not rebind the last two on Git sync, and the Variable Library cannot
+parameterize them. `organizer/tools/bind_target_tenant.py` handles this: it
+looks up the real IDs in the target tenant and regenerates `/modeling`.
 
-The data-engineering artifacts resolve lakehouses through the
-`Established Corp` Variable Library value set. The modeling items require an
-additional rebinding step because semantic-model and ontology source bindings
-contain workspace-specific endpoint and item references.
+## Prerequisites
 
-`MultiAMC_Config.VariableLibrary` is deployed from `/data_engineering`. Its
-`Established Corp` value set must define or inherit:
+- A Fabric capacity (F2 or larger; Copilot in Fabric needs a paid capacity) and
+  two workspaces assigned to it.
+- Tenant settings that allow Git integration, Variable Libraries, Fabric IQ
+  ontology, Data Agents, and Copilot. Admins also need to allow notebooks to
+  reach the internet (the Synthea JAR comes from GitHub and CMS data from
+  `data.cms.gov`).
+- Access to this repository from the tenant (a Git connection with a
+  credential that can read it).
+- Python 3.10+ and the Azure CLI on your machine for the rebind script.
 
-- `environment_name`
-- `bronze_lakehouse_name`
-- `silver_lakehouse_name`
-- `gold_lakehouse_name`
-- `bronze_cms_root`
-- `bronze_synthetic_root`
-- `cms_metadata_api`
-- `synthea_state`
-- `synthea_patients_per_market`
-- `synthea_force_reload`
-- `synthetic_version`
-- `gold_model_version`
+## Step-by-step deployment
 
-Activate `Established Corp` in the target workspace before running the
-data-engineering notebooks.
+### 1. Create the workspaces and connect Git
 
-1. Deploy and populate the Established Corp Bronze, Silver, and Gold
-   lakehouses.
-2. Verify the target Gold table schemas match the source.
-3. Update the semantic-model `GoldLakehouseQuery` connection to the target
-   Gold SQL endpoint.
-4. Update ontology bindings to the target Gold workspace and lakehouse IDs.
-5. Deploy the `/modeling` definitions.
-6. Validate model relationships and DAX measures.
-7. Refresh or rebuild the ontology graph.
-8. Apply target permissions.
-9. Complete the same functional review used for FauxUni, then endorse the
-   models.
+1. Create **AMC Data Engineering** and **AMC Modeling** on the capacity.
+2. Connect **AMC Data Engineering** to this repository, branch
+   `host-environment`, folder `/data_engineering`. Sync.
+3. Do **not** connect **AMC Modeling** yet. Its definitions still point to the
+   original tenant (step 4).
 
-The generator is located at
-`organizer/tools/generate_shared_platform.py`. Update its target
-constants before regenerating definitions for another environment.
+### 2. Choose the Variable Library value set
+
+Open `MultiAMC_Config` in AMC Data Engineering and activate a value set:
+
+- `FauxUni` — the original demo configuration (North Carolina markets, 1,000
+  patients per market). Use this for a FauxUni tenant.
+- `Established Corp` — an alternative set for another customer.
+
+Edit the active value set for the new tenant if needed:
+
+| Variable | Notes |
+|---|---|
+| `environment_name` | Label only |
+| `bronze_lakehouse_name`, `silver_lakehouse_name`, `gold_lakehouse_name` | Must match the lakehouse names in the workspace |
+| `bronze_cms_root`, `bronze_synthetic_root` | Landing folders in the Bronze lakehouse |
+| `cms_metadata_api` | CMS Provider Data Catalog endpoint |
+| `cms_release_pin` | Set during an event so a CMS republish fails loudly; empty accepts the current release |
+| `synthea_state`, `synthea_state_abbreviation`, `synthea_markets`, `synthea_health_systems` | Change together so geography and branding match |
+| `synthea_release`, `synthea_jar_sha256`, `synthea_reference_date` | Pin the generator; set a reference date for a reproducible population |
+| `synthea_patients_per_market`, `synthea_force_reload` | Population size and reload behavior |
+| `synthetic_version`, `gold_model_version` | Provenance tags written to the data |
+
+### 3. Build the data
+
+Run the notebooks in order in AMC Data Engineering, attaching the default
+lakehouse each notebook declares:
+
+1. `01 - Generate Synthea Data`
+2. `02 - Transform Synthea Bronze to Silver`
+3. `03 - Ingest CMS Data to Bronze`
+4. `04 - Build Source-Separated Silver`
+5. `05 - Build Gold Dimensional Model`
+
+Confirm Gold validation passes (`scorecard.model_validation` has no failed
+checks). Then open `GoldLakehouse` once and wait for its SQL analytics endpoint
+to finish provisioning.
+
+### 4. Rebind the modeling definitions to this tenant
+
+Use a deployment branch so the tenant's IDs never land on `host-environment`
+(the repository verifier treats unknown GUIDs as a portability error).
+
+```powershell
+az login                               # an account that can see AMC Data Engineering
+git checkout -b deploy/<tenant-name>
+python organizer/tools/bind_target_tenant.py --data-workspace "AMC Data Engineering" --dry-run
+python organizer/tools/bind_target_tenant.py --data-workspace "AMC Data Engineering"
+git add modeling
+git commit -m "Bind modeling to <tenant-name>"
+git push -u origin deploy/<tenant-name>
+```
+
+The dry run prints the resolved workspace ID, Gold lakehouse ID and SQL
+endpoint host without changing files. Set `FABRIC_TOKEN` instead of using
+`az login` if you already hold a token. If the lakehouse name differs, add
+`--gold-lakehouse <name>`.
+
+### 5. Deploy the modeling workspace
+
+1. Connect **AMC Modeling** to branch `deploy/<tenant-name>`, folder
+   `/modeling`. Sync.
+2. Confirm both semantic models exist and use Direct Lake over `GoldLakehouse`.
+3. If a model asks for credentials, open its settings and sign in to the Gold
+   SQL endpoint.
+4. Refresh or rebuild the ontology graph.
+
+### 6. Validate
+
+Follow [Operational validation](#operational-validation), then run through the
+participant labs once as a non-admin test user.
+
+### 7. Grant access and endorse
+
+- Participants: Contributor in their team workspace, Build on the shared
+  models, and read access to Gold.
+- Endorse the models only after functional review.
+- Optional: create the shared Foundry project and grant the Azure AI User role
+  (see `hackathon_guidance/12_foundry_stretch.md`).
 
 ## Required permissions
 
 Platform owners need:
 
-- Contributor or higher in the modeling workspace
-- Read access to the source Gold Lakehouse and SQL endpoint
-- Permission to create and update semantic models
-- Permission to create and update Fabric IQ ontology items
+- Contributor or higher in both workspaces
+- Read access to the Gold lakehouse and SQL endpoint
+- Permission to create semantic models and Fabric IQ ontology items
 
 Participants ordinarily need:
 
 - Contributor in their team workspace
 - Build permission on shared semantic models
-- Read access to the Gold data required by their selected learning path
-
-Teams that want to call the shared Foundry project need the Azure AI User role
-(or equivalent) on that project. Platform owners grant these permissions.
+- Read access to the Gold data for their learning path
+- Azure AI User on the shared Foundry project, if they use it
 
 ## Operational validation
 
-Platform owners run this checklist after the initial deployment, after every
-Gold rebuild that changes schema or governed calculations, and after every
-shared model or ontology deployment:
+Run after the first deployment, after any Gold rebuild that changes schema or
+governed calculations, and after any model or ontology deployment:
 
-- Confirm `scorecard.model_validation` contains no failed checks.
-- Confirm semantic models remain in Direct Lake mode.
-- Query every foundational measure at total and facility levels.
-- Confirm published ratings do not change when demo-scenario filters are used.
-- Confirm synthetic-data labels remain visible.
-- Confirm the ontology graph refreshes and resolves entity keys.
-- Confirm Git reports no unintended workspace changes.
+- `scorecard.model_validation` contains no failed checks.
+- Semantic models remain in Direct Lake mode.
+- Every foundational measure returns values at total and facility levels.
+- Published ratings do not change when demo-scenario filters are used.
+- Synthetic-data labels remain visible.
+- The ontology graph refreshes and resolves entity keys.
+- Git reports no unintended workspace changes.
 
-## Regeneration
+Facts quoted in the deck (patients, facilities, CMS rows) come from the
+original environment. Re-count them in the new tenant before presenting.
 
-Run:
+## Maintaining the definitions
 
-```powershell
-python .\organizer\tools\generate_shared_platform.py
-```
+`organizer/tools/generate_shared_platform.py` deterministically recreates
+`/modeling`. By default it emits the original tenant's bindings. Normally run it
+through `bind_target_tenant.py`; to supply values yourself, pass
+`--source-workspace-id`, `--gold-lakehouse-id`, `--gold-sql-server` and
+`--gold-database` together (or use `--target-config <json>`).
 
-The generator deterministically recreates the semantic-model and ontology
-definitions under `/modeling`.
+Before committing changes on `host-environment`, run
+`python organizer/tools/verify_platform.py`.

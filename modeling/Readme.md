@@ -17,4 +17,6 @@ instructions are in [`/organizer`](../organizer/README.md).
 
 The checked-in definitions point to the FauxUni Gold SQL endpoint and
 lakehouse IDs. When deploying to another tenant, rebind the semantic-model
-connection and ontology bindings as described in the deployment guide.
+connection and ontology bindings by running
+`python organizer/tools/bind_target_tenant.py` as described in the
+[deployment guide](../organizer/deployment-guide.md).
