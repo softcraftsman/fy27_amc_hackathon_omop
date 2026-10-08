@@ -1,7 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
   "name": "Established Corp",
-  "description": "Target Established Corp tenant environment. Every variable is overridden explicitly so no operational value silently inherits the FauxUni default.",
   "variableOverrides": [
     {
       "name": "environment_name",

@@ -1,7 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
   "name": "FauxUni",
-  "description": "FauxUni authoring and demonstration environment. Every variable is overridden explicitly so value sets stay comparable side by side.",
   "variableOverrides": [
     {
       "name": "environment_name",
