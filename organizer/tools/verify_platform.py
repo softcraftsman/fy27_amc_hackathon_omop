@@ -470,6 +470,14 @@ def check_portability(results: Results, generator) -> None:
         for value in generator.DEFAULT_TARGET.values()
         if guid_pattern.fullmatch(str(value))
     } | {str(generator.NAMESPACE)}
+    # Data pipelines reference notebooks by logical ID, which Fabric Git sync
+    # remaps to the target workspace, and use an all-zero workspace placeholder.
+    allowed_guids.add("00000000-0000-0000-0000-000000000000")
+    for platform_file in REPO_ROOT.glob("*/*/.platform"):
+        allowed_guids.update(
+            m.group(0).lower()
+            for m in guid_pattern.finditer(platform_file.read_text(encoding="utf-8"))
+        )
     stray: list[str] = []
     for suffix in (".py", ".js", ".md", ".json", ".yml", ".yaml"):
         for path in iter_files(REPO_ROOT, suffix):

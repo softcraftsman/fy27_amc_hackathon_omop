@@ -161,6 +161,14 @@ original environment. Re-count them in the new tenant before presenting.
 
 ## Maintaining the definitions
 
+Fabric writes some files with CRLF line endings when it commits to Git, while
+this repo stores LF (`.gitattributes`). After pulling a Fabric commit, run
+`git add --renormalize .` to remove the line-ending noise before committing.
+Fabric also normalizes some content on its own: it empties
+`default_lakehouse_name` in notebooks (lakehouse auto-binding supplies it),
+drops the `description` field from value sets, and writes data-pipeline
+references as logical IDs, which Git sync remaps per workspace.
+
 `organizer/tools/generate_shared_platform.py` deterministically recreates
 `/modeling`. By default it emits the original tenant's bindings. Normally run it
 through `bind_target_tenant.py`; to supply values yourself, pass
