@@ -1,52 +1,63 @@
-# Workshop Delivery Risks and Readiness Checklist
+# OMOP Workshop Delivery Risks and Readiness
 
-Planned approach:
+The core workshop uses Fabric-native authoring. Codespaces, terminal assistants,
+and Foundry are optional, not dependencies for the four guided labs.
 
-1. Deploy and run the content in a new tenant.
-2. Build a GitHub Codespace from `softcraftsman/fabric_workshop_codespace`.
-3. Participants build their solutions in Fabric using Copilot CLI and Copilot in Fabric.
+## Source readiness and reproducibility
 
-## Tenant and identity
+- Deploy and rehearse before the event; Git/App definitions do not create data.
+- Require the latest completed OMOP run and current Delta output lineage.
+  A stale validation table or a lagging SQL endpoint is not a reason to rebuild.
+- Retain pinned Silver versions, Athena fingerprints, and assessment dates.
+- Verify fixture counts independently from Synthea support and candidate overlap.
+- Review supported cohort selection and document honest unavailable/limited cases.
+- Keep shared builders, resets, configuration, and vocabulary files organizer-only.
 
-- **Fabric capacity:** Provision a Fabric capacity (F-SKU or trial) sized for all participants running concurrently. Trials are per user and limited.
-- **Admin settings:** Enable Fabric for the tenant and the Copilot tenant switch. Copilot in Fabric requires a paid F2+ capacity (not a trial). Enable the Azure OpenAI cross-geo processing setting if the region is not supported.
-- **Participant accounts:** Pre-create users, handle MFA and guest/B2B access, assign workspace roles (Contributor or Member), and use a security group.
-- **Workspaces:** Decide between per-participant and shared workspaces. Shared workspaces risk name collisions and capacity contention.
+## Permissions, capacity, and features
 
-## Codespaces
+- Separate shared-source read access, team authoring, solution sharing, Fabric App
+  item access, and workshop roles. None of these substitutes for the others.
+- Verify current tenant, regional, licensing, and capacity requirements for
+  notebooks, semantic models, reports, Copilot, Data Agents, and native Fabric Apps.
+- Test guest/learner accounts, not only workspace admins. An active F8 is not a
+  measured concurrency envelope or a universal free-viewer/AI entitlement.
+- Rehearse SQL synchronization and model connection setup after Lab 1 writes.
+- Keep manual authoring and approved checkpoints available for AI/preview gaps.
+- Prevent name collisions with team-owned workspaces/lakehouses and prefixes.
 
-- **Account type:** Participants need GitHub accounts. Codespaces billing and quota fall on the repo owner/org or each user's free tier. Enterprise-managed accounts may block Codespaces.
-- **Startup time:** Use prebuilds so 20+ simultaneous launches are not slow.
-- **Authentication:** Fabric sign-in typically uses device code (`az login --use-device-code`). Conditional Access in the new tenant may block device code flow or unmanaged devices. Test early.
-- **Dependencies:** Pin versions of the Fabric CLI and Python packages (`requirements.txt`) for reproducibility.
-- **Secrets:** Do not commit credentials or tenant IDs. Use Codespaces secrets or participant input.
+## AI and interpretation
 
-## Copilot CLI
+- Keep unknown/excluded people out of the fictional assessable denominator.
+- Do not add overlapping candidate populations or interpret fixture identities
+  as actual Synthea patients.
+- Model AI properties and Data Agent settings have different effects. Verify
+  the generated query and answer, not just a successful natural-language reply.
+- Diagnosis availability does not establish screening eligibility, complete
+  follow-up, severity, clinical effectiveness, or a validated phenotype.
+- Keep public CMS aggregates separate from synthetic/fictional outcomes.
 
-- **Licenses:** Each participant needs a Copilot seat; confirm org/enterprise policy allows the CLI and required models.
-- **Rate limits:** Many concurrent users can hit premium-request throttling.
-- **Non-determinism:** Generated solutions vary. Provide a reference solution and checkpoints for recovery.
-- **Data privacy:** Use synthetic data if real data is regulated.
+## Privacy and distribution
 
-## Copilot in Fabric
+- Keep clinical rows and detailed diagnostics within the approved Fabric surface.
+  External assistants receive only approved technical metadata, redacted
+  aggregates, code, and clearly fictional examples.
+- Do not upload Athena files, secrets, signed URLs, or patient extracts to an App,
+  Git, public website, or a Foundry extension.
+- Use an approved content host if the App links to guidance. The App is not a
+  generic HTML hosting service; unlisted URLs and robots rules do not secure it.
+- Publishing remains a reviewed action. The legacy public website route is
+  optional and must not run automatically when draft guidance is pushed.
 
-- **Availability:** Support varies by region, capacity SKU, and workload (notebooks, Data Factory, Power BI, warehouse). Verify GA versus preview; the UI changes often.
-- **Prerequisites:** Data must already be in lakehouses or semantic models, and semantic models need clean metadata for good Copilot results.
+## Readiness checklist
 
-## Logistics
-
-- **Cleanup:** Plan capacity pause/delete and workspace teardown to avoid ongoing cost.
-- **Dry run:** Rehearse end-to-end in the new tenant with a test account several days ahead.
-- **Fallbacks:** Keep a pre-built workspace or solution ready in case of tenant or licensing issues.
-
-## Pre-workshop checklist
-
-- [ ] Tenant created; Fabric and Copilot admin settings enabled
-- [ ] Capacity provisioned (F2+) and sized for participants
-- [ ] Participant accounts, security group, and workspace roles set
-- [ ] Conditional Access verified for device code sign-in
-- [ ] Codespace prebuild configured; dependencies pinned
-- [ ] Copilot seats and CLI/model policies confirmed
-- [ ] Synthetic data loaded; reference solution and checkpoints ready
-- [ ] Full dry run completed
-- [ ] Teardown plan documented
+- [ ] Source deployed; full non-admin rehearsal passed
+- [ ] Source pins and completed publication/run checks recorded
+- [ ] Exact fixture and actual candidate reference results verified
+- [ ] Team ownership, schemas, OneLake and model/report access tested
+- [ ] AI features and manual alternatives tested
+- [ ] Four checkpoint artifacts and downstream access verified
+- [ ] Native Fabric App prerequisites, item access, workshop roles, licenses, and source permissions reviewed
+- [ ] No private rows, vocabulary files, or credentials in distributable material
+- [ ] Capacity/concurrency timing and delivery buffers agreed
+- [ ] Foundry approvals obtained only if stretch is selected
+- [ ] Reviewed teardown plan excludes shared inputs and unrelated items

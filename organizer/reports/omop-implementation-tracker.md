@@ -25,8 +25,9 @@ Priorities:
 Status values: `Not started`, `In progress`, `Blocked`, `Done`, or
 `Not selected` for conditional work only. Record the reason for a blocked
 task. `Not started` does not mean a task is ready; check its dependencies.
-All implementation tasks below initially remain `Not started`; the current
-Athena checks are partial prerequisite evidence, not completed implementation.
+Local code and automated tests are being integrated; no Fabric deployment or
+source generation has occurred. `In progress` includes a drafted implementation
+whose live acceptance evidence or prerequisites remain outstanding.
 
 Use the execution log at the end to record the assigned Fleet agent or
 owner, branch/PR, current blocker, and evidence. Mark a task `Done` only
@@ -37,11 +38,11 @@ written or an agent reports completion.
 
 | ID | Task | Status | Depends on | Done when | Requirements |
 |---|---|---|---|---|---|
-| T01 | Confirm implementation choices and target | Not started | None | Record the CDM version, isolation choice, target workspace/value set, source snapshot strategy, assessment date, and approval of the proposed implementation baseline. CDM 5.4 and separate schema-enabled `OMOPLakehouse` remain recommendations until confirmed. | ENV-01, ENV-02, SCP-01, SCP-02 |
+| T01 | Confirm implementation choices and target | Done | None | Approved CDM 5.4, separate schema-enabled `OMOPLakehouse`, fresh `AMC-HDAA-DE` installation/value set, same-workspace models/ontology, and pinning new Silver with a coverage-derived assessment date. Local implementation approved; live deployment requires review. | ENV-01, ENV-02, SCP-01, SCP-02 |
 | T02 | Set delivery and capacity envelope | Not started | None | Record workshop timing, engineering allocation, expected concurrent activity, selected capacity, and agreed build/query performance targets. Do not invent numeric promises. This need not delay core development. | VAL-05 |
-| T03 | Inventory sources and capture regression baseline | Not started | T01 | Pin actual Silver source versions; inventory schemas, code systems, candidate evidence, and existing Gold/model/ontology contracts. Capture technical metadata and baseline aggregates for later comparison without rerunning Synthea. | SCP-01, SCP-05, SCP-06, VOC-04, OUT-03 |
-| T04 | Configure destination and prove runtime access | Not started | T01 | Extend `MultiAMC_Config` and relevant value sets; resolve item names at runtime; provision/verify the approved schema-enabled destination and isolated namespaces. Prove Fabric-runtime read access to private Athena storage without public access or embedded credentials. | ENV-01, ENV-02, VAL-04 |
-| T05 | Specify mappings, schemas, keys, and output interfaces | Not started | T03 | Publish the source-to-target column/grain contract, standard-versus-companion namespaces, stable numeric ID/collision rules, one-to-many/deduplication rules, concept validity, date/unit/unknown handling, candidate evidence/register contracts, and explicit artifact/reset allowlist. Identify unsupported source domains explicitly. | MAP-01, MAP-02, MAP-03, MAP-04, MAP-05, COH-02, COH-03, TRK-01, TRK-02 |
+| T03 | Inventory sources and capture regression baseline | In progress | T01 | Initialize the approved fresh baseline once, then pin its Silver versions and inventory schemas, code systems, candidate evidence, and existing Gold/model/ontology contracts. Capture technical metadata and baseline aggregates for later comparison without subsequent implicit Synthea reruns. | SCP-01, SCP-05, SCP-06, VOC-04, OUT-03 |
+| T04 | Configure destination and prove runtime access | In progress | T01 | Local configuration/notebook/lakehouse definitions exist. After deployment review, resolve/provision the schema-enabled destination and prove runner-token access to private Athena; stop on denial without public access, embedded credentials, or identity/network changes. | ENV-01, ENV-02, VAL-04 |
+| T05 | Specify mappings, schemas, keys, and output interfaces | In progress | T03 | [Mapping contract](omop-mapping-contract.md) and local implementations exist; verify against the newly initialized live source inventory before completion. Cover column/grain, namespaces, stable numeric IDs/collisions, expansion/deduplication, validity, dates/units/unknowns, evidence/registers, reset allowlist, and unsupported domains. | MAP-01, MAP-02, MAP-03, MAP-04, MAP-05, COH-02, COH-03, TRK-01, TRK-02 |
 
 **Initial parallel work:** T01 and T02 have no prerequisites. After T01,
 T03 and T04 can proceed independently. T05 follows T03. Do not substitute
@@ -51,16 +52,16 @@ historical workspace IDs or CLI storage access for T04's runtime proof.
 
 | ID | Task | Status | Depends on | Done when | Requirements |
 |---|---|---|---|---|---|
-| T06 | Pin and validate the complete Athena package | Not started | T04 | Produce a manifest for all twelve files with hashes, sizes, version, schemas, row counts, and disposition. Check structural references, ancestor bounds, and applicable drug/pack references. Tests reject changed, missing, malformed, or incompatible input. Retain only aggregate evidence in assistant-facing summaries. | VOC-01, VOC-02, VOC-03, VAL-01 |
-| T07 | Implement independent publication and validation state | Not started | T04, T05 | Record OMOP run lineage and `IN_PROGRESS`/`COMPLETE`/`FAILED`; define `PASS`/`INFO`/`FAIL`, required-output/run-ID gates, interrupted-run detection, and endpoint-lag handling. Tests prevent partial or stale outputs from appearing ready. | OPS-01, OPS-02, VAL-02 |
-| T08 | Implement and run vocabulary loading | Not started | T05, T06, T07 | Load standard vocabulary tables with explicit schemas and retain/document support metadata. Required vocabulary and integrity checks pass against the pinned package; publish reproducible counts and load lineage. | VOC-01, VOC-02, VOC-03, VOC-04 |
-| T09 | Implement common ID and terminology mapping helpers | Not started | T08 | Stable IDs/crosswalks, collision detection, code-system-aware mapping, standard-concept/domain routing, one-to-many accounting, and explicit unknown handling pass focused tests, including reordered inputs and repeated builds. | MAP-01, MAP-02, MAP-03, MAP-04, MAP-05 |
-| T10 | Build people, visits, coverage, and care context | Not started | T09 | Populate `PERSON`, `VISIT_OCCURRENCE`, and `OBSERVATION_PERIOD`; build supported `DEATH`, `LOCATION`, `PROVIDER`, and `CARE_SITE` data/links. Unsupported optional data is documented, not invented. Coverage approximations cannot establish screening completeness. | MAP-01, MAP-04, MAP-05, MAP-06 |
-| T11 | Build domain-routed clinical events | Not started | T10 | Transform conditions, medications, immunizations, procedures, and observations into their proper OMOP domains. Preserve source values, units, provenance, and event linkage; reconcile duplicates, mapping expansion, unmapped inputs, and rejected records. | MAP-02, MAP-03, MAP-04, MAP-05, MAP-06 |
-| T12 | Validate and publish the OMOP core | Not started | T11 | Complete schema/key/reference/domain/date checks and per-source/code-system reconciliation. Structural failures block completion; coverage gaps remain visible and gate affected scenarios. Record a successful live core run, not only static results. | MAP-06, VOC-04, OPS-01, OPS-02, VAL-01, VAL-02 |
-| T13 | Integrate build orchestration, retries, and scoped reset | Not started | T12 | An explicit OMOP path runs after ready Silver without rewriting baseline Gold or regenerating sources. Repeated builds retain IDs/results; retry/failure tests and an artifact-allowlisted reset pass. Generator sources and generated artifacts agree; baseline-disabled execution still works. | ENV-03, OPS-03, OPS-04, SCP-02, SCP-05, SCP-06 |
-| T14 | Implement versioned concept sets and the candidate catalog | Not started | T05, T08 | Resolve reviewed concept sets for the full candidate catalog, dementia, and FIT; retain vocabulary/definition versions, descendants, exclusions, and domains. Create readiness-register definitions with zero-data and pending states. No vocabulary-only finding establishes live support. | COH-01, SCP-03, TRK-01, TRK-02 |
-| T15 | Implement reusable cohort and evidence outputs | Not started | T12, T14 | Cohort evaluation uses pinned dates, explicit inclusion/exclusion/unknown rules, stable person/event linkage, versioned membership/evidence grains, and a completed-run gate. Tests cover overlap, no-data cases, unknown evidence, and reproducible results. | COH-02, COH-03, COH-05, OPS-02, VAL-01, VAL-02 |
+| T06 | Pin and validate the complete Athena package | In progress | T04 | Produce a manifest for all twelve files with hashes, sizes, version, schemas, row counts, and disposition. Check structural references, ancestor bounds, and applicable drug/pack references. Tests reject changed, missing, malformed, or incompatible input. Retain only aggregate evidence in assistant-facing summaries. | VOC-01, VOC-02, VOC-03, VAL-01 |
+| T07 | Implement independent publication and validation state | In progress | T04, T05 | Record OMOP run lineage and `IN_PROGRESS`/`COMPLETE`/`FAILED`; define `PASS`/`INFO`/`FAIL`, required-output/run-ID gates, interrupted-run detection, and endpoint-lag handling. Tests prevent partial or stale outputs from appearing ready. | OPS-01, OPS-02, VAL-02 |
+| T08 | Implement and run vocabulary loading | In progress | T05, T06, T07 | Load standard vocabulary tables with explicit schemas and retain/document support metadata. Required vocabulary and integrity checks pass against the pinned package; publish reproducible counts and load lineage. | VOC-01, VOC-02, VOC-03, VOC-04 |
+| T09 | Implement common ID and terminology mapping helpers | In progress | T08 | Stable IDs/crosswalks, collision detection, code-system-aware mapping, standard-concept/domain routing, one-to-many accounting, and explicit unknown handling pass focused tests, including reordered inputs and repeated builds. | MAP-01, MAP-02, MAP-03, MAP-04, MAP-05 |
+| T10 | Build people, visits, coverage, and care context | In progress | T09 | Populate `PERSON`, `VISIT_OCCURRENCE`, and `OBSERVATION_PERIOD`; build supported `DEATH`, `LOCATION`, `PROVIDER`, and `CARE_SITE` data/links. Unsupported optional data is documented, not invented. Coverage approximations cannot establish screening completeness. | MAP-01, MAP-04, MAP-05, MAP-06 |
+| T11 | Build domain-routed clinical events | In progress | T10 | Transform conditions, medications, immunizations, procedures, and observations into their proper OMOP domains. Preserve source values, units, provenance, and event linkage; reconcile duplicates, mapping expansion, unmapped inputs, and rejected records. | MAP-02, MAP-03, MAP-04, MAP-05, MAP-06 |
+| T12 | Validate and publish the OMOP core | In progress | T11 | Complete schema/key/reference/domain/date checks and per-source/code-system reconciliation. Structural failures block completion; coverage gaps remain visible and gate affected scenarios. Record a successful live core run, not only static results. | MAP-06, VOC-04, OPS-01, OPS-02, VAL-01, VAL-02 |
+| T13 | Integrate build orchestration, retries, and scoped reset | In progress | T12 | An explicit OMOP path runs after ready Silver without rewriting baseline Gold or regenerating sources. Repeated builds retain IDs/results; retry/failure tests and an artifact-allowlisted reset pass. Generator sources and generated artifacts agree; baseline-disabled execution still works. | ENV-03, OPS-03, OPS-04, SCP-02, SCP-05, SCP-06 |
+| T14 | Implement versioned concept sets and the candidate catalog | In progress | T05, T08 | Resolve reviewed concept sets for the full candidate catalog, dementia, and FIT; retain vocabulary/definition versions, descendants, exclusions, and domains. Create readiness-register definitions with zero-data and pending states. No vocabulary-only finding establishes live support. | COH-01, SCP-03, TRK-01, TRK-02 |
+| T15 | Implement reusable cohort and evidence outputs | In progress | T12, T14 | Cohort evaluation uses pinned dates, explicit inclusion/exclusion/unknown rules, stable person/event linkage, versioned membership/evidence grains, and a completed-run gate. Tests cover overlap, no-data cases, unknown evidence, and reproducible results. | COH-02, COH-03, COH-05, OPS-02, VAL-01, VAL-02 |
 
 **Parallel opportunities:** T06 and T07 are independent once their own
 prerequisites are done. T14 can run alongside T09-T13 after vocabulary
@@ -88,7 +89,7 @@ analysis for every candidate or generating additional Synthea data.
 | T20 | Assess track 5: pain, mobility, and musculoskeletal health | Not started | T15 | Assess osteoarthritis, low-back pain, chronic pain, and osteoporosis; distinguish supported condition/procedure/utilization exploration from unavailable functional or improvement outcomes. | SCP-03, TRK-01, TRK-02, TRK-03 |
 | T21 | Assess track 6: respiratory health | Not started | T15 | Assess asthma and COPD; profile relevant medications, encounters, and direct lung-function evidence. Do not infer severity/exacerbations; identify overlap with track 2. | SCP-03, TRK-01, TRK-02, TRK-03, COH-05 |
 | T22 | Assess dementia and verify cross-track counting | Not started | T15 | Add the cross-cutting recorded-diagnosis entry, explicitly excluding unsupported cognition/dependence/caregiver claims. Exercise unique-person/event union logic, including COPD in tracks 2 and 6, against reference results. | SCP-03, TRK-01, TRK-02, COH-05 |
-| T23 | Build and verify the isolated fictional FIT example | Not started | T12, T14 | Load the approved ten-person fixture with its own namespace/provenance and verified concept routing. Reproduce 3 up to date, 2 potential gaps, 3 unknown, 2 not eligible, and 2/5 = 40%. Test age/lookback boundaries, diagnostic/ambiguous intent, completion, coverage, duplicates, future events, and precedence without altering the original fixture. | SCP-04, SCP-05, FIT-01, FIT-02, FIT-03, FIT-04, FIT-05, VAL-01 |
+| T23 | Build and verify the isolated fictional FIT example | In progress | T12, T14 | Load the approved ten-person fixture with its own namespace/provenance and verified concept routing. Reproduce 3 up to date, 2 potential gaps, 3 unknown, 2 not eligible, and 2/5 = 40%. Test age/lookback boundaries, diagnostic/ambiguous intent, completion, coverage, duplicates, future events, and precedence without altering the original fixture. | SCP-04, SCP-05, FIT-01, FIT-02, FIT-03, FIT-04, FIT-05, VAL-01 |
 | T24 | Consolidate readiness and select live scenarios/fallbacks | Not started | T16, T17, T18, T19, T20, T21, T22 | Reconcile the complete register and document organizer selection of at least one supported Synthea cohort and its fallback. Keep FIT mandatory but independently gated by T23. Record limitations; impose no universal per-disease minimum or statistical adequacy claim. | SCP-03, COH-04, COH-05, TRK-01, TRK-02, TRK-03, TRK-04 |
 
 **Parallel opportunities:** T16-T22 can run independently after T15.
@@ -140,7 +141,7 @@ ledger; agent-local completion is not an independent release decision.
 | Selection, examples, and integration | T24, T25, T26, T27 | Integrate approved results rather than redefining cohort or fixture rules. |
 | Rehearsal and release | T28, T29 | One coordinated runtime publication/reset writer and one evidence-backed handoff. |
 
-Use a single integrator for shared generator files, `MultiAMC_Config`,
+Use a single integrator for shared generator files, `AMC-OMOP`,
 orchestration, and index documents. If workers need changes there, have them
 provide focused patches or coordinate exclusive ownership. Changes to
 generated artifacts must include their generator source where applicable.
@@ -189,4 +190,27 @@ or the integrated PR/commit. Record decisions and `Not selected` outcomes too.
 
 | Task | Owner / Fleet agent | Branch / PR | Blocker or decision | Evidence / completion date |
 |---|---|---|---|---|
-| Unassigned | - | - | Implementation not started in this tracker | - |
+| T01 | Owner / integrator | Local worktree | Approved fresh whole-platform single-workspace installation; separate deployment review remains required | [Approved decisions](omop-workshop-requirements.md), October 26 |
+| T02 | Owner | - | Active F8 discovered; timing, concurrency and performance targets still require agreement | No performance acceptance evidence |
+| T03 | Integrator | Local worktree | Target was empty; live inventory/pin waits for reviewed initial baseline | `omop_spark.py`: snapshot/baseline |
+| T04 | Artifacts agent / integrator | Local worktree | Definitions and new value set drafted; runtime access remains untested | [Deployment guide](../omop-deployment-guide.md) |
+| T05 | Integrator | Local worktree | Mapping contract drafted; live source confirmation pending T03 | [Mapping contract](omop-mapping-contract.md) |
+| T06-T15 | Integrator / tests agent | Local worktree | Runtime and focused local tests implemented; live prerequisites and publication/rebuild evidence outstanding | `organizer/tools/omop_workshop.py`, `omop_spark.py`, and `tests/` |
+| T16-T22 | Integrator | Local worktree | All 26 track/candidate pairs have profile definitions; no live assessment results yet | No claim of supported candidates |
+| T23 | Integrator / tests agent | Local worktree | Exact fixture and edge-rule tests implemented; Fabric routing/loading remains pending | `tests/test_omop_workshop.py`, `tests/test_omop_spark.py` |
+| T24-T26 | Integrator | Local worktree | Proposal, example, and crosswalk code drafted; actual selection needs profiles and organizer review | No selected live scenario or reference counts |
+| T27 | Owner | - | No additional OMOP consumers selected; existing baseline models/ontology remain in fresh-install scope | Confirm optional scope at sign-off |
+| T28-T29 | Deployment agent / integrator | Local worktree | Local implementation validated; rehearsal, performance, and second-organizer reproduction unperformed | 62 automated tests and 163 platform checks passed; [deployment plan](omop-deployment-plan.md); G1-G5 not passed |
+
+### Local validation snapshot
+
+The full `organizer/tools/tests` suite passed **62 tests**, including real local
+Spark context/core/cohort/fixture transformations, pure FIT rules, generator
+configuration preservation, mocked deployment safety, and non-destructive
+verification of the unified `fabric_workspace` layout. The existing platform
+verifier passed **163 checks**; artifact drift, whitespace, local documentation
+links, and the no-write full deployment plan also passed.
+
+Local Spark 4.1.1 / Python 3.12 / Java 21 results do not establish compatibility
+with the selected Fabric runtime. No live build, source generation, candidate
+selection, consumer queryability, or F8 performance has been verified.

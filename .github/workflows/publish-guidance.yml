@@ -1,19 +1,18 @@
 name: Publish participant guidance
 
-# Publishes only the built HTML of hackathon_guidance/ to the public
+# Optional legacy publication of built hackathon_guidance/ HTML to the public
 # fabric_workshop_codespace repo (gh-pages branch, /amc-hack/ folder).
 # Requires the PUBLIC_REPO_TOKEN secret: a fine-grained token with
 # Contents read/write on softcraftsman/fabric_workshop_codespace only.
 
 on:
   workflow_dispatch:
-  push:
-    branches: [host-environment]
-    paths:
-      - "hackathon_guidance/*.md"
-      - "organizer/tools/build_site.py"
-      - ".github/site/**"
-      - ".github/workflows/publish-guidance.yml"
+    inputs:
+      publish_public:
+        description: "I approve publishing this reviewed guidance to the separate PUBLIC GitHub Pages repository"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,6 +39,7 @@ jobs:
         run: python organizer/tools/build_site.py "$RUNNER_TEMP/site"
 
       - name: Publish to public repo
+        if: ${{ inputs.publish_public }}
         env:
           TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
         run: |

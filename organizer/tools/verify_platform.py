@@ -19,22 +19,18 @@ import ast
 import json
 import os
 import re
-import shutil
-import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = REPO_ROOT / "organizer" / "tools" / "generate_shared_platform.py"
-MODELING_ROOT = REPO_ROOT / "modeling"
-DATA_ENGINEERING_ROOT = REPO_ROOT / "data_engineering"
+WORKSPACE_ROOT = REPO_ROOT / "fabric_workspace"
 GOLD_NOTEBOOK = (
-    DATA_ENGINEERING_ROOT
+    WORKSPACE_ROOT
     / "05 - Build Gold Dimensional Model.Notebook"
     / "notebook-content.py"
 )
-VARIABLE_LIBRARY = DATA_ENGINEERING_ROOT / "MultiAMC_Config.VariableLibrary"
+VARIABLE_LIBRARY = WORKSPACE_ROOT / "AMC-OMOP.VariableLibrary"
 
 SKIP_DIRECTORIES = {".git", "node_modules", "__pycache__", ".venv"}
 
@@ -159,41 +155,43 @@ def check_undefined_names(results: Results) -> None:
 
 
 def check_generator_determinism(results: Results) -> None:
-    """Regenerating with default bindings must not change tracked artifacts."""
+    """Compare generated modeling items without rewriting the workspace tree."""
     print("[4/10] Generator is deterministic and matches checked-in artifacts")
-    if shutil.which("git") is None:
-        results.check("generator-determinism", True, "(skipped: git unavailable)")
-        return
-    backup = Path(tempfile.mkdtemp(prefix="amc-modeling-")) / "modeling"
-    shutil.copytree(MODELING_ROOT, backup)
-    try:
-        completed = subprocess.run(
-            [sys.executable, str(GENERATOR)],
-            capture_output=True,
-            text=True,
-            cwd=str(REPO_ROOT),
-        )
-        if completed.returncode != 0:
+    generator = load_generator_module()
+    with tempfile.TemporaryDirectory(prefix="amc-modeling-check-") as directory:
+        generator.MODELING_ROOT = Path(directory)
+        try:
+            generator.apply_target(generator.resolve_target([]))
+            generator.generate_artifacts()
+        except Exception as error:
             results.check(
-                "generator-runs", False, completed.stderr.strip()[-400:] or "non-zero exit"
+                "generator-runs", False, str(error)[-400:] or type(error).__name__
             )
             return
-        status = subprocess.run(
-            ["git", "status", "--porcelain", "--", "modeling"],
-            capture_output=True,
-            text=True,
-            cwd=str(REPO_ROOT),
+        expected = modeling_files(generator.MODELING_ROOT)
+        actual = modeling_files(WORKSPACE_ROOT)
+        drift = sorted(
+            name for name in expected.keys() | actual.keys()
+            if expected.get(name) != actual.get(name)
         )
-        drift = status.stdout.strip()
         results.check(
             "generator-determinism",
-            not drift,
-            drift[:400] or "no drift",
+            bool(expected) and not drift,
+            ", ".join(drift)[:400] if drift else ("no drift" if expected else "no generated items"),
         )
-    finally:
-        shutil.rmtree(MODELING_ROOT, ignore_errors=True)
-        shutil.copytree(backup, MODELING_ROOT)
-        shutil.rmtree(backup.parent, ignore_errors=True)
+
+
+def modeling_items(root: Path) -> list[Path]:
+    return [*root.glob("*.SemanticModel"), *root.glob("*.Ontology")]
+
+
+def modeling_files(root: Path) -> dict[str, bytes]:
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for item in modeling_items(root)
+        for path in item.rglob("*")
+        if path.is_file()
+    }
 
 
 def _leaf_name(value: str) -> str:
@@ -362,24 +360,28 @@ def check_gold_schema_contract(results: Results, generator) -> None:
 
 
 def check_value_sets(results: Results) -> None:
-    """Every declared variable must be overridden explicitly in every value set."""
-    print("[6/10] Variable Library value sets are complete and well typed")
+    """Validate inherited defaults and sparse, well-typed value set overrides."""
+    print("[6/10] Variable Library value sets inherit defaults and are well typed")
     variables = json.loads((VARIABLE_LIBRARY / "variables.json").read_text("utf-8"))[
         "variables"
     ]
     declared_types = {item["name"]: item["type"] for item in variables}
+    defaults = {item["name"]: item["value"] for item in variables}
     expected_python = {"String": str, "Integer": int, "Boolean": bool}
     for path in (VARIABLE_LIBRARY / "valueSets").glob("*.json"):
         payload = json.loads(path.read_text("utf-8"))
         overrides = {item["name"]: item["value"] for item in payload["variableOverrides"]}
-        missing = sorted(set(declared_types) - set(overrides))
         unknown = sorted(set(overrides) - set(declared_types))
-        results.check(
-            f"valueset-complete:{path.stem}",
-            not missing and not unknown,
-            f"missing={missing} unknown={unknown}",
+        redundant = sorted(
+            name for name, value in overrides.items()
+            if name in defaults and type(value) is type(defaults[name]) and value == defaults[name]
         )
-        for name, value in overrides.items():
+        results.check(
+            f"valueset-overrides:{path.stem}",
+            not unknown and not redundant and len(overrides) == len(payload["variableOverrides"]),
+            f"unknown={unknown} redundant={redundant}",
+        )
+        for name, value in {**defaults, **overrides}.items():
             if name not in declared_types:
                 continue
             expected = expected_python[declared_types[name]]
@@ -397,7 +399,7 @@ def check_value_sets(results: Results) -> None:
     # This is the same failure class as a missing import: only the Fabric
     # runtime would otherwise catch it, and only mid-run.
     referenced: dict[str, set[str]] = {}
-    for path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
+    for path in sorted(WORKSPACE_ROOT.glob("*.Notebook/notebook-content.py")):
         source = path.read_text(encoding="utf-8")
         names = re.findall(r"\bCONFIG\.([A-Za-z_][A-Za-z0-9_]*)", source)
         # Optional values are read through getattr with a fallback, which the
@@ -422,7 +424,7 @@ def check_value_sets(results: Results) -> None:
 def check_tmdl_sanity(results: Results) -> None:
     """Each TMDL table declares exactly one key column."""
     print("[7/10] TMDL tables declare exactly one key column")
-    tables = list(MODELING_ROOT.glob("*.SemanticModel/definition/tables/*.tmdl"))
+    tables = list(WORKSPACE_ROOT.glob("*.SemanticModel/definition/tables/*.tmdl"))
     results.check("tmdl-tables-present", bool(tables), f"{len(tables)} table files")
     for path in tables:
         text = path.read_text(encoding="utf-8")
@@ -462,9 +464,9 @@ def check_portability(results: Results, generator) -> None:
     )
 
     # Any GUID outside the generator's defaults is a portability hazard, not just
-    # the FauxUni ones. /modeling is excluded because it is regenerated from
-    # DEFAULT_TARGET, and .platform logical IDs are Fabric item identities that
-    # travel with the repository by design.
+    # the FauxUni ones. Only generated modeling item folders are excluded, not
+    # their shared workspace root. Notebook/config portability remains checked.
+    # .platform logical IDs travel with the repository by design.
     allowed_guids = {
         value
         for value in generator.DEFAULT_TARGET.values()
@@ -479,9 +481,10 @@ def check_portability(results: Results, generator) -> None:
             for m in guid_pattern.finditer(platform_file.read_text(encoding="utf-8"))
         )
     stray: list[str] = []
+    generated_items = modeling_items(WORKSPACE_ROOT)
     for suffix in (".py", ".js", ".md", ".json", ".yml", ".yaml"):
         for path in iter_files(REPO_ROOT, suffix):
-            if path == GENERATOR or MODELING_ROOT in path.parents:
+            if path == GENERATOR or any(item in path.parents for item in generated_items):
                 continue
             relative = path.relative_to(REPO_ROOT).as_posix()
             if path.name == ".platform" or relative.endswith(".platform"):
@@ -510,12 +513,12 @@ def check_notebook_config_contract(results: Results) -> None:
     print("[9/10] Notebooks derive geography and code systems from configuration")
     gold = GOLD_NOTEBOOK.read_text(encoding="utf-8")
     silver = (
-        DATA_ENGINEERING_ROOT
+        WORKSPACE_ROOT
         / "04 - Build Source-Separated Silver.Notebook"
         / "notebook-content.py"
     ).read_text(encoding="utf-8")
     synthea = (
-        DATA_ENGINEERING_ROOT
+        WORKSPACE_ROOT
         / "01 - Generate Synthea Data.Notebook"
         / "notebook-content.py"
     ).read_text(encoding="utf-8")
@@ -548,7 +551,7 @@ def check_notebook_config_contract(results: Results) -> None:
     # Scanning only notebook 01 let the same defect survive in notebook 05's
     # state benchmark, so every notebook is checked.
     hardcoded_state = []
-    for notebook_path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
+    for notebook_path in sorted(WORKSPACE_ROOT.glob("*.Notebook/notebook-content.py")):
         for number, line in enumerate(
             notebook_path.read_text(encoding="utf-8").splitlines(), start=1
         ):
@@ -572,7 +575,7 @@ def check_notebook_config_contract(results: Results) -> None:
     )
 
     silver_transform = (
-        DATA_ENGINEERING_ROOT
+        WORKSPACE_ROOT
         / "02 - Transform Synthea Bronze to Silver.Notebook"
         / "notebook-content.py"
     ).read_text(encoding="utf-8")
@@ -653,7 +656,8 @@ def check_notebook_config_contract(results: Results) -> None:
     for path in sorted((VARIABLE_LIBRARY / "valueSets").glob("*.json")):
         payload = json.loads(path.read_text("utf-8"))
         sources.append(
-            (path.stem, {item["name"]: item["value"] for item in payload["variableOverrides"]})
+            (path.stem, {**sources[0][1],
+                         **{item["name"]: item["value"] for item in payload["variableOverrides"]}})
         )
 
     for label, values in sources:
@@ -1199,12 +1203,12 @@ def check_live_run_regressions(results: Results) -> None:
     """Structural gates for defect classes first exposed by a live Fabric run."""
     print("[10/10] Live-run defect classes remain structurally guarded")
     silver_path = (
-        DATA_ENGINEERING_ROOT
+        WORKSPACE_ROOT
         / "04 - Build Source-Separated Silver.Notebook"
         / "notebook-content.py"
     )
     synthea_path = (
-        DATA_ENGINEERING_ROOT
+        WORKSPACE_ROOT
         / "01 - Generate Synthea Data.Notebook"
         / "notebook-content.py"
     )
@@ -1221,7 +1225,7 @@ def check_live_run_regressions(results: Results) -> None:
 
     consumer_issues: list[str] = []
     consumer_count = 0
-    for path in sorted(DATA_ENGINEERING_ROOT.glob("*.Notebook/notebook-content.py")):
+    for path in sorted(WORKSPACE_ROOT.glob("*.Notebook/notebook-content.py")):
         issues, count = _directionality_consumer_issues(
             path.read_text(encoding="utf-8"), states, path.parent.name
         )

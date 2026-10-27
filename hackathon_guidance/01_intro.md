@@ -1,53 +1,83 @@
-# Welcome: Build Confidence, Then Build Freely
+# Welcome: Learn Fabric Through OMOP
 
-This workshop has two parts. First you complete four short, guided labs that
-build on one another. Then you split into teams for the open hack and apply
-what you learned to a healthcare-quality challenge of your choice.
+Build confidence in four guided labs, then use the same skills to investigate
+a healthcare question with your team. You will create the Fabric items yourself,
+not only browse somebody else's solution.
 
-## What you will do
+## What you will build
 
-| Part | Pages | Outcome |
+| Stage | Fabric item you create | What you learn about the data |
 |---|---|---|
-| Get ready | 02 | A working, signed-in environment |
-| Understand the platform | 03, 05, 06 | A clear picture of the data, models, and rules |
-| Guided labs | 04, 07, 08, 09 | Four skills, each reusing the previous result |
-| Open hack | 10, 11 | A team solution built on your own |
+| [Lab 1](03_lab1_omop_notebook.md) | A notebook and small team-owned Delta tables | OMOP domains, vocabulary, publication evidence, grain, and provenance |
+| [Lab 2](04_lab2_omop_semantic_model.md) | A semantic model with relationships, measures, and AI preparation | Why a denominator, an unknown, and a relationship change an answer |
+| [Lab 3](05_lab3_omop_report.md) | A report using that model | How to communicate evidence without combining incompatible populations |
+| [Lab 4](06_lab4_omop_data_agent.md) | A Data Agent using the governed model | How to scope, instruct, test, and challenge conversational answers |
+| [Open hack](07_open_hack_kickoff.md) | A small team solution using these skills | Which disease-track questions the recorded evidence can actually support |
 
-## The guided labs
+Lakehouses store data; notebooks transform it; semantic models give it governed
+meaning; reports and agents provide different ways to use it. The planned native
+Fabric App, built with Rayfin, hosts the learning experience and workshop release
+controls. App access is not permission to author lab items or read their source data.
+[Architecture](09_architecture.md) explains the complete solution when you need
+the bigger picture. [Foundry](10_foundry_stretch.md) is an optional extension,
+not a prerequisite for the labs.
 
-1. **Explore the data with Copilot in a notebook** — learn what is in the Gold
-   tables by asking questions in plain language.
-2. **Make a semantic model AI-ready** — add the descriptions, synonyms, and
-   instructions that make AI answers trustworthy.
-3. **Build a report with Copilot** — turn the model into a visual page.
-4. **Build a Data Agent** — let people ask questions of your model in
-   conversation.
+## Two examples, deliberately different
 
-Every lab follows the same format: a goal, what you need, numbered steps, an
-expected result, and a "If you get stuck" checkpoint. You are not expected to
-memorize anything. The labs use the Readmissions slice of the data so that
-everyone gets comparable results.
+**A controlled fictional FIT example** gives everyone the same reference check:
+10 fictional people, 3 up to date, 2 potential gaps, 3 unknown, and 2 not eligible.
+Only 5 are assessable and eligible, so the potential-gap proportion is
+**2 / 5 = 40%**, not 2 / 10. Its asserted eligibility and coverage are teaching
+fixtures, not conclusions inferred from ordinary patient records.
 
-## The tools you will use
+**Shared Synthea-derived OMOP data** lets you explore recorded people, visits,
+conditions, drugs, procedures, measurements, and observations. You will inspect
+the 26 track/candidate entries and the supported examples selected by the
+organizer. Their counts depend on the completed build; a diagnosis does not
+establish disease severity, complete follow-up, or screening eligibility.
 
-- **Microsoft Fabric** — lakehouses, notebooks, semantic models, reports, and
-  Data Agents.
-- **Copilot in Fabric** — AI assistance inside notebooks, reports, and models.
-- **GitHub Copilot CLI** — AI assistance from the terminal in your Codespace.
+Never join the fictional people to Synthea or Gold people. Never add overlapping
+candidate counts together and call the result unique patients.
 
-## How the pages unlock
+## Know which kind of data you are using
 
-Pages are released one at a time as the workshop progresses. Your facilitator
-gives you a code to open the next page. If a page is locked, you are waiting
-for the group, not missing something.
+| Source | What it contributes | What it does not prove |
+|---|---|---|
+| Synthea, mapped into OMOP | Synthetic recorded clinical events | Real patient outcomes or validated phenotypes |
+| Athena vocabulary | Concepts, domains, relationships, and standard mappings | That a patient has an event or meets a clinical rule |
+| Fictional FIT fixture | Explicit assertions and exact test results | A general screening measure for the shared population |
+| Public CMS data | Authoritative facility-level published aggregates | That synthetic events caused a published CMS result |
+| OMOP operational metadata | Build, snapshot, validation, and output lineage | Clinical or statistical adequacy |
 
-## Ground rules
+The [OMOP data reference](11_omop_data_reference.md) is your map to these sources.
+The [CMS reference](12_cms_reference.md) keeps public benchmarks separate from
+synthetic and fictional examples.
 
-- Patient-level data in this workshop is **synthetic**. CMS facility-level
-  results are **real public data**. Page 06 explains how to keep them separate.
-- Ask for help early. A stuck step is a facilitator's job, not a personal
-  failure.
-- Every lab can be recovered from its checkpoint. Do not skip ahead because
-  you fell behind.
+## How to learn progressively
+
+Each lab has a goal, prerequisites, guided steps, a check, and a recovery path.
+Keep your notebook checks: later labs must reconcile to them. Review AI-generated
+code and verify an answer before changing a description or trusting a chart.
+Manual paths remain available when Copilot or a preview feature is unavailable.
+
+The facilitator moves the group forward at checkpoints. The learning hub's
+navigation is not a password gate or a security control. Each lesson is an
+independent page, but later labs still depend on earlier checked outputs.
+All pages are accessible in the current static review package. The planned
+Entra-authenticated application will let Admin release pages, Coach read all
+pages without changing controls, and Participant read only released pages.
+Those controls are not implemented yet. Reference pages are intended for use
+throughout; do not skip a failed data or permissions check simply because the
+next page can be opened.
+
+## Working safely
+
+- Create artifacts only in your assigned team workspace and lakehouse.
+- Treat the shared OMOP, vocabulary, Gold tables, and shared models as read-only.
+- Keep row-level data and detailed errors in the approved Fabric environment.
+  External assistants and Git receive only approved technical metadata,
+  redacted aggregates, code, and explicitly fictional examples.
+- Do not upload Athena files, credentials, or patient extracts to the app or Git.
+- Label synthetic, fictional, and public authoritative sources visibly.
 
 **Next:** [02 Environment check](02_environment_check.md)

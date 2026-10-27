@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "AMC-HDAA-DE",
+  "variableOverrides": [
+    {
+      "name": "cms_source_mode",
+      "value": "staged"
+    },
+    {
+      "name": "cms_staged_package",
+      "value": "Files/cms_staged/b3d70dd89cfcefcf83c206ac29ff353d662fda6371aa608a40d36bc65067535f"
+    },
+    {
+      "name": "environment_name",
+      "value": "AMC-HDAA-DE"
+    },
+    {
+      "name": "synthea_reference_date",
+      "value": "20261001"
+    },
+    {
+      "name": "synthea_force_reload",
+      "value": false
+    },
+    {
+      "name": "omop_enabled",
+      "value": true
+    }
+  ]
+}

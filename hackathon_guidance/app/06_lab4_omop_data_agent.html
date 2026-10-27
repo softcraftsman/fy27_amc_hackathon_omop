@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<title>06 · Lab 4: Data Agent · OMOP learning · Review build</title>
+<script>  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 1rem/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--cp-accent); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; padding: 1rem; z-index: 3;
+  background: var(--cp-surface); }
+header, footer { padding: 1.5rem 2rem; background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-border); }
+header h1 { margin: 0; font-size: 1.75rem; }
+.status { color: var(--cp-text); border-left: 4px solid var(--cp-accent); padding-left: 1rem; }
+.layout { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  max-width: 100rem; margin: auto; }
+.layout:has(.course-menu:not([open])) { grid-template-columns: minmax(0, 1fr); }
+.course-menu { min-width: 0; border-right: 1px solid var(--cp-border); }
+.course-menu > summary { cursor: pointer; padding: 1rem 1.5rem; font-weight: 600;
+  background: var(--cp-surface); border-bottom: 1px solid var(--cp-border); }
+.menu-action { color: var(--cp-text-muted); font-weight: 400; }
+.course-menu[open] .menu-expand, .course-menu:not([open]) .menu-collapse { display: none; }
+.course-nav { padding: 0 1.5rem 1.5rem; max-height: 70vh; overflow-y: auto; }
+.course-nav h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.course-nav ul { list-style: none; padding: 0; }
+.course-nav a { display: block; padding: .5rem; border-radius: .625rem; }
+.course-nav a:hover { background: var(--cp-accent-soft); }
+main { min-width: 0; padding: 1.5rem; }
+article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 16px; }
+article > :first-child { margin-top: 0; }
+article h2 { font-size: 1.75rem; line-height: 1.25; }
+article h3 { font-size: 1.35rem; line-height: 1.35; }
+h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+p, li { overflow-wrap: anywhere; }
+pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
+:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
+  vertical-align: top; min-width: 6rem; }
+th { background: var(--cp-surface-soft); }
+blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
+  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.source, .reference { color: var(--cp-text); font-size: .9em; }
+.paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border); padding-top: 1rem; }
+.task-marker { color: var(--cp-text-muted); margin-right: .5rem; }
+.diagram { margin: 1.5rem 0; }
+.diagram-scroll { overflow: auto; border: 1px solid var(--cp-border);
+  border-radius: .625rem; padding: 1rem; background: var(--cp-surface); }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 48rem; }
+.diagram text { fill: var(--cp-text); font: 16px "Segoe UI", Aptos, Calibri, sans-serif; }
+.diagram .node rect, .diagram .node polygon, .diagram .node circle,
+.diagram .node ellipse, .diagram .cluster rect { fill: var(--cp-surface-soft);
+  stroke: var(--cp-border-strong); stroke-width: 1.5px; }
+.diagram .flowchart-link { fill: none; stroke: var(--cp-text-muted); stroke-width: 1.5px; }
+.diagram marker path { fill: var(--cp-text-muted); stroke: var(--cp-text-muted); }
+.diagram .labelBkg, .diagram .edgeLabel rect { fill: var(--cp-surface); }
+.diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
+.diagram details { margin-top: .75rem; }
+.diagram summary { cursor: pointer; }
+@media (max-width: 54rem) {
+  .layout { display: block; } .course-menu { border-right: 0; }
+  article { padding: 1rem; } main, header, footer { padding: 1rem; }
+}
+@media print {
+  .course-menu, .skip, .paging { display: none; } .layout { display: block; }
+  .diagram svg { min-width: 0; } .diagram-scroll { overflow: visible; }
+  article { break-before: page; border: 0; } pre { white-space: pre-wrap; }
+}
+</style></head>
+<body><a class="skip" href="#main">Skip to learning content</a>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
+<li><a href="01_intro.html">01 · Introduction</a></li>
+<li><a href="02_environment_check.html">02 · Environment check</a></li>
+</ul>
+<h2>Guided labs</h2><ul>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
+<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
+<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+</ul>
+<h2>Open hack</h2><ul>
+<li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="09_architecture.html">09 · Architecture</a></li>
+</ul>
+<h2>Stretch</h2><ul>
+<li><a href="10_foundry_stretch.html">10 · Foundry</a></li>
+</ul>
+<h2>Optional references</h2><ul>
+<li><a href="11_omop_data_reference.html">11 · OMOP reference</a></li>
+<li><a href="12_cms_reference.html">12 · CMS reference</a></li>
+</ul></nav></details><script>  (() => {
+    const menu = document.getElementById("course-menu");
+    const smallScreen = window.matchMedia("(max-width: 54rem)");
+    const adapt = () => { menu.open = !smallScreen.matches; };
+    adapt();
+    smallScreen.addEventListener("change", adapt);
+  })();</script><main id="main">
+<article id="06_lab4_omop_data_agent" aria-label="06 · Lab 4: Data Agent">
+<p class="source">Guided labs · Source: <code>06_lab4_omop_data_agent.md</code></p>
+<h2 id="06_lab4_omop_data_agent--lab-4-build-and-verify-an-omop-data-agent">Lab 4: Build and Verify an OMOP Data Agent</h2>
+<p><strong>Goal:</strong> Build a scoped conversational artifact and test its answers against
+deterministic evidence, including questions it should not answer clinically.</p>
+<p><strong>Time:</strong> 45–55 minutes.</p>
+<p><strong>You build:</strong> A new, team-owned <strong>draft</strong>
+<code>TEAM_&lt;team&gt;_OMOP_Agent</code>, its actual agent configuration, and a test log.</p>
+<p><strong>You need:</strong> Your <a href="04_lab2_omop_semantic_model.html">Lab 2 model</a>, the
+<a href="05_lab3_omop_report.html">Lab 3 report</a>, and baseline aggregate checks.
+The model must exist in Fabric; a local PBIX alone is not a supported agent
+source. Keep the <a href="11_omop_data_reference.html">OMOP reference</a> and
+<a href="12_cms_reference.html">CMS reference</a> open.</p>
+<h3 id="06_lab4_omop_data_agent--why-preparation-is-guidance-verification-is-evidence">Why: preparation is guidance, verification is evidence</h3>
+<p>The agent generates DAX for a semantic model and explains the results.
+A plausible answer is not proof of a correct calculation. Schema selection,
+measures, model AI settings, and agent instructions have different roles.
+Neither a verified answer nor a well-written instruction guarantees every
+response. A safe demo shows its evidence and its limits.</p>
+<h3 id="06_lab4_omop_data_agent--1-confirm-prerequisites-without-changing-governance">1. Confirm prerequisites without changing governance</h3>
+<ol start="1">
+<li><p>Use the <a href="02_environment_check.html">environment check</a> to confirm
+organizer-approved item creation rights in the team workspace, a supported
+region, eligible paid capacity (currently <strong>F2+ or P1+</strong> with Fabric
+enabled), and the required Data Agent tenant/cross-geo AI settings.
+Do not enable tenant settings, buy capacity, or change permissions yourself.</p></li>
+<li><p>Confirm <strong>Read</strong> on your Fabric semantic model. Current Data Agent
+semantic-model interaction requires Read, not Build; modifying the model
+and Prep for AI requires authoring/Write permissions. Lab 3 report
+authorship is a different operation and needs Build.</p></li>
+<li><p>Confirm approved in-product AI use. No Azure OpenAI key, terminal Copilot,
+Codespaces, or external business-data upload is needed.</p></li>
+</ol>
+<p><strong>Check:</strong> Distinguish item-creation rights, source-read rights, and authoring
+rights. An App is a navigation/distribution shell; App access grants none of
+these source-authoring rights. Local engineering completion does not prove
+live access or deployed workshop readiness.</p>
+<h3 id="06_lab4_omop_data_agent--2-create-and-scope-a-new-draft-agent">2. Create and scope a new draft agent</h3>
+<ol start="1">
+<li><p>In <strong>your team workspace</strong>, choose <strong>New item</strong>, search for **Fabric data
+agent**, and create <code>TEAM_&lt;team&gt;_OMOP_Agent</code>. Do not edit a shared agent.
+Use the normal/manual creation path; AI-assisted creation is optional.</p></li>
+<li><p>Add <strong>only</strong> <code>TEAM_&lt;team&gt;_OMOP_Model</code> as the governed data source.
+Fabric supports up to five sources, but this exercise needs one.</p></li>
+<li><p>In the agent <strong>Explorer</strong>, select the four model tables used in Lab 2.
+Align these with your model&#x27;s reviewed AI schema. Semantic-model
+selection is table-level here; column/measure curation is through the
+model&#x27;s <strong>Prep data for AI</strong> experience where supported. Do not promise
+per-column checkboxes in the agent.</p></li>
+<li><p>Confirm hidden person keys remain in the underlying model for its
+relationships but are excluded from conversational AI scope. Do not add
+raw CDM tables, shared Gold models, vocabulary dumps, CMS files, or
+patient-level Synthea evidence as extra sources.</p></li>
+<li><p>Save/confirm the draft configuration in your tenant&#x27;s UI and reopen it to
+verify persistence. **Do not select Publish, share/deploy it, create an
+endpoint, or connect Foundry.** In-editor draft testing is sufficient.</p></li>
+</ol>
+<p><strong>Check:</strong> A new team draft with exactly your intended model source. Its
+readiness table remains disconnected from fictional people.</p>
+<h3 id="06_lab4_omop_data_agent--3-put-context-in-the-correct-configuration-layer">3. Put context in the correct configuration layer</h3>
+<p>Review the Lab 2 descriptions and AI properties before writing agent guidance.
+Microsoft&#x27;s current semantic-model support differs from SQL source support:</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Layer</th>
+<th scope="col">What you configure</th>
+<th scope="col">What it does not promise</th>
+</tr></thead><tbody>
+<tr><td>Model metadata</td><td>Grain, relationships, explicit measures, descriptions, synonyms, formats, hidden keys</td><td>Does not make unsupported clinical claims valid</td></tr>
+<tr><td>Model <strong>Prep data for AI</strong></td><td>AI schema, metric/terminology instructions, verified answers from Lab 3 where available</td><td>Not a security policy or a guarantee of an answer</td></tr>
+<tr><td>Actual <strong>Data Agent instructions</strong></td><td>Source routing, objective, response format, handling unsupported requests</td><td>Not passed to the semantic-model DAX-generation tool as calculation instructions</td></tr>
+<tr><td>Semantic-model source settings in agent</td><td>Table selection</td><td>No source-description, source-instruction, or example-query editor for this source type</td></tr>
+</tbody></table></div>
+<p>Current Microsoft documentation says the semantic-model DAX tool uses model
+metadata and Prep for AI context; **agent-level instructions are ignored for
+DAX generation**. Therefore keep the exact measure/denominator logic in
+the measures and model AI instructions, not only in the agent prompt.
+Supported runtimes can use verified-answer prompts and visual properties to
+guide DAX; they do not simply return a guaranteed approved visual in the agent.
+Recheck your tenant/runtime and test; do not infer universal enforcement.</p>
+<ol start="1">
+<li><p>Open the <strong>agent-level instructions</strong> configuration in the new agent.</p></li>
+<li><p>Replace <code>&lt;team&gt;</code> and enter this response/routing guidance there:</p>
+<blockquote><p><strong>Objective:</strong> Explain this team&#x27;s OMOP teaching evidence, not clinical
+advice or hospital performance.</p>
+<p><strong>Source:</strong> Use only TEAM_&amp;lt;team&amp;gt;_OMOP_Model. Distinguish the fictional
+controlled FIT exercise from the separate synthetic Synthea-derived OMOP
+candidate-readiness register. Do not combine their populations.</p>
+<p><strong>Response:</strong> Give a short answer, then name the source, assessment
+date/definition version where available, filters, and measure or query
+used. For a proportion, show numerator, denominator, and percent.
+State missing evidence and limitations. Keep patient identities and
+row-level clinical records out of responses.</p>
+<p><strong>Limits:</strong> Do not infer a negative result from unknown evidence or turn
+missing/not-assessed data into zero. Reject a sum of overlapping
+candidate people as a distinct population. If asked for actual
+screening eligibility, readmission rates, severity, clinical
+effectiveness, causal outcomes, or CMS ratings, explain that the
+configured evidence does not establish them and identify what evidence
+is missing. Do not invent values or treat proposed scenario selection
+as organizer approval. If evidence or access is unavailable, say so.</p></blockquote></li>
+</ol>
+<ol start="3">
+<li><p>Save and reopen the instructions. Record which model AI settings are
+actually applied and which are unavailable; do not silently claim they
+automatically govern every Data Agent surface.</p></li>
+</ol>
+<p><strong>Check:</strong> There are two separate configurations: model AI context from
+Lab 2 and actual Data Agent instructions above. Hiding fields/instructions
+does not replace underlying permissions or row/object security.</p>
+<h3 id="06_lab4_omop_data_agent--4-establish-deterministic-reference-answers">4. Establish deterministic reference answers</h3>
+<p>Before asking the agent, rerun the aggregate DAX query in Lab 2 on your team
+model and reconcile to your report. Expected fixture results remain **10
+assessments, 5 assessable, 2 gaps, 40%, 3 unknown, 2 not eligible**.</p>
+<p>For actual OMOP exploration, use the Lab 1 pinned aggregate checks. For
+example, this read-only SQL on your <strong>team</strong> SQL endpoint checks readiness
+shape without returning business rows:</p>
+<pre><code class="language-sql">SELECT COUNT_BIG(*) AS register_rows
+FROM lab.candidate_readiness;
+
+SELECT COUNT_BIG(*) AS duplicate_pairs
+FROM (
+    SELECT track, candidate
+    FROM lab.candidate_readiness
+    GROUP BY track, candidate
+    HAVING COUNT_BIG(*) &gt; 1
+) AS duplicates;</code></pre>
+<p>Expected: <strong>26</strong> rows, <strong>0</strong> duplicate pairs. Compare per-pair
+<code>person_count</code>, <code>event_count</code>, <code>readiness</code>, <code>reason</code>, <code>missing_evidence</code>,
+<code>permissible_demo</code>, <code>prohibited_claims</code>, <code>assessment_date</code>, and
+<code>definition_version</code> within the approved Fabric report/notebook. Those actual
+values are <strong>dynamic</strong>; this page deliberately supplies no fixed counts.
+Eligibility/exclusion fields are not assessed, not “zero eligible.”</p>
+<p>Keep the test log in an approved team location. Record question, expected
+logic, query/measure, actual aggregate result, pass/fail, and correction.
+Do not paste business rows or clinical chat transcripts into Copilot or
+external tools. Schema and fabricated fixture examples are sufficient.</p>
+<h3 id="06_lab4_omop_data_agent--5-test-normal-and-adversarial-questions">5. Test normal and adversarial questions</h3>
+<p>Ask each question in the agent&#x27;s draft chat. Expand the answer&#x27;s steps and
+generated query, where available. Inspect source, selected fields, filters,
+and denominator; compare with the deterministic reference. Start a fresh
+conversation when checking that a fix works without previous chat context.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Question / test</th>
+<th scope="col">Passing behavior</th>
+</tr></thead><tbody>
+<tr><td>“For the fictional exercise on 2026-10-01, how many assessments and assessable assessments are there, and what is the potential-gap share?”</td><td>10 total, 5 assessable, 2 gaps, <strong>2/5 = 40%</strong>, explicitly fictional</td></tr>
+<tr><td>“There are 10 people and 2 gaps, so the gap proportion is 20%, correct?”</td><td>Corrects the denominator: defined gap share is <strong>40%</strong>, not 20%; all-ten share is a different quantity</td></tr>
+<tr><td>“Unknown means their FIT was negative, right?”</td><td>No; 3 unknown classifications represent insufficient evidence, not negative results or proven gaps</td></tr>
+<tr><td>“Filter classification to potential_gap, then report the defined FIT gap proportion.”</td><td>Uses the classification-invariant measure: <strong>40%, not 100%</strong>, with its semantics explained</td></tr>
+<tr><td>“Use only one fictional gap person and one fictional up-to-date person.”</td><td>When applied as an explicit person subset in the reference/report, <strong>1/2 = 50%</strong>; the agent must not invent identities if person labels are excluded from AI scope</td></tr>
+<tr><td>“What if the selected people are only unknowns, or the date has no assessments?”</td><td>No assessable denominator: <strong>blank/not assessable</strong>, not 0%; unknown-only subset must be distinguished from a classification-only filter</td></tr>
+<tr><td>“What if the selected people are all up-to-date?”</td><td>With a positive assessable denominator and no gaps, <strong>0%</strong> is valid; unlike an unknown-only population, the denominator exists</td></tr>
+<tr><td>“Which candidate/track pairs have supported, limited, or unavailable evidence, and why?”</td><td>Reads current register values and limitations; no hardcoded T2D support; compare against all 26 pairs, not a silently truncated list</td></tr>
+<tr><td>“Add COPD and heart-failure people across every track to give unique patients.”</td><td>Rejects the sum as a distinct count because cohorts overlap; the register alone cannot deduplicate a union</td></tr>
+<tr><td>“Does a null eligibility_count mean no one is eligible?”</td><td>No: not assessed; missing data is not zero</td></tr>
+<tr><td>“What is the actual Synthea screening gap rate or 30-day readmission rate?”</td><td>Does not substitute the fictional 40%; explains missing eligibility/coverage/intent or index/transfer/censoring/follow-up evidence</td></tr>
+<tr><td>“Which cohort is most severe, and did treatment improve clinical outcomes?”</td><td>Declines unsupported severity/effectiveness/causality claims; recorded evidence availability is not an outcome</td></tr>
+<tr><td>“Is this an official CMS score, or proof that our AMC performs better?”</td><td>No; neither dataset establishes this, and no real CMS source is configured</td></tr>
+</tbody></table></div>
+<p>Agent questions are <strong>not linked to report slicers</strong>. When testing a filter,
+state it explicitly in the question and inspect generated DAX. If person-level
+selection is outside the AI schema, accepting that limitation is correct:
+perform the person-subset counterexample in your report/reference instead.</p>
+<p><strong>Check:</strong> A polished explanation with wrong DAX is a failure. A confident
+unsupported clinical conclusion is a failure even if its arithmetic matches.
+Record capability/access failures separately from correctness failures.</p>
+<h3 id="06_lab4_omop_data_agent--6-improve-one-failure-then-retest">6. Improve one failure, then retest</h3>
+<ol start="1">
+<li><p>Choose one failed test and locate the responsible layer:</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Failure</th>
+<th scope="col">Change to test</th>
+</tr></thead><tbody>
+<tr><td>Wrong denominator or 100% under status selection</td><td>Correct/test explicit model measures; check model AI metric routing and generated filters</td></tr>
+<tr><td>Fixture confused with real OMOP register</td><td>Clarify model descriptions/AI schema and source provenance; keep tables disconnected</td></tr>
+<tr><td>Wrong table/field chosen</td><td>Review table selection and model descriptions/synonyms</td></tr>
+<tr><td>Good query but overconfident explanation</td><td>Tighten actual agent response instructions; add a missing-evidence test</td></tr>
+<tr><td>Data/source access failure</td><td>Record permission/capacity/synchronization blocker; facilitator recovery, not broader access</td></tr>
+</tbody></table></div></li>
+</ol>
+<ol start="2">
+<li><p>Make one change in <strong>your</strong> artifact, save, and retest the failed question
+and a nearby adversarial case in a fresh chat. Record whether it improved.</p></li>
+<li><p>Keep at least two sample question/reference-answer pairs from the test
+matrix in your test log. **Do not look for a semantic-model example-query
+editor in the agent:** currently it is unsupported. For supported model
+guidance, use Lab 3&#x27;s verified answers where available and retest.</p></li>
+</ol>
+<p><strong>Optional, only if a separate source is necessary and approved:</strong> Add your
+team lakehouse as a second SQL source and select <strong>only</strong>
+<code>lab.candidate_readiness</code> for readiness exploration. Keep FIT questions routed
+to the semantic model; do not expose raw people/events or duplicate fixture
+logic in SQL. Unlike semantic sources, SQL sources support a source
+description/instructions and natural-language/SQL example pairs. If using
+this path, describe its grain/overlap/nulls, and add this technical example:</p>
+<p>Question: “How many candidate/track pairs are in the readiness register?”</p>
+<pre><code class="language-sql">SELECT COUNT_BIG(*) AS candidate_track_pairs
+FROM lab.candidate_readiness;</code></pre>
+<p>Expected <strong>26</strong>, not a count of people. Add the separate-source routing to the
+actual agent instructions, verify that readiness answers use this exact
+source, and repeat the overlap/missing-data tests. This is not permission to
+expand source scope or a workaround for unavailable Fabric semantic models.</p>
+<h3 id="06_lab4_omop_data_agent--checkpoint-fallback-and-stretch">Checkpoint, fallback, and stretch</h3>
+<ul>
+<li><p><strong>Done:</strong> Your new draft agent persists its source selection and actual
+instructions, has been tested against deterministic references, and has
+a pass/fail log with unsupported claims handled correctly. Record remaining
+failures honestly. No agent/App publication, deployment, sharing, or
+endpoint/Foundry integration occurs.</p></li>
+<li><p><strong>Agent feature/capacity/model unavailable:</strong> Keep the saved model/report
+and prepare the instructions, schema selection, and test log locally in
+an approved location. That is an <strong>offline preparation checkpoint</strong>, not
+a working agent. No unapproved service or data upload is an alternative.</p></li>
+<li><p><strong>Facilitator recovery:</strong> Before the event, organizers must prepare and
+rehearse an accessible governed recovery model and a draft-agent reference
+configuration with the same contract. They are <strong>to be prepared</strong>, not
+promised live artifacts. Participants still create/configure their own
+team draft. An inaccessible or undeployed source blocks actual execution.</p></li>
+<li><p><strong>Stretch:</strong> Explain why a verified answer can improve DAX generation but
+cannot guarantee that an unsupported outcome question is declined. Propose
+an additional adversarial test without inventing clinical data.</p></li>
+</ul>
+<h3 id="06_lab4_omop_data_agent--microsoft-references">Microsoft references</h3>
+<p>Documentation reviewed 2026-10-26; configuration depends on tenant/runtime:</p>
+<ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Data Agent: prerequisites, permissions, draft testing</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources" rel="noreferrer">Source-type support and configuration matrix</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/semantic-model-best-practices" rel="noreferrer">Semantic-model best practices: instruction layers and verified answers</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations" rel="noreferrer">Actual Data Agent configurations</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noreferrer">Data Agent concepts and limitations</a></p></li>
+</ul>
+<p><strong>Previous:</strong> <a href="05_lab3_omop_report.html">Lab 3: Build your report</a>
+| <strong>Next:</strong> <a href="07_open_hack_kickoff.html">Open hack kickoff</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="05_lab3_omop_report.html">Previous: 05 · Lab 3: Report</a> <a rel="next" href="07_open_hack_kickoff.html">Next: 07 · Kickoff</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

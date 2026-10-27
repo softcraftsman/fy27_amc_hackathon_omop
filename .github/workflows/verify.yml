@@ -12,8 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # verify_platform.py compares the regenerated /modeling artifacts
-          # against what is committed, which needs the working tree's history.
+          # Keep history available for repository-level validation.
           fetch-depth: 0
 
       - uses: actions/setup-python@v5
@@ -24,14 +23,30 @@ jobs:
         with:
           node-version: "20"
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Check notebook and tool syntax
-        run: python -m compileall -q data_engineering organizer
+        run: python -m compileall -q fabric_workspace organizer
 
       - name: Install Python verification dependencies
         run: python -m pip install --quiet -r requirements.txt
 
+      - name: Test workspace tooling and OMOP with local Spark
+        run: python -m unittest discover -s organizer/tools/tests -v
+
+      - name: Check OMOP learning hub matches its sources
+        run: python organizer/tools/build_guidance_app.py --check --strict-links
+
       - name: Install deck build dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Test learning hub diagrams and responsive navigation
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: npm run test:guidance-ui
 
       - name: Build decks
         # A full build resolves every require() and asset path. `node --check`

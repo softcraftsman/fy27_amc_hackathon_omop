@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "07 - Explore OMOP Workshop",
+    "description": "Read-only completed-run OMOP aggregate workshop exploration."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5bd7a380-896a-563b-b180-f2995b5ba44a"
+  }
+}

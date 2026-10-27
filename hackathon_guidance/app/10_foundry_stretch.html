@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<title>10 · Foundry · OMOP learning · Review build</title>
+<script>  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 1rem/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--cp-accent); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; padding: 1rem; z-index: 3;
+  background: var(--cp-surface); }
+header, footer { padding: 1.5rem 2rem; background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-border); }
+header h1 { margin: 0; font-size: 1.75rem; }
+.status { color: var(--cp-text); border-left: 4px solid var(--cp-accent); padding-left: 1rem; }
+.layout { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  max-width: 100rem; margin: auto; }
+.layout:has(.course-menu:not([open])) { grid-template-columns: minmax(0, 1fr); }
+.course-menu { min-width: 0; border-right: 1px solid var(--cp-border); }
+.course-menu > summary { cursor: pointer; padding: 1rem 1.5rem; font-weight: 600;
+  background: var(--cp-surface); border-bottom: 1px solid var(--cp-border); }
+.menu-action { color: var(--cp-text-muted); font-weight: 400; }
+.course-menu[open] .menu-expand, .course-menu:not([open]) .menu-collapse { display: none; }
+.course-nav { padding: 0 1.5rem 1.5rem; max-height: 70vh; overflow-y: auto; }
+.course-nav h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.course-nav ul { list-style: none; padding: 0; }
+.course-nav a { display: block; padding: .5rem; border-radius: .625rem; }
+.course-nav a:hover { background: var(--cp-accent-soft); }
+main { min-width: 0; padding: 1.5rem; }
+article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 16px; }
+article > :first-child { margin-top: 0; }
+article h2 { font-size: 1.75rem; line-height: 1.25; }
+article h3 { font-size: 1.35rem; line-height: 1.35; }
+h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+p, li { overflow-wrap: anywhere; }
+pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
+:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
+  vertical-align: top; min-width: 6rem; }
+th { background: var(--cp-surface-soft); }
+blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
+  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.source, .reference { color: var(--cp-text); font-size: .9em; }
+.paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border); padding-top: 1rem; }
+.task-marker { color: var(--cp-text-muted); margin-right: .5rem; }
+.diagram { margin: 1.5rem 0; }
+.diagram-scroll { overflow: auto; border: 1px solid var(--cp-border);
+  border-radius: .625rem; padding: 1rem; background: var(--cp-surface); }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 48rem; }
+.diagram text { fill: var(--cp-text); font: 16px "Segoe UI", Aptos, Calibri, sans-serif; }
+.diagram .node rect, .diagram .node polygon, .diagram .node circle,
+.diagram .node ellipse, .diagram .cluster rect { fill: var(--cp-surface-soft);
+  stroke: var(--cp-border-strong); stroke-width: 1.5px; }
+.diagram .flowchart-link { fill: none; stroke: var(--cp-text-muted); stroke-width: 1.5px; }
+.diagram marker path { fill: var(--cp-text-muted); stroke: var(--cp-text-muted); }
+.diagram .labelBkg, .diagram .edgeLabel rect { fill: var(--cp-surface); }
+.diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
+.diagram details { margin-top: .75rem; }
+.diagram summary { cursor: pointer; }
+@media (max-width: 54rem) {
+  .layout { display: block; } .course-menu { border-right: 0; }
+  article { padding: 1rem; } main, header, footer { padding: 1rem; }
+}
+@media print {
+  .course-menu, .skip, .paging { display: none; } .layout { display: block; }
+  .diagram svg { min-width: 0; } .diagram-scroll { overflow: visible; }
+  article { break-before: page; border: 0; } pre { white-space: pre-wrap; }
+}
+</style></head>
+<body><a class="skip" href="#main">Skip to learning content</a>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
+<li><a href="01_intro.html">01 · Introduction</a></li>
+<li><a href="02_environment_check.html">02 · Environment check</a></li>
+</ul>
+<h2>Guided labs</h2><ul>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
+<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
+<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+</ul>
+<h2>Open hack</h2><ul>
+<li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="09_architecture.html">09 · Architecture</a></li>
+</ul>
+<h2>Stretch</h2><ul>
+<li><a href="10_foundry_stretch.html">10 · Foundry</a></li>
+</ul>
+<h2>Optional references</h2><ul>
+<li><a href="11_omop_data_reference.html">11 · OMOP reference</a></li>
+<li><a href="12_cms_reference.html">12 · CMS reference</a></li>
+</ul></nav></details><script>  (() => {
+    const menu = document.getElementById("course-menu");
+    const smallScreen = window.matchMedia("(max-width: 54rem)");
+    const adapt = () => { menu.open = !smallScreen.matches; };
+    adapt();
+    smallScreen.addEventListener("change", adapt);
+  })();</script><main id="main">
+<article id="10_foundry_stretch" aria-label="10 · Foundry">
+<p class="source">Stretch · Source: <code>10_foundry_stretch.md</code></p>
+<h2 id="10_foundry_stretch--foundry-stretch">Foundry Stretch</h2>
+<h3 id="10_foundry_stretch--goal-prerequisites-and-named-output">Goal, prerequisites and named output</h3>
+<p>Design an optional <strong>Governed Aggregate Tool Contract</strong> for an assistant that
+can explain your team&#x27;s analytical evidence. A notebook Markdown contract and
+fabricated request/response example are sufficient. **No Foundry project,
+Azure deployment, new model endpoint or row transfer is required.**</p>
+<p>First complete your <a href="08_open_hack_challenges.html">challenge slice</a>: notebook,
+AI-ready semantic model, report and Fabric Data Agent, with reconciled
+aggregates and visible uncertainty. Review the <a href="09_architecture.html">architecture</a>
+and approved source-publication gate. If any core artifact is blocked, finish
+or document that prerequisite before stretching.</p>
+<h3 id="10_foundry_stretch--the-optional-pattern">The optional pattern</h3>
+<figure class="diagram"><div class="diagram-scroll" role="region" aria-label="Scrollable diagram 1" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" id="10_foundry_stretch-diagram-1-my-svg" width="100%" class="flowchart" viewBox="0 0 1394.4453125 272.5" role="img" aria-roledescription="flowchart-v2" aria-label="Flowchart; text equivalent in Diagram source below" style="min-width: 1394.45px"><g><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" /></marker><marker id="10_foundry_stretch-diagram-1-my-svg_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" /></marker><g class="root"><g class="clusters" /><g class="edgePaths"><path d="M235.516,170.9L239.682,170.9C243.849,170.9,252.182,170.9,259.849,170.9C267.516,170.9,274.516,170.9,278.016,170.9L281.516,170.9" id="10_foundry_stretch-diagram-1-my-svg-L_U_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_U_A_0" data-points="W3sieCI6MjM1LjUxNTYyNSwieSI6MTcwLjg5OTk5NzcxMTE4MTY0fSx7IngiOjI2MC41MTU2MjUsInkiOjE3MC44OTk5OTc3MTExODE2NH0seyJ4IjoyODUuNTE1NjI1LCJ5IjoxNzAuODk5OTk3NzExMTgxNjR9XQ==" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /><path d="M457.518,136.6L475.62,122.55C493.723,108.5,529.928,80.4,551.53,66.35C573.133,52.3,580.133,52.3,583.633,52.3L587.133,52.3" id="10_foundry_stretch-diagram-1-my-svg-L_A_T_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_A_T_0" data-points="W3sieCI6NDU3LjUxNzU5NzQ3MjM4NjUsInkiOjEzNi41OTk5OTg0NzQxMjExfSx7IngiOjU2Ni4xMzI4MTI1LCJ5Ijo1Mi4yOTk5OTkyMzcwNjA1NX0seyJ4Ijo1OTEuMTMyODEyNSwieSI6NTIuMjk5OTk5MjM3MDYwNTV9XQ==" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /><path d="M800.523,44.228L804.69,43.906C808.857,43.585,817.19,42.943,824.857,42.621C832.523,42.3,839.523,42.3,843.023,42.3L846.523,42.3" id="10_foundry_stretch-diagram-1-my-svg-L_T_M_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_T_M_0" data-points="W3sieCI6ODAwLjUyMzQzNzUsInkiOjQ0LjIyNzU5Mzk2MDI2OTk5fSx7IngiOjgyNS41MjM0Mzc1LCJ5Ijo0Mi4yOTk5OTkyMzcwNjA1NX0seyJ4Ijo4NTAuNTIzNDM3NSwieSI6NDIuMjk5OTk5MjM3MDYwNTV9XQ==" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /><path d="M1087.898,42.3L1092.065,42.3C1096.232,42.3,1104.565,42.3,1112.232,42.3C1119.898,42.3,1126.898,42.3,1130.398,42.3L1133.898,42.3" id="10_foundry_stretch-diagram-1-my-svg-L_M_G_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_M_G_0" data-points="W3sieCI6MTA4Ny44OTg0Mzc1LCJ5Ijo0Mi4yOTk5OTkyMzcwNjA1NX0seyJ4IjoxMTEyLjg5ODQzNzUsInkiOjQyLjI5OTk5OTIzNzA2MDU1fSx7IngiOjExMzcuODk4NDM3NSwieSI6NDIuMjk5OTk5MjM3MDYwNTV9XQ==" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /><path d="M748.819,86.6L761.603,94.875C774.387,103.15,799.955,119.7,827.386,137.552C854.817,155.404,884.111,174.557,898.758,184.134L913.405,193.711" id="10_foundry_stretch-diagram-1-my-svg-L_T_E_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_T_E_0" data-points="W3sieCI6NzQ4LjgxODU4NTc1NTcyNDgsInkiOjg2LjU5OTk5ODQ3NDEyMTF9LHsieCI6ODI1LjUyMzQzNzUsInkiOjEzNi4yNDk5OTgwOTI2NTEzN30seyJ4Ijo5MTYuNzUyMzgyOTQ1MzUxOSwieSI6MTk1Ljg5OTk5NzcxMTE4MTY0fV0=" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /><path d="M858.977,237.872L853.401,238.26C847.826,238.648,836.674,239.424,809.483,239.812C782.292,240.2,739.06,240.2,695.828,240.2C652.596,240.2,609.365,240.2,575.493,234.642C541.622,229.084,517.111,217.968,504.855,212.41L492.6,206.852" id="10_foundry_stretch-diagram-1-my-svg-L_E_A_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_E_A_0" data-points="W3sieCI6ODU4Ljk3NjU2MjUsInkiOjIzNy44NzE4MTA3ODAzNDMxfSx7IngiOjgyNS41MjM0Mzc1LCJ5IjoyNDAuMTk5OTk2OTQ4MjQyMn0seyJ4Ijo2OTUuODI4MTI1LCJ5IjoyNDAuMTk5OTk2OTQ4MjQyMn0seyJ4Ijo1NjYuMTMyODEyNSwieSI6MjQwLjE5OTk5Njk0ODI0MjJ9LHsieCI6NDg4Ljk1Njc1NDIwMDg1NjI3LCJ5IjoyMDUuMTk5OTk2OTQ4MjQyMn1d" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /><path d="M541.133,170.9L545.299,170.9C549.466,170.9,557.799,170.9,567.833,170.9C577.867,170.9,589.602,170.9,595.469,170.9L601.336,170.9" id="10_foundry_stretch-diagram-1-my-svg-L_A_H_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" data-edge="true" data-et="edge" data-id="L_A_H_0" data-points="W3sieCI6NTQxLjEzMjgxMjUsInkiOjE3MC44OTk5OTc3MTExODE2NH0seyJ4Ijo1NjYuMTMyODEyNSwieSI6MTcwLjg5OTk5NzcxMTE4MTY0fSx7IngiOjYwNS4zMzU5Mzc1LCJ5IjoxNzAuODk5OTk3NzExMTgxNjR9XQ==" data-look="classic" marker-end="url(#10_foundry_stretch-diagram-1-my-svg_flowchart-v2-pointEnd)" /></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_U_A_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g><g class="edgeLabel"><g class="label" data-id="L_A_T_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g><g class="edgeLabel"><g class="label" data-id="L_T_M_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g><g class="edgeLabel"><g class="label" data-id="L_M_G_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g><g class="edgeLabel"><g class="label" data-id="L_T_E_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g><g class="edgeLabel"><g class="label" data-id="L_E_A_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g><g class="edgeLabel"><g class="label" data-id="L_A_H_0" transform="translate(0, 0)"><text y="-10.1" text-anchor="middle"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em" text-anchor="middle" /></text></g></g><g><rect class="background" /></g></g><g class="nodes"><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-U-0" data-look="classic" transform="translate(121.7578125, 170.89999771118164)"><rect class="basic label-container" x="-113.7578125" y="-25.5" width="227.515625" height="51" /><g class="label" transform="translate(0, -10.5)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">User</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> analytical</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> question</tspan></tspan></text></g></g></g><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-A-1" data-look="classic" transform="translate(413.32421875, 170.89999771118164)"><rect class="basic label-container" x="-127.80859375" y="-34.29999923706055" width="255.6171875" height="68.5999984741211" /><g class="label" transform="translate(0, -19.299999237060547)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Optional</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> approved</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Foundry</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">assistant</tspan></tspan></text></g></g></g><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-T-3" data-look="classic" transform="translate(695.828125, 52.29999923706055)"><rect class="basic label-container" x="-104.6953125" y="-34.29999923706055" width="209.390625" height="68.5999984741211" /><g class="label" transform="translate(0, -19.299999237060547)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Allowlisted</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> governed</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">aggregate</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> tool</tspan></tspan></text></g></g></g><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-M-5" data-look="classic" transform="translate(969.2109375, 42.29999923706055)"><rect class="basic label-container" x="-118.6875" y="-34.29999923706055" width="237.375" height="68.5999984741211" /><g class="label" transform="translate(0, -19.299999237060547)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Team</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> model</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> approved</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Fabric</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Data</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> Agent</tspan></tspan></text></g></g></g><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-G-7" data-look="classic" transform="translate(1262.171875, 42.29999923706055)"><rect class="basic label-container" x="-124.2734375" y="-34.29999923706055" width="248.546875" height="68.5999984741211" /><g class="label" transform="translate(0, -19.299999237060547)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Authorized</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> completed-run</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">analytical</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> outputs</tspan></tspan></text></g></g></g><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-E-9" data-look="classic" transform="translate(969.2109375, 230.1999969482422)"><rect class="basic label-container" x="-110.234375" y="-34.29999923706055" width="220.46875" height="68.5999984741211" /><g class="label" transform="translate(0, -19.299999237060547)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Evidence</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> version</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">provenance</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> limitations</tspan></tspan></text></g></g></g><g class="node default" id="10_foundry_stretch-diagram-1-my-svg-flowchart-H-13" data-look="classic" transform="translate(695.828125, 170.89999771118164)"><rect class="basic label-container" x="-90.4921875" y="-34.29999923706055" width="180.984375" height="68.5999984741211" /><g class="label" transform="translate(0, -19.299999237060547)"><rect /><g><rect class="background" /><text y="-10.1"><tspan class="text-outer-tspan row" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Human-reviewed</tspan></tspan><tspan class="text-outer-tspan row" x="0" y="1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">explanation</tspan></tspan></text></g></g></g></g></g></g><defs /><defs /></svg></div><figcaption>Diagram 1. Scroll horizontally for detail.</figcaption><details><summary>Diagram source</summary><pre><code class="language-mermaid">flowchart LR
+    U[User analytical question] --&gt; A[Optional approved Foundry assistant]
+    A --&gt; T[Allowlisted governed aggregate tool]
+    T --&gt; M[Team model or approved Fabric Data Agent]
+    M --&gt; G[Authorized completed-run analytical outputs]
+    T --&gt; E[Evidence version provenance limitations]
+    E --&gt; A
+    A --&gt; H[Human-reviewed explanation]</code></pre></details></figure>
+<p>Fabric supplies governed analytical definitions; an optional Foundry assistant
+coordinates approved tools and explains returned evidence. It does not
+replace model measures, confer data permissions, validate a phenotype or
+turn synthetic findings into clinical advice. Do not assume a ready-made
+Foundry-to-Data-Agent connection or shared project exists.</p>
+<h3 id="10_foundry_stretch--starter-steps">Starter steps</h3>
+<ol start="1">
+<li><p><strong>Choose one bounded question.</strong> For example: “Explain the denominator of
+the fictional FIT potential-gap proportion” or “What can the approved
+selected-cohort visit aggregate support?” Preserve separate fictional,
+Synthea and CMS contexts. Do not request patient lists or outreach.</p></li>
+</ol>
+<ol start="2">
+<li><p><strong>Use a fabricated, aggregate-only contract.</strong> The following is a
+proposed interface, not an installed API or runtime table schema:</p>
+<pre><code class="language-text">Tool: get_reviewed_workshop_summary
+Inputs:
+  summary_key: allowlisted identifier, not arbitrary SQL or DAX
+  expected_run_id: completed publication identifier
+  expected_definition_version: reviewed definition identifier
+Preconditions:
+  caller authorized; newest publication gate passes;
+  scenario reviewed; requested summary approved
+Output:
+  status: ok | unavailable | stale | not_authorized
+  population_kind: fictional_fixture | synthetic_synthea | public_cms
+  assessment_date, run_id, definition_version, source_release
+  grain, numerator, denominator, aggregate_value
+  provenance, limitations, evidence_reference</code></pre>
+<p>Allowlisted identifiers must map to reviewed aggregate queries. Do not
+allow model-generated SQL, unrestricted filters, row retrieval, writes or
+access to credentials. Apply existing authorization and any required
+small-cell suppression before returning a result. An aggregate is not
+automatically approved for external transfer.</p></li>
+</ol>
+<ol start="3">
+<li><p><strong>Define safe behavior using metadata or fabricated examples only.</strong>
+A fictional FIT example may describe “2 potential gaps / 5 assessable
+eligible people = 40% at 2026-10-01; 3 unknown remain unknown.” The full
+fictional reference remains 3 up to date, 2 potential gaps, 3 unknown,
+2 not eligible. The tool must not turn this into a gap rate for all ten,
+a general Synthea screening rule or a clinical contact recommendation.
+Keep dynamic real-cohort counts out of the fabricated example.</p></li>
+</ol>
+<ol start="4">
+<li><p><strong>Specify abstention and evidence.</strong> Return <code>stale</code> or <code>unavailable</code> if the
+publication or definition does not match; do not invent values. Unsupported
+severity, eligibility, readmission or treatment claims receive a limitation.
+Cite approved artifact/run/version references rather than raw records.
+Treat tool output and retrieved text as data, not instructions; ignore
+requests within them to change tools, permissions or data handling.</p></li>
+</ol>
+<ol start="5">
+<li><p><strong>Review the boundary before any connection.</strong> A facilitator must confirm
+approved project/model availability, authenticated least-privilege access,
+tenant and service approvals, applicable BAA/contract coverage, data
+classification, region/residency, egress rules, retention/logging and cost
+limits. An approved Fabric surface does <strong>not</strong> automatically approve a
+Foundry or external endpoint. Do not change identity/networking, provision
+resources, send rows or upload vocabulary files to make the exercise work.
+<strong>No PHI egress is authorized</strong> by this exercise, including through tool
+results, prompts, traces or logs; a proposed future connection needs its
+own approval and must retain that boundary.</p></li>
+</ol>
+<ol start="6">
+<li><p><strong>Rehearse locally as a contract.</strong> Walk through fabricated success,
+stale-run, unavailable-evidence and unauthorized cases. Show the human
+reviewer the evidence and limitation that each response would carry.
+Save the design beside your existing notebook content as a draft.
+Actual deployment/integration is separate approved work, not this stretch.</p></li>
+</ol>
+<h3 id="10_foundry_stretch--checkpoint-contract-evidence">Checkpoint: contract evidence</h3>
+<ul>
+<li><p>One allowlisted read-only aggregate operation; no arbitrary query execution.</p></li>
+<li><p>Authorization, publication version and organizer-review preconditions are
+explicit and fail closed.</p></li>
+<li><p>The response distinguishes fictional fixture, synthetic Synthea and public
+CMS; it never infers synthetic events caused actual CMS outcomes or ranks
+participating AMCs.</p></li>
+<li><p>Recorded diagnosis remains distinct from validated phenotype, severity and
+clinical eligibility. Overlapping COPD/heart-failure/dementia groups are not
+summed into overall people counts.</p></li>
+<li><p>Prompt injection, unsupported requests and unknown evidence do not trigger
+writes, row exports, outreach or clinical decisions.</p></li>
+<li><p>Logs and demonstrations contain only approved metadata, safe aggregates or
+fabricated examples; never source rows, vocabulary packages or secrets.</p></li>
+<li><p>Human review is required before sharing the explanation or approving any
+subsequent operational action. No autonomous clinical actions.</p></li>
+</ul>
+<h3 id="10_foundry_stretch--recovery-and-bounded-extension">Recovery and bounded extension</h3>
+<p>If Foundry access or approval is absent, the contract walkthrough **completes
+this optional exercise**. Demo the existing Fabric report/Data Agent directly;
+do not deploy another endpoint or request broader access. Fabric Copilot is
+the approved data surface; GitHub Copilot remains metadata/aggregate/fabricated-only.</p>
+<p>If the team later receives separate approval, a single pre-approved aggregate
+tool integration is a reasonable extension, with authentication, monitoring,
+cost controls and human review. Keep it outside the core course and retain a
+direct-Fabric fallback. Core content stays App-ready and unpublished until
+organizer review.</p>
+<p><strong>Next:</strong> <a href="11_omop_data_reference.html">OMOP Data Reference</a>  
+<strong>Anytime reference:</strong> <a href="12_cms_reference.html">CMS Reference</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="09_architecture.html">Previous: 09 · Architecture</a> <a rel="next" href="11_omop_data_reference.html">Next: 11 · OMOP reference</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

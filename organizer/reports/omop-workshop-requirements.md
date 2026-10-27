@@ -6,9 +6,20 @@ Date: October 26, 2026
 
 Define the remaining requirements for a disposable OMOP teaching layer,
 reusable cohorts, and assessment of all six disease-burden preparation tracks.
-This is a requirements specification, not an implementation or deployment
-record. No OMOP tables, cohort results, or live-demo readiness are established
-by this document.
+This is a requirements specification, not a deployment record. Local
+implementation is tracked in [the implementation tracker](omop-implementation-tracker.md)
+and [mapping contract](omop-mapping-contract.md). No OMOP tables, cohort
+results, or live-demo readiness are established by this document.
+
+**Approved implementation decisions, October 26:** use CDM 5.4 and a separate
+schema-enabled `OMOPLakehouse`. Perform a fresh whole-platform installation
+in the currently empty `AMC-HDAA-DE` workspace, with data engineering, both
+existing shared semantic models, and the ontology in that same workspace.
+Create a new environment value set. Pin the newly initialized Silver snapshot
+and choose the shared-data assessment date from its temporal coverage.
+Use the runner's existing Entra storage token for private Athena reads;
+make no identity/network changes. Complete local implementation/testing and
+pause for the requested review **before deployment or source generation**.
 
 The existing quality-domain challenges remain available. These six
 disease-burden tracks are an additional preparation catalog, not replacements
@@ -35,8 +46,8 @@ deployment, data generation, or changes to shared artifacts.
   take precedence over abbreviated descriptions here.
 - [Athena package guidance](omop-athena-download.md): vocabulary selection,
   storage, and observed pre-load checks.
-- [Data-engineering configuration](../../data_engineering/Readme.md) and
-  [shared-platform contract](../../hackathon_guidance/05_shared_platform.md):
+- [Shared-workspace configuration](../../fabric_workspace/Readme.md) and
+  [OMOP data reference](../../hackathon_guidance/11_omop_data_reference.md):
   existing configuration, publication, grain, and consumer contracts.
 
 ## 1. Scope and boundaries
@@ -84,11 +95,11 @@ same package selection.
 
 | Input or decision | Current position | Consequence |
 |---|---|---|
-| CDM target | Recommend 5.4; owner permits any version | Confirm before implementing schemas and mapping contracts. |
-| Destination | Recommend separate schema-enabled `OMOPLakehouse` | Confirm isolation choice before provisioning. An `omop` schema in Silver remains an alternative. |
-| Target environment | Existing logical configuration is known; target workspace and active value set need confirmation | Resolve actual source and destination items before deployment; do not reuse historical IDs. |
-| Source snapshot and assessment dates | Not yet pinned for the OMOP build | Record the Silver snapshot/build and fixed assessment date; fixture date remains October 1, 2026. |
-| Runtime identity and networking | CLI access was verified; Fabric runtime access is not yet established | Prove authenticated, read-only vocabulary access from the selected runtime without making the container public. |
+| CDM target | Owner approved 5.4 | Implement the selected schema and mapping contracts. |
+| Destination | Owner approved separate schema-enabled `OMOPLakehouse` | Provision only after deployment review. |
+| Target environment | Owner selected fresh single-workspace `AMC-HDAA-DE`; new value set required | Resolve actual item IDs after provisioning; deploy both existing models and ontology into this same workspace. |
+| Source snapshot and assessment dates | Pin newly initialized Silver in the fresh target; assessment date selected from aggregate temporal coverage | Review proposed Synthea reference date `20261001` before first generation; fixture date remains October 1, 2026. |
+| Runtime identity and networking | Existing Entra-token read route approved; runtime access not yet established | Prove read-only vocabulary access after deployment approval; stop on denial without identity/network changes. |
 | Track support | No current candidate-level data profile established | Profile before promising live scenarios; vocabulary presence is not clinical-event coverage. |
 | Delivery envelope | Workshop date, engineering allocation, capacity, and concurrency unspecified | Needed for a committed schedule and measurable runtime targets, not to finish this specification. |
 
@@ -97,7 +108,7 @@ same package selection.
 | ID | Basis | Requirement | Acceptance evidence |
 |---|---|---|---|
 | ENV-01 | Recommended | Use a schema-enabled OMOP destination with distinct namespaces for standard CDM tables, workshop companion data, fixture data, and operational metadata. Document which tables are standard versus extensions. | Deployment inventory and table catalog show isolation and actual schema support; no extension is presented as a standard CDM table. |
-| ENV-02 | Recommended | Extend the existing `MultiAMC_Config` pattern for destination, vocabulary location/version, CDM version, assessment date, and selected scenarios. Keep credentials outside source and configuration values. | Relevant value sets are consistent; runtime resolves configured item names and fails clearly on missing or ambiguous items. |
+| ENV-02 | Recommended | Extend the existing `AMC-OMOP` Variable Library pattern for destination, vocabulary location/version, CDM version, assessment date, and selected scenarios. Keep credentials outside source and configuration values. | Relevant value sets are consistent; runtime resolves configured item names and fails clearly on missing or ambiguous items. |
 | ENV-03 | Recommended | Add an explicit OMOP build path after the required source-separated Silver tables are ready. Do not make an unchanged baseline run depend on OMOP, rerun source generation implicitly, or rewrite existing Gold to build OMOP. | Dependency diagram and a disabled-feature baseline run retain existing behavior. |
 | VOC-01 | Recommended | Load the selected package with explicit schemas, delimiter/encoding handling, and required-column checks. Validate all twelve supplied files; document whether each is loaded into standard tables or retained as supporting metadata. | File inventory, row counts, schema checks, and a documented disposition for every file. |
 | VOC-02 | Recommended | Pin a package manifest with file names, sizes, content hashes, vocabulary metadata, and load provenance. Reject missing, changed, truncated, or incompatible inputs rather than silently mixing snapshots. | A changed-file or missing-file test fails before publication; a matching manifest rebuild succeeds. |

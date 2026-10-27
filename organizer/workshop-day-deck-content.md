@@ -96,7 +96,7 @@ Layouts vary by teaching purpose; no two consecutive slides share a template.
 ### 7. Your environment at a glance
 - **Fabric workspace:** your team workspace (Contributor)
 - **Shared data:** `GoldLakehouse` in AMC Data Engineering (read)
-- **Shared models:** Multi-AMC Shared Foundation and CMS Stars Reference (Build)
+- **Shared models:** AMC Shared Foundation and AMC CMS Stars Reference (Build)
 - **Copilot in Fabric:** available on notebooks, models, and reports
 - **Visual:** Architecture-style map of the four components with Fabric icons.
 - **Notes:** Preview the checklist on the next slide.
@@ -133,7 +133,7 @@ Layouts vary by teaching purpose; no two consecutive slides share a template.
 
 ### 10. End-to-end architecture
 - **Bronze** (raw) → **Silver** (source-separated) → **Gold** (analysis-ready)
-- Gold feeds **Multi-AMC Shared Foundation**, **CMS Stars Reference**, and the
+- Gold feeds **AMC Shared Foundation**, **AMC CMS Stars Reference**, and the
   **Shared Ontology**.
 - Six team workspaces build on those models.
 - Optional shared **Foundry** project for agent work.

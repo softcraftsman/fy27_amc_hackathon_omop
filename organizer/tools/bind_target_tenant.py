@@ -1,7 +1,7 @@
 """Bind the shared modeling definitions to the Gold lakehouse in a target tenant.
 
 Looks up the Gold lakehouse through the Fabric REST API, then regenerates the
-semantic models and ontology under /modeling with that tenant's workspace ID,
+semantic models and ontology under /fabric_workspace with that tenant's workspace ID,
 lakehouse ID, and Gold SQL endpoint. Run it after notebooks 01-05 have created
 the Gold tables, then commit and sync the AMC Modeling workspace.
 
@@ -122,7 +122,7 @@ def main() -> None:
     parser.add_argument("--gold-lakehouse", default="GoldLakehouse",
                         help="Gold lakehouse name (default: GoldLakehouse).")
     parser.add_argument("--dry-run", action="store_true",
-                        help="Print the resolved bindings without regenerating /modeling.")
+                        help="Print the resolved bindings without regenerating modeling items in /fabric_workspace.")
     args = parser.parse_args()
 
     target = resolve_target(get_token(), args.data_workspace, args.gold_lakehouse)
@@ -130,7 +130,7 @@ def main() -> None:
     for key, value in target.items():
         print(f"  {key}: {value}")
     if args.dry_run:
-        print("Dry run: /modeling was not changed.")
+        print("Dry run: /fabric_workspace was not changed.")
         return
 
     command = [sys.executable, str(GENERATOR)]

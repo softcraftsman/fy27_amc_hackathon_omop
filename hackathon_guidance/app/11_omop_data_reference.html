@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<title>11 · OMOP reference · OMOP learning · Review build</title>
+<script>  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 1rem/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--cp-accent); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; padding: 1rem; z-index: 3;
+  background: var(--cp-surface); }
+header, footer { padding: 1.5rem 2rem; background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-border); }
+header h1 { margin: 0; font-size: 1.75rem; }
+.status { color: var(--cp-text); border-left: 4px solid var(--cp-accent); padding-left: 1rem; }
+.layout { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  max-width: 100rem; margin: auto; }
+.layout:has(.course-menu:not([open])) { grid-template-columns: minmax(0, 1fr); }
+.course-menu { min-width: 0; border-right: 1px solid var(--cp-border); }
+.course-menu > summary { cursor: pointer; padding: 1rem 1.5rem; font-weight: 600;
+  background: var(--cp-surface); border-bottom: 1px solid var(--cp-border); }
+.menu-action { color: var(--cp-text-muted); font-weight: 400; }
+.course-menu[open] .menu-expand, .course-menu:not([open]) .menu-collapse { display: none; }
+.course-nav { padding: 0 1.5rem 1.5rem; max-height: 70vh; overflow-y: auto; }
+.course-nav h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.course-nav ul { list-style: none; padding: 0; }
+.course-nav a { display: block; padding: .5rem; border-radius: .625rem; }
+.course-nav a:hover { background: var(--cp-accent-soft); }
+main { min-width: 0; padding: 1.5rem; }
+article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 16px; }
+article > :first-child { margin-top: 0; }
+article h2 { font-size: 1.75rem; line-height: 1.25; }
+article h3 { font-size: 1.35rem; line-height: 1.35; }
+h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+p, li { overflow-wrap: anywhere; }
+pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
+:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
+  vertical-align: top; min-width: 6rem; }
+th { background: var(--cp-surface-soft); }
+blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
+  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.source, .reference { color: var(--cp-text); font-size: .9em; }
+.paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border); padding-top: 1rem; }
+.task-marker { color: var(--cp-text-muted); margin-right: .5rem; }
+.diagram { margin: 1.5rem 0; }
+.diagram-scroll { overflow: auto; border: 1px solid var(--cp-border);
+  border-radius: .625rem; padding: 1rem; background: var(--cp-surface); }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 48rem; }
+.diagram text { fill: var(--cp-text); font: 16px "Segoe UI", Aptos, Calibri, sans-serif; }
+.diagram .node rect, .diagram .node polygon, .diagram .node circle,
+.diagram .node ellipse, .diagram .cluster rect { fill: var(--cp-surface-soft);
+  stroke: var(--cp-border-strong); stroke-width: 1.5px; }
+.diagram .flowchart-link { fill: none; stroke: var(--cp-text-muted); stroke-width: 1.5px; }
+.diagram marker path { fill: var(--cp-text-muted); stroke: var(--cp-text-muted); }
+.diagram .labelBkg, .diagram .edgeLabel rect { fill: var(--cp-surface); }
+.diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
+.diagram details { margin-top: .75rem; }
+.diagram summary { cursor: pointer; }
+@media (max-width: 54rem) {
+  .layout { display: block; } .course-menu { border-right: 0; }
+  article { padding: 1rem; } main, header, footer { padding: 1rem; }
+}
+@media print {
+  .course-menu, .skip, .paging { display: none; } .layout { display: block; }
+  .diagram svg { min-width: 0; } .diagram-scroll { overflow: visible; }
+  article { break-before: page; border: 0; } pre { white-space: pre-wrap; }
+}
+</style></head>
+<body><a class="skip" href="#main">Skip to learning content</a>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
+<li><a href="01_intro.html">01 · Introduction</a></li>
+<li><a href="02_environment_check.html">02 · Environment check</a></li>
+</ul>
+<h2>Guided labs</h2><ul>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
+<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
+<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+</ul>
+<h2>Open hack</h2><ul>
+<li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="09_architecture.html">09 · Architecture</a></li>
+</ul>
+<h2>Stretch</h2><ul>
+<li><a href="10_foundry_stretch.html">10 · Foundry</a></li>
+</ul>
+<h2>Optional references</h2><ul>
+<li><a href="11_omop_data_reference.html">11 · OMOP reference</a></li>
+<li><a href="12_cms_reference.html">12 · CMS reference</a></li>
+</ul></nav></details><script>  (() => {
+    const menu = document.getElementById("course-menu");
+    const smallScreen = window.matchMedia("(max-width: 54rem)");
+    const adapt = () => { menu.open = !smallScreen.matches; };
+    adapt();
+    smallScreen.addEventListener("change", adapt);
+  })();</script><main id="main">
+<article id="11_omop_data_reference" aria-label="11 · OMOP reference">
+<p class="source">Optional references · Source: <code>11_omop_data_reference.md</code></p>
+<h2 id="11_omop_data_reference--omop-data-reference">OMOP data reference</h2>
+<p><strong>Goal:</strong> Choose the right evidence, grain, and provenance for an OMOP
+notebook, semantic model, report, or data agent.</p>
+<p><strong>Time:</strong> 10–15 minutes initially; return whenever you need a definition.</p>
+<p><strong>You build:</strong> A defensible evidence checklist, not another shared platform.</p>
+<p><strong>You need:</strong> <a href="02_environment_check.html">Environment check</a> for runtime
+access; otherwise this page can be read independently at any time.</p>
+<h3 id="11_omop_data_reference--1-follow-the-source-boundary">1. Follow the source boundary</h3>
+<p>The primary teaching source is the schema-enabled <code>OMOPLakehouse</code> in
+<code>AMC-HDAA-DE</code>. Its local implementation targets <strong>OMOP CDM 5.4</strong>, version
+<code>omop-workshop-v1</code>. It is a selected CDM teaching subset, not the complete
+CDM or an installed OHDSI analysis stack.</p>
+<p>The runtime is locally tested and <strong>not yet deployed</strong>. No real Synthea
+population/cohort count or source availability is promised here. A completed
+publication and organizer review remain separate gates.</p>
+<p>Participants read the shared source by a facilitator-supplied technical
+Tables ABFSS URI. Their <strong>team-owned schema-enabled lakehouse is default</strong>;
+all learner writes belong in its <code>lab</code> schema. Never write <code>OMOPLakehouse</code>
+or shared Gold, change permissions/networking, generate more source data,
+or run a shared build/reset as a lab repair.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Source family</th>
+<th scope="col">What it is</th>
+<th scope="col">Boundary</th>
+</tr></thead><tbody>
+<tr><td>Original Synthea / Silver <code>synthea</code></td><td>Synthetic exported people, visits, and recorded clinical events</td><td>Upstream context; the workshop pins Delta versions rather than silently following new data. No claim to real patients or AMC performance.</td></tr>
+<tr><td>Athena vocabulary / <code>vocab</code></td><td>Governed terminology and mapping relationships</td><td>Technical schemas and mapping concepts may be discussed; do not copy private package files into team storage or send row samples to external AI.</td></tr>
+<tr><td>OMOP <code>cdm</code></td><td>Standard-column representations of the pinned Synthea export</td><td>Recorded evidence, not complete history or clinical eligibility.</td></tr>
+<tr><td>OMOP <code>workshop</code></td><td>Explicit nonstandard companion evidence and analyses</td><td>Carries lineage, definition versions, limitations, and proposed selection.</td></tr>
+<tr><td>OMOP <code>fixture</code></td><td>Independently invented FIT example</td><td>Ten fictional people; never joined to Synthea or existing Gold.</td></tr>
+<tr><td>OMOP <code>ops</code></td><td>Publication, inventory, and validation metadata</td><td>Technical readiness evidence; COMPLETE is not clinical/scenario approval.</td></tr>
+<tr><td>Existing Gold / CMS</td><td>Separate conformed analytics and authoritative published facility reference</td><td>Context only in this learning path. Do not invent causal patient-to-CMS comparisons or import old readmission formulas as the OMOP baseline. See <a href="12_cms_reference.html">CMS reference</a>.</td></tr>
+</tbody></table></div>
+<h3 id="11_omop_data_reference--2-know-what-each-namespace-contains">2. Know what each namespace contains</h3>
+<h4 id="11_omop_data_reference--vocab-terminology-not-patient-events"><code>vocab</code>: terminology, not patient events</h4>
+<p>All twelve supplied Athena files have corresponding lowercase tables:</p>
+<ul>
+<li><p><code>concept</code>: <code>concept_id</code>, <code>concept_name</code>, <code>domain_id</code>, <code>vocabulary_id</code>,
+<code>concept_class_id</code>, <code>standard_concept</code>, <code>concept_code</code>,
+<code>valid_start_date</code>, <code>valid_end_date</code>, <code>invalid_reason</code>.</p></li>
+<li><p><code>concept_relationship</code>: <code>concept_id_1</code>, <code>concept_id_2</code>, <code>relationship_id</code>,
+validity dates, invalid reason. Valid <code>Maps to</code> links resolve source codes.</p></li>
+<li><p><code>concept_ancestor</code>: ancestor/descendant IDs and min/max separation levels.</p></li>
+<li><p><code>concept_class</code>, <code>concept_synonym</code>, <code>domain</code>, <code>relationship</code>, <code>vocabulary</code>:
+terminology structure, labels, and release context.</p></li>
+<li><p><code>drug_strength</code>, <code>pack_content</code>: drug/pack terminology attributes.</p></li>
+<li><p><code>concept_metadata</code>, <code>concept_relationship_metadata</code>: supplied metadata;
+headers are retained and concept references explicitly typed. Do not
+assume an invented common payload schema for these two tables.</p></li>
+</ul>
+<p>Match a source by <strong>vocabulary plus code</strong>, never by a plausible description.
+The build unions direct active standard concepts and valid <code>Maps to</code> targets,
+deduplicates targets, and routes by the <strong>standard concept&#x27;s domain</strong>.
+One source event can produce multiple standard targets. Unsupported domains
+are reported, not forced into a convenient table.</p>
+<p><code>*_source_value</code> preserves exported text/code; <code>*_source_concept_id</code> identifies
+the source concept when resolved; <code>*_concept_id</code> is the standard target.
+Concept ID <code>0</code> is unknown/unmapped—not a negative test or absent diagnosis.
+The pinned assessment date controls concept validity.</p>
+<h4 id="11_omop_data_reference--cdm-standard-fields-distinct-grains"><code>cdm</code>: standard fields, distinct grains</h4>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Table</th>
+<th scope="col">Grain / key</th>
+<th scope="col">Fields useful for learning</th>
+</tr></thead><tbody>
+<tr><td><code>person</code></td><td>One exported person; <code>person_id</code></td><td><code>year_of_birth</code>, <code>month_of_birth</code>, <code>day_of_birth</code>, demographic concept/source fields, <code>person_source_value</code>. Date-only birth does not invent a birth time.</td></tr>
+<tr><td><code>death</code></td><td>One recorded death per person; <code>person_id</code></td><td><code>death_date</code>; no invented cause.</td></tr>
+<tr><td><code>location</code></td><td>One generated location ID per source patient location record; <code>location_id</code></td><td>City/state/ZIP/address when supplied; not a unique-facility dimension.</td></tr>
+<tr><td><code>provider</code></td><td>One exported provider; <code>provider_id</code></td><td><code>care_site_id</code>, <code>provider_source_value</code>; no invented specialty concept.</td></tr>
+<tr><td><code>care_site</code></td><td>One exported organization; <code>care_site_id</code></td><td><code>care_site_name</code>, <code>care_site_source_value</code>.</td></tr>
+<tr><td><code>visit_occurrence</code></td><td>One exported encounter; <code>visit_occurrence_id</code></td><td><code>person_id</code>, <code>visit_concept_id</code>, <code>visit_source_value</code>, start/end dates, nullable provider/care-site links.</td></tr>
+<tr><td><code>observation_period</code></td><td>One event-derived period per person with recorded visits; <code>observation_period_id</code></td><td><code>person_id</code>, <code>observation_period_start_date</code>, <code>observation_period_end_date</code>; not proof of complete history.</td></tr>
+<tr><td><code>condition_occurrence</code></td><td>One source event/standard target; <code>condition_occurrence_id</code></td><td><code>person_id</code>, <code>condition_concept_id</code>, <code>condition_start_date</code>, <code>condition_source_value</code>, <code>visit_occurrence_id</code>.</td></tr>
+<tr><td><code>drug_exposure</code></td><td>One source event/standard target; <code>drug_exposure_id</code></td><td><code>drug_concept_id</code>, start/end dates, <code>drug_source_value</code>; includes mapped medication/immunization evidence, not adherence.</td></tr>
+<tr><td><code>procedure_occurrence</code></td><td>One source event/standard target; <code>procedure_occurrence_id</code></td><td><code>procedure_concept_id</code>, <code>procedure_date</code>, <code>procedure_source_value</code>.</td></tr>
+<tr><td><code>measurement</code></td><td>One source event/standard target; <code>measurement_id</code></td><td><code>measurement_concept_id</code>, <code>measurement_date</code>, <code>value_as_number</code>, <code>value_source_value</code>, <code>unit_source_value</code>, <code>unit_concept_id</code>.</td></tr>
+<tr><td><code>observation</code></td><td>One source event/standard target; <code>observation_id</code></td><td><code>observation_concept_id</code>, <code>observation_date</code>, <code>value_as_number</code>, <code>value_as_string</code>, source value/unit fields.</td></tr>
+</tbody></table></div>
+<p>Integer identifiers are widened to Spark <code>long</code>; dates are Spark <code>date</code>.
+Nullable CDM fields remain nullable. Standard tables do not carry invented
+workshop provenance columns; use companion evidence for lineage.</p>
+<h4 id="11_omop_data_reference--workshop-evidence-and-analysis-not-new-standard-cdm-tables"><code>workshop</code>: evidence and analysis, not new standard CDM tables</h4>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Tables</th>
+<th scope="col">Purpose / grain</th>
+</tr></thead><tbody>
+<tr><td><code>terminology_map</code></td><td>Vocabulary/code to source concept, standard target concept, and target domain; mapping expansion is possible.</td></tr>
+<tr><td><code>person_crosswalk</code>, <code>visit_crosswalk</code></td><td>Explicit Synthea person/encounter identifiers to OMOP IDs. No fixture links.</td></tr>
+<tr><td><code>event_evidence</code></td><td>Source event/mapped-target evidence: <code>source_event_id</code>, <code>source_table</code>, <code>person_id</code>, nullable <code>visit_occurrence_id</code>, <code>event_date</code>, <code>event_datetime</code>, <code>end_datetime</code>, <code>source_code</code>, <code>vocabulary_id</code>, <code>source_value</code>, <code>unit_source_value</code>, <code>fallback_domain</code>, <code>source_concept_id</code>, <code>concept_id</code>, <code>domain_id</code>, <code>unit_concept_id</code>.</td></tr>
+<tr><td><code>event_target_crosswalk</code></td><td>Source event to target table/event ID; several targets need not mean several independent source events.</td></tr>
+<tr><td><code>coverage_assertion</code></td><td>Per-person <code>coverage_basis=event_derived_not_complete_history</code>, <code>screening_coverage_proven=false</code>.</td></tr>
+<tr><td><code>candidate_catalog</code>, <code>concept_set</code></td><td>Candidate seed vocabulary/codes and resolved standard concepts/descendants. Concept-set rows include <code>definition_version</code> and <code>vocabulary_version</code>; educational definitions are not validated phenotypes.</td></tr>
+<tr><td><code>cohort_membership</code></td><td>Unique <code>(track, candidate, person_id)</code>; <code>index_date</code>, <code>recorded_condition_events</code>, <code>assessment_date</code>, <code>definition_version</code>. Historical recorded diagnosis, not alive/eligible/severe/current disease.</td></tr>
+<tr><td><code>cohort_evidence</code></td><td>Supporting track/candidate, person, source event/table, event date, concept/domain, and visit links.</td></tr>
+<tr><td><code>candidate_readiness</code></td><td>One <code>(track, candidate)</code> aggregate register; full schema below.</td></tr>
+<tr><td><code>candidate_evidence_inventory</code></td><td>Track/candidate × source table × mapped domain × concept × unit availability.</td></tr>
+<tr><td><code>overall_cohort_totals</code></td><td>Distinct <code>unique_people</code>, <code>unique_source_events</code> across overlapping candidate evidence; not the sum of register counts.</td></tr>
+<tr><td><code>selected_cohort</code>, <code>scenario_selection</code></td><td>Membership reused for the proposed supported track-1 selection; review status is explicit.</td></tr>
+<tr><td><code>selected_cohort_utilization</code>, <code>selected_cohort_lab_coverage</code></td><td>Recorded visits by year/class and HbA1c evidence availability by unit; no clinical outcome thresholds.</td></tr>
+<tr><td><code>gold_patient_crosswalk</code></td><td>Synthea-only source-identifier link to existing Gold patient keys, with verified/unresolved status. Not authorization to join fictional people or claim comparable outcomes.</td></tr>
+</tbody></table></div>
+<p>The candidate evidence inventory columns are <code>track</code>, <code>candidate</code>,
+<code>source_table</code>, <code>domain_id</code>, <code>concept_id</code>, <code>unit_source_value</code>,
+<code>people_with_recorded_evidence</code>, <code>recorded_source_events</code>, <code>first_evidence</code>,
+<code>last_evidence</code>, <code>evidence_scope</code>, <code>definition_version</code>. Its scope is
+person-linked availability, not disease-specific or complete history.
+Do not sum counts across overlapping concepts, units, sources, or tracks.</p>
+<h4 id="11_omop_data_reference--candidate-readiness-register">Candidate readiness register</h4>
+<p>The exact <code>workshop.candidate_readiness</code> schema is copied to
+<code>lab.candidate_readiness</code> <strong>unchanged</strong>:</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Column</th>
+<th scope="col">Spark type</th>
+<th scope="col">Interpretation</th>
+</tr></thead><tbody>
+<tr><td><code>track</code></td><td>int</td><td>Preparation track; dementia is track 0.</td></tr>
+<tr><td><code>candidate</code></td><td>string</td><td>Candidate code, unique with track.</td></tr>
+<tr><td><code>population</code></td><td>long</td><td>Overall Synthea OMOP population, repeated across register rows.</td></tr>
+<tr><td><code>concept_count</code></td><td>long</td><td>Resolved condition concept-set count.</td></tr>
+<tr><td><code>person_count</code></td><td>long</td><td>Distinct people with recorded matching conditions.</td></tr>
+<tr><td><code>event_count</code></td><td>long</td><td>Distinct matching condition source events.</td></tr>
+<tr><td><code>inpatient_visit_count</code></td><td>long</td><td>Distinct recorded inpatient visits linked to cohort people; not a readmission denominator.</td></tr>
+<tr><td><code>first_evidence</code></td><td>date</td><td>Earliest matching condition evidence.</td></tr>
+<tr><td><code>last_evidence</code></td><td>date</td><td>Latest matching condition evidence.</td></tr>
+<tr><td><code>readiness</code></td><td>string</td><td><code>supported</code>, <code>limited</code>, or <code>unavailable</code>.</td></tr>
+<tr><td><code>reason</code></td><td>string</td><td>Explanation of support/limits.</td></tr>
+<tr><td><code>assessment_date</code></td><td>date</td><td>Pinned Synthea assessment date; do not assume the fixture date.</td></tr>
+<tr><td><code>eligibility_count</code></td><td>long, nullable</td><td>Not assessed; null, not zero.</td></tr>
+<tr><td><code>exclusion_count</code></td><td>long, nullable</td><td>Not assessed; null, not zero.</td></tr>
+<tr><td><code>unknown_eligibility_count</code></td><td>long, nullable</td><td>Not assessed; null, not zero.</td></tr>
+<tr><td><code>count_basis</code></td><td>string</td><td>Recorded diagnosis; eligibility/exclusions not assessed.</td></tr>
+<tr><td><code>prohibited_claims</code></td><td>string</td><td>Explicit claim boundaries.</td></tr>
+<tr><td><code>definition_version</code></td><td>string</td><td>Definition lineage.</td></tr>
+<tr><td><code>reference_check_version</code></td><td>string</td><td>Reference-check lineage.</td></tr>
+<tr><td><code>permissible_demo</code></td><td>string</td><td>Allowed recorded-evidence exploration.</td></tr>
+<tr><td><code>missing_evidence</code></td><td>string</td><td>Missing support that must not be inferred.</td></tr>
+<tr><td><code>dependency</code></td><td>string</td><td>Organizer review of recorded evidence and selected rules.</td></tr>
+</tbody></table></div>
+<p>There are <strong>26 catalog pairs</strong>, not 26 mutually exclusive populations:</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Track</th>
+<th scope="col">Candidates</th>
+</tr></thead><tbody>
+<tr><td>1 — cardiometabolic/kidney</td><td>hypertension, obesity, prediabetes, t2d, ckd, coronary_disease, heart_failure</td></tr>
+<tr><td>2 — hospital utilization</td><td>heart_failure, copd, pneumonia, stroke</td></tr>
+<tr><td>3 — cancer pathways</td><td>breast_cancer, colorectal_cancer, lung_cancer, prostate_cancer</td></tr>
+<tr><td>4 — behavioral health</td><td>depression, anxiety, alcohol_use_disorder, opioid_use_disorder</td></tr>
+<tr><td>5 — musculoskeletal</td><td>osteoarthritis, low_back_pain, chronic_pain, osteoporosis</td></tr>
+<tr><td>6 — respiratory</td><td>asthma, copd</td></tr>
+<tr><td>0 — cross-cutting</td><td>dementia</td></tr>
+</tbody></table></div>
+<p>No universal numeric minimum is imposed. Missing resolved concepts or
+recorded cases makes a candidate unavailable; tracks 2/3 are limited to
+documented recorded-diagnosis/utilization exploration even when cases exist.
+Other supported statuses still do not establish clinical adequacy.</p>
+<p>The register is <strong>disconnected</strong> in the FIT semantic model: its population,
+provenance, and grain differ. Do not create relationships on dates,
+classification, person, track, or candidate to the fixture. Hide/disable
+default summation of its overlapping population/people/event counts.</p>
+<h4 id="11_omop_data_reference--fixture-the-exact-controlled-fit-example"><code>fixture</code>: the exact controlled FIT example</h4>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Tables</th>
+<th scope="col">Meaning</th>
+</tr></thead><tbody>
+<tr><td><code>person</code>, <code>observation_period</code></td><td>Ten fictional people and explicitly asserted coverage, independent of Synthea.</td></tr>
+<tr><td><code>screening_evidence</code></td><td><code>person_id</code>, <code>eligibility</code>, <code>coverage_start</code>, <code>coverage_end</code>, <code>expected_classification</code>, <code>provenance</code>.</td></tr>
+<tr><td><code>screening_events</code></td><td><code>person_id</code>, <code>source_event_id</code>, <code>event_date</code>, <code>intent</code>, <code>status</code>, <code>concept_id</code>, <code>domain_id</code>, <code>provenance</code>; preserves the duplicate teaching input.</td></tr>
+<tr><td><code>measurement</code>, <code>observation</code>, <code>procedure_occurrence</code></td><td>Deduplicated clinical representation routed to the verified FIT standard domain. Other fixture destinations are empty but inventoried.</td></tr>
+<tr><td><code>screening_assessment</code></td><td>One person/date; <code>person_id</code>, <code>assessment_date</code>, <code>classification</code>, <code>reason</code>, <code>provenance</code>.</td></tr>
+<tr><td><code>screening_summary</code></td><td><code>classification</code>, <code>count</code>.</td></tr>
+<tr><td><code>screening_gap_proportion</code></td><td><code>numerator</code>, <code>denominator</code>, <code>proportion</code>, <code>denominator_basis</code>, <code>provenance</code>.</td></tr>
+</tbody></table></div>
+<p>The fictional rule assesses <strong>2026-10-01</strong>, ages 45–75 inclusive, explicit
+eligibility, and coverage of <strong>2025-10-01 through 2026-10-01</strong>. A qualifying
+completed screening FIT is <strong>after</strong> 2025-10-01 and <strong>on/before</strong> 2026-10-01.
+Age alone is insufficient. Apply rules in this order:</p>
+<ol start="1">
+<li><p>Outside age range or explicitly excluded → <code>not_eligible</code>.</p></li>
+<li><p>Unknown eligibility or incomplete coverage → <code>unknown</code>.</p></li>
+<li><p>Completed screening FIT in-window → <code>up_to_date</code>.</p></li>
+<li><p>Otherwise, in-window FIT with unresolved intent/completion → <code>unknown</code>.</p></li>
+<li><p>Otherwise → <code>potential_gap</code>.</p></li>
+</ol>
+<p>Explicitly diagnostic testing does not qualify as screening. Known qualifying
+screening takes precedence over separate ambiguous evidence; future events
+are ignored. Identical event IDs/content are deduplicated; conflicting
+duplicates fail rather than being guessed away.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Exact fictional reference</th>
+<th scope="col">Value</th>
+</tr></thead><tbody>
+<tr><td>People / assessment rows</td><td>10 / 10</td></tr>
+<tr><td><code>up_to_date</code></td><td>3</td></tr>
+<tr><td><code>potential_gap</code></td><td>2</td></tr>
+<tr><td><code>unknown</code></td><td>3</td></tr>
+<tr><td><code>not_eligible</code></td><td>2</td></tr>
+<tr><td>Assessable eligible</td><td>5 (<code>up_to_date</code> + <code>potential_gap</code>)</td></tr>
+<tr><td>Potential-gap proportion</td><td>2 / 5 = <strong>40%</strong>, not 2 / 10</td></tr>
+<tr><td>Assessment provenance</td><td><code>fictional_fit_v1</code></td></tr>
+</tbody></table></div>
+<p>Lab 1 verifies this source definition, then normalizes only the team
+<code>lab.fact_fit_assessment.provenance</code> label to <code>fictional_fixture</code>, the Lab 2–4
+model contract. The source remains unchanged; the checkpoint retains
+<code>fictional_fit_v1</code> as the source definition version.</p>
+<p>Boundary examples: DEMO-003&#x27;s test on the excluded lower boundary does not
+qualify; DEMO-004&#x27;s test the next day and DEMO-005&#x27;s test on assessment day
+qualify. DEMO-006 lacks full coverage, DEMO-007 has unknown eligibility, and
+DEMO-008 has unknown test intent. DEMO-009 is too young despite its eligibility
+flag; DEMO-010 is explicitly excluded. DEMO-001&#x27;s duplicated test does not
+create a second person or assessment.</p>
+<p>These are fabricated fixture definitions, not clinical/general screening
+claims. Other screening methods and intervals are out of scope. Never apply
+the FIT-only rule to Synthea or treat <code>unknown</code> as a negative result.</p>
+<h4 id="11_omop_data_reference--ops-technical-publication-evidence"><code>ops</code>: technical publication evidence</h4>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Table</th>
+<th scope="col">Key fields / use</th>
+</tr></thead><tbody>
+<tr><td><code>publication_state</code></td><td><code>run_id</code>, <code>sequence</code>, <code>state</code>, <code>etl_version</code>; newest sequence must be COMPLETE, not an older successful run.</td></tr>
+<tr><td><code>output_inventory</code></td><td><code>schema_name</code>, <code>table_name</code>, <code>row_count</code>, <code>delta_version</code>, <code>run_id</code>; exact required outputs, no missing/duplicate/extra entries, all current run.</td></tr>
+<tr><td><code>source_inventory</code></td><td><code>table_name</code>, <code>delta_version</code>, <code>row_count</code>, <code>schema_json</code>, <code>assessment_date</code>; pinned upstream versions and schemas.</td></tr>
+<tr><td><code>validation</code></td><td><code>check_name</code>, <code>invalid_count</code>, <code>status</code>; structural failures block publication; INFO is not automatically a failure.</td></tr>
+<tr><td><code>build_summary</code></td><td><code>run_id</code>, <code>etl_version</code>, <code>cdm_version</code>, <code>assessment_date</code>, <code>elapsed_seconds</code>, <code>validation_checks</code>.</td></tr>
+<tr><td><code>stage_timings</code></td><td><code>stage_name</code>, <code>elapsed_seconds</code>; major build stages.</td></tr>
+<tr><td><code>conditions_reconciliation</code>, <code>medications_reconciliation</code>, <code>immunizations_reconciliation</code>, <code>procedures_reconciliation</code>, <code>observations_reconciliation</code></td><td>Source/vocabulary/domain counts: raw, deduplicated, distinct source events, mapped rows, unmapped rows. Raw/deduplicated counts are repeated across grouped rows; do not sum them blindly.</td></tr>
+</tbody></table></div>
+<p>The <a href="03_lab1_omop_notebook.html#03_lab1_omop_notebook--3-verify-a-complete-publication-and-pin-every-input">complete runnable Lab 1 publication gate</a>
+checks required outputs, Delta versions, and commit <code>userMetadata</code> run lineage,
+including empty tables. It pins reads and rechecks the source before/after
+derivation and writes. This is more than checking that a table exists.
+No learner helper import, shared notebook execution, or build is required.</p>
+<h3 id="11_omop_data_reference--3-interpret-dates-units-and-counts-before-making-a-claim">3. Interpret dates, units, and counts before making a claim</h3>
+<ul>
+<li><p>Timestamps are normalized to UTC. Date-only inputs may be represented at
+midnight; that does not establish observed time precision.</p></li>
+<li><p>Missing visit/drug end dates can use the start date as a teaching
+representation. That is not proven duration, discharge, or adherence.</p></li>
+<li><p>Measurement units use exact UCUM matching; source units/results are
+retained. There are <strong>no unit conversions</strong>. Numeric parsing preserves
+zero; nonnumeric values remain unparsed, not normal.</p></li>
+<li><p>Condition membership is historical recorded evidence on/before assessment.
+It does not establish remission, severity, certainty, survival, complete
+follow-up, or screening eligibility.</p></li>
+<li><p>Distinct people, distinct source events, standard target rows, and grouped
+availability counts have different grains. Overlapping tracks are not
+additive. Identical exported business content is deduplicated; truly
+different events with identical export contents cannot be distinguished.</p></li>
+<li><p>Dementia evidence does not establish cognitive score, dependence, or
+caregiver burden. Recorded utilization does not establish a validated
+readmission metric. Cancer diagnosis does not establish screening intent.</p></li>
+</ul>
+<h3 id="11_omop_data_reference--4-carry-evidence-through-the-build-chain">4. Carry evidence through the build chain</h3>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Stage</th>
+<th scope="col">What learners construct</th>
+<th scope="col">Validation to preserve</th>
+</tr></thead><tbody>
+<tr><td><a href="03_lab1_omop_notebook.html">Lab 1 notebook</a></td><td>Guarded reads, both evidence paths, four team <code>lab</code> tables</td><td>Source run/versions, separate populations, exact fixture and copied register.</td></tr>
+<tr><td><a href="04_lab2_omop_semantic_model.html">Lab 2 semantic model</a></td><td>Fixture star model, explicit measures, descriptions and AI properties</td><td>Unique dimension keys, single-direction relationships, 2/5 denominator, disconnected readiness.</td></tr>
+<tr><td><a href="05_lab3_omop_report.html">Lab 3 report</a></td><td>Visible categories, denominator, evidence/provenance notes</td><td>Ten fictional people, five assessable; no population mixing or unsupported clinical comparison.</td></tr>
+<tr><td><a href="06_lab4_omop_data_agent.html">Lab 4 data agent</a></td><td>Grounded explanations and refusal/unknown handling</td><td>Same definitions as notebook/model/report; no fabricated evidence or clinical action.</td></tr>
+</tbody></table></div>
+<h3 id="11_omop_data_reference--checks-and-checkpoint">Checks and checkpoint</h3>
+<p>Before handing off, can you state the source publication, population, grain,
+assessment date, numerator/denominator, units, missing evidence, and prohibited
+claim for every visual or agent answer? Can another learner reproduce the
+fixture counts and distinguish them from dynamic Synthea evidence?</p>
+<p><strong>Fallback:</strong> If a publication is unavailable, use the fabricated reference
+for a rule walkthrough and mark runtime validation <strong>not run</strong>. If a Synthea
+candidate lacks support, keep it unavailable and seek organizer review; do not
+invent counts, generate replacements, or substitute the FIT fixture.</p>
+<p><strong>Return to:</strong> <a href="03_lab1_omop_notebook.html">Lab 1</a> ·
+<a href="07_open_hack_kickoff.html">Open-hack kickoff</a> ·
+<a href="08_open_hack_challenges.html">Challenges</a> ·
+<a href="09_architecture.html">Architecture</a> · <a href="10_foundry_stretch.html">Foundry stretch</a>  
+<strong>Previous reference:</strong> <a href="10_foundry_stretch.html">10 Foundry stretch</a>  
+<strong>Next reference:</strong> <a href="12_cms_reference.html">12 CMS reference</a>  
+<strong>Start:</strong> <a href="01_intro.html">01 Introduction</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="10_foundry_stretch.html">Previous: 10 · Foundry</a> <a rel="next" href="12_cms_reference.html">Next: 12 · CMS reference</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

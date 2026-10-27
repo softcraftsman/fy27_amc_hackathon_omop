@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "06 - Build OMOP Workshop",
+    "description": "Opt-in isolated OMOP workshop build, completion gate, and explicit reset."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "95b9ecaa-bae9-53b0-82ba-b2afcbfc1d02"
+  }
+}

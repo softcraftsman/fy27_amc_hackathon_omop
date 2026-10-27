@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<title>02 · Environment check · OMOP learning · Review build</title>
+<script>  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 1rem/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--cp-accent); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; padding: 1rem; z-index: 3;
+  background: var(--cp-surface); }
+header, footer { padding: 1.5rem 2rem; background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-border); }
+header h1 { margin: 0; font-size: 1.75rem; }
+.status { color: var(--cp-text); border-left: 4px solid var(--cp-accent); padding-left: 1rem; }
+.layout { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  max-width: 100rem; margin: auto; }
+.layout:has(.course-menu:not([open])) { grid-template-columns: minmax(0, 1fr); }
+.course-menu { min-width: 0; border-right: 1px solid var(--cp-border); }
+.course-menu > summary { cursor: pointer; padding: 1rem 1.5rem; font-weight: 600;
+  background: var(--cp-surface); border-bottom: 1px solid var(--cp-border); }
+.menu-action { color: var(--cp-text-muted); font-weight: 400; }
+.course-menu[open] .menu-expand, .course-menu:not([open]) .menu-collapse { display: none; }
+.course-nav { padding: 0 1.5rem 1.5rem; max-height: 70vh; overflow-y: auto; }
+.course-nav h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.course-nav ul { list-style: none; padding: 0; }
+.course-nav a { display: block; padding: .5rem; border-radius: .625rem; }
+.course-nav a:hover { background: var(--cp-accent-soft); }
+main { min-width: 0; padding: 1.5rem; }
+article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 16px; }
+article > :first-child { margin-top: 0; }
+article h2 { font-size: 1.75rem; line-height: 1.25; }
+article h3 { font-size: 1.35rem; line-height: 1.35; }
+h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+p, li { overflow-wrap: anywhere; }
+pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
+:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
+  vertical-align: top; min-width: 6rem; }
+th { background: var(--cp-surface-soft); }
+blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
+  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.source, .reference { color: var(--cp-text); font-size: .9em; }
+.paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border); padding-top: 1rem; }
+.task-marker { color: var(--cp-text-muted); margin-right: .5rem; }
+.diagram { margin: 1.5rem 0; }
+.diagram-scroll { overflow: auto; border: 1px solid var(--cp-border);
+  border-radius: .625rem; padding: 1rem; background: var(--cp-surface); }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 48rem; }
+.diagram text { fill: var(--cp-text); font: 16px "Segoe UI", Aptos, Calibri, sans-serif; }
+.diagram .node rect, .diagram .node polygon, .diagram .node circle,
+.diagram .node ellipse, .diagram .cluster rect { fill: var(--cp-surface-soft);
+  stroke: var(--cp-border-strong); stroke-width: 1.5px; }
+.diagram .flowchart-link { fill: none; stroke: var(--cp-text-muted); stroke-width: 1.5px; }
+.diagram marker path { fill: var(--cp-text-muted); stroke: var(--cp-text-muted); }
+.diagram .labelBkg, .diagram .edgeLabel rect { fill: var(--cp-surface); }
+.diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
+.diagram details { margin-top: .75rem; }
+.diagram summary { cursor: pointer; }
+@media (max-width: 54rem) {
+  .layout { display: block; } .course-menu { border-right: 0; }
+  article { padding: 1rem; } main, header, footer { padding: 1rem; }
+}
+@media print {
+  .course-menu, .skip, .paging { display: none; } .layout { display: block; }
+  .diagram svg { min-width: 0; } .diagram-scroll { overflow: visible; }
+  article { break-before: page; border: 0; } pre { white-space: pre-wrap; }
+}
+</style></head>
+<body><a class="skip" href="#main">Skip to learning content</a>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
+<li><a href="01_intro.html">01 · Introduction</a></li>
+<li><a href="02_environment_check.html">02 · Environment check</a></li>
+</ul>
+<h2>Guided labs</h2><ul>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
+<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
+<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+</ul>
+<h2>Open hack</h2><ul>
+<li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="09_architecture.html">09 · Architecture</a></li>
+</ul>
+<h2>Stretch</h2><ul>
+<li><a href="10_foundry_stretch.html">10 · Foundry</a></li>
+</ul>
+<h2>Optional references</h2><ul>
+<li><a href="11_omop_data_reference.html">11 · OMOP reference</a></li>
+<li><a href="12_cms_reference.html">12 · CMS reference</a></li>
+</ul></nav></details><script>  (() => {
+    const menu = document.getElementById("course-menu");
+    const smallScreen = window.matchMedia("(max-width: 54rem)");
+    const adapt = () => { menu.open = !smallScreen.matches; };
+    adapt();
+    smallScreen.addEventListener("change", adapt);
+  })();</script><main id="main">
+<article id="02_environment_check" aria-label="02 · Environment check">
+<p class="source">Start · Source: <code>02_environment_check.md</code></p>
+<h2 id="02_environment_check--setup-your-team-workspace-and-published-omop-source">Setup: Your Team Workspace and Published OMOP Source</h2>
+<p><strong>Goal:</strong> Confirm data, permissions, and authoring tools before starting.</p>
+<p><strong>Time:</strong> About 15 minutes.</p>
+<p><strong>You will prepare:</strong> A team-owned schema-enabled lakehouse and a new notebook,
+with a read-only route to the organizer&#x27;s published OMOP source.</p>
+<h3 id="02_environment_check--before-the-session">Before the session</h3>
+<p>The organizer must first deploy and validate the workshop source. Repository
+definitions alone do not create data. If the source, reference checks, or team
+authoring permissions have not been prepared, stop here; do not initialize the
+platform or generate replacement patients yourself.</p>
+<h3 id="02_environment_check--1-find-the-learning-hub-and-your-authoring-workspace">1. Find the learning hub and your authoring workspace</h3>
+<ol start="1">
+<li><p>Sign in to <a href="https://app.fabric.microsoft.com" rel="noreferrer">Microsoft Fabric</a> with the
+workshop account.</p></li>
+<li><p>Open the organizer-provided learning hub (the planned native Fabric App).</p></li>
+<li><p>Open your assigned <strong>team workspace</strong> separately. You need permission to
+create notebooks, a lakehouse, a semantic model, a report, and a Data Agent
+there. Viewing an app does not grant these permissions.</p></li>
+<li><p>Record the team prefix supplied by the facilitator. Use it in item names,
+for example <code>Team A - OMOP Lab 1</code> and <code>Team A - OMOP Learning Model</code>.</p></li>
+</ol>
+<p>Do not use the organizer&#x27;s shared workspace as your team&#x27;s scratch area.</p>
+<h3 id="02_environment_check--2-establish-the-source-and-destination">2. Establish the source and destination</h3>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Role</th>
+<th scope="col">Location</th>
+<th scope="col">Your action</th>
+</tr></thead><tbody>
+<tr><td>Shared source</td><td><code>OMOPLakehouse</code> in <code>AMC-HDAA-DE</code>, or the organizer&#x27;s confirmed equivalent</td><td>Read only</td></tr>
+<tr><td>Team destination</td><td>Your assigned schema-enabled team lakehouse</td><td>Create the small <code>lab</code> outputs from Lab 1</td></tr>
+<tr><td>Baseline context</td><td>Shared Silver/Gold and public CMS outputs</td><td>Browse only when an exercise explicitly calls for them</td></tr>
+</tbody></table></div>
+<ol start="1">
+<li><p>Open the shared OMOP source and confirm you can see <code>cdm</code>, <code>vocab</code>,
+<code>workshop</code>, <code>fixture</code>, and <code>ops</code>.</p></li>
+<li><p>Ask the facilitator for its <strong>Tables ABFSS URI</strong>, copied from the source
+properties. This is technical metadata, not a storage credential.
+Do not guess workspace or lakehouse IDs, and do not request a storage key.</p></li>
+<li><p>Create or open your assigned team lakehouse with <strong>Lakehouse schemas enabled</strong>.</p></li>
+<li><p>Create a notebook in your team workspace. Set the <strong>team lakehouse</strong> as its
+default; the shared OMOP source must not be the default write target.</p></li>
+<li><p>Follow Lab 1&#x27;s source binding, publication checks, and destination guard
+before any read or write.</p></li>
+</ol>
+<p>The notebook needs approved OneLake/Spark read access to the shared source.
+SQL/model access to your team outputs is a separate permission and synchronization
+check; a visible lakehouse icon is not proof that either route works.</p>
+<h3 id="02_environment_check--3-check-the-authoring-features">3. Check the authoring features</h3>
+<p>Confirm these with the facilitator before spending lab time troubleshooting:</p>
+<ul>
+<li><p>Notebook editing and Spark execution work in your team workspace.</p></li>
+<li><p>The team lakehouse SQL analytics endpoint is provisioned.</p></li>
+<li><p>You can create and edit a semantic model and author a Power BI report.</p></li>
+<li><p>Your account and capacity support the Data Agent path used in the workshop.</p></li>
+<li><p>Copilot and model AI-preparation features are available where expected, or
+you know which manual alternative to follow.</p></li>
+</ul>
+<p>Capacity assignment, licensing, tenant switches, and preview availability are
+organizer checks. An F8 assignment or access to the app alone is not a promise
+that every account can use every feature.</p>
+<h3 id="02_environment_check--4-start-your-evidence-notebook">4. Start your evidence notebook</h3>
+<p>Add a Markdown cell with:</p>
+<ul>
+<li><p>Your team item names and source/destination locations.</p></li>
+<li><p>A reminder that the shared source is read-only.</p></li>
+<li><p>The build/run identifier verified in Lab 1.</p></li>
+<li><p>Separate sections for fictional fixture checks and shared Synthea exploration.</p></li>
+<li><p>A place to record the counts that the model, report, and agent must reproduce.</p></li>
+</ul>
+<p>You do not need a Codespace or terminal assistant for the core labs. If you use
+one, keep business rows, credentials, and row-bearing errors out of it. Use the
+approved Fabric AI surface for any permitted in-environment data assistance.</p>
+<h3 id="02_environment_check--expected-result">Expected result</h3>
+<p>You can author in your team workspace, identify the shared source, and explain
+where Lab 1 may write. You have not edited a shared item, downloaded vocabulary
+files, or assumed that a table&#x27;s existence means it is ready.</p>
+<h3 id="02_environment_check--if-you-get-stuck">If you get stuck</h3>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Symptom</th>
+<th scope="col">Recovery</th>
+</tr></thead><tbody>
+<tr><td>App opens but editing is unavailable</td><td>Open the team workspace; ask for the correct authoring role, not broader app visibility</td></tr>
+<tr><td>Cannot read the source</td><td>Ask the facilitator to check OneLake permissions and the supplied URI</td></tr>
+<tr><td>Source not complete or lineage check fails</td><td>Stop and ask the organizer to investigate; do not rerun or reset shared builders</td></tr>
+<tr><td>Team tables exist but model cannot see them</td><td>Check SQL synchronization and access; do not repeatedly rebuild a successful notebook</td></tr>
+<tr><td>Copilot or AI preparation is unavailable</td><td>Follow the manual lab path and record the feature gap</td></tr>
+<tr><td>No approved checkpoint artifact</td><td>Ask the facilitator to prepare one; do not treat a promised checkpoint as already deployed</td></tr>
+</tbody></table></div>
+<p><strong>Previous:</strong> <a href="01_intro.html">01 Introduction</a></p>
+<p><strong>Next:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Build an OMOP notebook</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="01_intro.html">Previous: 01 · Introduction</a> <a rel="next" href="03_lab1_omop_notebook.html">Next: 03 · Lab 1: Notebook</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

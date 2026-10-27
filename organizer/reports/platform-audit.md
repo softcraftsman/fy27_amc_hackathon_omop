@@ -9,6 +9,13 @@
 models, 1 Fabric IQ ontology, 1 Variable Library, 3 lakehouses, repository
 tooling and documentation.
 
+**Historical layout:** paths below refer to the audited two-directory layout.
+Current deployable items share [`fabric_workspace`](../../fabric_workspace/Readme.md);
+the former modeling readme is now
+[`fabric_workspace/Modeling.md`](../../fabric_workspace/Modeling.md).
+Current generator verification renders into scratch storage rather than
+replacing/restoring the workspace tree.
+
 ---
 
 ## 1. Executive verdict

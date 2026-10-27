@@ -6,6 +6,13 @@
 **Primary journal:** `deployment-log.md` (append-only, Intent / Command / Result / Evidence / Why)
 **Finding ledger:** 39 findings, `F-001` … `F-039`
 
+**Historical layout:** paths below describe the layout used for this run.
+Current deployable items share [`fabric_workspace`](../../fabric_workspace/Readme.md);
+the former modeling readme is now
+[`fabric_workspace/Modeling.md`](../../fabric_workspace/Modeling.md).
+Current generator verification renders into scratch storage rather than
+replacing/restoring the workspace tree.
+
 ---
 
 ## 0. One-paragraph summary

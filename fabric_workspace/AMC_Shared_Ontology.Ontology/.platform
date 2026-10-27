@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Ontology",
+    "displayName": "AMC_Shared_Ontology",
+    "description": "Common healthcare quality vocabulary for hackathon teams to extend."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e815ef38-fc7c-5685-98b0-c0c4ea2f902a"
+  }
+}

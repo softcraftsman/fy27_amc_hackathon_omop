@@ -1,0 +1,21 @@
+{
+  "toolchain": {
+    "renderer": "@mermaid-js/mermaid-cli",
+    "version": "11.17.0",
+    "lock_sha256": "f3f8bee8628da8307eca227e3d44e6a92b9fa7644b74d74cc12b96aa6fa17058",
+    "config": {
+      "securityLevel": "strict",
+      "deterministicIds": true,
+      "theme": "base",
+      "fontFamily": "Segoe UI, Aptos, Calibri, sans-serif",
+      "htmlLabels": false,
+      "flowchart": {
+        "htmlLabels": false
+      }
+    }
+  },
+  "diagrams": {
+    "2883e3cbed1d3456f4bf8a72c472681dc0ed4999ac14b0d99a08027a5b6bdf85": "cda463a2136f8c2a90db59104fc098887da4bb6953c032967ed9c696f16d8e29",
+    "695a56abeacd2ad55202ce494549eb0faef25280bd948a281d5cfbf60e417001": "4e24ee71d934507ddc8d9b9fd2e1386cb2fc678b88bca2671a0db47c083a4782"
+  }
+}

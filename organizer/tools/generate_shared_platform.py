@@ -10,7 +10,13 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MODELING_ROOT = REPO_ROOT / "modeling"
+MODELING_ROOT = REPO_ROOT / "fabric_workspace"
+# Display-name changes must not replace Git item or connection lineage identities.
+ITEM_IDENTITIES = {
+    "AMC Shared Foundation": "Multi-AMC Shared Foundation",
+    "AMC CMS Stars Reference": "Multi-AMC CMS Stars Reference",
+    "AMC_Shared_Ontology": "MultiAMC_Shared_Ontology",
+}
 
 # Default bindings describe the FauxUni reference tenant. Every value can be
 # overridden by environment variable, by --target-config JSON, or by an explicit
@@ -45,7 +51,7 @@ def resolve_target(argv: list[str] | None = None) -> dict[str, str]:
     """Resolve target bindings from defaults, config file, env vars, then flags."""
     parser = argparse.ArgumentParser(
         description=(
-            "Generate the shared Multi-AMC semantic models and Fabric IQ "
+            "Generate the shared AMC semantic models and Fabric IQ "
             "ontology. Target bindings default to the FauxUni reference tenant."
         )
     )
@@ -561,7 +567,7 @@ MEASURES = {
     ],
     "fact_star_rating_scorecard": [
         ("Published Overall Star Rating", "AVERAGE(fact_star_rating_scorecard[published_overall_star_score])", "0.0", "CMS-published overall hospital star rating, averaged across facilities in context."),
-        ("Demo Calculated Star Score", "AVERAGE(fact_star_rating_scorecard[calculated_overall_star_score])", "0.00", "Multi-AMC demonstration score; not a CMS methodology reproduction."),
+        ("Demo Calculated Star Score", "AVERAGE(fact_star_rating_scorecard[calculated_overall_star_score])", "0.00", "AMC demonstration score; not a CMS methodology reproduction."),
         ("Demo Scenario Score", "AVERAGE(fact_star_rating_scorecard[scenario_score])", "0.00", "Illustrative improvement scenario; not an official CMS projection."),
         ("Rated Facilities", "CALCULATE(DISTINCTCOUNT(fact_star_rating_scorecard[facility_key]), NOT ISBLANK(fact_star_rating_scorecard[published_overall_star_score]))", "#,0", "Facilities carrying a CMS-published overall star rating."),
         ("Gap to Four Stars", "IF(ISBLANK([Published Overall Star Rating]), BLANK(), MAX(0, 4 - [Published Overall Star Rating]))", "0.0", "Distance from the CMS-published rating to four stars. Blank when the facility is unrated."),
@@ -613,7 +619,7 @@ def platform(display_name: str, item_type: str, description: str) -> str:
             },
             "config": {
                 "version": "2.0",
-                "logicalId": stable_uuid(f"{item_type}:{display_name}"),
+                "logicalId": stable_uuid(f"{item_type}:{ITEM_IDENTITIES.get(display_name, display_name)}"),
             },
         },
         indent=2,
@@ -734,7 +740,7 @@ def create_semantic_model(
         f'\t\t    database = Sql.Database("{GOLD_SQL_SERVER}", "{GOLD_DATABASE}")\n'
         "\t\tin\n"
         "\t\t    database\n"
-        f"\tlineageTag: {stable_uuid('expression:' + display_name)}"
+        f"\tlineageTag: {stable_uuid('expression:' + ITEM_IDENTITIES.get(display_name, display_name))}"
     )
     write_text(root / "definition" / "expressions.tmdl", expression)
     refs = "\n".join(f"ref table {name}" for name in table_names)
@@ -846,7 +852,7 @@ ONTOLOGY_RELATIONSHIPS = [
 
 
 def create_ontology() -> None:
-    display_name = "MultiAMC_Shared_Ontology"
+    display_name = "AMC_Shared_Ontology"
     description = "Common healthcare quality vocabulary for hackathon teams to extend."
     root = MODELING_ROOT / f"{display_name}.Ontology"
     if root.exists():
@@ -983,22 +989,26 @@ def create_ontology() -> None:
         )
 
 
-def main() -> None:
-    target = resolve_target()
-    apply_target(target)
+def generate_artifacts() -> None:
     create_semantic_model(
-        "Multi-AMC Shared Foundation.SemanticModel",
-        "Multi-AMC Shared Foundation",
+        "AMC Shared Foundation.SemanticModel",
+        "AMC Shared Foundation",
         "Governed Direct Lake foundation with conformed dimensions and domain facts.",
         FOUNDATION_TABLES,
     )
     create_semantic_model(
-        "Multi-AMC CMS Stars Reference.SemanticModel",
-        "Multi-AMC CMS Stars Reference",
+        "AMC CMS Stars Reference.SemanticModel",
+        "AMC CMS Stars Reference",
         "Governed CMS results, benchmarks, published ratings, and labeled demo scenarios.",
         CMS_TABLES,
     )
     create_ontology()
+
+
+def main() -> None:
+    target = resolve_target()
+    apply_target(target)
+    generate_artifacts()
     print("Generated shared semantic models and Fabric IQ ontology.")
     print(f"  source_workspace_id: {SOURCE_WORKSPACE_ID}")
     print(f"  gold_lakehouse_id:   {GOLD_LAKEHOUSE_ID}")

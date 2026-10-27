@@ -7,10 +7,16 @@
   "scripts": {
     "build:hackathon-deck": "node organizer/tools/build_hackathon_deck.js",
     "build:decks": "npm run build:hackathon-deck",
+    "build:guidance": "python organizer/tools/build_guidance_app.py --render-diagrams --strict-links",
+    "test:guidance-ui": "node organizer/tools/tests/test_guidance_ui.mjs",
     "check": "node --check organizer/tools/build_hackathon_deck.js && node --check organizer/shared/theme.js"
   },
   "dependencies": {
     "pptxgenjs": "^3.12.0"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.17.0",
+    "puppeteer": "24.43.1"
   },
   "engines": {
     "node": ">=18"

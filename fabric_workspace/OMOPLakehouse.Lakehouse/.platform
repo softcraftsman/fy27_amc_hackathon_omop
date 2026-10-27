@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "OMOPLakehouse",
+    "description": "Isolated schema-enabled synthetic educational OMOP workshop destination."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5b5e8007-2fb2-5478-aaf7-6ca7229e9d6c"
+  }
+}

@@ -1,44 +1,49 @@
-# Delivering Lab Solutions Without Handing Them Out Early
+# Delivering OMOP Lab Checkpoints
 
-Each lab has a checkpoint solution so a participant who falls behind can keep
-going. Nothing is built yet; this is the plan.
+Prepare and rehearse these reference items before the workshop. A recovery
+instruction is not evidence that a solution item already exists.
 
-## Recommended: a locked solutions workspace
+## Required reference chain
 
-1. Create a Fabric workspace, `AMC Solutions`, on the same capacity.
-2. Build the reference result for each lab in it:
+| Lab | Reference item | Required evidence |
+|---|---|---|
+| 1 | `OMOP Lab 1 - Reference` notebook and solution lakehouse | Published-source gate; the four `lab` tables; fixture 10, 3/2/3/2, assessable 5, gap proportion 40%; actual 26-row candidate register |
+| 2 | `OMOP Learning Model - Reference` | Correct fixture relationships, disconnected candidate reference, measures, AI preparation/manual fallback, filter-context tests |
+| 3 | `OMOP Learning Report - Reference` | Fixture and candidate evidence visibly separated; numbers reconcile to notebook/model |
+| 4 | `OMOP Learning Agent - Reference` | Approved sources/configuration, answer checks, and unsupported/ambiguous-question handling |
 
-   | Lab | Solution item |
-   |---|---|
-   | 1 | Notebook `Lab 1 - Explore Readmissions (solution)` |
-   | 2 | Semantic model `Readmissions Model (solution)` |
-   | 3 | Report `Readmissions Overview (solution)` |
-   | 4 | Data Agent `Readmissions Agent (solution)` |
+Fixture people must never be linked to Synthea/Gold people. Candidate counts may
+overlap and are not additive. Do not replace missing real cohort support with
+fictional evidence.
 
-3. Create an Entra security group per lab, such as `amc-hack-lab2-solution`.
-4. Grant each group access to **only that lab's item** (Viewer on the
-   workspace item, plus Build on the semantic model and Read on the Gold data).
-   Participants have no access to `AMC Solutions` until you add them.
-5. When a lab time ends, add the participants (or let participants self-request
-   through a facilitator) to that lab's group. They then **use the solution
-   in place**: for example, they build their report on the solution model
-   instead of copying it. Because items chain together, a participant who is
-   behind in Lab 2 can still start Lab 3 on the solution model.
+## Release using real permissions
 
-Using items in place avoids copy and export problems. Fabric does not copy every
-item type reliably between workspaces.
+1. Use an organizer-controlled solutions workspace and schema-enabled solution
+   lakehouse. Keep its writes separate from shared OMOP and Gold.
+2. Build the items in dependency order and record the completed source run.
+3. Use approved item sharing and stage-specific security groups where supported.
+   Do not grant workspace-wide Viewer access while claiming that only one
+   checkpoint is visible.
+4. Test with a learner account: item visibility, source-data access, semantic-model
+   Read/Build requirements for the intended activity, and team authoring rights.
+5. Release the relevant item when a lab checkpoint is reached. Viewing a solution
+   is not permission to modify it.
+6. Let a learner use a reference model/report in place only when downstream
+   permissions support that path. Otherwise provide a tested team-owned copy or
+   facilitator-assisted rebuild; do not assume every item type copies reliably.
 
-## Alternatives
+Lab 3 and Lab 4 depend on the semantic model, not on publication of the final Org
+app. App audience access and model/source permissions must be tested separately.
 
-- **Git branch per lab:** keep each solution in a private branch and sync it
-  into a participant's workspace when released. This works well but needs a
-  Git credential per participant.
-- **Published page with a download:** publish a solution page and zipped
-  definitions at release time. Anyone with the link can read it, so it is
-  suitable only if early access does not matter.
+## If a checkpoint is unavailable
 
-## What I recommend building first
+Pause the dependent exercise, use the lab's deterministic manual/reference
+questions, and record the blocker. Do not guess missing counts, silently change
+the population, or direct learners to run/reset the shared platform builders.
 
-The semantic model solution is the cleanest to author as files and the most
-depended on (Labs 3 and 4 use it), so build it first and test the delivery path
-with that item.
+## Privacy and publication
+
+Release source code, descriptions, approved screenshots, and aggregate checks,
+not patient extracts or licensed Athena files. A public download, unlisted URL,
+client-side page code, or saved browser progress is not a confidentiality control.
+Publishing guidance or checkpoints outside the tenant requires separate review.

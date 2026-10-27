@@ -1,31 +1,60 @@
-# Facilitator Agenda (Single Day, 8 Hours)
+# Facilitator Agenda: OMOP and Fabric
 
-Participants are advanced, so the guided labs keep their full scope. Timings
-include a short buffer; use the checkpoints (see
-[solutions-delivery.md](solutions-delivery.md)) to recover a lab that runs long.
+An eight-hour workshop: four scaffolded build labs, then a bounded team hack.
+Timings are a rehearsal target, not a capacity/performance guarantee. Recover a
+blocked lab with a tested [checkpoint](solutions-delivery.md), not by bypassing
+source readiness, permissions, or provenance checks.
 
 | Time | Block | Pages |
 |---|---|---|
-| 0:00 – 0:30 | Welcome and environment check | 01, 02 |
-| 0:30 – 1:00 | Architecture and shared platform | 03, 05 |
-| 1:00 – 1:45 | Lab 1: Explore with Copilot in a notebook | 04 |
-| 1:45 – 2:00 | CMS rules (short read), break | 06 |
-| 2:00 – 2:45 | Lab 2: AI-ready semantic model | 07 |
-| 2:45 – 3:30 | Lab 3: Report with Copilot | 08 |
-| 3:30 – 4:15 | Lab 4: Data Agent | 09 |
-| 4:15 – 5:00 | Lunch and open hack kickoff | 10 |
-| 5:00 – 7:15 | Open hack build | 11, 12 |
-| 7:15 – 8:00 | Team demos (about 5 minutes each) and close | |
+| 0:00-0:30 | Introduction and team/source setup | 01-02 |
+| 0:30-1:20 | Lab 1: Build an OMOP notebook and checked analytical outputs | 03 |
+| 1:20-2:10 | Lab 2: Build a semantic model and prepare its AI properties | 04 |
+| 2:10-2:25 | Break | |
+| 2:25-3:05 | Lab 3: Build a report and reconcile it to the notebook | 05 |
+| 3:05-3:50 | Lab 4: Build and challenge a Data Agent | 06 |
+| 3:50-4:25 | Lunch | |
+| 4:25-4:45 | Open hack kickoff and challenge selection | 07-08 |
+| 4:45-5:00 | Architecture reference and optional Foundry orientation | 09-10 |
+| 5:00-7:15 | Team build and evidence checks | 08, with 11-12 as references |
+| 7:15-8:00 | Team demos and close | |
 
-## Release plan
+Reference pages 11-12 remain available throughout. Architecture is deliberately
+after the guided path in the navigation; use its link earlier only when someone
+needs context. Foundry is optional and must not consume the core recovery buffer.
 
-Pages are published together at the unlisted link. Ask participants to follow
-the order. Release solution checkpoints per lab at the times above.
+## Preparation gates
 
-## Before the day
+- Deploy and validate the actual OMOP source in the approved environment.
+  The local repository and App package do not establish workshop readiness.
+- Rehearse as a non-admin: source OneLake read, team default lakehouse,
+  SQL synchronization, semantic-model authoring, report creation, and Data Agent.
+- Verify the exact fixture: 10 people, 3/2/3/2 classifications, assessable 5,
+  and potential-gap proportion 40%. Record the publication run and source pins.
+- Review the 26 candidate entries, actual supported Synthea examples, evidence
+  limits, and fallbacks. Do not promise T2D or laboratory support before profiling.
+- Prepare schema-enabled team lakehouses/workspaces and unique item prefixes.
+- Test AI-feature availability and the documented manual routes. Verify current
+  capacity, tenant, region, account, and licensing requirements.
+- Prepare all four checkpoints and test dependency access before release.
+- Review the App publishing plan, approved content location, audiences, and
+  authoring links. Viewing the App does not grant data or editing permissions.
+- Rehearse the manual build paths; Codespaces and GitHub Copilot are optional.
+- Prepare Foundry only if that stretch is selected and separately approved.
 
-- Shared Foundry project and model deployment created; endpoint and role
-  assignments ready.
-- Sample Foundry agent built and tested against at least one Data Agent.
-- Checkpoint items for each lab staged in the solutions workspace.
-- Full dry run in the target tenant with a non-admin account.
+## Facilitate progressively
+
+At each checkpoint, ask learners to explain the Fabric item, its input/output
+grain, its provenance, and how they checked the result. Move forward only after
+the preceding artifact is usable or an approved checkpoint is substituted.
+
+Page order guides the learning; an unlisted URL, navigation state, or page code
+is not an access-control boundary. Use real item permissions for checkpoint
+release. Do not publish private vocabulary files, row extracts, or credentials.
+
+## Close
+
+Collect artifact names, reproducible aggregate checks, AI failure examples,
+limitations, and approved next steps. Keep clinical rows and detailed diagnostics
+inside Fabric. Revoke temporary access or clean up team artifacts only through
+the organizer's reviewed teardown plan; never reset shared data during the event.

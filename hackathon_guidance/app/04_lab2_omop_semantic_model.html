@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<title>04 · Lab 2: AI-ready model · OMOP learning · Review build</title>
+<script>  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 1rem/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-decoration: underline; text-underline-offset: .2em; }
+a:hover { color: var(--cp-accent); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; padding: 1rem; z-index: 3;
+  background: var(--cp-surface); }
+header, footer { padding: 1.5rem 2rem; background: var(--cp-surface);
+  border-bottom: 1px solid var(--cp-border); }
+header h1 { margin: 0; font-size: 1.75rem; }
+.status { color: var(--cp-text); border-left: 4px solid var(--cp-accent); padding-left: 1rem; }
+.layout { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  max-width: 100rem; margin: auto; }
+.layout:has(.course-menu:not([open])) { grid-template-columns: minmax(0, 1fr); }
+.course-menu { min-width: 0; border-right: 1px solid var(--cp-border); }
+.course-menu > summary { cursor: pointer; padding: 1rem 1.5rem; font-weight: 600;
+  background: var(--cp-surface); border-bottom: 1px solid var(--cp-border); }
+.menu-action { color: var(--cp-text-muted); font-weight: 400; }
+.course-menu[open] .menu-expand, .course-menu:not([open]) .menu-collapse { display: none; }
+.course-nav { padding: 0 1.5rem 1.5rem; max-height: 70vh; overflow-y: auto; }
+.course-nav h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.course-nav ul { list-style: none; padding: 0; }
+.course-nav a { display: block; padding: .5rem; border-radius: .625rem; }
+.course-nav a:hover { background: var(--cp-accent-soft); }
+main { min-width: 0; padding: 1.5rem; }
+article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 16px; }
+article > :first-child { margin-top: 0; }
+article h2 { font-size: 1.75rem; line-height: 1.25; }
+article h3 { font-size: 1.35rem; line-height: 1.35; }
+h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+p, li { overflow-wrap: anywhere; }
+pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
+:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
+  vertical-align: top; min-width: 6rem; }
+th { background: var(--cp-surface-soft); }
+blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
+  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
+.source, .reference { color: var(--cp-text); font-size: .9em; }
+.paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border); padding-top: 1rem; }
+.task-marker { color: var(--cp-text-muted); margin-right: .5rem; }
+.diagram { margin: 1.5rem 0; }
+.diagram-scroll { overflow: auto; border: 1px solid var(--cp-border);
+  border-radius: .625rem; padding: 1rem; background: var(--cp-surface); }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 48rem; }
+.diagram text { fill: var(--cp-text); font: 16px "Segoe UI", Aptos, Calibri, sans-serif; }
+.diagram .node rect, .diagram .node polygon, .diagram .node circle,
+.diagram .node ellipse, .diagram .cluster rect { fill: var(--cp-surface-soft);
+  stroke: var(--cp-border-strong); stroke-width: 1.5px; }
+.diagram .flowchart-link { fill: none; stroke: var(--cp-text-muted); stroke-width: 1.5px; }
+.diagram marker path { fill: var(--cp-text-muted); stroke: var(--cp-text-muted); }
+.diagram .labelBkg, .diagram .edgeLabel rect { fill: var(--cp-surface); }
+.diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
+.diagram details { margin-top: .75rem; }
+.diagram summary { cursor: pointer; }
+@media (max-width: 54rem) {
+  .layout { display: block; } .course-menu { border-right: 0; }
+  article { padding: 1rem; } main, header, footer { padding: 1rem; }
+}
+@media print {
+  .course-menu, .skip, .paging { display: none; } .layout { display: block; }
+  .diagram svg { min-width: 0; } .diagram-scroll { overflow: visible; }
+  article { break-before: page; border: 0; } pre { white-space: pre-wrap; }
+}
+</style></head>
+<body><a class="skip" href="#main">Skip to learning content</a>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
+<li><a href="01_intro.html">01 · Introduction</a></li>
+<li><a href="02_environment_check.html">02 · Environment check</a></li>
+</ul>
+<h2>Guided labs</h2><ul>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
+<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
+<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+</ul>
+<h2>Open hack</h2><ul>
+<li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="09_architecture.html">09 · Architecture</a></li>
+</ul>
+<h2>Stretch</h2><ul>
+<li><a href="10_foundry_stretch.html">10 · Foundry</a></li>
+</ul>
+<h2>Optional references</h2><ul>
+<li><a href="11_omop_data_reference.html">11 · OMOP reference</a></li>
+<li><a href="12_cms_reference.html">12 · CMS reference</a></li>
+</ul></nav></details><script>  (() => {
+    const menu = document.getElementById("course-menu");
+    const smallScreen = window.matchMedia("(max-width: 54rem)");
+    const adapt = () => { menu.open = !smallScreen.matches; };
+    adapt();
+    smallScreen.addEventListener("change", adapt);
+  })();</script><main id="main">
+<article id="04_lab2_omop_semantic_model" aria-label="04 · Lab 2: AI-ready model">
+<p class="source">Guided labs · Source: <code>04_lab2_omop_semantic_model.md</code></p>
+<h2 id="04_lab2_omop_semantic_model--lab-2-build-an-omop-teaching-semantic-model">Lab 2: Build an OMOP Teaching Semantic Model</h2>
+<p><strong>Goal:</strong> Build a model whose calculations and metadata make two different
+teaching populations impossible to confuse.</p>
+<p><strong>Time:</strong> 50–60 minutes.</p>
+<p><strong>You build:</strong> A new, team-owned <code>TEAM_&lt;team&gt;_OMOP_Model</code> with explicit DAX
+measures, relationships, descriptions, and reviewed AI preparation.</p>
+<p><strong>You need:</strong> Your <a href="03_lab1_omop_notebook.html">Lab 1 notebook</a>, its four <code>lab</code>
+tables in your schema-enabled default lakehouse, and its aggregate checks.
+Use <a href="02_environment_check.html">environment checks</a> for permissions/capacity.
+Shared <code>AMC-HDAA-DE.OMOPLakehouse</code> is read-only and must have passed its
+<code>COMPLETE</code> publication gate before Lab 1 copies approved outputs.</p>
+<blockquote><p><strong>Preparation, not a deployment claim:</strong> These instructions are for the
+organizer-approved workshop environment. Local engineering is complete, but
+deployment, SQL synchronization, capacity, and classroom access still need
+rehearsal. Never edit shared semantic models. Save team artifacts only;
+do not publish an App or deploy/publish an agent.</p></blockquote>
+<h3 id="04_lab2_omop_semantic_model--why-grain-comes-before-ai">Why: grain comes before AI</h3>
+<p>A relationship says how filters travel; a measure says what a number means.
+Neither descriptions nor AI instructions can repair a wrong denominator.
+Here, the controlled FIT exercise is <strong>fictional</strong>, not an observed Synthea
+screening result. The separate readiness register describes **synthetic
+Synthea-derived OMOP evidence**, not clinical eligibility. Athena vocabulary
+is terminology reference data; real published CMS data is a different source
+again. See the <a href="11_omop_data_reference.html">OMOP reference</a> and
+<a href="12_cms_reference.html">CMS reference</a> throughout.</p>
+<h3 id="04_lab2_omop_semantic_model--1-create-your-own-model">1. Create your own model</h3>
+<ol start="1">
+<li><p>Open <strong>your team lakehouse</strong>, not the shared OMOP lakehouse.</p></li>
+<li><p>Switch to its <strong>SQL analytics endpoint</strong> and refresh the table explorer.
+Confirm the <code>lab</code> schema contains the four tables below. SQL metadata can
+lag Spark; do not overwrite tables or rebuild the shared source to fix lag.</p></li>
+<li><p>Select <strong>New semantic model</strong>, choose your approved team workspace, name
+it <code>TEAM_&lt;team&gt;_OMOP_Model</code>, and select <strong>only</strong> these four tables.
+The lakehouse creation path uses Direct Lake where supported.</p></li>
+<li><p>Open your new semantic model in the web modeling experience and switch to
+editing. Keep the table/column names below unchanged so the DAX is
+reproducible; use descriptions and visual titles for readable language.</p></li>
+</ol>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Source table</th>
+<th scope="col">Grain and check from Lab 1</th>
+</tr></thead><tbody>
+<tr><td><code>lab.dim_person</code></td><td>10 fictional fixture people; unique non-null <code>person_id</code> (long), fixture-ID-only <code>person_label</code> (string), <code>year_of_birth</code> (int)</td></tr>
+<tr><td><code>lab.dim_classification</code></td><td>Four unique <code>classification</code> strings: <code>up_to_date</code>, <code>potential_gap</code>, <code>unknown</code>, <code>not_eligible</code>; <code>classification_label</code>, integer <code>display_order</code>, Boolean <code>is_assessable</code></td></tr>
+<tr><td><code>lab.fact_fit_assessment</code></td><td>One fictional person/assessment; <code>person_id</code>, date <code>assessment_date</code>, <code>classification</code>, <code>reason</code>, <code>provenance</code>; exactly 10 rows on <strong>2026-10-01</strong>, with <code>fictional_fixture</code> provenance</td></tr>
+<tr><td><code>lab.candidate_readiness</code></td><td>26 unique <code>(track, candidate)</code> pairs copied from the actual aggregate register; entirely separate population, provenance, and grain</td></tr>
+</tbody></table></div>
+<p><code>is_assessable</code> is true only for <code>up_to_date</code> and <code>potential_gap</code>.
+Readiness counts/statuses are run-dependent; never substitute fixture counts
+or assume type 2 diabetes is supported.</p>
+<p><strong>Check:</strong> Exactly four tables, no source patient/event tables, no Gold
+readmission fact, and a model name beginning with your team prefix.</p>
+<h3 id="04_lab2_omop_semantic_model--2-build-and-inspect-relationships">2. Build and inspect relationships</h3>
+<ol start="1">
+<li><p>Remove any incorrectly auto-detected relationships.</p></li>
+<li><p>Create these active <strong>many-to-one</strong>, <strong>single-direction</strong> relationships
+(dimension filters fact). Both <code>person_id</code> columns must be whole numbers.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Many side</th>
+<th scope="col">One side</th>
+</tr></thead><tbody>
+<tr><td><code>fact_fit_assessment[person_id]</code></td><td><code>dim_person[person_id]</code></td></tr>
+<tr><td><code>fact_fit_assessment[classification]</code></td><td><code>dim_classification[classification]</code></td></tr>
+</tbody></table></div></li>
+</ol>
+<ol start="3">
+<li><p>Leave <code>candidate_readiness</code> <strong>disconnected intentionally</strong>. No fixture
+person belongs to this register by a join. COPD/heart-failure candidates
+overlap across tracks; summing their people does not count distinct people.</p></li>
+<li><p>Do not add bidirectional filtering, a many-to-many relationship, or an
+invented Date dimension. This fixture has one assessment date; it is not
+a time-series lab.</p></li>
+</ol>
+<p><strong>Check:</strong> Diagram has exactly two relationships. Lab 1 must show unique
+dimension keys, no unmatched fact keys, 10 fact rows and 10 distinct fact
+people at the baseline date. A relationship being accepted is not proof of
+referential integrity. Do not enable “Assume referential integrity” merely
+to suppress a warning.</p>
+<h3 id="04_lab2_omop_semantic_model--3-add-explicit-measures">3. Add explicit measures</h3>
+<p>Select <code>fact_fit_assessment</code>, choose <strong>New measure</strong>, and add each definition
+separately. Names refer to model tables without the <code>lab.</code> source prefix.
+Do not create calculated columns for these aggregations.</p>
+<pre><code class="language-dax">FIT Assessment Count =
+COUNTROWS(&#x27;fact_fit_assessment&#x27;)</code></pre>
+<pre><code class="language-dax">FIT Person Count =
+DISTINCTCOUNT(&#x27;fact_fit_assessment&#x27;[person_id])</code></pre>
+<pre><code class="language-dax">FIT Population =
+CALCULATE(
+    [FIT Assessment Count],
+    REMOVEFILTERS(&#x27;dim_classification&#x27;),
+    REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
+)</code></pre>
+<pre><code class="language-dax">FIT Assessable =
+CALCULATE(
+    CALCULATE(
+        [FIT Assessment Count],
+        &#x27;fact_fit_assessment&#x27;[classification] IN { &quot;up_to_date&quot;, &quot;potential_gap&quot; }
+    ),
+    REMOVEFILTERS(&#x27;dim_classification&#x27;),
+    REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
+)</code></pre>
+<pre><code class="language-dax">FIT Potential Gaps =
+VAR _gaps =
+    CALCULATE(
+        CALCULATE(
+            [FIT Assessment Count],
+            &#x27;fact_fit_assessment&#x27;[classification] = &quot;potential_gap&quot;
+        ),
+        REMOVEFILTERS(&#x27;dim_classification&#x27;),
+        REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
+    )
+RETURN
+IF(
+    [FIT Assessable] &gt; 0,
+    COALESCE(_gaps, 0),
+    BLANK()
+)</code></pre>
+<pre><code class="language-dax">FIT Unknown =
+CALCULATE(
+    CALCULATE(
+        [FIT Assessment Count],
+        &#x27;fact_fit_assessment&#x27;[classification] = &quot;unknown&quot;
+    ),
+    REMOVEFILTERS(&#x27;dim_classification&#x27;),
+    REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
+)</code></pre>
+<pre><code class="language-dax">FIT Not Eligible =
+CALCULATE(
+    CALCULATE(
+        [FIT Assessment Count],
+        &#x27;fact_fit_assessment&#x27;[classification] = &quot;not_eligible&quot;
+    ),
+    REMOVEFILTERS(&#x27;dim_classification&#x27;),
+    REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
+)</code></pre>
+<pre><code class="language-dax">FIT Gap Proportion =
+DIVIDE([FIT Potential Gaps], [FIT Assessable])</code></pre>
+<p><strong>Why two filter behaviors?</strong> <code>FIT Assessment Count</code> and <code>FIT Person Count</code>
+respect status filters: use them for a status breakdown. The other counts
+and proportion deliberately ignore classification filters from <strong>both</strong> the
+dimension (including label/assessability) and the fact classification column.
+The outer <code>CALCULATE</code> removes status context before the inner one applies the
+requested definition. Person, assessment date, provenance, reason, and other
+user filters remain; no entire fact table is cleared.</p>
+<p>This makes the proportion **potential gaps / assessable assessments in the
+remaining population**, not “percentage of the currently selected status.”
+It is not a percentage of all ten people. <code>DIVIDE</code> returns <strong>BLANK</strong> when
+there is no assessable denominator; do not replace that with zero.
+The numerator uses zero only when an assessable population exists but has
+no potential-gap rows. Thus an up-to-date-only person subset is genuinely
+0%, while an unknown-only person subset is not assessable and stays blank.
+Missing eligibility/follow-up evidence is not evidence of zero risk or a
+negative test. These are counts of assessments, not longitudinal distinct
+people; at the frozen one-assessment/person checkpoint they coincide.</p>
+<h3 id="04_lab2_omop_semantic_model--4-test-totals-and-counterexamples">4. Test totals AND counterexamples</h3>
+<p>Create a temporary report table/card set from your model, or use an approved
+DAX query surface. This query returns only aggregate fixture checks:</p>
+<pre><code class="language-dax">EVALUATE
+ROW(
+    &quot;Assessments&quot;, [FIT Assessment Count],
+    &quot;People&quot;, [FIT Person Count],
+    &quot;Population&quot;, [FIT Population],
+    &quot;Assessable&quot;, [FIT Assessable],
+    &quot;Gaps&quot;, [FIT Potential Gaps],
+    &quot;Unknown&quot;, [FIT Unknown],
+    &quot;Not eligible&quot;, [FIT Not Eligible],
+    &quot;Gap proportion&quot;, [FIT Gap Proportion]
+)</code></pre>
+<p>Then exercise the following truth table in your temporary visuals. Clear each
+filter before the next test. For a person-subset test use the fictional labels
+in Lab 1 <strong>inside Fabric</strong>, not source Synthea identities.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Filter context</th>
+<th scope="col">Assessment Count</th>
+<th scope="col">Population</th>
+<th scope="col">Assessable</th>
+<th scope="col">Gaps</th>
+<th scope="col">Gap Proportion</th>
+</tr></thead><tbody>
+<tr><td>None / 2026-10-01</td><td>10</td><td>10</td><td>5</td><td>2</td><td>40%</td></tr>
+<tr><td>Classification label for <code>potential_gap</code></td><td>2</td><td>10</td><td>5</td><td>2</td><td>40%</td></tr>
+<tr><td>Classification label for <code>unknown</code></td><td>3</td><td>10</td><td>5</td><td>2</td><td>40%</td></tr>
+<tr><td><code>dim_classification[is_assessable]</code> = false</td><td>5</td><td>10</td><td>5</td><td>2</td><td>40%</td></tr>
+<tr><td><strong>Fact</strong> classification = potential_gap</td><td>2</td><td>10</td><td>5</td><td>2</td><td>40%</td></tr>
+<tr><td>Fictional people: one gap + one up-to-date</td><td>2</td><td>2</td><td>2</td><td>1</td><td>50%</td></tr>
+<tr><td>Fictional people: up-to-date only</td><td>3</td><td>3</td><td>3</td><td>0</td><td>0%</td></tr>
+<tr><td>Fictional people: unknowns only</td><td>3</td><td>3</td><td>BLANK</td><td>BLANK</td><td>BLANK</td></tr>
+<tr><td>Assessment date excludes 2026-10-01</td><td>BLANK</td><td>BLANK</td><td>BLANK</td><td>BLANK</td><td>BLANK</td></tr>
+</tbody></table></div>
+<p><strong>Checks:</strong> Without filters, Unknown = <strong>3</strong>, Not Eligible = <strong>2</strong>;
+the status breakdown is <strong>3 / 2 / 3 / 2</strong>, summing to <strong>10</strong>.
+<code>FIT Person Count</code> equals <code>FIT Assessment Count</code> at this checkpoint, including
+status slices. If they differ, inspect duplicates/grain in your notebook.
+With a potential-gap slicer, <strong>100% is a bug</strong>, and <strong>20%</strong> uses the wrong
+denominator. A date/person filter must still change or empty the measures.
+Do not “fix” that by removing all filters.</p>
+<h3 id="04_lab2_omop_semantic_model--5-make-the-model-readable">5. Make the model readable</h3>
+<ol start="1">
+<li><p>Set count formats to <code>#,##0</code>; set <code>FIT Gap Proportion</code> to <code>0.0%</code>.
+Format <code>assessment_date</code> as a date, not an aggregated date hierarchy.</p></li>
+<li><p>Set <strong>Don&#x27;t summarize</strong> for IDs, <code>year_of_birth</code>, <code>display_order</code>, <code>track</code>,
+and readiness count columns. Counts in <code>candidate_readiness</code> are
+non-additive across candidates; this setting does not prevent deliberate
+misuse, so descriptions and report checks still matter.</p></li>
+<li><p>Hide both person keys and the fact classification key from report authors.
+Keep the dimension classification label visible; sort it by
+<code>display_order</code>, then hide that sort column.</p></li>
+<li><p>Put the FIT measures in display folder <code>FIT fixture</code>; put `FIT Person
+Count<code> in </code>Validation`. Add descriptions to every visible table, field,
+and measure. Include these essential meanings:</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Object</th>
+<th scope="col">Suggested description</th>
+</tr></thead><tbody>
+<tr><td><code>fact_fit_assessment</code></td><td>Fictional controlled FIT exercise, one person/assessment; not Synthea screening evidence or a validated clinical quality measure.</td></tr>
+<tr><td><code>FIT Assessment Count</code></td><td>Fictional assessment rows in current filters, including classification. Use for status breakdowns.</td></tr>
+<tr><td><code>FIT Population</code></td><td>Fictional assessment rows ignoring classification only; preserves person/date/provenance filters. Not the gap denominator.</td></tr>
+<tr><td><code>FIT Assessable</code></td><td>Up-to-date plus potential-gap fictional assessments; excludes unknown/not-eligible and ignores classification filters only.</td></tr>
+<tr><td><code>FIT Potential Gaps</code></td><td>Potential-gap fictional assessments, ignoring classification filters only. Numerator for FIT Gap Proportion.</td></tr>
+<tr><td><code>FIT Gap Proportion</code></td><td>Potential gaps / assessable fictional assessments; ignores classification filters only; blank without denominator. Not all-person prevalence.</td></tr>
+<tr><td><code>candidate_readiness</code></td><td>Separate synthetic Synthea OMOP register, one track/candidate; overlapping populations. Readiness is evidence availability, not severity or effectiveness.</td></tr>
+<tr><td><code>person_count</code> / <code>event_count</code> in readiness</td><td>Recorded distinct people / source condition events for this pair only; not additive across pairs.</td></tr>
+<tr><td>Readiness eligibility-count fields</td><td>Null means not assessed, never zero eligible people.</td></tr>
+</tbody></table></div></li>
+</ol>
+<ol start="5">
+<li><p>Describe <code>reason</code>, <code>missing_evidence</code>, <code>permissible_demo</code>,
+<code>prohibited_claims</code>, <code>assessment_date</code>, and <code>definition_version</code> as
+evidence/context, not optional decoration. Preserve them in exploration.</p></li>
+<li><p>Where the supported model tooling exposes synonyms, add “FIT gap share”
+for <code>FIT Gap Proportion</code> and “evidence availability” for readiness. Do not
+make “screening rate” or “readmission rate” synonyms for these objects.
+If synonyms are unavailable, record the proposed terms in your build notes;
+descriptions and explicit measure names remain the manual path.</p></li>
+</ol>
+<h3 id="04_lab2_omop_semantic_model--6-configure-model-ai-properties-where-available">6. Configure model AI properties, where available</h3>
+<p>Ordinary metadata above works without Copilot. <strong>Prep data for AI</strong> is a
+separate, feature-dependent experience; it is not the Data Agent&#x27;s own
+configuration and is not a security boundary.</p>
+<ol start="1">
+<li><p>In <strong>your model</strong> in the Power BI service, open <strong>Prep data for AI</strong> if
+available. Service authoring supports Direct Lake; Desktop feature support
+depends on connection type. Record any missing feature rather than claiming
+it was applied. Current prerequisites include model authoring access and
+enabled Q&amp;A; organizers must recheck the Q&amp;A transition before the event.</p></li>
+<li><p>In <strong>Simplify the data schema</strong>, curate the AI schema: include FIT public
+measures, assessment date, classification semantics, reason/provenance,
+and readiness fields needed to explain counts and limitations. Keep measure
+dependencies available. Exclude raw <code>person_id</code>, fixture-ID <code>person_label</code>,
+and validation-only <code>FIT Person Count</code> from conversational scope. Keep
+relationship keys in the underlying model; do not delete them.</p></li>
+<li><p>In <strong>Add AI instructions</strong>, review and apply:</p>
+<blockquote><p>FIT means this fictional controlled fecal immunochemical test exercise.
+Use [FIT Gap Proportion] for the gap share, [FIT Potential Gaps] for its
+numerator, and [FIT Assessable] for its denominator. They intentionally
+ignore classification filters but preserve other user filters. Unknown
+is insufficient evidence, not a negative result. candidate_readiness is
+a disconnected synthetic Synthea recorded-diagnosis evidence register;
+never combine it with fixture people or sum people across overlapping
+track/candidate pairs. Read reason, permissible_demo, missing_evidence,
+prohibited_claims, assessment_date, and definition_version before making
+claims. Null eligibility counts mean not assessed. No real screening,
+readmission rate, severity, effectiveness, or official CMS conclusions
+are established by this model.</p></blockquote></li>
+</ol>
+<ol start="4">
+<li><p>Apply/save. In Lab 3, use validated visuals to configure **verified
+answers** if available. They are model-level user-approved visual/query
+guidance, not a guarantee of correct answers or agent policy enforcement.</p></li>
+</ol>
+<p>Copilot is optional: paid eligible capacity (currently F2+ or P1+), supported
+region, tenant settings, permissions, and approved data use are required.
+Trial/free capacity does not satisfy Power BI Copilot requirements.
+Never paste business rows into Copilot, terminal chat, or external tools.
+Use schemas, aggregate checks, or this fictional fixture only. No terminal
+Copilot or Codespaces is required.</p>
+<h3 id="04_lab2_omop_semantic_model--checkpoint-fallback-and-stretch">Checkpoint, fallback, and stretch</h3>
+<ul>
+<li><p><strong>Done:</strong> Your saved team model has four tables, two relationships, eight
+measures, matching truth-table checks, descriptions/formats, and recorded
+AI settings applied or unavailable. No shared objects were changed.</p></li>
+<li><p><strong>Direct Lake/UI blocked but SQL works:</strong> With facilitator approval, use
+Power BI Desktop <strong>Get data → SQL Server</strong>, your **team lakehouse SQL
+endpoint<strong> server/database, organizational authentication, and </strong>Import**.
+Select only the same four <code>lab</code> tables; build the same relationships,
+measures, and metadata. Save <code>TEAM_&lt;team&gt;_OMOP_Model.pbix</code> in an approved
+location. Record snapshot date/storage mode. This supports local Lab 3;
+it does not make a local file a Fabric Data Agent source.</p></li>
+<li><p><strong>SQL synchronization or authoring access blocked:</strong> Do not broaden source
+permissions or copy raw data. A facilitator-approved recovery PBIX with the
+four exact tables and a pinned, documented readiness snapshot can support
+the local build: open an independent team copy, create the relationships
+and measures yourself, and run the checks above. **This recovery artifact
+is to be prepared and rehearsed; it is not supplied or deployed by this
+page.** If unavailable, record the blocker and finish the measure/design
+worksheet; do not mark a model build complete.</p></li>
+<li><p><strong>Lab 4 dependency:</strong> A local Import fallback needs a separately approved,
+accessible Fabric semantic model before agent tests can run. Do not publish
+it as a workaround in this App-ready-only exercise.</p></li>
+<li><p><strong>Stretch:</strong> Explain why the two-person subset yields 50% while selecting a
+classification alone leaves 40%. Identify which filter-removal change
+would break each behavior.</p></li>
+</ul>
+<h3 id="04_lab2_omop_semantic_model--microsoft-references">Microsoft references</h3>
+<p>Documentation reviewed 2026-10-26; facilitators should recheck availability:</p>
+<ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/tutorial-lakehouse-build-report" rel="noreferrer">Create a lakehouse semantic model</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai" rel="noreferrer">Prep data for AI: features and limitations</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/semantic-model-best-practices" rel="noreferrer">Semantic model preparation for Data Agent</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" rel="noreferrer">Power BI Copilot requirements</a></p></li>
+</ul>
+<p><strong>Previous:</strong> <a href="03_lab1_omop_notebook.html">Lab 1: Build your notebook</a>
+| <strong>Next:</strong> <a href="05_lab3_omop_report.html">Lab 3: Build your report</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="03_lab1_omop_notebook.html">Previous: 03 · Lab 1: Notebook</a> <a rel="next" href="05_lab3_omop_report.html">Next: 05 · Lab 3: Report</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

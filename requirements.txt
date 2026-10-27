@@ -1,7 +1,11 @@
-# Verification dependencies for organizer/tools/verify_platform.py.
+# Dependencies for organizer/tools/verify_platform.py and local OMOP unit tests.
 # The notebooks themselves run on the Fabric runtime and pull nothing from here.
 #
 # pyflakes backs the undefined-name gate. Syntax checks alone let a notebook
 # that calls an unimported name pass every gate and then fail at runtime partway
 # through publication, which is the one failure mode a live event cannot absorb.
 pyflakes==3.2.0
+
+# Local-only OMOP regression tests; Fabric supplies its own Spark runtime.
+pyspark==4.1.1
+requests==2.32.5
