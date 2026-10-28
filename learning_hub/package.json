@@ -1,0 +1,29 @@
+{
+  "name": "omop-learning-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "content": "python ..\\organizer\\tools\\build_learning_hub.py",
+    "dev": "rayfin dev",
+    "dev:frontend": "vite --host 127.0.0.1",
+    "build": "npm run content && tsc --noEmit && vite build",
+    "build:fabric": "npm run build",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "npm run build && node tests/preview-ui.mjs",
+    "preview:local": "npm run content && node tools/preview.mjs",
+    "check:static": "node tools/check-static.mjs"
+  },
+  "dependencies": {
+    "@microsoft/rayfin-auth-provider-fabric": "1.36.2",
+    "@microsoft/rayfin-client": "1.36.2",
+    "@microsoft/rayfin-core": "1.36.2"
+  },
+  "devDependencies": {
+    "@microsoft/rayfin-cli": "1.36.2",
+    "@types/node": "24.10.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.2"
+  },
+  "engines": { "node": ">=24" }
+}

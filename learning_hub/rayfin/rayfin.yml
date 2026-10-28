@@ -1,0 +1,35 @@
+id: amc-omop-learning-hub
+name: OMOP Learning Hub
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    expiryInMinutes: 30
+    fabric:
+      enabled: true
+    allowedRedirectUris:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+      - https://keen-grove-73790f0867-northcentralus.webapp.fabricapps.net
+  data:
+    enabled: true
+    dialect: mssql
+  staticHosting:
+    enabled: true
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+    assetAccess: protected
+  functions:
+    enabled: true
+    path: rayfin/functions
+    auth:
+      type: application
+    buildCommand: npm run build
+  storage:
+    enabled: false
+secrets:
+  - name: WORKSHOP_SQL_SERVER
+    description: Resolved app SQL database server; never supplied by a caller.
+  - name: WORKSHOP_SQL_DATABASE
+    description: Resolved app SQL database name; never supplied by a caller.

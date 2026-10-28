@@ -2,40 +2,39 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
 <title>09 · Architecture · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const theme = param === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   })();</script>
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f3f8fc;
+  --cp-bg-elevated: #f8fbfe;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #eaf3fa;
+  --cp-border: #cfe0ee;
+  --cp-border-strong: #7a9bb8;
+  --cp-text: #1b2b3a;
+  --cp-text-muted: #46596b;
+  --cp-text-soft: #566b7e;
+  --cp-accent: #0067b8;
+  --cp-accent-hover: #005a9e;
+  --cp-accent-soft: rgba(0, 103, 184, 0.08);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
+  --cp-success: #0f7b4f;
+  --cp-danger: #c42b1c;
   --cp-warning: #f59e0b;
   --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-shadow: 0 18px 48px rgba(0, 70, 130, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 103, 184, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -48,9 +47,9 @@ html[data-theme="dark"] {
   --cp-text: #dedede;
   --cp-text-muted: #919191;
   --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent: #82c7ff;
+  --cp-accent-hover: #a6d7ff;
+  --cp-accent-soft: rgba(130, 199, 255, 0.14);
   --cp-accent-fg: #1a1a1a;
   --cp-success: #4ade80;
   --cp-danger: #f87171;
@@ -61,7 +60,7 @@ html[data-theme="dark"] {
   --cp-panel: rgba(41, 41, 41, 0.72);
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(130, 199, 255, 0.12);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -109,6 +108,9 @@ th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition-warning, .admonition-caution, .admonition-danger {
+  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
+.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -128,6 +130,9 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 .diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
 .diagram details { margin-top: .75rem; }
 .diagram summary { cursor: pointer; }
+.course-reference { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--cp-border);
+  border-radius: .625rem; background: var(--cp-surface-soft); }
+.course-reference > summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 54rem) {
   .layout { display: block; } .course-menu { border-right: 0; }
   article { padding: 1rem; } main, header, footer { padding: 1rem; }
@@ -179,8 +184,9 @@ This reference is available at any point in the course; no new deployment,
 image generation or slide deck is needed.</p>
 <p>Use the <a href="02_environment_check.html">setup checks</a>,
 <a href="11_omop_data_reference.html">OMOP reference</a> and your
-<a href="08_open_hack_challenges.html">challenge slice</a>. The design below describes local
-implementation and intended placement, not proof of a completed live install.
+<a href="08_open_hack_challenges.html">challenge slice</a>. The reference environment has
+been deployed and rehearsed; the design below is not proof of readiness,
+permissions, or equivalent artifacts in a new tenant.
 Central Fabric item definitions reside in
 <span class="reference"><code>fabric_workspace</code> (source reference: <code>../fabric_workspace/Readme.md</code>)</span>; their presence in Git
 does not establish deployed items or permissions.</p>
@@ -223,8 +229,14 @@ does not establish deployed items or permissions.</p>
 does not authorize a causal link from Synthea events to real CMS outcomes.
 Fixture outputs are separately namespaced and never joined to Synthea or
 Gold patient keys. A vocabulary dependency is not a patient crosswalk.
-The shared ontology&#x27;s bindings and contextualizations read Gold lakehouse
-tables directly; the ontology is not downstream of either semantic model.</p>
+The generation-two shared ontology reads Gold tables through its SQL
+connector and source annotations; it is not downstream of either semantic
+model. Its 16 entity types and 33 relationship types feed an ontology-owned
+graph, materialized and verified queryable in the reference environment.
+Definition deployment and graph refresh are separate operations. In a new
+tenant the organizer reviews the definition preview, explicitly applies it,
+then materializes/refreshes through <strong>Manage graph</strong>. Learners do not change
+bindings, refresh the shared graph, or remove OneLake security roles.</p>
 <h3 id="09_architecture--what-each-fabric-item-does">What each Fabric item does</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Item or layer</th>
@@ -237,7 +249,8 @@ tables directly; the ontology is not downstream of either semantic model.</p>
 <tr><td><code>OMOPLakehouse</code></td><td>Separate schema-enabled teaching layer with <code>cdm</code>, <code>vocab</code>, <code>workshop</code>, <code>fixture</code> and <code>ops</code>; additive, not a rewrite of baseline Gold</td></tr>
 <tr><td>Notebook</td><td>Reproducible exploration and team-owned transformation; data operations stay inside approved Fabric</td></tr>
 <tr><td><code>AMC Shared Foundation</code> and <code>AMC CMS Stars Reference</code></td><td>Baseline semantic definitions and the separate CMS reference; not the team OMOP model and not proof of source readiness</td></tr>
-<tr><td><code>AMC_Shared_Ontology</code></td><td>Shared entity/relationship vocabulary; optional team sketches do not modify it</td></tr>
+<tr><td><code>AMC_Shared_Ontology</code></td><td>Generation-two TMDL ontology and separately materialized graph over Gold; optional team sketches do not modify either</td></tr>
+<tr><td><code>AMC_OMOP_Lab_Reference</code> and its model/report/draft agent</td><td>Frozen organizer comparison built by write-once notebook 08; not a learner destination or an automatically refreshed team copy</td></tr>
 <tr><td>Team lakehouse/model</td><td>Team-controlled outputs and explicit analytical contracts; schema <code>lab</code> contains the controlled lab reference</td></tr>
 <tr><td>Team report/Data Agent</td><td>Visible analytical evidence and natural-language access to the governed model; neither establishes clinical validity</td></tr>
 <tr><td>Fabric App (Rayfin)</td><td>Planned native learning application with Fabric SSO, protected lesson delivery, and persistent workshop release controls. <strong>Not an Org app or authoring permission</strong>; linked lab items and data require separate access</td></tr>
@@ -246,6 +259,22 @@ tables directly; the ontology is not downstream of either semantic model.</p>
 Use approved team locations and existing permissions. This workshop does not
 authorize identity, network or deployment changes. Navigation/page codes do
 not secure data; actual workspace, item and data permissions do.</p>
+<h3 id="09_architecture--organizer-automation-versus-learner-work">Organizer automation versus learner work</h3>
+<p>Two independent sequences support a destination install. The local <strong>data</strong>
+runner provisions/binds resources and deploys <strong>AMC - Run Data Steps</strong>, a native
+Fabric pipeline with success-only notebook dependencies for 01-07, selectable
+start/end steps, explicit write consent, and no notebook retries. The local
+<strong>consumers</strong> runner prepares notebook 08&#x27;s isolated snapshot, models/refreshes,
+reports, draft agents, and a separately confirmed ontology definition. Neither
+sequence publishes agents or changes tenant settings/security.</p>
+<p>The portable runner has passed offline tests but not a live end-to-end
+destination rehearsal. It is organizer tooling, not a learner lab step.
+Connections, Prep for AI/Verified Answers, graph materialization, accessibility,
+and agent/query review retain manual gates. Successful reference rehearsals
+do not waive those gates or authorize rerunning write-once preparation.</p>
+<p>Learners still build the notebook, model, report, and draft agent in the
+four labs. The native learning app and release controls remain separate
+delivery work, not an outcome of either setup sequence.</p>
 <h3 id="09_architecture--read-omop-without-inventing-evidence">Read OMOP without inventing evidence</h3>
 <p><code>cdm.person</code> represents people; <code>cdm.visit_occurrence</code> represents recorded
 visits. <code>condition_occurrence</code>, <code>drug_exposure</code>, <code>procedure_occurrence</code>,

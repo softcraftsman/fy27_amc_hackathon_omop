@@ -2,40 +2,39 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
 <title>05 · Lab 3: Report · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const theme = param === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   })();</script>
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f3f8fc;
+  --cp-bg-elevated: #f8fbfe;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #eaf3fa;
+  --cp-border: #cfe0ee;
+  --cp-border-strong: #7a9bb8;
+  --cp-text: #1b2b3a;
+  --cp-text-muted: #46596b;
+  --cp-text-soft: #566b7e;
+  --cp-accent: #0067b8;
+  --cp-accent-hover: #005a9e;
+  --cp-accent-soft: rgba(0, 103, 184, 0.08);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
+  --cp-success: #0f7b4f;
+  --cp-danger: #c42b1c;
   --cp-warning: #f59e0b;
   --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-shadow: 0 18px 48px rgba(0, 70, 130, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 103, 184, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -48,9 +47,9 @@ html[data-theme="dark"] {
   --cp-text: #dedede;
   --cp-text-muted: #919191;
   --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent: #82c7ff;
+  --cp-accent-hover: #a6d7ff;
+  --cp-accent-soft: rgba(130, 199, 255, 0.14);
   --cp-accent-fg: #1a1a1a;
   --cp-success: #4ade80;
   --cp-danger: #f87171;
@@ -61,7 +60,7 @@ html[data-theme="dark"] {
   --cp-panel: rgba(41, 41, 41, 0.72);
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(130, 199, 255, 0.12);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -109,6 +108,9 @@ th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition-warning, .admonition-caution, .admonition-danger {
+  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
+.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -128,6 +130,9 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 .diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
 .diagram details { margin-top: .75rem; }
 .diagram summary { cursor: pointer; }
+.course-reference { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--cp-border);
+  border-radius: .625rem; background: var(--cp-surface-soft); }
+.course-reference > summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 54rem) {
   .layout { display: block; } .course-menu { border-right: 0; }
   article { padding: 1rem; } main, header, footer { padding: 1rem; }
@@ -170,200 +175,73 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   })();</script><main id="main">
 <article id="05_lab3_omop_report" aria-label="05 · Lab 3: Report">
 <p class="source">Guided labs · Source: <code>05_lab3_omop_report.md</code></p>
-<h2 id="05_lab3_omop_report--lab-3-build-an-evidence-aware-omop-report">Lab 3: Build an Evidence-Aware OMOP Report</h2>
-<p><strong>Goal:</strong> Explain the fictional FIT result without disguising missing
-evidence, then explore actual synthetic OMOP readiness separately.</p>
-<p><strong>Time:</strong> 35–45 minutes.</p>
-<p><strong>You build:</strong> A new, team-owned <code>TEAM_&lt;team&gt;_OMOP_Report</code> with two pages.</p>
-<p><strong>You need:</strong> Your <a href="04_lab2_omop_semantic_model.html">Lab 2 model</a>, its validated
-measures, report authoring permission and Build permission on that model.
-Workspace authoring and Power BI licensing still apply; Fabric App access
-does not grant these permissions. Use the
-<a href="02_environment_check.html">environment checks</a>.</p>
-<h3 id="05_lab3_omop_report--why-a-visual-can-tell-the-wrong-story-with-correct-numbers">Why: a visual can tell the wrong story with correct numbers</h3>
-<p>A chart showing “2 out of 10” is not the defined FIT gap proportion. The
-denominator is the <strong>5 assessable</strong> fictional assessments: <strong>2/5 = 40%</strong>.
-Likewise, a sum of overlapping cohort sizes is not a hospital population.
-Separate pages, explicit labels, and visible limitations make these mistakes
-easier to detect. Keep the <a href="11_omop_data_reference.html">OMOP reference</a> and
-<a href="12_cms_reference.html">CMS reference</a> available while designing.</p>
-<h3 id="05_lab3_omop_report--1-create-a-new-report-not-a-copy-of-a-shared-report">1. Create a new report, not a copy of a shared report</h3>
+<h2 id="05_lab3_omop_report--lab-3-build-a-report-with-copilot">Lab 3: Build a Report with Copilot</h2>
+<p><strong>Goal:</strong> Turn your model into a two-page report that states its denominator
+and keeps the two datasets apart.</p>
+<p><strong>Time:</strong> 30–35 minutes.</p>
+<p><strong>You build:</strong> A report named <code>OMOP Teaching Report</code>.</p>
+<p><strong>You need:</strong> The <code>OMOP Teaching Model</code> from <a href="04_lab2_omop_semantic_model.html">Lab 2</a>.</p>
+<h3 id="05_lab3_omop_report--part-a-create-the-report-5-minutes">Part A: Create the report (5 minutes)</h3>
 <ol start="1">
-<li><p>In your approved team workspace, open <code>TEAM_&lt;team&gt;_OMOP_Model</code> and choose
-<strong>New report</strong> / <strong>Create report</strong>. Alternatively create a report and
-select this exact existing semantic model.</p></li>
-<li><p>Start with a blank canvas. Save as <code>TEAM_&lt;team&gt;_OMOP_Report</code> in your team
-workspace. Confirm the model connection before adding visuals.</p></li>
-<li><p>Rename the first page <strong>Fictional FIT exercise</strong>.</p></li>
+<li><p>In your workspace, create a new report from the <code>OMOP Teaching Model</code>.</p></li>
+<li><p>Open the <strong>Copilot</strong> pane and ask:</p>
+<blockquote><p>Create a page with four cards for FIT Assessable, FIT Potential Gaps,
+FIT Assessment Count and FIT Gap Proportion, plus a bar chart of FIT
+Assessment Count by classification_label.</p></blockquote></li>
 </ol>
-<p><strong>Check:</strong> You own a new report connected to your model, not to a shared
-foundation or a shared report. This lab saves a working team report;
-it does not publish an App, deploy content, or use “Publish to web.”</p>
-<h3 id="05_lab3_omop_report--2-build-the-fixture-summary-manually">2. Build the fixture summary manually</h3>
+<ol start="3">
+<li><p>Review what it created. If Copilot cannot draft it, build the cards and chart
+by hand.</p></li>
+</ol>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn: reports and Copilot</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-report-service" rel="noreferrer">Create a report with Copilot</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-slicers" rel="noreferrer">Slicers in Power BI</a></p></li>
+</ul></aside>
+<h3 id="05_lab3_omop_report--part-b-check-the-first-page-10-minutes">Part B: Check the first page (10 minutes)</h3>
 <ol start="1">
-<li><p>Add cards using the <strong>explicit measures</strong>, not dragged numeric columns:</p>
-<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Measure</th>
-<th scope="col">Plain-language title</th>
-<th scope="col">No-filter result</th>
-</tr></thead><tbody>
-<tr><td><code>FIT Population</code></td><td>Fictional assessments, all statuses</td><td>10</td></tr>
-<tr><td><code>FIT Assessable</code></td><td>Assessable fictional assessments</td><td>5</td></tr>
-<tr><td><code>FIT Potential Gaps</code></td><td>Potential gaps among assessable</td><td>2</td></tr>
-<tr><td><code>FIT Gap Proportion</code></td><td>Fictional gap share of assessable</td><td>40.0%</td></tr>
-<tr><td><code>FIT Unknown</code></td><td>Unknown: evidence insufficient</td><td>3</td></tr>
-<tr><td><code>FIT Not Eligible</code></td><td>Not eligible under fixture rules</td><td>2</td></tr>
-</tbody></table></div></li>
+<li><p>Rename the page <code>Fictional FIT exercise</code>.</p></li>
+<li><p>Check the numbers: cards <strong>10 / 5 / 2 / 40.0%</strong> and bars <strong>3 / 2 / 3 / 2</strong>.</p></li>
+<li><p>Add a text box:</p>
+<blockquote><p>Fictional teaching data. Gap share = potential gaps ÷ assessable = 2 ÷ 5 = 40%.
+Unknown means not enough evidence.</p></blockquote></li>
 </ol>
-<ol start="2">
-<li><p>Add a horizontal bar chart with
-<code>dim_classification[classification_label]</code> on the category axis and
-**<code>FIT Assessment Count</code>** as the value. Sort by the model&#x27;s classification
-order. With no filters it shows **3 up-to-date, 2 potential gap, 3 unknown,
-2 not eligible**. A bar chart makes category counts easier to compare than
-slices of a pie.</p></li>
-<li><p>Add a compact table with classification label and <code>FIT Assessment Count</code>.
-Its total is 10. Do <strong>not</strong> put the status-invariant proportion or
-<code>FIT Potential Gaps</code> on the status bars: repeated values are not status
-counts.</p></li>
-<li><p>Add an assessment-date slicer using the fact&#x27;s <strong>date field</strong>, not an
-auto-generated hierarchy. Select <strong>2026-10-01</strong>. There is only one fixture
-assessment date; do not invent a trend.</p></li>
-<li><p>Add a classification-label slicer for exploring the status chart.
-Add a text caption: **“Status filters change the breakdown; headline FIT
-population, assessable count, and gap share deliberately ignore status
-filters. Person/date filters still apply.”**</p></li>
-<li><p>Add a tooltip or adjacent explanation for the rate:
-**“Potential gap / (up-to-date + potential gap), excluding unknown and
-not eligible. Blank means no assessable denominator; not 0%.”**</p></li>
+<ol start="4">
+<li><p>Add a slicer on <code>classification_label</code> and select <em>Potential gap</em>. The bars
+shrink, but the headline stays <strong>40%</strong>.</p></li>
 </ol>
-<p>Add a visible provenance text box:</p>
-<blockquote><p><strong>Fictional controlled FIT teaching exercise — assessment 2026-10-01.</strong>
-Ten fictional fixture people, not observed Synthea screening history.
-Unknown is insufficient evidence, not a negative test or a proven gap.
-This is not a clinical recommendation, real screening rate, readmission
-measure, or official CMS result.</p></blockquote>
-<p><strong>Check:</strong> The headline is <strong>40.0%</strong>, not 20% or a sum/average of percentages.
-All status labels remain understandable without color.</p>
-<h3 id="05_lab3_omop_report--3-add-the-separate-omop-readinessreference-page">3. Add the separate OMOP readiness/reference page</h3>
+<aside class="admonition admonition-note"><strong>Why the headline stays</strong><p>The measures ignore the classification filter on purpose, so the rate is
+always potential gaps ÷ assessable and never 100%.</p></aside>
+<h3 id="05_lab3_omop_report--part-c-add-the-readiness-page-10-minutes">Part C: Add the readiness page (10 minutes)</h3>
 <ol start="1">
-<li><p>Create a second blank page named <strong>Synthetic OMOP evidence readiness</strong>.</p></li>
-<li><p>Add a <strong>table</strong>, using only <code>candidate_readiness</code> fields:</p>
+<li><p>Add a page named <code>Synthetic readiness</code>.</p></li>
+<li><p>Ask Copilot:</p>
+<blockquote><p>Add a table of track, candidate, readiness and person_count from
+candidate_readiness with no totals.</p></blockquote></li>
+</ol>
+<ol start="3">
+<li><p>Set the columns to <strong>Don&#x27;t summarize</strong> and turn totals off.</p></li>
+<li><p>Add a text box:</p>
+<blockquote><p>Synthetic data. Candidates overlap, so counts cannot be added into a
+patient total.</p></blockquote></li>
+</ol>
+<ol start="5">
+<li><p>Make sure you can scroll to all <strong>26 rows</strong>.</p></li>
+</ol>
+<h3 id="05_lab3_omop_report--part-d-polish-and-save-5-minutes">Part D: Polish and save (5 minutes)</h3>
+<p>Give each page a clear title, check that text is readable, and add alt text to
+the chart. Save the report, close it and reopen it.</p>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn: accessible reports</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports" rel="noreferrer">Create accessible reports</a>, including alt text and tab order</p></li>
+</ul></aside>
+<h3 id="05_lab3_omop_report--expected-result">Expected result</h3>
+<p>A saved two-page report whose first page matches Lab 1 and whose second page
+shows 26 readiness rows without a total.</p>
+<h3 id="05_lab3_omop_report--if-you-get-stuck">If you get stuck</h3>
 <ul>
-<li><p><code>track</code>, <code>candidate</code>, <code>readiness</code>, <code>person_count</code>, <code>event_count</code></p></li>
-<li><p><code>reason</code>, <code>permissible_demo</code>, <code>missing_evidence</code>, <code>prohibited_claims</code></p></li>
-<li><p><code>assessment_date</code>, <code>definition_version</code></p></li>
-</ul></li>
-<li><p>Set counts and <code>track</code> to <strong>Don&#x27;t summarize</strong> in the visual. Turn off
-totals/grand totals. Each row represents a unique <code>(track, candidate)</code>
-pair, not a unique population. Enable wrapping or use an adjacent detail
-table/tooltips so limitations are actually readable.</p></li>
-<li><p>With filters cleared, confirm <strong>all 26 pairs</strong> are accessible by scrolling,
-including dementia and the COPD/heart-failure appearances across tracks.
-Use a taller table or split the same page into aligned detail visuals if
-needed; do not silently keep only “top 10.”</p></li>
-<li><p>Add optional readiness/track slicers <strong>on this page only</strong>. Do not sync
-fixture slicers here. Clear them before saving the baseline view.</p></li>
-<li><p>If showing <code>eligibility_count</code>, <code>exclusion_count</code>, or
-<code>unknown_eligibility_count</code>, explain their nulls as <strong>not assessed</strong>.
-Do not fill blanks with zero. Do not build an eligibility-rate card.</p></li>
-</ol>
-<p>Add a visible text box:</p>
-<blockquote><p>**Synthetic Synthea-derived OMOP evidence register; not the fictional FIT
-population.** Counts and readiness depend on the pinned build. Candidates
-overlap within/across tracks: no sum of candidate people is a distinct
-population. Readiness indicates available recorded evidence, not clinical
-severity, eligibility, treatment effectiveness, or complete follow-up.
-Proposed <code>selected_cohort</code> remains subject to organizer review.</p></blockquote>
-<p><strong>Check:</strong> Compare every pair&#x27;s displayed counts/status/context to your
-Lab 1 aggregate register <strong>inside Fabric</strong>. No fixed Synthea count or
-unconditional T2D support is expected. Do not join this page&#x27;s population
-to fictional fixture people or present either as real AMC outcomes.</p>
-<h3 id="05_lab3_omop_report--4-make-it-accessible-and-test-interactions">4. Make it accessible and test interactions</h3>
-<ol start="1">
-<li><p>Use descriptive page/visual titles, readable text, high contrast, and a
-consistent layout. Never encode “unknown” versus “gap” only by red/green.
-Add meaningful alt text and a sensible keyboard tab order.</p></li>
-<li><p>Keep the assessment date/provenance visible. Explain any filter that changes
-the analytic population. Avoid tooltips as the only location for critical
-limitations.</p></li>
-<li><p>Select the potential-gap bar or slicer: status counts should reduce to 2,
-but the headline must stay <strong>2 / 5 = 40%</strong>, with its caption visible.
-Unknown selection must not turn into 0% or “negative.”</p></li>
-<li><p>Temporarily use fictional <code>dim_person[person_label]</code> to select one gap and
-one up-to-date person from Lab 1. The headline becomes <strong>1 / 2 = 50%</strong>.
-Up-to-date-only people produce 0%; unknown-only people produce a blank
-rate, not zero. Remove this test
-slicer before saving if it is not part of your intended report.</p></li>
-<li><p>Exclude the assessment date: blanks should not be narrated as zero gaps or
-perfect screening. Clear all temporary filters and save.</p></li>
-</ol>
-<p><strong>Reconciliation checklist</strong></p>
-<ul>
-<li><p><span class="task-marker" role="img" aria-label="Not completed">☐</span>Lab 1, Lab 2, and the unfiltered FIT visuals agree: 10 / 5 / 2 / 40%;
-    unknown 3; not eligible 2; status bars sum to 10.</p></li>
-<li><p><span class="task-marker" role="img" aria-label="Not completed">☐</span>Classification and person/date counterexamples behave differently as
-    documented; rates are never implicitly summed.</p></li>
-<li><p><span class="task-marker" role="img" aria-label="Not completed">☐</span>Readiness table contains all 26 unique pairs with filters cleared;
-    actual counts/definitions match the pinned register.</p></li>
-<li><p><span class="task-marker" role="img" aria-label="Not completed">☐</span>No grand total across overlapping candidates; no combined clinical rate.</p></li>
-<li><p><span class="task-marker" role="img" aria-label="Not completed">☐</span>Both pages carry the correct and different provenance labels.</p></li>
-<li><p><span class="task-marker" role="img" aria-label="Not completed">☐</span>Save, close, and reopen using your authorized workshop account; check
-    the connection, saved filters, readable limitations, and keyboard use.</p></li>
+<li><p><strong>Copilot not available:</strong> Build the visuals by hand with the steps above.</p></li>
+<li><p><strong>Cannot connect to the model:</strong> Confirm it was saved in your workspace.</p></li>
+<li><p><strong>Still stuck:</strong> Ask your facilitator for the checkpoint report.</p></li>
 </ul>
-<h3 id="05_lab3_omop_report--5-optional-copilot-and-verified-answer-preparation">5. Optional Copilot and verified-answer preparation</h3>
-<p>The manual steps above are the complete report-building path. If your tenant,
-capacity, region, licensing, and permissions allow <strong>in-product</strong> Copilot,
-ask it for layout suggestions using schemas and fictional aggregate facts:</p>
-<blockquote><p>Suggest a two-page layout for my model. Page one is the fictional FIT
-exercise: explicit FIT measures, 2 potential gaps / 5 assessable = 40%,
-plus status counts and an assessment-date slicer. Explain that classification
-does not filter the headline rate. Page two is a separate candidate-readiness
-table with no totals across overlapping cohorts. Do not invent trends,
-eligibility, outcomes, or clinical recommendations.</p></blockquote>
-<p>Review and correct suggestions using the same checklist. Do not upload
-business rows/screenshots to Copilot or external tools. Copilot is optional;
-report permissions and the model&#x27;s measures are still required.</p>
-<p>Where <strong>Set up a verified answer</strong> is available, select a validated visual
-in report edit mode and configure two question/visual pairs:</p>
-<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Trigger question</th>
-<th scope="col">Validated visual</th>
-</tr></thead><tbody>
-<tr><td>“What is the fictional FIT gap share among assessable assessments?”</td><td>Card using <code>FIT Gap Proportion</code>, baseline fixture context and visible denominator explanation</td></tr>
-<tr><td>“How are the fictional assessments classified?”</td><td>Classification count chart using <code>FIT Assessment Count</code></td></tr>
-</tbody></table></div>
-<p>Review filters and save through the supported Power BI experience. Verified
-answers are stored on your <strong>semantic model</strong>. They guide supported Copilot
-and Data Agent experiences; they do not enforce every response or transfer
-agent-level policy. The Data Agent may use the visual&#x27;s query structure
-without returning the visual. Record <strong>unavailable</strong> if your environment
-does not expose this feature; do not pretend it was configured.</p>
-<h3 id="05_lab3_omop_report--checkpoint-fallback-and-stretch">Checkpoint, fallback, and stretch</h3>
-<ul>
-<li><p><strong>Done:</strong> A saved, reopenable team report with both pages and completed
-reconciliation. Record the model name, snapshot date, and any unavailable
-AI features. It is App-ready content, not a published App.</p></li>
-<li><p><strong>Copilot unavailable:</strong> Follow the manual steps; nothing in the report
-design depends on Copilot.</p></li>
-<li><p><strong>Service authoring blocked:</strong> If Lab 2 used an approved local Import PBIX,
-build these pages in that team-owned Desktop file and save it locally in
-the approved location. Do not publish it to bypass the restriction.</p></li>
-<li><p><strong>Recovery:</strong> An organizer-approved, pinned recovery model/PBIX must be
-prepared and tested before the workshop; none is promised by this guide.
-Build your own report pages on a team copy. If it is unavailable, record
-the dependency blocker rather than claiming a completed report.</p></li>
-<li><p><strong>Stretch:</strong> Ask a peer to explain why an unknown-only person selection is
-blank while an unknown classification slicer leaves the headline at 40%.
-Improve the captions until they can explain the distinction.</p></li>
-</ul>
-<h3 id="05_lab3_omop_report--microsoft-references">Microsoft references</h3>
-<ul>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/create-reports" rel="noreferrer">Create reports on Fabric semantic models</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports" rel="noreferrer">Power BI accessibility</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai-verified-answers" rel="noreferrer">Configure verified answers</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction" rel="noreferrer">Copilot requirements and limitations</a></p></li>
-</ul>
-<p><strong>Previous:</strong> <a href="04_lab2_omop_semantic_model.html">Lab 2: Build your semantic model</a>
-| <strong>Next:</strong> <a href="06_lab4_omop_data_agent.html">Lab 4: Build your Data Agent</a></p>
+<p><strong>Previous:</strong> <a href="04_lab2_omop_semantic_model.html">04 Lab 2: Semantic model</a>  
+<strong>Next:</strong> <a href="06_lab4_omop_data_agent.html">06 Lab 4: Data agent</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="04_lab2_omop_semantic_model.html">Previous: 04 · Lab 2: AI-ready model</a> <a rel="next" href="06_lab4_omop_data_agent.html">Next: 06 · Lab 4: Data Agent</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.tsbuildinfo
+rayfin/.temp/
+rayfin/.deployments.json
+rayfin/functions/dist/
+rayfin/functions/local.settings.json
+rayfin/functions/src/lessons.json
+src/course.css
+preview-dist/

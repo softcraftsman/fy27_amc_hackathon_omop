@@ -10,8 +10,9 @@ image generation or slide deck is needed.
 
 Use the [setup checks](02_environment_check.md),
 [OMOP reference](11_omop_data_reference.md) and your
-[challenge slice](08_open_hack_challenges.md). The design below describes local
-implementation and intended placement, not proof of a completed live install.
+[challenge slice](08_open_hack_challenges.md). The reference environment has
+been deployed and rehearsed; the design below is not proof of readiness,
+permissions, or equivalent artifacts in a new tenant.
 Central Fabric item definitions reside in
 [`fabric_workspace`](../fabric_workspace/Readme.md); their presence in Git
 does not establish deployed items or permissions.
@@ -59,8 +60,14 @@ CMS is not a patient-level OMOP input. The diagram's shared Gold/model context
 does not authorize a causal link from Synthea events to real CMS outcomes.
 Fixture outputs are separately namespaced and never joined to Synthea or
 Gold patient keys. A vocabulary dependency is not a patient crosswalk.
-The shared ontology's bindings and contextualizations read Gold lakehouse
-tables directly; the ontology is not downstream of either semantic model.
+The generation-two shared ontology reads Gold tables through its SQL
+connector and source annotations; it is not downstream of either semantic
+model. Its 16 entity types and 33 relationship types feed an ontology-owned
+graph, materialized and verified queryable in the reference environment.
+Definition deployment and graph refresh are separate operations. In a new
+tenant the organizer reviews the definition preview, explicitly applies it,
+then materializes/refreshes through **Manage graph**. Learners do not change
+bindings, refresh the shared graph, or remove OneLake security roles.
 
 ## What each Fabric item does
 
@@ -73,7 +80,8 @@ tables directly; the ontology is not downstream of either semantic model.
 | `OMOPLakehouse` | Separate schema-enabled teaching layer with `cdm`, `vocab`, `workshop`, `fixture` and `ops`; additive, not a rewrite of baseline Gold |
 | Notebook | Reproducible exploration and team-owned transformation; data operations stay inside approved Fabric |
 | `AMC Shared Foundation` and `AMC CMS Stars Reference` | Baseline semantic definitions and the separate CMS reference; not the team OMOP model and not proof of source readiness |
-| `AMC_Shared_Ontology` | Shared entity/relationship vocabulary; optional team sketches do not modify it |
+| `AMC_Shared_Ontology` | Generation-two TMDL ontology and separately materialized graph over Gold; optional team sketches do not modify either |
+| `AMC_OMOP_Lab_Reference` and its model/report/draft agent | Frozen organizer comparison built by write-once notebook 08; not a learner destination or an automatically refreshed team copy |
 | Team lakehouse/model | Team-controlled outputs and explicit analytical contracts; schema `lab` contains the controlled lab reference |
 | Team report/Data Agent | Visible analytical evidence and natural-language access to the governed model; neither establishes clinical validity |
 | Fabric App (Rayfin) | Planned native learning application with Fabric SSO, protected lesson delivery, and persistent workshop release controls. **Not an Org app or authoring permission**; linked lab items and data require separate access |
@@ -82,6 +90,26 @@ Creating an artifact, granting access and packaging an app are different actions
 Use approved team locations and existing permissions. This workshop does not
 authorize identity, network or deployment changes. Navigation/page codes do
 not secure data; actual workspace, item and data permissions do.
+
+## Organizer automation versus learner work
+
+Two independent sequences support a destination install. The local **data**
+runner provisions/binds resources and deploys **AMC - Run Data Steps**, a native
+Fabric pipeline with success-only notebook dependencies for 01-07, selectable
+start/end steps, explicit write consent, and no notebook retries. The local
+**consumers** runner prepares notebook 08's isolated snapshot, models/refreshes,
+reports, draft agents, and a separately confirmed ontology definition. Neither
+sequence publishes agents or changes tenant settings/security.
+
+The portable runner has passed offline tests but not a live end-to-end
+destination rehearsal. It is organizer tooling, not a learner lab step.
+Connections, Prep for AI/Verified Answers, graph materialization, accessibility,
+and agent/query review retain manual gates. Successful reference rehearsals
+do not waive those gates or authorize rerunning write-once preparation.
+
+Learners still build the notebook, model, report, and draft agent in the
+four labs. The native learning app and release controls remain separate
+delivery work, not an outcome of either setup sequence.
 
 ## Read OMOP without inventing evidence
 

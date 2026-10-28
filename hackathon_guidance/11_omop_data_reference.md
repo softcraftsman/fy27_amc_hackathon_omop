@@ -13,13 +13,16 @@ access; otherwise this page can be read independently at any time.
 ## 1. Follow the source boundary
 
 The primary teaching source is the schema-enabled `OMOPLakehouse` in
-`AMC-HDAA-DE`. Its local implementation targets **OMOP CDM 5.4**, version
+`AMC-HDAA-DE`. Its implementation targets **OMOP CDM 5.4**, version
 `omop-workshop-v1`. It is a selected CDM teaching subset, not the complete
 CDM or an installed OHDSI analysis stack.
 
-The runtime is locally tested and **not yet deployed**. No real Synthea
-population/cohort count or source availability is promised here. A completed
-publication and organizer review remain separate gates.
+The reference runtime has completed OMOP publication and notebook 07
+exploration. It used the pinned Athena vocabulary release **v5.0 29-AUG-26**;
+CDM and vocabulary versions are independent. Verify the current publication,
+package lineage, and session access rather than assuming reference deployment
+proves a new tenant ready. No fixed Synthea population/cohort count is promised
+here. A completed publication and organizer review remain separate gates.
 
 Participants read the shared source by a facilitator-supplied technical
 Tables ABFSS URI. Their **team-owned schema-enabled lakehouse is default**;
@@ -233,11 +236,11 @@ the FIT-only rule to Synthea or treat `unknown` as a negative result.
 | `stage_timings` | `stage_name`, `elapsed_seconds`; major build stages. |
 | `conditions_reconciliation`, `medications_reconciliation`, `immunizations_reconciliation`, `procedures_reconciliation`, `observations_reconciliation` | Source/vocabulary/domain counts: raw, deduplicated, distinct source events, mapped rows, unmapped rows. Raw/deduplicated counts are repeated across grouped rows; do not sum them blindly. |
 
-The [complete runnable Lab 1 publication gate](03_lab1_omop_notebook.md#3-verify-a-complete-publication-and-pin-every-input)
+The organizer's publication gate (used to prepare the lab tables)
 checks required outputs, Delta versions, and commit `userMetadata` run lineage,
 including empty tables. It pins reads and rechecks the source before/after
 derivation and writes. This is more than checking that a table exists.
-No learner helper import, shared notebook execution, or build is required.
+Participants do not run it; they attach the prepared lab tables.
 
 ## 3. Interpret dates, units, and counts before making a claim
 

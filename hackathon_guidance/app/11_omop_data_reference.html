@@ -2,40 +2,39 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
 <title>11 · OMOP reference · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const theme = param === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   })();</script>
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f3f8fc;
+  --cp-bg-elevated: #f8fbfe;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #eaf3fa;
+  --cp-border: #cfe0ee;
+  --cp-border-strong: #7a9bb8;
+  --cp-text: #1b2b3a;
+  --cp-text-muted: #46596b;
+  --cp-text-soft: #566b7e;
+  --cp-accent: #0067b8;
+  --cp-accent-hover: #005a9e;
+  --cp-accent-soft: rgba(0, 103, 184, 0.08);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
+  --cp-success: #0f7b4f;
+  --cp-danger: #c42b1c;
   --cp-warning: #f59e0b;
   --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-shadow: 0 18px 48px rgba(0, 70, 130, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 103, 184, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -48,9 +47,9 @@ html[data-theme="dark"] {
   --cp-text: #dedede;
   --cp-text-muted: #919191;
   --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent: #82c7ff;
+  --cp-accent-hover: #a6d7ff;
+  --cp-accent-soft: rgba(130, 199, 255, 0.14);
   --cp-accent-fg: #1a1a1a;
   --cp-success: #4ade80;
   --cp-danger: #f87171;
@@ -61,7 +60,7 @@ html[data-theme="dark"] {
   --cp-panel: rgba(41, 41, 41, 0.72);
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(130, 199, 255, 0.12);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -109,6 +108,9 @@ th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition-warning, .admonition-caution, .admonition-danger {
+  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
+.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -128,6 +130,9 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 .diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
 .diagram details { margin-top: .75rem; }
 .diagram summary { cursor: pointer; }
+.course-reference { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--cp-border);
+  border-radius: .625rem; background: var(--cp-surface-soft); }
+.course-reference > summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 54rem) {
   .layout { display: block; } .course-menu { border-right: 0; }
   article { padding: 1rem; } main, header, footer { padding: 1rem; }
@@ -179,12 +184,15 @@ notebook, semantic model, report, or data agent.</p>
 access; otherwise this page can be read independently at any time.</p>
 <h3 id="11_omop_data_reference--1-follow-the-source-boundary">1. Follow the source boundary</h3>
 <p>The primary teaching source is the schema-enabled <code>OMOPLakehouse</code> in
-<code>AMC-HDAA-DE</code>. Its local implementation targets <strong>OMOP CDM 5.4</strong>, version
+<code>AMC-HDAA-DE</code>. Its implementation targets <strong>OMOP CDM 5.4</strong>, version
 <code>omop-workshop-v1</code>. It is a selected CDM teaching subset, not the complete
 CDM or an installed OHDSI analysis stack.</p>
-<p>The runtime is locally tested and <strong>not yet deployed</strong>. No real Synthea
-population/cohort count or source availability is promised here. A completed
-publication and organizer review remain separate gates.</p>
+<p>The reference runtime has completed OMOP publication and notebook 07
+exploration. It used the pinned Athena vocabulary release <strong>v5.0 29-AUG-26</strong>;
+CDM and vocabulary versions are independent. Verify the current publication,
+package lineage, and session access rather than assuming reference deployment
+proves a new tenant ready. No fixed Synthea population/cohort count is promised
+here. A completed publication and organizer review remain separate gates.</p>
 <p>Participants read the shared source by a facilitator-supplied technical
 Tables ABFSS URI. Their <strong>team-owned schema-enabled lakehouse is default</strong>;
 all learner writes belong in its <code>lab</code> schema. Never write <code>OMOPLakehouse</code>
@@ -396,11 +404,11 @@ the FIT-only rule to Synthea or treat <code>unknown</code> as a negative result.
 <tr><td><code>stage_timings</code></td><td><code>stage_name</code>, <code>elapsed_seconds</code>; major build stages.</td></tr>
 <tr><td><code>conditions_reconciliation</code>, <code>medications_reconciliation</code>, <code>immunizations_reconciliation</code>, <code>procedures_reconciliation</code>, <code>observations_reconciliation</code></td><td>Source/vocabulary/domain counts: raw, deduplicated, distinct source events, mapped rows, unmapped rows. Raw/deduplicated counts are repeated across grouped rows; do not sum them blindly.</td></tr>
 </tbody></table></div>
-<p>The <a href="03_lab1_omop_notebook.html#03_lab1_omop_notebook--3-verify-a-complete-publication-and-pin-every-input">complete runnable Lab 1 publication gate</a>
+<p>The organizer&#x27;s publication gate (used to prepare the lab tables)
 checks required outputs, Delta versions, and commit <code>userMetadata</code> run lineage,
 including empty tables. It pins reads and rechecks the source before/after
 derivation and writes. This is more than checking that a table exists.
-No learner helper import, shared notebook execution, or build is required.</p>
+Participants do not run it; they attach the prepared lab tables.</p>
 <h3 id="11_omop_data_reference--3-interpret-dates-units-and-counts-before-making-a-claim">3. Interpret dates, units, and counts before making a claim</h3>
 <ul>
 <li><p>Timestamps are normalized to UTC. Date-only inputs may be represented at

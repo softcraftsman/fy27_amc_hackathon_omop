@@ -2,40 +2,39 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
 <title>02 · Environment check · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const theme = param === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   })();</script>
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f3f8fc;
+  --cp-bg-elevated: #f8fbfe;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #eaf3fa;
+  --cp-border: #cfe0ee;
+  --cp-border-strong: #7a9bb8;
+  --cp-text: #1b2b3a;
+  --cp-text-muted: #46596b;
+  --cp-text-soft: #566b7e;
+  --cp-accent: #0067b8;
+  --cp-accent-hover: #005a9e;
+  --cp-accent-soft: rgba(0, 103, 184, 0.08);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
+  --cp-success: #0f7b4f;
+  --cp-danger: #c42b1c;
   --cp-warning: #f59e0b;
   --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-shadow: 0 18px 48px rgba(0, 70, 130, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 103, 184, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -48,9 +47,9 @@ html[data-theme="dark"] {
   --cp-text: #dedede;
   --cp-text-muted: #919191;
   --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent: #82c7ff;
+  --cp-accent-hover: #a6d7ff;
+  --cp-accent-soft: rgba(130, 199, 255, 0.14);
   --cp-accent-fg: #1a1a1a;
   --cp-success: #4ade80;
   --cp-danger: #f87171;
@@ -61,7 +60,7 @@ html[data-theme="dark"] {
   --cp-panel: rgba(41, 41, 41, 0.72);
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(130, 199, 255, 0.12);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -109,6 +108,9 @@ th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition-warning, .admonition-caution, .admonition-danger {
+  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
+.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -128,6 +130,9 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 .diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
 .diagram details { margin-top: .75rem; }
 .diagram summary { cursor: pointer; }
+.course-reference { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--cp-border);
+  border-radius: .625rem; background: var(--cp-surface-soft); }
+.course-reference > summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 54rem) {
   .layout { display: block; } .course-menu { border-right: 0; }
   article { padding: 1rem; } main, header, footer { padding: 1rem; }
@@ -173,13 +178,29 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <h2 id="02_environment_check--setup-your-team-workspace-and-published-omop-source">Setup: Your Team Workspace and Published OMOP Source</h2>
 <p><strong>Goal:</strong> Confirm data, permissions, and authoring tools before starting.</p>
 <p><strong>Time:</strong> About 15 minutes.</p>
-<p><strong>You will prepare:</strong> A team-owned schema-enabled lakehouse and a new notebook,
-with a read-only route to the organizer&#x27;s published OMOP source.</p>
+<p><strong>You will prepare:</strong> Your own blank workspace and read access to the lab data.</p>
 <h3 id="02_environment_check--before-the-session">Before the session</h3>
 <p>The organizer must first deploy and validate the workshop source. Repository
 definitions alone do not create data. If the source, reference checks, or team
 authoring permissions have not been prepared, stop here; do not initialize the
 platform or generate replacement patients yourself.</p>
+<p>The reference environment has been deployed and rehearsed; a new tenant or
+team account must still pass these checks. Organizer automation and reference
+completion do not grant participant access or complete your labs.</p>
+<h4 id="02_environment_check--recognize-the-facilitator-references">Recognize the facilitator references</h4>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Reference item</th>
+<th scope="col">Purpose and boundary</th>
+</tr></thead><tbody>
+<tr><td><code>08 - Prepare OMOP Lab Reference</code> and <code>AMC_OMOP_Lab_Reference</code></td><td>Organizer-only, write-once preparation of the four <code>lab</code> tables; do not rerun or use as your team&#x27;s write target</td></tr>
+<tr><td><code>AMC OMOP Lab Reference</code> model/report</td><td>Comparison for the FIT measures and separate readiness page; create your own team model/report</td></tr>
+<tr><td><code>AMC OMOP Lab Reference Agent</code></td><td>Unpublished draft with the lab model&#x27;s four-table scope; not a published participant endpoint</td></tr>
+<tr><td><code>AMC Shared Foundation Reference</code>, <code>AMC CMS Stars Reference</code>, and <code>AMC Shared Reference Agent</code></td><td>Separate baseline/CMS references; not additional sources for your Lab 4 agent</td></tr>
+</tbody></table></div>
+<p>Ask the facilitator which reference items are approved and accessible for this
+session. Shared references are read-only to learners. A recovery artifact must
+match the pinned source contract; an existing reference is not permission to
+overwrite, publish, or assume a team copy has been supplied.</p>
 <h3 id="02_environment_check--1-find-the-learning-hub-and-your-authoring-workspace">1. Find the learning hub and your authoring workspace</h3>
 <ol start="1">
 <li><p>Sign in to <a href="https://app.fabric.microsoft.com" rel="noreferrer">Microsoft Fabric</a> with the
@@ -192,31 +213,18 @@ there. Viewing an app does not grant these permissions.</p></li>
 for example <code>Team A - OMOP Lab 1</code> and <code>Team A - OMOP Learning Model</code>.</p></li>
 </ol>
 <p>Do not use the organizer&#x27;s shared workspace as your team&#x27;s scratch area.</p>
-<h3 id="02_environment_check--2-establish-the-source-and-destination">2. Establish the source and destination</h3>
-<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Role</th>
-<th scope="col">Location</th>
-<th scope="col">Your action</th>
-</tr></thead><tbody>
-<tr><td>Shared source</td><td><code>OMOPLakehouse</code> in <code>AMC-HDAA-DE</code>, or the organizer&#x27;s confirmed equivalent</td><td>Read only</td></tr>
-<tr><td>Team destination</td><td>Your assigned schema-enabled team lakehouse</td><td>Create the small <code>lab</code> outputs from Lab 1</td></tr>
-<tr><td>Baseline context</td><td>Shared Silver/Gold and public CMS outputs</td><td>Browse only when an exercise explicitly calls for them</td></tr>
-</tbody></table></div>
+<h3 id="02_environment_check--2-find-the-lab-data">2. Find the lab data</h3>
+<p>The facilitator has already prepared four small tables in the lab lakehouse
+<code>AMC_OMOP_Lab_Reference</code>. You attach it to your notebook in Lab 1; you do not
+build or copy the tables.</p>
 <ol start="1">
-<li><p>Open the shared OMOP source and confirm you can see <code>cdm</code>, <code>vocab</code>,
-<code>workshop</code>, <code>fixture</code>, and <code>ops</code>.</p></li>
-<li><p>Ask the facilitator for its <strong>Tables ABFSS URI</strong>, copied from the source
-properties. This is technical metadata, not a storage credential.
-Do not guess workspace or lakehouse IDs, and do not request a storage key.</p></li>
-<li><p>Create or open your assigned team lakehouse with <strong>Lakehouse schemas enabled</strong>.</p></li>
-<li><p>Create a notebook in your team workspace. Set the <strong>team lakehouse</strong> as its
-default; the shared OMOP source must not be the default write target.</p></li>
-<li><p>Follow Lab 1&#x27;s source binding, publication checks, and destination guard
-before any read or write.</p></li>
+<li><p>Ask the facilitator for the workspace that holds <code>AMC_OMOP_Lab_Reference</code>.</p></li>
+<li><p>Open it and confirm you can see the <code>lab</code> schema with <code>dim_person</code>,
+<code>dim_classification</code>, <code>fact_fit_assessment</code>, and <code>candidate_readiness</code>.</p></li>
+<li><p>This data is read-only. Do not edit it, and do not create replacement data.</p></li>
 </ol>
-<p>The notebook needs approved OneLake/Spark read access to the shared source.
-SQL/model access to your team outputs is a separate permission and synchronization
-check; a visible lakehouse icon is not proof that either route works.</p>
+<p>A visible lakehouse icon is not proof that the notebook and the semantic-model
+routes both work. Lab 1 and Lab 2 confirm them.</p>
 <h3 id="02_environment_check--3-check-the-authoring-features">3. Check the authoring features</h3>
 <p>Confirm these with the facilitator before spending lab time troubleshooting:</p>
 <ul>
@@ -230,33 +238,21 @@ you know which manual alternative to follow.</p></li>
 <p>Capacity assignment, licensing, tenant switches, and preview availability are
 organizer checks. An F8 assignment or access to the app alone is not a promise
 that every account can use every feature.</p>
-<h3 id="02_environment_check--4-start-your-evidence-notebook">4. Start your evidence notebook</h3>
-<p>Add a Markdown cell with:</p>
-<ul>
-<li><p>Your team item names and source/destination locations.</p></li>
-<li><p>A reminder that the shared source is read-only.</p></li>
-<li><p>The build/run identifier verified in Lab 1.</p></li>
-<li><p>Separate sections for fictional fixture checks and shared Synthea exploration.</p></li>
-<li><p>A place to record the counts that the model, report, and agent must reproduce.</p></li>
-</ul>
 <p>You do not need a Codespace or terminal assistant for the core labs. If you use
 one, keep business rows, credentials, and row-bearing errors out of it. Use the
 approved Fabric AI surface for any permitted in-environment data assistance.</p>
 <h3 id="02_environment_check--expected-result">Expected result</h3>
 <p>You can author in your team workspace, identify the shared source, and explain
-where Lab 1 may write. You have not edited a shared item, downloaded vocabulary
-files, or assumed that a table&#x27;s existence means it is ready.</p>
+which lab tables you will use. You have not edited a shared item.</p>
 <h3 id="02_environment_check--if-you-get-stuck">If you get stuck</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Symptom</th>
 <th scope="col">Recovery</th>
 </tr></thead><tbody>
 <tr><td>App opens but editing is unavailable</td><td>Open the team workspace; ask for the correct authoring role, not broader app visibility</td></tr>
-<tr><td>Cannot read the source</td><td>Ask the facilitator to check OneLake permissions and the supplied URI</td></tr>
-<tr><td>Source not complete or lineage check fails</td><td>Stop and ask the organizer to investigate; do not rerun or reset shared builders</td></tr>
-<tr><td>Team tables exist but model cannot see them</td><td>Check SQL synchronization and access; do not repeatedly rebuild a successful notebook</td></tr>
+<tr><td>Cannot read the lab lakehouse</td><td>Ask the facilitator to check your permissions</td></tr>
+<tr><td>Model cannot see the lab tables</td><td>Ask the facilitator to check access and SQL synchronization</td></tr>
 <tr><td>Copilot or AI preparation is unavailable</td><td>Follow the manual lab path and record the feature gap</td></tr>
-<tr><td>No approved checkpoint artifact</td><td>Ask the facilitator to prepare one; do not treat a promised checkpoint as already deployed</td></tr>
 </tbody></table></div>
 <p><strong>Previous:</strong> <a href="01_intro.html">01 Introduction</a></p>
 <p><strong>Next:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Build an OMOP notebook</a></p>

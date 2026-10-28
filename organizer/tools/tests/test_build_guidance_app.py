@@ -135,7 +135,7 @@ if n < 4 and x > 2:
         self.assertIn('print(&quot;&lt;/script&gt;&amp;&quot;)', document)
         self.assertIn('<td><code>a|b</code></td>', document)
         self.assertIn('<td>X | Y</td>', document)
-        self.assertIn('<aside class="admonition"><strong>Review first</strong>', document)
+        self.assertIn('<aside class="admonition admonition-warning"><strong>Review first</strong>', document)
         self.assertIn('<strong>not</strong>', document)
         self.assertIn('<ul>', document)
         self.assertIn('<blockquote>', document)
@@ -156,6 +156,37 @@ if n < 4 and x > 2:
         self.assertNotIn(str(self.root), first["manifest.json"].decode())
         self.assertEqual("local-review-only-not-published", manifest["status"])
         self.assertNotIn("generated_at", manifest)
+
+    def test_reference_details_are_closed_escaped_and_preserve_links_and_code(self):
+        self.write("""# Lesson 1
+
+Core activity.
+
+::: details Reference <not executable>
+## Checkpoint
+
+```python
+print("<safe>")
+```
+
+[Next](02_environment_check.md#checkpoint)
+:::
+
+Core checkpoint.
+""")
+        artifacts = app.build(self.source)
+        document = self.lesson(artifacts)
+        self.assertIn('<details class="course-reference"><summary>Reference &lt;not executable&gt;</summary>', document)
+        self.assertIn('print(&quot;&lt;safe&gt;&quot;)', document)
+        self.assertIn("</details>\n<p>Core checkpoint.</p>", document)
+        details = [attrs for tag, attrs in Inspector(document).elements
+                   if tag == "details" and attrs.get("class") == "course-reference"]
+        self.assertEqual(len(details), 1)
+        self.assertNotIn("open", details[0])
+        self.assert_packaged_links(artifacts)
+        self.write("# Lesson 1\n\n::: details Missing end\nMore\n")
+        with self.assertRaisesRegex(ValueError, "unclosed details"):
+            app.build(self.source)
 
     def test_cli_build_check_and_source_and_generator_drift(self):
         args = ["--source", str(self.source), "--output", str(self.output)]
@@ -230,7 +261,7 @@ if n < 4 and x > 2:
     def test_theme_and_styles_use_clawpilot_tokens(self):
         document = self.lesson()
         self.assertIn(app.THEME_SCRIPT, document)
-        self.assertIn('--cp-bg: #f7f4ef;', document)
+        self.assertIn('--cp-bg: #f3f8fc;', document)
         self.assertIn('html[data-theme="dark"]', document)
         self.assertIn('"Segoe UI", Aptos, Calibri', document)
         components = app.CSS.split("* { box-sizing:", 1)[1]

@@ -22,7 +22,7 @@ from pyspark.sql import SparkSession, functions as F
 
 
 ROOT = Path(__file__).resolve().parents[3]
-PAGE = ROOT / "hackathon_guidance" / "03_lab1_omop_notebook.md"
+PAGE = ROOT / "organizer" / "omop-lab-reference-preparation.md"
 CELLS = re.findall(r"^```python\r?\n(.*?)^```", PAGE.read_text(encoding="utf-8"),
                    re.MULTILINE | re.DOTALL)
 AS_OF = date(2026, 10, 1)

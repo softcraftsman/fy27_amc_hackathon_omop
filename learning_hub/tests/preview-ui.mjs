@@ -1,0 +1,128 @@
+import puppeteer from "puppeteer";
+import { spawn } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+
+const state = await mkdtemp(join(tmpdir(), "omop-ui-"));
+const origin = "http://127.0.0.1:4178";
+const server = spawn(process.execPath, ["tools/preview.mjs"], {
+  cwd: process.cwd(), env: { ...process.env, PREVIEW_PORT: "4178", PREVIEW_STATE: state, PREVIEW_RELEASED: "01_intro,03_lab1_omop_notebook" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let browser;
+try {
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Preview readiness timeout")), 60000);
+    server.stdout.on("data", bytes => {
+      if (bytes.toString().includes("preview ready:")) { clearTimeout(timer); resolve(); }
+    });
+    server.on("exit", code => { clearTimeout(timer); reject(new Error(`Preview exited: ${code}`)); });
+  });
+  browser = await puppeteer.launch({ headless: true });
+  const page = await browser.newPage();
+  page.on("dialog", dialog => { void dialog.accept(); });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const clickText = async text => {
+    await page.waitForFunction(text => [...document.querySelectorAll("button")]
+      .some(button => button.textContent === text), {}, text);
+    await page.evaluate(text => [...document.querySelectorAll("button")]
+      .find(button => button.textContent === text).click(), text);
+  };
+  await page.goto(origin);
+  await page.waitForFunction(() => document.querySelectorAll(".lesson-card").length === 2);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll("button")]
+    .some(e => /Release|Withdraw|Preview|Sign out/.test(e.textContent))), false);
+  for (const theme of ["light", "dark"]) {
+    const palette = await page.evaluate(theme => {
+      document.documentElement.dataset.theme = theme;
+      const style = getComputedStyle(document.querySelector(".primary"));
+      const channels = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const background = channels(style.backgroundColor);
+      const foreground = channels(style.color);
+      const luminance = rgb => rgb.map(value => {
+        const channel = value / 255;
+        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+      }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+      const values = [luminance(background), luminance(foreground)].sort((a, b) => b - a);
+      return { blueAccent: background[2] > background[0], contrast: (values[0] + .05) / (values[1] + .05) };
+    }, theme);
+    assert.equal(palette.blueAccent, true, `${theme} uses a friendly blue accent`);
+    assert.ok(palette.contrast >= 4.5, `${theme} primary button text contrast meets WCAG AA`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  await clickText("Open lesson");
+  await page.waitForSelector("article h2");
+  assert.match(await page.$eval("main h1", e => e.textContent), /Introduction/);
+  assert.equal(await page.$eval("article h2", e => e.textContent), "Welcome: Learn Fabric Through OMOP");
+  await page.goto(origin + "/?lesson=04_lab2_omop_semantic_model");
+  await page.waitForFunction(() => document.body.textContent.includes("Lesson unavailable."));
+  assert.equal(await page.$("article pre"), null);
+  assert.equal(await page.$eval("#notice", element => {
+    const rgb = getComputedStyle(element).color.match(/\d+/g).map(Number);
+    return element.classList.contains("notice-error") && rgb[0] > rgb[2];
+  }), true, "Errors retain red styling");
+  await page.goto(origin + "/?lesson=03_lab1_omop_notebook");
+  await page.waitForFunction(() => document.querySelector("article")?.innerText.includes("Explore the OMOP Lab Data"));
+  assert.match(await page.$eval("article", element => element.innerText), /30–35 minutes/);
+  assert.doesNotMatch(await page.$eval("article", element => element.innerText), /def publication_snapshot|source_tables_uri/);
+  await page.setViewport({ width: 390, height: 844 });
+  assert.equal(await page.$eval("html", e => e.scrollWidth <= window.innerWidth), true);
+  await page.goto(origin + "/?scoutTheme=dark");
+  assert.equal(await page.$eval("html", e => e.dataset.theme), "dark");
+  assert.equal((await fetch(origin + "/rayfin/functions/src/lessons.json")).status, 404);
+  const blocked = await page.evaluate(async () => (await fetch("/api/workshop", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "read", input: "05_lab3_omop_report" }),
+  })).text());
+  assert.doesNotMatch(blocked, /source_tables_uri|publication_snapshot/);
+
+  const native = await browser.newPage();
+  native.on("pageerror", error => errors.push(error.message));
+  let configRequests = 0;
+  let invalidConfig = false;
+  await native.setRequestInterception(true);
+  native.on("request", async request => {
+    const url = new URL(request.url());
+    if (url.origin !== origin) return request.abort();
+    if (url.pathname === "/rayfin.config.json") {
+      configRequests++;
+      return request.respond({ contentType: "application/json", body: JSON.stringify(invalidConfig ? {} : {
+        apiUrl: origin + "/native-api/", publishableKey: "test-publishable",
+        workspaceId: "test-workspace", itemId: "test-item",
+      }) });
+    }
+    if (url.pathname.startsWith("/native-api/")) {
+      return request.respond({ status: 403, contentType: "application/json",
+        body: JSON.stringify({ error: "Access unavailable." }) });
+    }
+    if (url.pathname === "/" || /^\/assets\/[\w.-]+\.(js|css)$/.test(url.pathname)) {
+      const file = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+      return request.respond({
+        contentType: file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : "text/html",
+        body: await readFile(join("dist", file)),
+      });
+    }
+    return request.respond({ status: 404, body: "" });
+  });
+  await native.goto(origin);
+  await native.waitForFunction(() => [...document.querySelectorAll("button")]
+    .some(e => e.textContent === "Continue with Microsoft Fabric"));
+  assert.equal(configRequests, 1);
+  assert.doesNotMatch(await native.$eval("#notice", e => e.textContent), /deployment is not configured/);
+  assert.doesNotMatch(await native.$eval("body", e => e.textContent), /LOCAL REVIEW ONLY/);
+  invalidConfig = true;
+  await native.reload();
+  await native.waitForFunction(() => document.querySelector("#notice")?.textContent.includes("incomplete"));
+  assert.equal(configRequests, 2);
+  assert.deepEqual(errors, []);
+  console.log("Browser checks passed: database-driven lesson release, mobile/dark layout, production runtime configuration. Native SSO remains untested.");
+} finally {
+  await browser?.close();
+  server.kill();
+  await new Promise(resolve => server.exitCode !== null ? resolve() : server.once("exit", resolve));
+  await rm(state, { recursive: true, force: true });
+}

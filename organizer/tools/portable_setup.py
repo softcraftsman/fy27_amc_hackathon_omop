@@ -362,7 +362,7 @@ class Setup(deploy.Deployment):
     def lab_definition(self, lakehouse_id):
         source_id = self.lakehouses()[self.values["omop_lakehouse_name"]]
         deploy.require(lakehouse_id != source_id, "Lab destination cannot be the source.")
-        guide = (ROOT / "hackathon_guidance" / "03_lab1_omop_notebook.md").read_text(encoding="utf-8")
+        guide = (ROOT / "organizer" / "omop-lab-reference-preparation.md").read_text(encoding="utf-8")
         blocks = re.findall(r"```python\n(.*?)\n```", guide, re.S)
         deploy.require(len(blocks) == 8, "Lab guidance changed; review its notebook scaffolding.")
         blocks[0] = (

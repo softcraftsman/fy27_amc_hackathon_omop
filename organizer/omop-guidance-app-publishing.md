@@ -9,13 +9,19 @@ frontend assets, Fabric-brokered Entra SSO, and native backend/data services for
 workshop authorization and release state. No external guidance host is required
 by the selected architecture.
 
-The current deliverable is the reviewed static content package and requirements.
-There is **no Rayfin project, deployed app, or implemented role-control backend yet**.
-Nothing in the local build creates a workspace item, grants access, starts compute, or publishes an app.
+The current deliverables include the reviewed static course package and the
+[`learning_hub`](../learning_hub/README.md) Rayfin project: protected lesson reads,
+a SQL-table release control (`workshop.LessonRelease`), and a loopback-only
+preview. **Simplified design: there are no app roles or per-user authorization;
+the Admin/Coach/Participant sections below are superseded.** The App is deployed to
+AMC-HDAA-DE but not yet shared, and no lessons are released.
+Nothing in the local build creates a workspace item, grants access, starts Fabric
+compute, or publishes an app.
 The workspace's earlier F8 assignment is historical context, not a current capacity or readiness check.
-The intended platform workspace is **AMC-HDAA-DE**. The OMOP solution is **not yet
-deployed there**; local files under `fabric_workspace` are definitions, not evidence
-of live items. This task did not inspect the live workspace.
+The intended platform workspace is **AMC-HDAA-DE**, which hosts the separately
+rehearsed OMOP reference solution. That rehearsal does not establish current App
+prerequisites or participant readiness; local definitions alone are not evidence
+of live items. The learning-App build did not recheck the live workspace.
 
 ## What is ready locally
 
@@ -26,7 +32,17 @@ of live items. This task did not inspect the live workspace.
 | `hackathon_guidance/app/manifest.json` | Deterministic source, generator, and output hashes; unresolved-reference review list; no workspace or hosting binding |
 | `hackathon_guidance/diagrams/` | Reviewed, locally rendered SVGs and source/toolchain/hash receipt; graphics are embedded in the corresponding lesson HTML |
 | `organizer/tools/build_guidance_app.py` | Standard-library-only local packager with drift and link checks |
-| This guide | Reviewed capabilities, proposed app navigation, permissions, and a gated manual publishing procedure |
+| `learning_hub/` | Native App source, Functions backend, SQL initialization script, and explicitly simulated local role preview |
+| `organizer/tools/build_learning_hub.py` | Compiles reviewed lessons into backend-only content and copies the shared theme |
+| This guide | Reviewed capabilities, app navigation, permissions, and a gated manual publishing procedure |
+
+Each lab targets 30–35 minutes and follows the earlier workshop pattern: a blank
+item, short Copilot prompts, small fallback snippets, and a checkpoint. Participants
+attach the facilitator-prepared `AMC_OMOP_Lab_Reference` lakehouse read-only. The
+reviewed preparation scaffold (the eight Python cells run by notebook 08) lives in
+`organizer/omop-lab-reference-preparation.md`, not in the learner path. Rehearse
+access to that lakehouse, model creation from it, and timing with a participant
+account before the event; local tests do not establish timed completion.
 
 Open `hackathon_guidance/app/index.html` directly in a browser for review. No local server,
 external scripts, telemetry, runtime downloads, or data connections are required.
@@ -47,8 +63,8 @@ Collapsing it on desktop also gives the lesson the full content width.
 
 **This is an unrestricted static review package, not the role-controlled participant
 application.** Microsoft Entra sign-in and the Admin/Coach/Participant release
-contract below are the agreed direction for the next implementation. They are
-not implemented by separate files or this manifest.
+contract below are implemented separately in `learning_hub` and still require a
+native runtime pilot. They are not implemented by separate HTML files or this manifest.
 
 The numbered Markdown pages remain authoritative. Do not edit the generated HTML.
 The existing `organizer/tools/build_site.py` is a separate **Jekyll site preparer**:
@@ -110,7 +126,8 @@ review and cleanup; the packager never silently deletes other files.
 
 The supported Markdown subset includes headings, paragraphs, ordered/unordered nested
 lists, fenced code, inline code, emphasis, links, pipe tables, blockquotes, and
-`!!! note/tip/warning`-style indented admonitions. Raw HTML is escaped, not executed.
+`!!! note/tip/warning`-style indented admonitions, and closed reference blocks
+(`::: details Title` through `:::`). Raw HTML is escaped, not executed.
 This is not a general CommonMark engine. Review unfamiliar Markdown syntax visually.
 
 Canonical course links become relative `.html` links with validated heading fragments;
@@ -136,8 +153,11 @@ models, generated GraphQL APIs, authentication, and static hosting [1-5].
 | Deployment | Rayfin CLI creates/updates a native Fabric App and its enabled child services | Explicit target workspace, reviewed dry-run, then separately approved apply |
 
 The existing static packager is reusable content tooling, **not** a Rayfin project.
-The implementation must supply the actual scaffold, `rayfin/rayfin.yml`, frontend
-build, TypeScript data models/policies, client integration, and tests. Do not
+The separate [`learning_hub`](../learning_hub/README.md) project supplies the
+Rayfin configuration, static shell, scoped identity entity, protected Functions,
+SQL release/audit state, and a loopback-only role preview. Its native identity
+mapping, SQL bootstrap/access, and runtime isolation still require a restricted
+Fabric pilot before sharing. Do not
 invent an item definition or assume the Fabric REST tooling for other item types
 can create/deploy this app. Use the supported Rayfin workflow.
 
@@ -191,12 +211,13 @@ lessons by design; separating files is preparation for a protected host, not acc
 control. Hiding navigation, publishing fewer links, or adding a browser role
 selector cannot prevent access through direct URLs.
 
-## Future Entra role and page-release contract
+## Entra role and page-release contract
 
 The native application will use **Fabric-brokered Microsoft Entra SSO** with
 assigned workshop roles. Fabric Apps is the selected host, not an open hosting
-decision. Backend policy, persistent storage, role mapping/bootstrap, deployment
-preflight, and implementation remain outstanding. Do not assume a separate Entra
+decision. The local implementation is in `learning_hub`; native role mapping/
+bootstrap, deployment preflight, and runtime acceptance remain outstanding.
+Do not assume a separate Entra
 app registration or external host is required; validate the native SSO integration.
 Do not treat the current generated files as an authenticated application or expose
 their directory as a participant site.
@@ -223,11 +244,12 @@ their own role in the application.
 
 1. Authenticate each request using the approved Entra tenant and application.
    Validate identity/session or token signature, issuer, audience, tenant, and
-   lifetime at the trusted host/backend. Trust assigned roles only from validated
-   identity claims, never browser storage, URL parameters, or untrusted headers.
+   lifetime at the trusted host/backend. Resolve the workshop role from protected
+   server-held membership linked to the validated identity subject, never browser
+   storage, URL parameters, or untrusted headers.
    Deny anonymous users and authenticated users with no recognized workshop role.
-   If several recognized roles are assigned, use Admin, then Coach, then Participant
-   precedence. Document session expiry and the maximum role-revocation delay.
+   The implementation stores exactly one role per subject; duplicate/missing
+   identity rows fail closed. Document session expiry and role-revocation delay.
 2. Enforce role plus release state **before returning content**, including direct
    page URLs, fragments' parent documents, download/raw-source routes, APIs,
    alternate paths, search, and static assets containing lesson text. Do not leave
@@ -263,15 +285,15 @@ their own role in the application.
    Withdrawal prevents subsequent retrieval; it **cannot erase content already
    read, photographed, printed, or downloaded**. Fail closed if policy cannot be read.
 
-### Next implementation priorities and dependencies
+### Native pilot priorities and dependencies
 
 | Priority | Task | Dependency / exit condition |
 |---|---|---|
-| P0 | Verify native Fabric Apps prerequisites and scaffold Rayfin project | Enabled workload, supported region/capacity, approved workspace; review installed SDK/CLI and generated config |
-| P0 | Implement Fabric SSO and workshop authorization | Verified native role mapping/bootstrap; direct URLs and origin cannot bypass enforcement |
-| P0 | Implement versioned release storage and audit | Reviewed TypeScript models/policies and native persistence; deny on missing/unavailable state |
-| P1 | Serve protected page bodies and role-filtered navigation | Authentication plus persistent release policy; no public copy or preload |
-| P1 | Add Admin controls and Coach read-only views | Server-side Admin mutation checks, concurrency, CSRF, audit |
+| P0 | Verify native Fabric Apps prerequisites and reviewed deployment target | Local project exists; enabled workload, supported region/capacity and approved workspace still require verification |
+| P0 | Pilot implemented Fabric SSO and workshop authorization | Verified native subject mapping and owner-provisioned roles; direct URLs and origin cannot bypass enforcement |
+| P0 | Initialize and validate implemented SQL release storage/audit | Reviewed app-control schema and app-identity access; deny on missing/unavailable state |
+| P1 | Validate protected bodies and role-filtered navigation natively | Local preview passes; native transport, caching and no public-copy/preload checks remain |
+| P1 | Validate Admin controls and Coach read-only views natively | Local policy/browser checks pass; native SQL concurrency, CSRF and audit remain to be tested |
 | P1 | Run the acceptance matrix below with separate identities | Protected runtime and all controls complete; not satisfied by static packaging tests |
 | P2 | Deploy native Fabric App and run restricted pilot | Acceptance passes; reviewed `rayfin up --dry-run` and separate live deployment/sharing approval |
 
@@ -290,8 +312,11 @@ their own role in the application.
 | Two Admins update the same version; storage becomes unavailable | Conflicting update rejected; unavailable policy never grants access |
 | Participants navigate/search or inspect network traffic | Only released content delivered; no hidden unreleased bodies/prefetch |
 
-These are future runtime requirements, **not claims of passing security tests**.
-The current tests verify independent packaging, links, escaping, and provenance only.
+These are native runtime requirements, **not claims of passing Fabric security
+tests**. Local hub tests cover the release/role engine and simulated browser
+flow; the separate static-package tests cover links, escaping, and provenance.
+Neither establishes native SSO, GraphQL subject filtering, SQL authorization,
+or deployed Functions behavior.
 
 ## Access: keep consumption separate from authoring
 
@@ -374,12 +399,11 @@ Before any hosted copy or workspace item is shared:
 4. Record the release approver, intended groups, included items/dependencies, authoring
    workspaces, license/AI readiness, and data/security review outcome.
 
-### Gate B — implement the native Rayfin application
+### Gate B — review and pilot the native Rayfin application
 
-1. Use the official initializer (`npm create @microsoft/rayfin`) or supported
-   `rayfin init` flow in a dedicated project directory, with a reviewed/pinned
-   tool version [2, 3]. Do not run initialization with overwrite in the shared
-   `fabric_workspace` directory. No Rayfin scaffold exists in this repository yet.
+1. Use the existing `learning_hub` project and its pinned SDK/CLI.
+   Do not rerun an initializer with overwrite there or in the shared
+   `fabric_workspace` directory. Review its README and local test commands.
 2. Review generated `rayfin/rayfin.yml`, frontend/build files, data models,
    Functions, dependency manifests, and ignore rules before running commands.
    Keep tokens, local credential/deployment files, and physical tenant bindings
@@ -388,8 +412,8 @@ Before any hosted copy or workspace item is shared:
    services using the installed CLI's actual schema. Deployed apps support
    Fabric-brokered Entra SSO; local email/password examples are not a production
    authentication alternative [1, 4].
-4. Implement the role/release contract above with native server-side policies,
-   persistent state, and an Admin bootstrap. Store only guidance/control/audit
+4. Validate the implemented role/release contract with native server-side policies,
+   persistent state, and owner-provisioned roles. Store only guidance/control/audit
    records in the app backend, not patient rows or Athena vocabulary exports.
    No live OMOP connector is necessary merely to teach the lessons.
 5. Connect independent frontend routes to authorized content retrieval. Preserve
@@ -409,7 +433,7 @@ local-development description is not a guarantee of no cloud side effects.
 1. Verify the target workspace, supported region, active capacity, enabled Fabric
    Apps workload, app owner, initial readers, and writer/reshare permissions.
    These conditions have not been checked live by this guide.
-2. From the actual future project root, inspect the installed help and run the
+2. From `learning_hub`, inspect the installed help and run the
    documented dry-run against the **explicit approved target**, never an implicit
    My Workspace default [2, 4]:
 

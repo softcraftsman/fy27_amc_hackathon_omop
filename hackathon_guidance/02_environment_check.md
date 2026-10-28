@@ -4,8 +4,7 @@
 
 **Time:** About 15 minutes.
 
-**You will prepare:** A team-owned schema-enabled lakehouse and a new notebook,
-with a read-only route to the organizer's published OMOP source.
+**You will prepare:** Your own blank workspace and read access to the lab data.
 
 ## Before the session
 
@@ -13,6 +12,24 @@ The organizer must first deploy and validate the workshop source. Repository
 definitions alone do not create data. If the source, reference checks, or team
 authoring permissions have not been prepared, stop here; do not initialize the
 platform or generate replacement patients yourself.
+
+The reference environment has been deployed and rehearsed; a new tenant or
+team account must still pass these checks. Organizer automation and reference
+completion do not grant participant access or complete your labs.
+
+### Recognize the facilitator references
+
+| Reference item | Purpose and boundary |
+|---|---|
+| `08 - Prepare OMOP Lab Reference` and `AMC_OMOP_Lab_Reference` | Organizer-only, write-once preparation of the four `lab` tables; do not rerun or use as your team's write target |
+| `AMC OMOP Lab Reference` model/report | Comparison for the FIT measures and separate readiness page; create your own team model/report |
+| `AMC OMOP Lab Reference Agent` | Unpublished draft with the lab model's four-table scope; not a published participant endpoint |
+| `AMC Shared Foundation Reference`, `AMC CMS Stars Reference`, and `AMC Shared Reference Agent` | Separate baseline/CMS references; not additional sources for your Lab 4 agent |
+
+Ask the facilitator which reference items are approved and accessible for this
+session. Shared references are read-only to learners. A recovery artifact must
+match the pinned source contract; an existing reference is not permission to
+overwrite, publish, or assume a team copy has been supplied.
 
 ## 1. Find the learning hub and your authoring workspace
 
@@ -27,28 +44,19 @@ platform or generate replacement patients yourself.
 
 Do not use the organizer's shared workspace as your team's scratch area.
 
-## 2. Establish the source and destination
+## 2. Find the lab data
 
-| Role | Location | Your action |
-|---|---|---|
-| Shared source | `OMOPLakehouse` in `AMC-HDAA-DE`, or the organizer's confirmed equivalent | Read only |
-| Team destination | Your assigned schema-enabled team lakehouse | Create the small `lab` outputs from Lab 1 |
-| Baseline context | Shared Silver/Gold and public CMS outputs | Browse only when an exercise explicitly calls for them |
+The facilitator has already prepared four small tables in the lab lakehouse
+`AMC_OMOP_Lab_Reference`. You attach it to your notebook in Lab 1; you do not
+build or copy the tables.
 
-1. Open the shared OMOP source and confirm you can see `cdm`, `vocab`,
-   `workshop`, `fixture`, and `ops`.
-2. Ask the facilitator for its **Tables ABFSS URI**, copied from the source
-   properties. This is technical metadata, not a storage credential.
-   Do not guess workspace or lakehouse IDs, and do not request a storage key.
-3. Create or open your assigned team lakehouse with **Lakehouse schemas enabled**.
-4. Create a notebook in your team workspace. Set the **team lakehouse** as its
-   default; the shared OMOP source must not be the default write target.
-5. Follow Lab 1's source binding, publication checks, and destination guard
-   before any read or write.
+1. Ask the facilitator for the workspace that holds `AMC_OMOP_Lab_Reference`.
+2. Open it and confirm you can see the `lab` schema with `dim_person`,
+   `dim_classification`, `fact_fit_assessment`, and `candidate_readiness`.
+3. This data is read-only. Do not edit it, and do not create replacement data.
 
-The notebook needs approved OneLake/Spark read access to the shared source.
-SQL/model access to your team outputs is a separate permission and synchronization
-check; a visible lakehouse icon is not proof that either route works.
+A visible lakehouse icon is not proof that the notebook and the semantic-model
+routes both work. Lab 1 and Lab 2 confirm them.
 
 ## 3. Check the authoring features
 
@@ -65,16 +73,6 @@ Capacity assignment, licensing, tenant switches, and preview availability are
 organizer checks. An F8 assignment or access to the app alone is not a promise
 that every account can use every feature.
 
-## 4. Start your evidence notebook
-
-Add a Markdown cell with:
-
-- Your team item names and source/destination locations.
-- A reminder that the shared source is read-only.
-- The build/run identifier verified in Lab 1.
-- Separate sections for fictional fixture checks and shared Synthea exploration.
-- A place to record the counts that the model, report, and agent must reproduce.
-
 You do not need a Codespace or terminal assistant for the core labs. If you use
 one, keep business rows, credentials, and row-bearing errors out of it. Use the
 approved Fabric AI surface for any permitted in-environment data assistance.
@@ -82,19 +80,16 @@ approved Fabric AI surface for any permitted in-environment data assistance.
 ## Expected result
 
 You can author in your team workspace, identify the shared source, and explain
-where Lab 1 may write. You have not edited a shared item, downloaded vocabulary
-files, or assumed that a table's existence means it is ready.
+which lab tables you will use. You have not edited a shared item.
 
 ## If you get stuck
 
 | Symptom | Recovery |
 |---|---|
 | App opens but editing is unavailable | Open the team workspace; ask for the correct authoring role, not broader app visibility |
-| Cannot read the source | Ask the facilitator to check OneLake permissions and the supplied URI |
-| Source not complete or lineage check fails | Stop and ask the organizer to investigate; do not rerun or reset shared builders |
-| Team tables exist but model cannot see them | Check SQL synchronization and access; do not repeatedly rebuild a successful notebook |
+| Cannot read the lab lakehouse | Ask the facilitator to check your permissions |
+| Model cannot see the lab tables | Ask the facilitator to check access and SQL synchronization |
 | Copilot or AI preparation is unavailable | Follow the manual lab path and record the feature gap |
-| No approved checkpoint artifact | Ask the facilitator to prepare one; do not treat a promised checkpoint as already deployed |
 
 **Previous:** [01 Introduction](01_intro.md)
 

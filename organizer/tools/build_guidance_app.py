@@ -38,8 +38,7 @@ PAGES = (
 )
 THEME_SCRIPT = """  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const theme = param === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   })();"""
 MENU_SCRIPT = """  (() => {
@@ -60,29 +59,29 @@ MERMAID_CONFIG = {
 CSS = """
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f3f8fc;
+  --cp-bg-elevated: #f8fbfe;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #eaf3fa;
+  --cp-border: #cfe0ee;
+  --cp-border-strong: #7a9bb8;
+  --cp-text: #1b2b3a;
+  --cp-text-muted: #46596b;
+  --cp-text-soft: #566b7e;
+  --cp-accent: #0067b8;
+  --cp-accent-hover: #005a9e;
+  --cp-accent-soft: rgba(0, 103, 184, 0.08);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
+  --cp-success: #0f7b4f;
+  --cp-danger: #c42b1c;
   --cp-warning: #f59e0b;
   --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-shadow: 0 18px 48px rgba(0, 70, 130, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 103, 184, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -95,9 +94,9 @@ html[data-theme="dark"] {
   --cp-text: #dedede;
   --cp-text-muted: #919191;
   --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent: #82c7ff;
+  --cp-accent-hover: #a6d7ff;
+  --cp-accent-soft: rgba(130, 199, 255, 0.14);
   --cp-accent-fg: #1a1a1a;
   --cp-success: #4ade80;
   --cp-danger: #f87171;
@@ -108,7 +107,7 @@ html[data-theme="dark"] {
   --cp-panel: rgba(41, 41, 41, 0.72);
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(130, 199, 255, 0.12);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -156,6 +155,9 @@ th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition-warning, .admonition-caution, .admonition-danger {
+  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
+.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -175,6 +177,9 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 .diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
 .diagram details { margin-top: .75rem; }
 .diagram summary { cursor: pointer; }
+.course-reference { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--cp-border);
+  border-radius: .625rem; background: var(--cp-surface-soft); }
+.course-reference > summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 54rem) {
   .layout { display: block; } .course-menu { border-right: 0; }
   article { padding: 1rem; } main, header, footer { padding: 1rem; }
@@ -308,7 +313,19 @@ class Renderer:
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
             admonition = re.match(r'^!!!\s+(\w+)(?:\s+"([^"]*)")?\s*$', line)
             listing = re.match(r"^(\s*)([-+*]|\d+[.)])\s+(.+)$", line)
-            if fence:
+            details = re.match(r"^::: details (.+)$", line)
+            if details:
+                body = []
+                i += 1
+                while i < len(lines) and lines[i] != ":::":
+                    body.append(lines[i])
+                    i += 1
+                if i == len(lines):
+                    raise ValueError(f"{source}: unclosed details block")
+                out.append('<details class="course-reference"><summary>' +
+                           html.escape(details.group(1)) + "</summary>" +
+                           self.render("\n".join(body), source) + "</details>")
+            elif fence:
                 marker, info = fence.groups()
                 code = []
                 i += 1
@@ -362,7 +379,7 @@ class Renderer:
                     else:
                         break
                     i += 1
-                out.append('<aside class="admonition"><strong>' +
+                out.append(f'<aside class="admonition admonition-{kind.lower()}"><strong>' +
                            html.escape(title or kind.capitalize()) + "</strong>" +
                            self.render("\n".join(body), source) + "</aside>")
                 continue
@@ -434,7 +451,7 @@ class Renderer:
                 paragraph = [line]
                 i += 1
                 while i < len(lines) and lines[i].strip() and not re.match(
-                    r"^\s*(?:#{1,6}\s|`{3,}|~{3,}|!!!\s|>|[-+*]\s|\d+[.)]\s)", lines[i]
+                    r"^\s*(?:#{1,6}\s|`{3,}|~{3,}|!!!\s|::: details |>|[-+*]\s|\d+[.)]\s)", lines[i]
                 ):
                     if i + 1 < len(lines) and "|" in lines[i] and re.match(r"^\s*\|?\s*:?-{3,}", lines[i + 1]):
                         break

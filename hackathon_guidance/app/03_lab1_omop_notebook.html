@@ -2,40 +2,39 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-Acf21Vwj9dTxs054lx60Zw/KIHnYXUR65/yHmozGjvU=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
 <title>03 · Lab 1: Notebook · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
-    const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const theme = param === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
   })();</script>
 <style>
 :root {
   color-scheme: light;
-  --cp-bg: #f7f4ef;
-  --cp-bg-elevated: #fcfbf8;
+  --cp-bg: #f3f8fc;
+  --cp-bg-elevated: #f8fbfe;
   --cp-surface: #ffffff;
-  --cp-surface-soft: #f5f5f5;
-  --cp-border: #dedede;
-  --cp-border-strong: #919191;
-  --cp-text: #242424;
-  --cp-text-muted: #5c5c5c;
-  --cp-text-soft: #6f6f6f;
-  --cp-accent: #b11f4b;
-  --cp-accent-hover: #9a1a41;
-  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-surface-soft: #eaf3fa;
+  --cp-border: #cfe0ee;
+  --cp-border-strong: #7a9bb8;
+  --cp-text: #1b2b3a;
+  --cp-text-muted: #46596b;
+  --cp-text-soft: #566b7e;
+  --cp-accent: #0067b8;
+  --cp-accent-hover: #005a9e;
+  --cp-accent-soft: rgba(0, 103, 184, 0.08);
   --cp-accent-fg: #ffffff;
-  --cp-success: #16a34a;
-  --cp-danger: #dc2626;
+  --cp-success: #0f7b4f;
+  --cp-danger: #c42b1c;
   --cp-warning: #f59e0b;
   --cp-link: #0078d4;
-  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-shadow: 0 18px 48px rgba(0, 70, 130, 0.12);
   --cp-overlay: rgba(255, 255, 255, 0.8);
   --cp-panel: rgba(255, 255, 255, 0.86);
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
-  --cp-highlight: rgba(177, 31, 75, 0.12);
+  --cp-highlight: rgba(0, 103, 184, 0.12);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -48,9 +47,9 @@ html[data-theme="dark"] {
   --cp-text: #dedede;
   --cp-text-muted: #919191;
   --cp-text-soft: #b0b0b0;
-  --cp-accent: #fd8ea1;
-  --cp-accent-hover: #fb7b91;
-  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent: #82c7ff;
+  --cp-accent-hover: #a6d7ff;
+  --cp-accent-soft: rgba(130, 199, 255, 0.14);
   --cp-accent-fg: #1a1a1a;
   --cp-success: #4ade80;
   --cp-danger: #f87171;
@@ -61,7 +60,7 @@ html[data-theme="dark"] {
   --cp-panel: rgba(41, 41, 41, 0.72);
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
-  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --cp-highlight: rgba(130, 199, 255, 0.12);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -109,6 +108,9 @@ th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+.admonition-warning, .admonition-caution, .admonition-danger {
+  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
+.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -128,6 +130,9 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 .diagram figcaption { color: var(--cp-text-muted); margin-top: .5rem; }
 .diagram details { margin-top: .75rem; }
 .diagram summary { cursor: pointer; }
+.course-reference { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--cp-border);
+  border-radius: .625rem; background: var(--cp-surface-soft); }
+.course-reference > summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 54rem) {
   .layout { display: block; } .course-menu { border-right: 0; }
   article { padding: 1rem; } main, header, footer { padding: 1rem; }
@@ -170,624 +175,123 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   })();</script><main id="main">
 <article id="03_lab1_omop_notebook" aria-label="03 · Lab 1: Notebook">
 <p class="source">Guided labs · Source: <code>03_lab1_omop_notebook.md</code></p>
-<h2 id="03_lab1_omop_notebook--lab-1-build-an-omop-notebook">Lab 1: Build an OMOP notebook</h2>
-<p><strong>Goal:</strong> Build and verify small, reusable analytical tables without confusing
-fictional screening evidence with recorded Synthea diagnoses.</p>
-<p><strong>Time:</strong> 60–75 minutes.</p>
-<p><strong>You build:</strong> A Fabric notebook named <code>Lab 1 - OMOP evidence</code>, with Markdown
-navigation, a read-only publication gate, two distinct evidence explorations,
-and four Delta tables in your team&#x27;s lakehouse. These become the inputs to
-your <a href="04_lab2_omop_semantic_model.html">semantic model with AI properties</a>,
-<a href="05_lab3_omop_report.html">report</a>, and <a href="06_lab4_omop_data_agent.html">data agent</a>.</p>
-<p><strong>You need</strong></p>
-<ul>
-<li><p>Complete <a href="02_environment_check.html">environment check</a>. Your **team-owned,
-schema-enabled lakehouse must be the notebook&#x27;s default**. Restart the
-Spark session after changing the default.</p></li>
-<li><p>Your facilitator supplies the technical <strong>Tables ABFSS URI</strong> for the
-shared <code>OMOPLakehouse</code> in <code>AMC-HDAA-DE</code>, plus your team&#x27;s Tables URI and
-confirmation that it is your writable destination. Use all-GUID URIs,
-with no credentials, signed query strings, or real IDs in shared examples.</p></li>
-<li><p>A facilitator must publish and freeze the OMOP source for the exercise.
-The runtime is locally tested, <strong>not yet deployed</strong>; table existence and
-cohort sizes are not promises of available data.</p></li>
-<li><p>Read the <a href="11_omop_data_reference.html">OMOP data reference</a> as needed.
-References are available at any time; no unlock code is required.</p></li>
-</ul>
-<aside class="admonition"><strong>Two populations, two purposes</strong><p>The controlled FIT fixture supplies an exact ten-person teaching result.
-Synthea OMOP supplies supported recorded-diagnosis exploration with dynamic
-counts and a proposed scenario pending organizer review. Complete both;
-never join the fixture to Synthea/Gold or substitute it for an unsupported
-Synthea cohort. This is not a clinical guideline or screening measure.</p></aside>
-<h3 id="03_lab1_omop_notebook--how-to-use-this-lab-build-the-analysis-reuse-the-safety-scaffolding">How to use this lab: build the analysis, reuse the safety scaffolding</h3>
-<p>You are not expected to type hundreds of lines of infrastructure checks.
-The complete cells below are also the manual recovery/reference path; they
-are not a requirement to author a publisher or learn every Delta API today.</p>
+<h2 id="03_lab1_omop_notebook--lab-1-explore-the-omop-lab-data-with-copilot-in-a-notebook">Lab 1: Explore the OMOP Lab Data with Copilot in a Notebook</h2>
+<p><strong>Goal:</strong> Learn what is in the four lab tables by asking Copilot questions,
+then check its answers yourself.</p>
+<p><strong>Time:</strong> 30–35 minutes.</p>
+<p><strong>You build:</strong> A notebook that profiles the lab data. Labs 2–4 reuse the
+numbers you record here.</p>
+<p><strong>You need:</strong> A blank notebook in your own workspace and read access to the
+facilitator&#x27;s lab lakehouse (see the <a href="02_environment_check.html">environment check</a>).</p>
+<aside class="admonition admonition-note"><strong>About the screens</strong><p>Fabric changes often. If a button has a different name, ask Copilot or
+your facilitator.</p></aside>
+<h3 id="03_lab1_omop_notebook--two-datasets-never-mixed">Two datasets, never mixed</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Part</th>
-<th scope="col">Your work</th>
-<th scope="col">Approximate time</th>
+<th scope="col">Dataset</th>
+<th scope="col">What it is</th>
 </tr></thead><tbody>
-<tr><td>Step 1</td><td><strong>Author</strong> the notebook navigation and explain the two populations.</td><td>5 minutes</td></tr>
-<tr><td>Steps 2–3</td><td><strong>Copy-run scaffolding:</strong> enter the four parameters; run the destination/publication guards unchanged. A facilitator can provide a notebook containing these exact cells.</td><td>10–15 minutes</td></tr>
-<tr><td>Steps 4–5</td><td><strong>Author the exploration:</strong> choose the allowed metadata to inspect, explain its grain, and construct the dynamic selected-cohort count expressions. Compare with the runnable reference cells.</td><td>15–20 minutes</td></tr>
-<tr><td>Step 6</td><td><strong>Author the transformations:</strong> project/rename/cast the fixture fields into the prescribed model inputs; preserve the supplied register/schema and lineage checks.</td><td>15–20 minutes</td></tr>
-<tr><td>Steps 7–8</td><td><strong>Copy-run validation/write scaffolding</strong>, interpret each check, then author your handoff explanation. Do not edit checks to fit a failing result.</td><td>15 minutes</td></tr>
+<tr><td><strong>Fictional FIT exercise</strong></td><td>Ten invented people. It gives an exact answer you can check.</td></tr>
+<tr><td><strong>Synthetic OMOP readiness</strong></td><td>An overview of which health conditions the synthetic Synthea data can support. It is not real patient data.</td></tr>
 </tbody></table></div>
-<p><strong>Fast path:</strong> If the facilitator supplies the identical scaffold cells,
-start by reviewing their parameters and running Steps 2–3, then spend your
-time authoring Steps 4–6. Otherwise paste the full cells from this page.
-Both paths require every guard, both evidence explorations, and final
-readback; neither path treats a walkthrough as a passed runtime checkpoint.</p>
-<h3 id="03_lab1_omop_notebook--1-create-your-notebook-and-its-navigation">1. Create your notebook and its navigation</h3>
-<p>Create the notebook in your team workspace. Attach only your team lakehouse
-as default. The shared source is read by absolute Delta paths; do not make
-<code>OMOPLakehouse</code> or shared Gold the default, run a shared build notebook,
-import organizer build modules, or use <code>%run</code>.</p>
-<p>Add a <strong>Markdown</strong> cell:</p>
-<pre><code class="language-markdown"># OMOP evidence notebook
-1. Configure and guard the destination
-2. Verify and pin the source publication
-3. Inspect source families and supported Synthea evidence
-4. Build the controlled FIT model inputs
-5. Validate and hand off to Lab 2
-
-The FIT fixture and Synthea recorded-diagnosis cohorts are separate populations.
-No patient/event rows are sent to Copilot or other external AI.</code></pre>
-<p>Use Python (PySpark) code cells below, in order, in the built-in <code>spark</code>
-session. Do not create a new Spark session or install packages.</p>
-<p><strong>AI practice:</strong> You may ask Copilot to explain a code fragment using only
-technical table/column metadata or the fabricated fixture rules. Disable
-automatic data/output inclusion where available; if you cannot ensure that
-boundary, use the supplied cells without Copilot. Never attach business
-DataFrames, row samples, query results, private Athena files, or row-bearing
-exceptions to a prompt. Inspect the generated code before running it.</p>
-<h3 id="03_lab1_omop_notebook--2-parameterize-and-guard-the-write-target">2. Parameterize and guard the write target</h3>
-<p>Populate these parameters privately from the facilitator&#x27;s environment card.
-The source URI ends in <code>/Tables</code>; neither URI is a file-download URL.
-<code>environment</code> is explicit so the same code can be reviewed for dev/test/prod,
-but this workshop permits team writes only in dev/test.</p>
-<pre><code class="language-python">environment = &quot;dev&quot;  # dev, test, prod; production writes are blocked below
-source_tables_uri = &quot;&quot;  # facilitator-supplied OMOPLakehouse Tables ABFSS URI
-team_tables_uri = &quot;&quot;  # facilitator-confirmed team lakehouse Tables ABFSS URI
-team_target_confirmed = False  # set True only after confirming team ownership</code></pre>
-<pre><code class="language-python">import re
-from uuid import UUID
-from datetime import date
-from pyspark.sql import functions as F
-
-assert environment in {&quot;dev&quot;, &quot;test&quot;, &quot;prod&quot;}, &quot;Unknown environment&quot;
-assert environment != &quot;prod&quot;, &quot;No production writes in this exercise&quot;
-assert team_target_confirmed is True, &quot;Confirm the team destination first&quot;
-endpoint = notebookutils.conf.get(&quot;trident.onelake.endpoint&quot;)
-endpoint = endpoint.replace(&quot;https://&quot;, &quot;&quot;).rstrip(&quot;/&quot;).lower()
-
-def parse_tables_uri(value):
-    match = re.fullmatch(
-        r&quot;abfss://([0-9a-fA-F-]+)@([^/]+)/([0-9a-fA-F-]+)/Tables&quot;,
-        value.rstrip(&quot;/&quot;),
-    )
-    assert match is not None, &quot;Use a credential-free, all-GUID Tables ABFSS URI&quot;
-    workspace, host, lakehouse = match.groups()
-    assert host.lower() == endpoint, &quot;Unexpected OneLake endpoint&quot;
-    return str(UUID(workspace)), str(UUID(lakehouse))
-
-source_identity = parse_tables_uri(source_tables_uri)
-team_identity = parse_tables_uri(team_tables_uri)
-source_tables_uri = (
-    f&quot;abfss://{source_identity[0]}@{endpoint}/{source_identity[1]}/Tables&quot;
-)
-team_tables_uri = (
-    f&quot;abfss://{team_identity[0]}@{endpoint}/{team_identity[1]}/Tables&quot;
-)
-
-def guard_target():
-    context = notebookutils.runtime.context
-    actual = (
-        str(UUID(context[&quot;defaultLakehouseWorkspaceId&quot;])),
-        str(UUID(context[&quot;defaultLakehouseId&quot;])),
-    )
-    assert actual == team_identity, &quot;Default lakehouse is not the approved team target&quot;
-    assert actual != source_identity, &quot;Never write the shared source&quot;
-    assert context[&quot;defaultLakehouseName&quot;].lower() not in {
-        &quot;omoplakehouse&quot;, &quot;goldlakehouse&quot;
-    }, &quot;Shared OMOP/Gold is not a team write target&quot;
-    return context
-
-context = guard_target()
-def quoted(value):
-    return &quot;`&quot; + value.replace(&quot;`&quot;, &quot;``&quot;) + &quot;`&quot;
-
-target_namespace = &quot;.&quot;.join([
-    quoted(context[&quot;defaultLakehouseWorkspaceName&quot;]),
-    quoted(context[&quot;defaultLakehouseName&quot;]), quoted(&quot;lab&quot;),
-])
-spark.conf.set(&quot;spark.sql.session.timeZone&quot;, &quot;UTC&quot;)
-print(&quot;Destination identity guard passed; no tables written.&quot;)</code></pre>
-<p><strong>Check:</strong> A missing parameter, wrong default, mixed name/ID URI, or shared
-destination must stop the notebook. Do not remove the guard to get past it.
-Confirm schema support in the lakehouse properties/Explorer before continuing.</p>
-<h3 id="03_lab1_omop_notebook--3-verify-a-complete-publication-and-pin-every-input">3. Verify a complete publication and pin every input</h3>
-<p>Why this gate? Delta table presence is not a transaction across many tables.
-A failed/newer build can leave old and new outputs side by side. The following
-cell implements the actual <code>omop-workshop-v1</code> publication contract rather than
-calling an unavailable notebook helper.</p>
-<p>It reads only technical metadata into Python: latest state by <code>sequence</code>,
-the exact required inventory, current-run lineage, and each Delta version.
-An empty clinical output is allowed if inventoried; an empty inventory is not.
-The required list includes <strong>all</strong> outputs, not just the four copied here.
-Quarantined date ranges are excluded from clinical/cohort evidence. Their
-original values remain private in <code>workshop.event_quarantine</code>; aggregate
-exclusion counts are available in <code>ops.event_quality</code> and notebook <code>07</code>.</p>
-<pre><code class="language-python">managed = {
-    &quot;cdm&quot;: &quot;&quot;&quot;person observation_period visit_occurrence condition_occurrence
-        drug_exposure procedure_occurrence measurement observation death
-        location care_site provider&quot;&quot;&quot;.split(),
-    &quot;vocab&quot;: &quot;&quot;&quot;concept concept_ancestor concept_class concept_metadata
-        concept_relationship concept_relationship_metadata concept_synonym
-        domain drug_strength pack_content relationship vocabulary&quot;&quot;&quot;.split(),
-    &quot;fixture&quot;: &quot;&quot;&quot;person observation_period measurement observation
-        procedure_occurrence screening_evidence screening_events
-        screening_assessment screening_summary screening_gap_proportion&quot;&quot;&quot;.split(),
-    &quot;workshop&quot;: &quot;&quot;&quot;terminology_map coverage_assertion person_crosswalk
-        visit_crosswalk event_target_crosswalk event_evidence event_quarantine concept_set
-        candidate_catalog cohort_membership cohort_evidence candidate_readiness
-        candidate_evidence_inventory overall_cohort_totals selected_cohort
-        scenario_selection selected_cohort_utilization selected_cohort_lab_coverage
-        gold_patient_crosswalk&quot;&quot;&quot;.split(),
-    &quot;ops&quot;: &quot;&quot;&quot;source_inventory publication_state output_inventory validation
-        build_summary stage_timings event_quality conditions_reconciliation
-        medications_reconciliation immunizations_reconciliation
-        procedures_reconciliation observations_reconciliation&quot;&quot;&quot;.split(),
-}
-required = {
-    (schema, table) for schema, tables in managed.items() for table in tables
-    if (schema, table) not in {
-        (&quot;ops&quot;, &quot;publication_state&quot;), (&quot;ops&quot;, &quot;output_inventory&quot;)
-    }
-}
-
-def source_path(schema, table):
-    assert schema in managed and table in managed[schema], &quot;Source outside allowlist&quot;
-    return f&quot;{source_tables_uri}/{schema}/{table}&quot;
-
-def latest_commit(schema, table):
-    path = source_path(schema, table)
-    row = spark.sql(f&quot;DESCRIBE HISTORY delta.`{path}`&quot;).select(
-        &quot;version&quot;, &quot;userMetadata&quot;
-    ).orderBy(F.desc(&quot;version&quot;)).first()
-    assert row is not None, &quot;Missing Delta history&quot;
-    return int(row[&quot;version&quot;]), row[&quot;userMetadata&quot;]
-
-def read_version(schema, table, version):
-    return spark.read.format(&quot;delta&quot;).option(&quot;versionAsOf&quot;, version).load(
-        source_path(schema, table)
-    )
-
-def publication_snapshot():
-    state_commit = latest_commit(&quot;ops&quot;, &quot;publication_state&quot;)
-    state_rows = read_version(
-        &quot;ops&quot;, &quot;publication_state&quot;, state_commit[0]
-    ).select(&quot;run_id&quot;, &quot;sequence&quot;, &quot;state&quot;, &quot;etl_version&quot;).orderBy(
-        F.desc(&quot;sequence&quot;)
-    ).limit(2).collect()
-    assert state_rows, &quot;Publication state is empty&quot;
-    state = state_rows[0]
-    assert len(state_rows) == 1 or state[&quot;sequence&quot;] != state_rows[1][&quot;sequence&quot;], (
-        &quot;Ambiguous latest publication state&quot;
-    )
-    assert state[&quot;state&quot;] == &quot;COMPLETE&quot;, &quot;Latest publication must be COMPLETE&quot;
-    assert state[&quot;etl_version&quot;] == &quot;omop-workshop-v1&quot;, &quot;Review changed runtime contract&quot;
-    run_id = state[&quot;run_id&quot;]
-    assert run_id, &quot;Missing publication run ID&quot;
-    inventory_commit = latest_commit(&quot;ops&quot;, &quot;output_inventory&quot;)
-    assert inventory_commit[1] == run_id, &quot;Stale inventory commit lineage&quot;
-    rows = read_version(
-        &quot;ops&quot;, &quot;output_inventory&quot;, inventory_commit[0]
-    ).select(&quot;schema_name&quot;, &quot;table_name&quot;, &quot;row_count&quot;, &quot;delta_version&quot;, &quot;run_id&quot;).collect()
-    keys = [(row[&quot;schema_name&quot;], row[&quot;table_name&quot;]) for row in rows]
-    assert rows and len(keys) == len(set(keys)) and set(keys) == required, (
-        &quot;Required output inventory is missing, extra, or duplicated&quot;
-    )
-    versions = {}
-    counts = {}
-    for row in rows:
-        key = (row[&quot;schema_name&quot;], row[&quot;table_name&quot;])
-        assert row[&quot;run_id&quot;] == run_id, &quot;Output belongs to a different run&quot;
-        assert row[&quot;delta_version&quot;] is not None and row[&quot;row_count&quot;] is not None, (
-            &quot;Incomplete inventory metadata&quot;
-        )
-        assert row[&quot;row_count&quot;] &gt;= 0, &quot;Invalid inventory count&quot;
-        commit = latest_commit(*key)
-        assert commit == (int(row[&quot;delta_version&quot;]), run_id), (
-            &quot;Output version or commit lineage changed&quot;
-        )
-        versions[key] = commit[0]
-        counts[key] = int(row[&quot;row_count&quot;])
-    # Detect a new publisher/state or inventory commit during the scan.
-    assert latest_commit(&quot;ops&quot;, &quot;publication_state&quot;) == state_commit, &quot;Source changed&quot;
-    assert latest_commit(&quot;ops&quot;, &quot;output_inventory&quot;) == inventory_commit, &quot;Source changed&quot;
-    return {
-        &quot;run_id&quot;: run_id, &quot;sequence&quot;: state[&quot;sequence&quot;],
-        &quot;state_commit&quot;: state_commit, &quot;inventory_commit&quot;: inventory_commit,
-        &quot;versions&quot;: versions, &quot;counts&quot;: counts,
-    }
-
-publication = publication_snapshot()
-
-def assert_source_unchanged():
-    assert publication_snapshot() == publication, (
-        &quot;Source changed: stop, do not hand off; ask the facilitator to freeze/restart&quot;
-    )
-
-def source(schema, table):
-    return read_version(schema, table, publication[&quot;versions&quot;][(schema, table)])
-
-assert_source_unchanged()
-print(&quot;Publication inventory and Delta lineage checks passed.&quot;)</code></pre>
-<p><strong>Check:</strong> All required outputs match the same completed run. This does not
-approve a clinical phenotype or final scenario selection. Reads below use
-<code>versionAsOf</code>, not “whatever is latest.”</p>
-<p>The facilitator must keep the source unchanged until handoff. Rechecks detect
-changes; they do not create a distributed lock or prevent another writer.
-Keep pinned Delta versions retained. If the source changes or a version was
-vacuumed, stop; do not silently repin, rebuild, or reset the shared source.
-SQL endpoint synchronization may lag: use Spark Delta metadata for this gate.</p>
-<h3 id="03_lab1_omop_notebook--4-inspect-the-omop-source-families-without-row-samples">4. Inspect the OMOP source families, without row samples</h3>
-<p><strong>Learner-authored exploration:</strong> Start a new cell with the <code>inspection_tables</code>
-list and schema/count loop below. Add <code>(&quot;workshop&quot;, &quot;terminology_map&quot;)</code> to
-that list to answer the mapping question. Predict which table grains can
-expand before running it. Keep the inventory-count and source-recheck lines;
-these are supplied safety checks, not values to change after seeing results.</p>
-<p>Add a <strong>Markdown</strong> navigation cell:</p>
-<pre><code class="language-markdown">## Evidence exploration
-Back: publication gate. Next: controlled FIT tables.
-Compare table/column metadata and aggregate checks only inside Fabric.
-Source codes, standard concepts, people, and events are different things.</code></pre>
-<p>Inspect the following schemas and counts inside the notebook. <code>printSchema</code>
-shows technical column metadata, not record contents. Do not use <code>.show()</code>,
-<code>display()</code> on patient/event frames, <code>.toPandas()</code>, or exports to give AI a
-sample. Do not attach these DataFrames to Copilot.</p>
-<pre><code class="language-python">inspection_tables = [
-    (&quot;vocab&quot;, &quot;concept&quot;), (&quot;vocab&quot;, &quot;concept_relationship&quot;),
-    (&quot;cdm&quot;, &quot;person&quot;), (&quot;cdm&quot;, &quot;condition_occurrence&quot;),
-    (&quot;cdm&quot;, &quot;measurement&quot;), (&quot;cdm&quot;, &quot;observation_period&quot;),
-    (&quot;workshop&quot;, &quot;event_evidence&quot;), (&quot;workshop&quot;, &quot;coverage_assertion&quot;),
-    (&quot;workshop&quot;, &quot;candidate_readiness&quot;),
-    (&quot;fixture&quot;, &quot;screening_evidence&quot;), (&quot;fixture&quot;, &quot;screening_assessment&quot;),
-    (&quot;ops&quot;, &quot;source_inventory&quot;), (&quot;ops&quot;, &quot;validation&quot;),
-]
-observed_counts = {}
-for schema, table in inspection_tables:
-    frame = source(schema, table)
-    frame.printSchema()
-    observed_counts[(schema, table)] = frame.count()
-    assert observed_counts[(schema, table)] == publication[&quot;counts&quot;][(schema, table)], (
-        &quot;Observed count differs from published inventory&quot;
-    )
-assert source(&quot;ops&quot;, &quot;validation&quot;).filter(F.col(&quot;status&quot;) == &quot;FAIL&quot;).count() == 0
-assert_source_unchanged()
-print(&quot;Source family schemas and inventory count checks passed.&quot;)</code></pre>
-<p>Answer in your own Markdown:</p>
+<p>You will see both. They are never joined together.</p>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn: notebooks and Copilot</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook" rel="noreferrer">Author and run Fabric notebooks</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview" rel="noreferrer">Overview of Copilot in Fabric notebooks</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview" rel="noreferrer">Copilot in Fabric: overview and data-use considerations</a></p></li>
+</ul></aside>
+<h3 id="03_lab1_omop_notebook--part-a-attach-the-data-5-minutes">Part A: Attach the data (5 minutes)</h3>
 <ol start="1">
-<li><p>In <code>cdm.condition_occurrence</code>, why is <code>condition_source_value</code> not the
-same as <code>condition_concept_id</code>? Use <code>vocab.concept</code> and
-<code>workshop.terminology_map</code> metadata to explain mapping by vocabulary/code,
-not by a clinical description. Concept ID <code>0</code> means unmapped/unknown,
-<strong>not</strong> absence of disease.</p></li>
-<li><p>Why can a person have many events and one source event have several
-standard targets? Count distinct <code>source_event_id</code> for source-event
-questions; mapped row count is a different grain.</p></li>
-<li><p>Why do <code>unit_source_value</code>, source date precision, assessment date, and
-<code>workshop.coverage_assertion</code> limit interpretations? No unit conversion,
-normal-result inference, complete follow-up, or screening coverage is
-established by first/last recorded visits.</p></li>
+<li><p>Open a new notebook in your workspace and name it <code>Lab 1 - Explore OMOP</code>.</p></li>
+<li><p>In the Explorer pane, choose <strong>Add data items</strong> and add the existing lab
+lakehouse <code>AMC_OMOP_Lab_Reference</code> from the facilitator&#x27;s workspace.</p></li>
+<li><p>Expand it. Open the <code>lab</code> schema and note the four tables:
+<code>dim_person</code>, <code>dim_classification</code>, <code>fact_fit_assessment</code>, and
+<code>candidate_readiness</code>.</p></li>
 </ol>
-<p><strong>Alternative:</strong> Schema Explorer plus the publication inventory can teach the
-same concepts without an AI assistant. Do not browse or copy private Athena
-package files; their table schemas are sufficient for this exercise.</p>
-<h3 id="03_lab1_omop_notebook--5-explore-the-supported-synthea-scenario-read-only">5. Explore the supported Synthea scenario, read-only</h3>
-<p><strong>Learner-authored analysis:</strong> Before using the reference cell, write down
-which selected table gives distinct people, which gives grouped visits,
-and which gives unit-level laboratory availability. Construct the four
-expressions in <code>exploration_checks</code> yourself, then compare them with the
-reference. Keep its selection/support checks unchanged. Your candidate and
-counts must come from the frozen source, not a typed <code>t2d</code> assumption.</p>
-<p>This is the second evidence path, not an expansion of the FIT fixture.
-The build proposes T2D first, otherwise another supported track-1 cohort.
-Never assume which cohort or how many people are available. The runtime
-selection remains <code>proposed_pending_organizer_review</code>; obtain facilitator
-review before treating it as the live open-hack scenario.</p>
-<pre><code class="language-python">readiness_source = source(&quot;workshop&quot;, &quot;candidate_readiness&quot;)
-selection = source(&quot;workshop&quot;, &quot;scenario_selection&quot;)
-selected = source(&quot;workshop&quot;, &quot;selected_cohort&quot;)
-utilization = source(&quot;workshop&quot;, &quot;selected_cohort_utilization&quot;)
-lab_coverage = source(&quot;workshop&quot;, &quot;selected_cohort_lab_coverage&quot;)
-evidence_inventory = source(&quot;workshop&quot;, &quot;candidate_evidence_inventory&quot;)
-for frame in (selection, selected, utilization, lab_coverage, evidence_inventory):
-    frame.printSchema()
-
-assert selection.count() == 1, &quot;One proposed scenario is required&quot;
-assert selection.filter(
-    F.col(&quot;selection_status&quot;).isNull()
-    | (F.col(&quot;selection_status&quot;) != &quot;proposed_pending_organizer_review&quot;)
-).count() == 0, &quot;Review changed scenario-selection contract&quot;
-chosen = selection.select(&quot;candidate&quot;, &quot;assessment_date&quot;)
-supported = readiness_source.filter(
-    (F.col(&quot;track&quot;) == 1) &amp; (F.col(&quot;readiness&quot;) == &quot;supported&quot;)
-).join(chosen, [&quot;candidate&quot;, &quot;assessment_date&quot;], &quot;inner&quot;)
-assert supported.count() == 1, &quot;No supported selected shared-data cohort&quot;
-assert selected.count() &gt; 0, &quot;Do not replace an unavailable Synthea cohort with the fixture&quot;
-assert selected.filter(F.col(&quot;track&quot;).isNull() | (F.col(&quot;track&quot;) != 1)).count() == 0
-assert selected.join(chosen, [&quot;candidate&quot;, &quot;assessment_date&quot;], &quot;left_anti&quot;).count() == 0
-assert selected.select(&quot;person_id&quot;).distinct().count() == selected.count()
-assert selected.count() == supported.select(&quot;person_count&quot;).first()[&quot;person_count&quot;]
-
-selected_evidence = evidence_inventory.filter(F.col(&quot;track&quot;) == 1).join(
-    chosen.select(&quot;candidate&quot;), &quot;candidate&quot;, &quot;inner&quot;
-)
-# Keep dynamic values in Fabric; no clinical rows or result tables sent to AI.
-exploration_checks = {
-    &quot;selected_people&quot;: selected.select(&quot;person_id&quot;).distinct().count(),
-    &quot;utilization_groups&quot;: utilization.count(),
-    &quot;hba1c_unit_groups&quot;: lab_coverage.count(),
-    &quot;selected_evidence_groups&quot;: selected_evidence.count(),
-}
-assert_source_unchanged()
-print(&quot;Supported Synthea exploration checks passed; organizer scenario review still required.&quot;)</code></pre>
-<p>Inside Fabric, inspect the aggregate outputs using the notebook&#x27;s Variables
-explorer or approved table viewer; keep them out of AI context and shared
-screenshots. Compare:</p>
+<aside class="admonition admonition-note"><strong>Why attach instead of copy</strong><p>The facilitator has already prepared and checked these tables. You learn
+the data first. Building data pipelines comes later in the hackathon.</p></aside>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn: lakehouses and schemas</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview" rel="noreferrer">What is a lakehouse?</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas" rel="noreferrer">Lakehouse schemas</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts" rel="noreferrer">OneLake shortcuts</a>, for reading data that lives in another workspace</p></li>
+</ul></aside>
+<h3 id="03_lab1_omop_notebook--part-b-ask-copilot-what-is-there-8-minutes">Part B: Ask Copilot what is there (8 minutes)</h3>
+<ol start="1">
+<li><p>Open the <strong>Copilot</strong> pane from the notebook ribbon.</p></li>
+<li><p>Ask:</p>
+<blockquote><p>List the tables in the lab schema with their row counts.</p></blockquote></li>
+</ol>
+<ol start="3">
+<li><p>Insert the code into a cell and run it. If you have no Copilot, run this:</p>
+<pre><code class="language-python"> for t in [&quot;dim_person&quot;, &quot;dim_classification&quot;, &quot;fact_fit_assessment&quot;, &quot;candidate_readiness&quot;]:
+     print(t, spark.table(f&quot;lab.{t}&quot;).count())</code></pre></li>
+</ol>
+<ol start="4">
+<li><p>Compare with what you saw in the Explorer. You should see <strong>10, 4, 10 and 26</strong> rows.</p></li>
+</ol>
+<aside class="admonition admonition-note"><strong>Why verify</strong><p>Copilot writes plausible code. Read it, run it, and compare the result
+with something you already know.</p></aside>
+<h3 id="03_lab1_omop_notebook--part-c-understand-the-fictional-fit-exercise-10-minutes">Part C: Understand the fictional FIT exercise (10 minutes)</h3>
+<p><code>fact_fit_assessment</code> has <strong>one row per fictional person</strong>. Each row has a
+<code>classification</code>. Ask Copilot:</p>
+<blockquote><p>Show the columns of lab.fact_fit_assessment and explain what each one
+likely means.</p></blockquote>
+<p>Then ask:</p>
+<blockquote><p>Count the rows in lab.fact_fit_assessment for each classification.</p></blockquote>
+<p>Compare the result with this snippet:</p>
+<pre><code class="language-python">display(spark.table(&quot;lab.fact_fit_assessment&quot;).groupBy(&quot;classification&quot;).count())</code></pre>
+<p>You should see <strong>up_to_date 3, potential_gap 2, unknown 3, not_eligible 2</strong>.</p>
+<p>Now work out the headline number with your partner:</p>
 <ul>
-<li><p><code>selected_cohort</code>: one person per selected track/candidate, with first
-recorded matching diagnosis (<code>index_date</code>), <code>recorded_condition_events</code>,
-assessment date, and definition version. It is not clinical eligibility.</p></li>
-<li><p><code>selected_cohort_utilization</code>: <code>calendar_year</code>, <code>visit_source_value</code>,
-<code>people_with_recorded_visit</code>, <code>recorded_visits</code>. The same person can occur
-in several groups: never sum grouped people as a unique cohort total.</p></li>
-<li><p><code>selected_cohort_lab_coverage</code>: <code>unit_source_value</code>,
-<code>people_with_recorded_hba1c</code>, <code>recorded_hba1c_events</code>,
-<code>numeric_result_rows</code>. Empty output means no matching recorded evidence,
-not normal HbA1c; numeric availability is not disease control.</p></li>
-<li><p><code>candidate_evidence_inventory</code>: availability by track/candidate, source,
-mapped domain, concept, and unit. Counts overlap across groups and are not
-disease-specific treatment/outcome evidence.</p></li>
+<li><p>Only <code>up_to_date</code> and <code>potential_gap</code> people can be judged. That is <strong>5</strong> people.</p></li>
+<li><p>Two of them are potential gaps: <strong>2 ÷ 5 = 40%</strong>.</p></li>
 </ul>
-<p><strong>Check:</strong> Write one supported exploration and one prohibited inference in a
-Markdown cell. For example, recorded visit counts by year are supportable;
-a clinical effectiveness claim or validated 30-day readmission rate is not.
-Do not invent CMS formulas or causal comparisons to Gold.</p>
-<h3 id="03_lab1_omop_notebook--6-build-the-four-lab-2-inputs">6. Build the four Lab 2 inputs</h3>
-<p><strong>Learner-authored transformations:</strong> Use the output-contract table below
-to write <code>dim_person</code> and <code>fact_fit_assessment</code> projections: select only the
-required columns, rename the person label, cast the types, and label the
-verified fixture provenance. Compare your expressions with the complete
-reference cell before running; retain only one definition of each output.
-Explain why the register is copied without filtering or filling nulls.
-The schema contract, fixture-lineage assertion, fixed classification
-dimension, caching, and source recheck are provided scaffolding; retain them.</p>
-<p>Add a <strong>Markdown</strong> navigation cell:</p>
-<pre><code class="language-markdown">## Controlled model inputs
-Back: separate Synthea exploration. Next: validation and Lab 2 handoff.
-Only fixture projections and the aggregate readiness register are copied.
-The readiness register will be disconnected from the FIT star model.</code></pre>
-<p>Use explicit projections so no extra patient fields leak into the model.
-<code>candidate_readiness</code> deliberately preserves the entire published register.
-Its full schema is checked here, including null eligibility/exclusion counts.</p>
-<pre><code class="language-python">readiness_contract = [
-    (&quot;track&quot;, &quot;int&quot;), (&quot;candidate&quot;, &quot;string&quot;), (&quot;population&quot;, &quot;bigint&quot;),
-    (&quot;concept_count&quot;, &quot;bigint&quot;), (&quot;person_count&quot;, &quot;bigint&quot;), (&quot;event_count&quot;, &quot;bigint&quot;),
-    (&quot;inpatient_visit_count&quot;, &quot;bigint&quot;), (&quot;first_evidence&quot;, &quot;date&quot;),
-    (&quot;last_evidence&quot;, &quot;date&quot;), (&quot;readiness&quot;, &quot;string&quot;), (&quot;reason&quot;, &quot;string&quot;),
-    (&quot;assessment_date&quot;, &quot;date&quot;), (&quot;eligibility_count&quot;, &quot;bigint&quot;),
-    (&quot;exclusion_count&quot;, &quot;bigint&quot;), (&quot;unknown_eligibility_count&quot;, &quot;bigint&quot;),
-    (&quot;count_basis&quot;, &quot;string&quot;), (&quot;prohibited_claims&quot;, &quot;string&quot;),
-    (&quot;definition_version&quot;, &quot;string&quot;), (&quot;reference_check_version&quot;, &quot;string&quot;),
-    (&quot;permissible_demo&quot;, &quot;string&quot;), (&quot;missing_evidence&quot;, &quot;string&quot;),
-    (&quot;dependency&quot;, &quot;string&quot;),
-]
-def schema_contract(frame):
-    return [(field.name, field.dataType.simpleString()) for field in frame.schema.fields]
-
-assert schema_contract(readiness_source) == readiness_contract, &quot;Register schema changed&quot;
-fixture_assessments = source(&quot;fixture&quot;, &quot;screening_assessment&quot;)
-assert fixture_assessments.filter(
-    F.col(&quot;provenance&quot;).isNull() | (F.col(&quot;provenance&quot;) != &quot;fictional_fit_v1&quot;)
-).count() == 0, &quot;Review changed fixture definition lineage&quot;
-dim_person = source(&quot;fixture&quot;, &quot;person&quot;).select(
-    F.col(&quot;person_id&quot;).cast(&quot;long&quot;),
-    F.col(&quot;person_source_value&quot;).cast(&quot;string&quot;).alias(&quot;person_label&quot;),
-    F.col(&quot;year_of_birth&quot;).cast(&quot;int&quot;),
-)
-dim_classification = spark.createDataFrame([
-    (&quot;up_to_date&quot;, &quot;Up to date&quot;, 1, True),
-    (&quot;potential_gap&quot;, &quot;Potential gap&quot;, 2, True),
-    (&quot;unknown&quot;, &quot;Needs evidence review&quot;, 3, False),
-    (&quot;not_eligible&quot;, &quot;Not eligible&quot;, 4, False),
-], &quot;classification string,classification_label string,display_order int,is_assessable boolean&quot;)
-fact_fit_assessment = fixture_assessments.select(
-    F.col(&quot;person_id&quot;).cast(&quot;long&quot;), F.col(&quot;assessment_date&quot;).cast(&quot;date&quot;),
-    F.col(&quot;classification&quot;).cast(&quot;string&quot;), F.col(&quot;reason&quot;).cast(&quot;string&quot;),
-    F.lit(&quot;fictional_fixture&quot;).alias(&quot;provenance&quot;),
-)
-candidate_readiness = readiness_source  # exact copy; no filters, fillna, or made-up counts
-outputs = {
-    &quot;dim_person&quot;: dim_person,
-    &quot;dim_classification&quot;: dim_classification,
-    &quot;fact_fit_assessment&quot;: fact_fit_assessment,
-    &quot;candidate_readiness&quot;: candidate_readiness,
-}
-# Materialize all outputs before validating or writing; Spark is lazy.
-for frame in outputs.values():
-    frame.cache()
-    frame.count()
-assert_source_unchanged()</code></pre>
-<p>Why Spark here? Explicit schema checks, Delta time travel, and reusable
-DataFrame transformations keep the evidence lineage visible. SQL notebook
-cells are an alternative for projections; pipelines are useful for approved
-repeatable orchestration later. Neither alternative removes the publication,
-population, or destination guards.</p>
-<p>The source definition provenance is <code>fictional_fit_v1</code>; the team fact explicitly
-labels that verified source as <code>fictional_fixture</code> for the shared Lab 2–4
-contract. This is a label normalization, not a population change. Record the
-source definition version separately in the checkpoint.</p>
-<h3 id="03_lab1_omop_notebook--7-validate-before-writing">7. Validate before writing</h3>
-<p><strong>Provided scaffolding—copy-run unchanged:</strong> First predict what a duplicate
-person, an unknown classification, or a zero-filled eligibility count would
-do. Run the checks and explain the denominator in your own words. Passing
-means your authored transformations satisfy the shared contract; it does not
-make the Synthea cohort a screening population.</p>
-<pre><code class="language-python">handoff_ready = False
-
-def require_unique(frame, columns, expected_rows):
-    assert frame.count() == expected_rows, &quot;Unexpected row count&quot;
-    assert frame.select(*columns).distinct().count() == expected_rows, &quot;Duplicate key&quot;
-    for column in columns:
-        assert frame.filter(F.col(column).isNull()).count() == 0, &quot;Null key&quot;
-
-require_unique(dim_person, [&quot;person_id&quot;], 10)
-require_unique(dim_classification, [&quot;classification&quot;], 4)
-require_unique(fact_fit_assessment, [&quot;person_id&quot;, &quot;assessment_date&quot;], 10)
-require_unique(candidate_readiness, [&quot;track&quot;, &quot;candidate&quot;], 26)
-assert dim_person.filter(
-    F.col(&quot;person_label&quot;).isNull() | F.col(&quot;year_of_birth&quot;).isNull()
-).count() == 0
-assert fact_fit_assessment.join(dim_person, &quot;person_id&quot;, &quot;left_anti&quot;).count() == 0
-assert fact_fit_assessment.join(
-    dim_classification, &quot;classification&quot;, &quot;left_anti&quot;
-).count() == 0
-assert fact_fit_assessment.filter(
-    F.col(&quot;assessment_date&quot;).isNull()
-    | (F.col(&quot;assessment_date&quot;) != F.lit(date(2026, 10, 1)))
-    | F.col(&quot;provenance&quot;).isNull()
-    | (F.col(&quot;provenance&quot;) != &quot;fictional_fixture&quot;)
-    | F.col(&quot;reason&quot;).isNull()
-).count() == 0
-
-# These are controlled fictional classifications, not Synthea cohort counts.
-fixture_counts = {
-    row[&quot;classification&quot;]: row[&quot;count&quot;]
-    for row in fact_fit_assessment.groupBy(&quot;classification&quot;).count().collect()
-}
-assert fixture_counts == {
-    &quot;up_to_date&quot;: 3, &quot;potential_gap&quot;: 2, &quot;unknown&quot;: 3, &quot;not_eligible&quot;: 2
-}
-assessable = fact_fit_assessment.join(
-    dim_classification.filter(&quot;is_assessable&quot;), &quot;classification&quot;
-).count()
-gap_count = fixture_counts[&quot;potential_gap&quot;]
-assert assessable == 5 and gap_count / assessable == 0.4
-assert candidate_readiness.filter(
-    F.col(&quot;eligibility_count&quot;).isNotNull()
-    | F.col(&quot;exclusion_count&quot;).isNotNull()
-    | F.col(&quot;unknown_eligibility_count&quot;).isNotNull()
-).count() == 0, &quot;Unassessed eligibility must remain null, not zero&quot;
-assert candidate_readiness.exceptAll(readiness_source).count() == 0
-assert readiness_source.exceptAll(candidate_readiness).count() == 0
-assert_source_unchanged()
-print(&quot;Controlled fixture and exact readiness-copy checks passed.&quot;)</code></pre>
-<p><strong>Check:</strong> The fixture has ten fictional people/assessments, but only five
-assessable eligible people. The proportion is <strong>2 / 5 = 40%</strong>, never 2 / 10.
-<code>unknown</code> is a visible evidence-review category, not “no gap.”</p>
-<p>The next cell is the only write step. It creates the team <code>lab</code> schema,
-refuses any existing output table/path, and specifies team-owned storage
-explicitly. It never writes shared OMOP, Silver, Gold, or Athena files.
-Run it only after all checks pass. Do not weaken the no-overwrite behavior.</p>
-<pre><code class="language-python">handoff_ready = False
-guard_target()
-assert_source_unchanged()
-spark.sql(f&quot;CREATE SCHEMA IF NOT EXISTS {target_namespace}&quot;)
-for name in outputs:
-    qualified = f&quot;{target_namespace}.{quoted(name)}&quot;
-    assert not spark.catalog.tableExists(qualified), &quot;Target exists; facilitator review required&quot;
-    assert not notebookutils.fs.exists(f&quot;{team_tables_uri}/lab/{name}&quot;), (
-        &quot;Target storage exists; do not overwrite or reuse a shortcut&quot;
-    )
-
-for name, frame in outputs.items():
-    guard_target()
-    assert_source_unchanged()
-    frame.write.format(&quot;delta&quot;).mode(&quot;errorifexists&quot;).option(
-        &quot;path&quot;, f&quot;{team_tables_uri}/lab/{name}&quot;
-    ).option(&quot;userMetadata&quot;, f&quot;lab1:{publication[&#x27;run_id&#x27;]}&quot;).saveAsTable(
-        f&quot;{target_namespace}.{quoted(name)}&quot;
-    )
-
-for name, expected in outputs.items():
-    actual = spark.table(f&quot;{target_namespace}.{quoted(name)}&quot;)
-    assert schema_contract(actual) == schema_contract(expected), &quot;Output schema mismatch&quot;
-    assert actual.exceptAll(expected).count() == 0, &quot;Output differs&quot;
-    assert expected.exceptAll(actual).count() == 0, &quot;Output incomplete&quot;
-assert_source_unchanged()
-handoff_ready = True
-print(&quot;Four team lab tables validated. Ready for Lab 2.&quot;)</code></pre>
-<p><strong>Why refuse overwrite?</strong> A notebook can be rerun out of order. An existing
-table could be a shortcut or another team&#x27;s work. A facilitator can approve
-a fresh team lakehouse or deliberate cleanup of only your four lab outputs.
-There is no automatic delete/reset cell. These four writes are not a single
-transaction: a failure means <strong>no handoff</strong>, even if some outputs exist.</p>
-<h3 id="03_lab1_omop_notebook--8-record-the-checkpoint-for-lab-2">8. Record the checkpoint for Lab 2</h3>
-<p>Add a final <strong>Markdown</strong> cell:</p>
-<pre><code class="language-markdown">## Lab 1 checkpoint → Lab 2
-- Source run ID / publication sequence / inventory Delta version:
-- Source frozen throughout derivation and final recheck: pass / stop
-- Destination identity and schema checks: pass / stop
-- Fixture date: 2026-10-01; source definition: fictional_fit_v1
-- Team fact provenance label: fictional_fixture (verified source normalized)
-- lab.dim_person: 10 rows; unique person_id
-- lab.dim_classification: 4 rows; unique classification
-- lab.fact_fit_assessment: 10 rows; unique (person_id, assessment_date)
-- Fixture classes: 3 up to date / 2 potential gap / 3 unknown / 2 not eligible
-- Assessable eligible: 5; potential gaps: 2; proportion: 40% (2/5)
-- lab.candidate_readiness: 26 rows; unique (track, candidate); exact source copy
-- Selected Synthea candidate / assessment date / definition version:
-- Selected Synthea distinct people (dynamic, kept inside Fabric):
-- Utilization groups / HbA1c unit groups / selected evidence groups (dynamic):
-- Organizer review of proposed selection: pending / reviewed by facilitator
-- Four-table readback and handoff_ready: pass / stop
-- Never relate candidate_readiness to the fixture model; do not sum overlapping counts.</code></pre>
-<p>Fill technical lineage from <code>publication</code>, and dynamic counts from
-<code>exploration_checks</code> inside Fabric. Do not paste result tables or patient
-rows into Copilot or an external handoff. Save the notebook in your team
-workspace; no shared publication is needed.</p>
-<h4 id="03_lab1_omop_notebook--exact-output-contract">Exact output contract</h4>
+<aside class="admonition admonition-note"><strong>Why not 2 ÷ 10</strong><p><em>Unknown</em> means there is not enough evidence. It does not mean negative.
+<em>Not eligible</em> people are outside the question. Neither belongs in the
+denominator. A good analyst states the denominator every time.</p></aside>
+<p>Add a Markdown cell and write one sentence explaining the 40% in your own words.</p>
+<h3 id="03_lab1_omop_notebook--part-d-look-at-the-readiness-overview-7-minutes">Part D: Look at the readiness overview (7 minutes)</h3>
+<p><code>candidate_readiness</code> has <strong>one row per condition we could study</strong>, not one
+per patient. Ask Copilot:</p>
+<blockquote><p>Show the track, candidate, readiness and person_count columns of
+lab.candidate_readiness, sorted by track and candidate.</p></blockquote>
+<p>Run it, then ask:</p>
+<blockquote><p>How many candidates are in each readiness value?</p></blockquote>
+<p>Check that there are <strong>26 rows</strong> in total.</p>
+<aside class="admonition admonition-warning"><strong>Do not add these counts up</strong><p>Many people appear under more than one condition. Adding the
+<code>person_count</code> values does <strong>not</strong> give the number of patients.</p></aside>
+<h3 id="03_lab1_omop_notebook--part-e-try-data-wrangler-optional-3-minutes">Part E: Try Data Wrangler (optional, 3 minutes)</h3>
+<p>Load <code>lab.candidate_readiness</code> into a DataFrame, open <strong>Data Wrangler</strong> on the
+<strong>Data</strong> tab, and find columns that contain missing values. The eligibility
+columns are empty on purpose: <em>not assessed</em> is not the same as zero.</p>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn: Data Wrangler</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler" rel="noreferrer">Data Wrangler in Microsoft Fabric</a></p></li>
+</ul></aside>
+<h3 id="03_lab1_omop_notebook--record-your-numbers">Record your numbers</h3>
+<p>In a Markdown cell, copy and fill in this table. Lab 2 checks your model against it.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Team table</th>
-<th scope="col">Columns and types</th>
-<th scope="col">Grain / expected rows</th>
+<th scope="col">Item</th>
+<th scope="col">Your value</th>
 </tr></thead><tbody>
-<tr><td><code>lab.dim_person</code></td><td><code>person_id</code> long, <code>person_label</code> string, <code>year_of_birth</code> int</td><td>One fictional fixture person; 10; unique non-null <code>person_id</code>. Label comes from <code>fixture.person.person_source_value</code>.</td></tr>
-<tr><td><code>lab.dim_classification</code></td><td><code>classification</code> string, <code>classification_label</code> string, <code>display_order</code> int, <code>is_assessable</code> boolean</td><td>Four unique classification codes; true only for <code>up_to_date</code> / <code>potential_gap</code>.</td></tr>
-<tr><td><code>lab.fact_fit_assessment</code></td><td><code>person_id</code> long, <code>assessment_date</code> date, <code>classification</code> string, <code>reason</code> string, <code>provenance</code> string</td><td>One fictional person/assessment; 10; date <code>2026-10-01</code>; source <code>fixture.screening_assessment</code>; normalized provenance <code>fictional_fixture</code>.</td></tr>
-<tr><td><code>lab.candidate_readiness</code></td><td>All 22 source columns, unchanged; see <a href="11_omop_data_reference.html#11_omop_data_reference--candidate-readiness-register">full schema</a></td><td>One <code>(track, candidate)</code>; 26 rows; aggregate Synthea register; intentionally disconnected.</td></tr>
+<tr><td>Rows in <code>dim_person</code></td><td></td></tr>
+<tr><td>Fictional assessments / assessable / potential gaps</td><td></td></tr>
+<tr><td>Gap share of assessable (as a percent)</td><td></td></tr>
+<tr><td>Rows in <code>candidate_readiness</code></td><td></td></tr>
 </tbody></table></div>
-<p>Lab 2 connects each fixture dimension <strong>one-to-many, single-direction</strong> to
-the fixture fact on <code>person_id</code> and <code>classification</code>. No fixture-to-Synthea,
-Gold, or readiness relationship is permitted. Preserve these names verbatim.
-AI properties in Lab 2 must explain provenance, assessable denominator,
-unknowns, and unsupported claims—not manufacture clinical meaning.</p>
-<h3 id="03_lab1_omop_notebook--checkpoint-and-fallback">Checkpoint and fallback</h3>
-<p>You are done when your notebook explains both populations, all gates pass,
-four team tables read back identically, and your Lab 2 checkpoint is filled.</p>
+<h3 id="03_lab1_omop_notebook--expected-result">Expected result</h3>
+<p>You can explain the four tables, you can explain why the answer is 40%
+rather than 20%, and you have a notebook with working queries.</p>
+<h3 id="03_lab1_omop_notebook--if-you-get-stuck">If you get stuck</h3>
 <ul>
-<li><p><strong>Source missing / latest state not COMPLETE / lineage changed:</strong> Stop.
-Ask the facilitator for a completed, frozen publication. Never run the
-shared build/reset to repair a learner lab.</p></li>
-<li><p><strong>No supported Synthea cohort:</strong> Preserve the missing-support condition.
-The exact fixture remains a teaching example, not a cohort replacement.</p></li>
-<li><p><strong>Write/schema permission error:</strong> Recheck the team default and schema
-support with the facilitator. Do not fall back to writing shared Gold.</p></li>
-<li><p><strong>Copilot unavailable:</strong> Follow the cells and explain the transformations
-yourself. Only metadata and fabricated definitions may be used in prompts.</p></li>
-<li><p><strong>Runtime not published or capacity unavailable:</strong> Use this page and the
-<a href="11_omop_data_reference.html">reference</a> for a code/rule walkthrough. The
-expected fixture results are a reference, <strong>not</strong> a passed live checkpoint.
-A facilitator may provide an approved checkpoint containing only these
-fixture projections and the exact aggregate register, with the same
-lineage/readback checks. Never copy private Athena files or Synthea rows.</p></li>
+<li><p><strong>Table not found:</strong> Check that the lab lakehouse is attached and use the
+<code>lab.</code> prefix, for example <code>lab.dim_person</code>.</p></li>
+<li><p><strong>Copilot code fails:</strong> Paste the error message back into Copilot and ask it
+to fix the code.</p></li>
+<li><p><strong>No access:</strong> Ask your facilitator. Do not create replacement data.</p></li>
+<li><p><strong>Still stuck:</strong> Open the checkpoint notebook from your facilitator.</p></li>
 </ul>
 <p><strong>Previous:</strong> <a href="02_environment_check.html">02 Environment check</a>  
-<strong>Next:</strong> <a href="04_lab2_omop_semantic_model.html">04 Lab 2: OMOP semantic model</a>  
+<strong>Next:</strong> <a href="04_lab2_omop_semantic_model.html">04 Lab 2: Semantic model</a>  
 <strong>Reference anytime:</strong> <a href="11_omop_data_reference.html">11 OMOP data reference</a> ·
 <a href="12_cms_reference.html">12 CMS reference</a> · <a href="01_intro.html">Workshop introduction</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="02_environment_check.html">Previous: 02 · Environment check</a> <a rel="next" href="04_lab2_omop_semantic_model.html">Next: 04 · Lab 2: AI-ready model</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

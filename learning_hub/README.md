@@ -1,0 +1,37 @@
+# OMOP Learning Hub
+
+Native Rayfin shell for the twelve course lessons. There are no app roles and no
+user management: anyone who can open the Fabric App sees the course navigation.
+A facilitator-controlled table, `workshop.LessonRelease`, decides which lessons
+appear. Lesson bodies stay in the Functions backend and are returned only for
+released lessons.
+
+## Local review
+
+From this directory, run `npm install` and `npm run preview:local`, then open
+`http://127.0.0.1:4177`. All lessons are released by default; set
+`PREVIEW_RELEASED=01_intro,03_lab1_omop_notebook` to try a subset. The preview
+binds only to loopback and is not a deployment.
+
+Run `npm test`, `npm run build`, and `npm run check:static`.
+Node 24+ is required for the local SQLite preview/tests.
+
+The four labs each take 30–35 minutes. Every lab starts with a blank item in the
+learner's own workspace and uses short Copilot prompts with small manual
+fallbacks. Learners attach the facilitator-prepared lab lakehouse read-only; the
+facilitator-only preparation scaffold lives in `organizer/omop-lab-reference-preparation.md`.
+
+## Native Fabric deployment
+
+1. `npx rayfin login`, review `npx rayfin up --dry-run --workspace-id <id>`, then
+   `npx rayfin up --workspace-id <id>`.
+2. Run `tools\initialize.sql` against the app child SQL database. It creates only
+   `workshop.LessonRelease`; all lessons start closed.
+3. Set `WORKSHOP_SQL_SERVER` and `WORKSHOP_SQL_DATABASE` with `npx rayfin secret set`.
+4. Re-run `npx rayfin up`.
+5. Release or withdraw lessons by editing and running `tools\release.sql`
+   (`sqlcmd -S <server>,1433 -d <db> -G -i tools\release.sql`). Navigation updates
+   within about a minute; no redeploy is needed.
+6. Share the App with participants (Run and interact) and verify Catalog discovery.
+
+Withdrawal cannot erase content a participant has already read.

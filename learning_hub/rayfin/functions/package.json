@@ -1,0 +1,17 @@
+{
+  "name": "omop-learning-functions",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/function_app.js",
+  "scripts": { "build": "tsc" },
+  "dependencies": {
+    "@microsoft/fabric-user-data-functions": "1.36.2",
+    "mssql": "^12.6.0"
+  },
+  "devDependencies": {
+    "@types/mssql": "^9.1.8",
+    "@types/node": "24.10.0",
+    "typescript": "5.9.3"
+  }
+}

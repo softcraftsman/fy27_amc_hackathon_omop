@@ -8,7 +8,7 @@ not only browse somebody else's solution.
 
 | Stage | Fabric item you create | What you learn about the data |
 |---|---|---|
-| [Lab 1](03_lab1_omop_notebook.md) | A notebook and small team-owned Delta tables | OMOP domains, vocabulary, publication evidence, grain, and provenance |
+| [Lab 1](03_lab1_omop_notebook.md) | A notebook that explores the prepared lab tables | The grain of each table, the denominator, and fictional versus synthetic data |
 | [Lab 2](04_lab2_omop_semantic_model.md) | A semantic model with relationships, measures, and AI preparation | Why a denominator, an unknown, and a relationship change an answer |
 | [Lab 3](05_lab3_omop_report.md) | A report using that model | How to communicate evidence without combining incompatible populations |
 | [Lab 4](06_lab4_omop_data_agent.md) | A Data Agent using the governed model | How to scope, instruct, test, and challenge conversational answers |
@@ -56,6 +56,9 @@ synthetic and fictional examples.
 ## How to learn progressively
 
 Each lab has a goal, prerequisites, guided steps, a check, and a recovery path.
+Plan **30–35 minutes per lab**. Every lab starts with a blank item in your own
+workspace. Ask in-product Copilot a short question, run the code it suggests,
+and check the result; a short snippet is provided when Copilot is unavailable.
 Keep your notebook checks: later labs must reconcile to them. Review AI-generated
 code and verify an answer before changing a description or trusting a chart.
 Manual paths remain available when Copilot or a preview feature is unavailable.
@@ -63,10 +66,11 @@ Manual paths remain available when Copilot or a preview feature is unavailable.
 The facilitator moves the group forward at checkpoints. The learning hub's
 navigation is not a password gate or a security control. Each lesson is an
 independent page, but later labs still depend on earlier checked outputs.
-All pages are accessible in the current static review package. The planned
-Entra-authenticated application will let Admin release pages, Coach read all
+All pages are accessible in the current static review package. The separate
+learning App implements gates so Admin can release pages, Coach can read all
 pages without changing controls, and Participant read only released pages.
-Those controls are not implemented yet. Reference pages are intended for use
+Its local preview uses simulated identities; native Fabric sign-in and
+deployment remain to be piloted. Reference pages are intended for use
 throughout; do not skip a failed data or permissions check simply because the
 next page can be opened.
 

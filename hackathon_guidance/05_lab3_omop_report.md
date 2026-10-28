@@ -1,208 +1,80 @@
-# Lab 3: Build an Evidence-Aware OMOP Report
+# Lab 3: Build a Report with Copilot
 
-**Goal:** Explain the fictional FIT result without disguising missing
-evidence, then explore actual synthetic OMOP readiness separately.
+**Goal:** Turn your model into a two-page report that states its denominator
+and keeps the two datasets apart.
 
-**Time:** 35–45 minutes.
+**Time:** 30–35 minutes.
 
-**You build:** A new, team-owned `TEAM_<team>_OMOP_Report` with two pages.
+**You build:** A report named `OMOP Teaching Report`.
 
-**You need:** Your [Lab 2 model](04_lab2_omop_semantic_model.md), its validated
-measures, report authoring permission and Build permission on that model.
-Workspace authoring and Power BI licensing still apply; Fabric App access
-does not grant these permissions. Use the
-[environment checks](02_environment_check.md).
+**You need:** The `OMOP Teaching Model` from [Lab 2](04_lab2_omop_semantic_model.md).
 
-## Why: a visual can tell the wrong story with correct numbers
+## Part A: Create the report (5 minutes)
 
-A chart showing “2 out of 10” is not the defined FIT gap proportion. The
-denominator is the **5 assessable** fictional assessments: **2/5 = 40%**.
-Likewise, a sum of overlapping cohort sizes is not a hospital population.
-Separate pages, explicit labels, and visible limitations make these mistakes
-easier to detect. Keep the [OMOP reference](11_omop_data_reference.md) and
-[CMS reference](12_cms_reference.md) available while designing.
+1. In your workspace, create a new report from the `OMOP Teaching Model`.
+2. Open the **Copilot** pane and ask:
 
-## 1. Create a new report, not a copy of a shared report
+    > Create a page with four cards for FIT Assessable, FIT Potential Gaps,
+    > FIT Assessment Count and FIT Gap Proportion, plus a bar chart of FIT
+    > Assessment Count by classification_label.
 
-1. In your approved team workspace, open `TEAM_<team>_OMOP_Model` and choose
-   **New report** / **Create report**. Alternatively create a report and
-   select this exact existing semantic model.
-2. Start with a blank canvas. Save as `TEAM_<team>_OMOP_Report` in your team
-   workspace. Confirm the model connection before adding visuals.
-3. Rename the first page **Fictional FIT exercise**.
+3. Review what it created. If Copilot cannot draft it, build the cards and chart
+   by hand.
 
-**Check:** You own a new report connected to your model, not to a shared
-foundation or a shared report. This lab saves a working team report;
-it does not publish an App, deploy content, or use “Publish to web.”
+!!! tip "Microsoft Learn: reports and Copilot"
+    - [Create a report with Copilot](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-report-service)
+    - [Slicers in Power BI](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-slicers)
 
-## 2. Build the fixture summary manually
+## Part B: Check the first page (10 minutes)
 
-1. Add cards using the **explicit measures**, not dragged numeric columns:
+1. Rename the page `Fictional FIT exercise`.
+2. Check the numbers: cards **10 / 5 / 2 / 40.0%** and bars **3 / 2 / 3 / 2**.
+3. Add a text box:
 
-   | Measure | Plain-language title | No-filter result |
-   |---|---|---:|
-   | `FIT Population` | Fictional assessments, all statuses | 10 |
-   | `FIT Assessable` | Assessable fictional assessments | 5 |
-   | `FIT Potential Gaps` | Potential gaps among assessable | 2 |
-   | `FIT Gap Proportion` | Fictional gap share of assessable | 40.0% |
-   | `FIT Unknown` | Unknown: evidence insufficient | 3 |
-   | `FIT Not Eligible` | Not eligible under fixture rules | 2 |
+    > Fictional teaching data. Gap share = potential gaps ÷ assessable = 2 ÷ 5 = 40%.
+    > Unknown means not enough evidence.
 
-2. Add a horizontal bar chart with
-   `dim_classification[classification_label]` on the category axis and
-   **`FIT Assessment Count`** as the value. Sort by the model's classification
-   order. With no filters it shows **3 up-to-date, 2 potential gap, 3 unknown,
-   2 not eligible**. A bar chart makes category counts easier to compare than
-   slices of a pie.
-3. Add a compact table with classification label and `FIT Assessment Count`.
-   Its total is 10. Do **not** put the status-invariant proportion or
-   `FIT Potential Gaps` on the status bars: repeated values are not status
-   counts.
-4. Add an assessment-date slicer using the fact's **date field**, not an
-   auto-generated hierarchy. Select **2026-10-01**. There is only one fixture
-   assessment date; do not invent a trend.
-5. Add a classification-label slicer for exploring the status chart.
-   Add a text caption: **“Status filters change the breakdown; headline FIT
-   population, assessable count, and gap share deliberately ignore status
-   filters. Person/date filters still apply.”**
-6. Add a tooltip or adjacent explanation for the rate:
-   **“Potential gap / (up-to-date + potential gap), excluding unknown and
-   not eligible. Blank means no assessable denominator; not 0%.”**
+4. Add a slicer on `classification_label` and select *Potential gap*. The bars
+   shrink, but the headline stays **40%**.
 
-Add a visible provenance text box:
+!!! note "Why the headline stays"
+    The measures ignore the classification filter on purpose, so the rate is
+    always potential gaps ÷ assessable and never 100%.
 
-> **Fictional controlled FIT teaching exercise — assessment 2026-10-01.**
-> Ten fictional fixture people, not observed Synthea screening history.
-> Unknown is insufficient evidence, not a negative test or a proven gap.
-> This is not a clinical recommendation, real screening rate, readmission
-> measure, or official CMS result.
+## Part C: Add the readiness page (10 minutes)
 
-**Check:** The headline is **40.0%**, not 20% or a sum/average of percentages.
-All status labels remain understandable without color.
+1. Add a page named `Synthetic readiness`.
+2. Ask Copilot:
 
-## 3. Add the separate OMOP readiness/reference page
+    > Add a table of track, candidate, readiness and person_count from
+    > candidate_readiness with no totals.
 
-1. Create a second blank page named **Synthetic OMOP evidence readiness**.
-2. Add a **table**, using only `candidate_readiness` fields:
-   - `track`, `candidate`, `readiness`, `person_count`, `event_count`
-   - `reason`, `permissible_demo`, `missing_evidence`, `prohibited_claims`
-   - `assessment_date`, `definition_version`
-3. Set counts and `track` to **Don't summarize** in the visual. Turn off
-   totals/grand totals. Each row represents a unique `(track, candidate)`
-   pair, not a unique population. Enable wrapping or use an adjacent detail
-   table/tooltips so limitations are actually readable.
-4. With filters cleared, confirm **all 26 pairs** are accessible by scrolling,
-   including dementia and the COPD/heart-failure appearances across tracks.
-   Use a taller table or split the same page into aligned detail visuals if
-   needed; do not silently keep only “top 10.”
-5. Add optional readiness/track slicers **on this page only**. Do not sync
-   fixture slicers here. Clear them before saving the baseline view.
-6. If showing `eligibility_count`, `exclusion_count`, or
-   `unknown_eligibility_count`, explain their nulls as **not assessed**.
-   Do not fill blanks with zero. Do not build an eligibility-rate card.
+3. Set the columns to **Don't summarize** and turn totals off.
+4. Add a text box:
 
-Add a visible text box:
+    > Synthetic data. Candidates overlap, so counts cannot be added into a
+    > patient total.
 
-> **Synthetic Synthea-derived OMOP evidence register; not the fictional FIT
-> population.** Counts and readiness depend on the pinned build. Candidates
-> overlap within/across tracks: no sum of candidate people is a distinct
-> population. Readiness indicates available recorded evidence, not clinical
-> severity, eligibility, treatment effectiveness, or complete follow-up.
-> Proposed `selected_cohort` remains subject to organizer review.
+5. Make sure you can scroll to all **26 rows**.
 
-**Check:** Compare every pair's displayed counts/status/context to your
-Lab 1 aggregate register **inside Fabric**. No fixed Synthea count or
-unconditional T2D support is expected. Do not join this page's population
-to fictional fixture people or present either as real AMC outcomes.
+## Part D: Polish and save (5 minutes)
 
-## 4. Make it accessible and test interactions
+Give each page a clear title, check that text is readable, and add alt text to
+the chart. Save the report, close it and reopen it.
 
-1. Use descriptive page/visual titles, readable text, high contrast, and a
-   consistent layout. Never encode “unknown” versus “gap” only by red/green.
-   Add meaningful alt text and a sensible keyboard tab order.
-2. Keep the assessment date/provenance visible. Explain any filter that changes
-   the analytic population. Avoid tooltips as the only location for critical
-   limitations.
-3. Select the potential-gap bar or slicer: status counts should reduce to 2,
-   but the headline must stay **2 / 5 = 40%**, with its caption visible.
-   Unknown selection must not turn into 0% or “negative.”
-4. Temporarily use fictional `dim_person[person_label]` to select one gap and
-   one up-to-date person from Lab 1. The headline becomes **1 / 2 = 50%**.
-   Up-to-date-only people produce 0%; unknown-only people produce a blank
-   rate, not zero. Remove this test
-   slicer before saving if it is not part of your intended report.
-5. Exclude the assessment date: blanks should not be narrated as zero gaps or
-   perfect screening. Clear all temporary filters and save.
+!!! tip "Microsoft Learn: accessible reports"
+    - [Create accessible reports](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports), including alt text and tab order
 
-**Reconciliation checklist**
+## Expected result
 
-- [ ] Lab 1, Lab 2, and the unfiltered FIT visuals agree: 10 / 5 / 2 / 40%;
-      unknown 3; not eligible 2; status bars sum to 10.
-- [ ] Classification and person/date counterexamples behave differently as
-      documented; rates are never implicitly summed.
-- [ ] Readiness table contains all 26 unique pairs with filters cleared;
-      actual counts/definitions match the pinned register.
-- [ ] No grand total across overlapping candidates; no combined clinical rate.
-- [ ] Both pages carry the correct and different provenance labels.
-- [ ] Save, close, and reopen using your authorized workshop account; check
-      the connection, saved filters, readable limitations, and keyboard use.
+A saved two-page report whose first page matches Lab 1 and whose second page
+shows 26 readiness rows without a total.
 
-## 5. Optional Copilot and verified-answer preparation
+## If you get stuck
 
-The manual steps above are the complete report-building path. If your tenant,
-capacity, region, licensing, and permissions allow **in-product** Copilot,
-ask it for layout suggestions using schemas and fictional aggregate facts:
+- **Copilot not available:** Build the visuals by hand with the steps above.
+- **Cannot connect to the model:** Confirm it was saved in your workspace.
+- **Still stuck:** Ask your facilitator for the checkpoint report.
 
-> Suggest a two-page layout for my model. Page one is the fictional FIT
-> exercise: explicit FIT measures, 2 potential gaps / 5 assessable = 40%,
-> plus status counts and an assessment-date slicer. Explain that classification
-> does not filter the headline rate. Page two is a separate candidate-readiness
-> table with no totals across overlapping cohorts. Do not invent trends,
-> eligibility, outcomes, or clinical recommendations.
-
-Review and correct suggestions using the same checklist. Do not upload
-business rows/screenshots to Copilot or external tools. Copilot is optional;
-report permissions and the model's measures are still required.
-
-Where **Set up a verified answer** is available, select a validated visual
-in report edit mode and configure two question/visual pairs:
-
-| Trigger question | Validated visual |
-|---|---|
-| “What is the fictional FIT gap share among assessable assessments?” | Card using `FIT Gap Proportion`, baseline fixture context and visible denominator explanation |
-| “How are the fictional assessments classified?” | Classification count chart using `FIT Assessment Count` |
-
-Review filters and save through the supported Power BI experience. Verified
-answers are stored on your **semantic model**. They guide supported Copilot
-and Data Agent experiences; they do not enforce every response or transfer
-agent-level policy. The Data Agent may use the visual's query structure
-without returning the visual. Record **unavailable** if your environment
-does not expose this feature; do not pretend it was configured.
-
-## Checkpoint, fallback, and stretch
-
-- **Done:** A saved, reopenable team report with both pages and completed
-  reconciliation. Record the model name, snapshot date, and any unavailable
-  AI features. It is App-ready content, not a published App.
-- **Copilot unavailable:** Follow the manual steps; nothing in the report
-  design depends on Copilot.
-- **Service authoring blocked:** If Lab 2 used an approved local Import PBIX,
-  build these pages in that team-owned Desktop file and save it locally in
-  the approved location. Do not publish it to bypass the restriction.
-- **Recovery:** An organizer-approved, pinned recovery model/PBIX must be
-  prepared and tested before the workshop; none is promised by this guide.
-  Build your own report pages on a team copy. If it is unavailable, record
-  the dependency blocker rather than claiming a completed report.
-- **Stretch:** Ask a peer to explain why an unknown-only person selection is
-  blank while an unknown classification slicer leaves the headline at 40%.
-  Improve the captions until they can explain the distinction.
-
-## Microsoft references
-
-- [Create reports on Fabric semantic models](https://learn.microsoft.com/en-us/fabric/data-warehouse/create-reports)
-- [Power BI accessibility](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports)
-- [Configure verified answers](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai-verified-answers)
-- [Copilot requirements and limitations](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction)
-
-**Previous:** [Lab 2: Build your semantic model](04_lab2_omop_semantic_model.md)
-| **Next:** [Lab 4: Build your Data Agent](06_lab4_omop_data_agent.md)
+**Previous:** [04 Lab 2: Semantic model](04_lab2_omop_semantic_model.md)  
+**Next:** [06 Lab 4: Data agent](06_lab4_omop_data_agent.md)

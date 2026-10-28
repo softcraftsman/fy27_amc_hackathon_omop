@@ -98,6 +98,17 @@ supply missing CMS eligibility or risk adjustment.
    reports, change baseline definitions or fetch new source data for this
    exercise.
 
+### Optional reference-report interaction check
+
+The deployed CMS reference was rehearsed with measure and benchmark-scope
+slicers. If the facilitator supplies this report, clear those selections and
+confirm guarded comparison cards are blank until their required context is
+selected. Choose a nonblank measure and benchmark scope, verify the cards
+populate, then clear the selections and verify the guarded blanks return.
+Explain a blank as missing selection/context, not a zero result. This checks
+reference-report behavior, not official CMS methodology, and adds no CMS
+source to your four-table OMOP model or Lab 4 agent.
+
 ## Checkpoint, recovery and bounded stretch
 
 - Published rating, demo calculation and scenario are separately named.
