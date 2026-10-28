@@ -1,0 +1,61 @@
+entity usertypes#ReadmissionEvent
+	lineageTag: fb26ec0a-5cce-5110-bfa0-eea79b8290f6
+	backingTable: fact_readmission
+	keyProperty: readmission_fact_key
+	annotation AMC_DisplayNameProperty = discharge_encounter_id
+
+	property readmission_fact_key
+		dataType: int64
+		lineageTag: a8fb953a-7672-5bc8-b027-f4c9495ff843
+
+		backingConfiguration
+			valueColumn: fact_readmission.readmission_fact_key
+
+	property discharge_encounter_id
+		dataType: string
+		lineageTag: 9e89092e-fd07-5b0f-bb0a-89ee098532ad
+
+		backingConfiguration
+			valueColumn: fact_readmission.discharge_encounter_id
+
+	property length_of_stay
+		dataType: double
+		lineageTag: 84296942-5f46-585b-999b-5d6b8aee937a
+
+		backingConfiguration
+			valueColumn: fact_readmission.length_of_stay
+
+	property readmitted_30_days_flag
+		dataType: boolean
+		lineageTag: 423b6c62-2af6-5e9c-b1b1-601e8dce3d78
+
+		backingConfiguration
+			valueColumn: fact_readmission.readmitted_30_days_flag
+
+	property readmission_days
+		dataType: int64
+		lineageTag: a2f0ef69-7d21-50e2-9f33-cbc608c8a09d
+
+		backingConfiguration
+			valueColumn: fact_readmission.readmission_days
+
+	property ed_visit_after_discharge_flag
+		dataType: boolean
+		lineageTag: e98112b8-13f8-5703-8dba-f5048c73d791
+
+		backingConfiguration
+			valueColumn: fact_readmission.ed_visit_after_discharge_flag
+
+	property risk_score
+		dataType: double
+		lineageTag: 418461c2-8850-54d7-9280-e92a7e525abe
+
+		backingConfiguration
+			valueColumn: fact_readmission.risk_score
+
+	property preventable_risk_flag
+		dataType: boolean
+		lineageTag: 6533afe0-866d-5867-8742-2e495e4fe14d
+
+		backingConfiguration
+			valueColumn: fact_readmission.preventable_risk_flag

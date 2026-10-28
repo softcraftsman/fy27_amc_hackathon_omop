@@ -1,0 +1,122 @@
+table fact_preventive_care
+	lineageTag: 5d6378f5-ed9a-5cae-9b6d-814b467a1101
+
+	column opportunity_key
+		dataType: int64
+		lineageTag: 99bab471-7192-5675-8371-025e068855cf
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: opportunity_key
+
+	column patient_key
+		dataType: int64
+		lineageTag: 976f3b98-897a-5082-b936-dbd6897abfcf
+		isHidden
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 238b6bcd-05bb-58ed-b2e0-c090be03bd68
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column provider_key
+		dataType: int64
+		lineageTag: ad185141-2ccf-517b-bd6f-b22549e8c8d4
+		isHidden
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column date_key
+		dataType: int64
+		lineageTag: 3e247cf9-3147-5724-84e8-a575aaf2a555
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column measure_key
+		dataType: int64
+		lineageTag: 8eb2858a-fe1d-530c-bfe7-cdfaa02df8a0
+		isHidden
+		summarizeBy: none
+		sourceColumn: measure_key
+
+	column eligible_flag
+		dataType: boolean
+		lineageTag: 2178a6f1-65f4-54b5-b950-0e9a04c31fe4
+		summarizeBy: none
+		sourceColumn: eligible_flag
+
+	column completed_flag
+		dataType: boolean
+		lineageTag: a7bce57b-ac10-503e-a188-7f97faed7ec8
+		summarizeBy: none
+		sourceColumn: completed_flag
+
+	column compliance_percent
+		dataType: double
+		lineageTag: 03086cd8-a325-5347-a984-cd0dc4d32258
+		summarizeBy: none
+		sourceColumn: compliance_percent
+
+	column outreach_needed_flag
+		dataType: boolean
+		lineageTag: 51fb073b-2c47-59d3-83ee-2a2f5367b539
+		summarizeBy: none
+		sourceColumn: outreach_needed_flag
+
+	column source_system
+		dataType: string
+		lineageTag: f240cf9e-7bf0-5097-9497-a53bfcd70c50
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 132b38de-cda3-5936-8550-2ec9877be46a
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 5eb739cf-0e02-54ad-8881-9ef56000f563
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: e26ccea3-f868-5c83-9457-86d948e61ba6
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: 8eb794e7-1bd2-5990-a5bd-3df839e678fe
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 29cadb4a-990d-54a8-ae55-9c2abf63a2c3
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_preventive_care = entity
+		mode: directLake
+		source
+			entityName: fact_preventive_care
+			schemaName: quality
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

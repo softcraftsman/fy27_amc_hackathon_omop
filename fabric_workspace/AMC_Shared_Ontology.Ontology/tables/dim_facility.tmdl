@@ -1,0 +1,184 @@
+table dim_facility
+	lineageTag: 0e401c30-20e6-5ed7-a853-55988d87f60b
+
+	column facility_key
+		dataType: int64
+		lineageTag: c463c350-ca94-5655-b331-8430c812688f
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column organization_key
+		dataType: int64
+		lineageTag: c8549bde-8095-58d4-90df-9990ff87d10a
+		isHidden
+		summarizeBy: none
+		sourceColumn: organization_key
+
+	column facility_id
+		dataType: string
+		lineageTag: f98e5efb-8053-54e3-8419-b10ec88c5514
+		summarizeBy: none
+		sourceColumn: facility_id
+
+	column cms_provider_id
+		dataType: string
+		lineageTag: 4774109e-d431-5ebe-a076-aeab0ea3288a
+		summarizeBy: none
+		sourceColumn: cms_provider_id
+
+	column npi
+		dataType: string
+		lineageTag: 55b09e1f-41a7-51d1-b673-c18965320099
+		summarizeBy: none
+		sourceColumn: npi
+
+	column facility_name
+		dataType: string
+		lineageTag: 7c7d8a91-f3e3-5a99-861c-a608be105d56
+		summarizeBy: none
+		sourceColumn: facility_name
+
+	column facility_type
+		dataType: string
+		lineageTag: 4700ae7e-5985-5f68-9602-332f6d240e5e
+		summarizeBy: none
+		sourceColumn: facility_type
+
+	column address
+		dataType: string
+		lineageTag: 66475807-c2e6-592c-8460-9ddef5180ec2
+		summarizeBy: none
+		sourceColumn: address
+
+	column city
+		dataType: string
+		lineageTag: 7e9126b2-5c52-59cb-a1ed-6937c3f77f41
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: a9fc42e0-ea24-5de9-82ce-57952ab1f3e2
+		summarizeBy: none
+		sourceColumn: state
+
+	column zip
+		dataType: string
+		lineageTag: 45b8cb70-c7a1-535e-841a-6f7ab5252a5a
+		summarizeBy: none
+		sourceColumn: zip
+
+	column bed_count
+		dataType: int64
+		lineageTag: a9cb6494-c1b9-5307-a7fd-1d28f66bc78c
+		summarizeBy: none
+		sourceColumn: bed_count
+
+	column bed_size
+		dataType: string
+		lineageTag: 5285a011-fad4-588c-83a5-b94c900a8af6
+		summarizeBy: none
+		sourceColumn: bed_size
+
+	column teaching_status
+		dataType: string
+		lineageTag: 9f7fb378-2ebc-5997-b04b-282d369925d1
+		summarizeBy: none
+		sourceColumn: teaching_status
+
+	column ownership_type
+		dataType: string
+		lineageTag: be1e8d50-c8fa-5d07-acf9-4218e5d4535b
+		summarizeBy: none
+		sourceColumn: ownership_type
+
+	column market_name
+		dataType: string
+		lineageTag: c4ff4efb-1549-52f3-9c72-6d431a2968bc
+		summarizeBy: none
+		sourceColumn: market_name
+
+	column rural_urban_classification
+		dataType: string
+		lineageTag: 0c0bfda6-2841-5fcd-a33a-83551d6c600d
+		summarizeBy: none
+		sourceColumn: rural_urban_classification
+
+	column supplemental_is_synthetic
+		dataType: boolean
+		lineageTag: c1be045b-3d7f-5ed6-a9b2-abec12d8045d
+		summarizeBy: none
+		sourceColumn: supplemental_is_synthetic
+
+	column matched_provider_reference
+		dataType: boolean
+		lineageTag: d18b89cb-f71e-54b5-9381-ab874048020a
+		summarizeBy: none
+		sourceColumn: matched_provider_reference
+
+	column has_fhir_organization
+		dataType: boolean
+		lineageTag: e221c63b-8be4-54fd-a295-e9eb44b5f160
+		summarizeBy: none
+		sourceColumn: has_fhir_organization
+
+	column fhir_location_count
+		dataType: int64
+		lineageTag: 856a456f-8f64-5869-b810-e8225d3fff43
+		summarizeBy: none
+		sourceColumn: fhir_location_count
+
+	column source_system
+		dataType: string
+		lineageTag: c83717cc-8204-5ab7-ac0c-ddfb9e109fd0
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: fb195df8-4b23-56b6-b62e-2840ec75d4b7
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 70fd96ae-041c-5f35-9ac6-109eb359b804
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: f8beed91-55b8-5a5b-b986-f54d59287ecc
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: 70215a64-e367-5480-89a3-34cf0db9206f
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 39a7aa56-8e52-562a-9f67-f5a25e77b427
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_facility = entity
+		mode: directLake
+		source
+			entityName: dim_facility
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

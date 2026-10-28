@@ -1,0 +1,47 @@
+entity usertypes#CMSMeasure
+	lineageTag: ebfa896e-0fd2-544f-bad5-9939c7fbb24c
+	backingTable: dim_cms_measure
+	keyProperty: measure_key
+	annotation AMC_DisplayNameProperty = measure_name
+
+	property measure_key
+		dataType: int64
+		lineageTag: eb6c2d73-b7c5-5433-ac89-af13f55f5dae
+
+		backingConfiguration
+			valueColumn: dim_cms_measure.measure_key
+
+	property measure_id
+		dataType: string
+		lineageTag: 4f6b6000-35c9-5dbc-96c9-82df4e855f1d
+
+		backingConfiguration
+			valueColumn: dim_cms_measure.measure_id
+
+	property measure_name
+		dataType: string
+		lineageTag: 097294ca-cf12-5087-9cac-ac160e163f5c
+
+		backingConfiguration
+			valueColumn: dim_cms_measure.measure_name
+
+	property cms_domain
+		dataType: string
+		lineageTag: 34206a39-82ce-5c02-ad6e-66d8ec46de8b
+
+		backingConfiguration
+			valueColumn: dim_cms_measure.cms_domain
+
+	property directionality
+		dataType: string
+		lineageTag: 994a46db-9c85-54f8-8b64-f0201c3cb231
+
+		backingConfiguration
+			valueColumn: dim_cms_measure.directionality
+
+	property measure_weight
+		dataType: double
+		lineageTag: e1254156-7dd8-56cf-beca-80649580f64d
+
+		backingConfiguration
+			valueColumn: dim_cms_measure.measure_weight

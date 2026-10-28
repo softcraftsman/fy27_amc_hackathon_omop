@@ -68,7 +68,7 @@ def folder_definition(folder, format=None, include_platform=False):
     return definition
 
 
-def variable_definition(folder, selected):
+def variable_definition(folder, selected, workspace_name=WORKSPACE, target_overrides=None):
     """Materialize chosen defaults and rebase every set without changing its values."""
     variables = read_json(folder / "variables.json")
     settings = read_json(folder / "settings.json")
@@ -88,6 +88,12 @@ def variable_definition(folder, selected):
     overrides = sets[selected]["variableOverrides"]
     for override in overrides:
         by_name[override["name"]]["value"] = override["value"]
+    # Optional caller overrides are reviewed inputs, never persisted to the repository.
+    for name, value in (target_overrides or {}).items():
+        require(name in by_name, "Target override contains an unknown variable.")
+        expected = by_name[name]["value"]
+        require(type(value) is type(expected), "Target override has an incompatible variable type.")
+        by_name[name]["value"] = value
     values = {name: value["value"] for name, value in by_name.items()}
     for value_set in sets.values():
         existing = {entry["name"]: entry for entry in value_set["variableOverrides"]}
@@ -97,7 +103,7 @@ def variable_definition(folder, selected):
             for name, value in effective.items()
             if type(value) is not type(values[name]) or value != values[name]
         ]
-    require(values.get("environment_name") == WORKSPACE, "Target environment must be AMC-HDAA-DE.")
+    require(values.get("environment_name") == workspace_name, "Target environment must match the workspace.")
     require(all(isinstance(values.get(key), str) and
                 re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", values[key])
                 for key in LAKEHOUSE_KEYS), "Four valid configured lakehouse names are required.")
@@ -225,10 +231,12 @@ def check_omop_artifacts(root):
                 "OMOP source/artifact drift: regenerate OMOP artifacts before deployment review.")
 
 
-def local_plan(root, stage, selected, retry_failed=False):
+def local_plan(root, stage, selected, retry_failed=False, workspace_name=WORKSPACE,
+               target_overrides=None):
     check_omop_artifacts(root)
     folder = root / "fabric_workspace"
-    definition, values = variable_definition(folder / f"{LIBRARY}.VariableLibrary", selected)
+    definition, values = variable_definition(folder / f"{LIBRARY}.VariableLibrary", selected,
+                                             workspace_name, target_overrides)
     notebooks = {}
     for path in sorted(folder.glob("*.Notebook")):
         match = re.match(r"^(0[0-7]) - ", path.name)
@@ -252,12 +260,12 @@ def local_plan(root, stage, selected, retry_failed=False):
             and values.get("omop_cdm_version") == "5.4",
             "Target defaults must enable the approved OMOP CDM 5.4 build.")
     digest = hashlib.sha256()
-    digest.update(json.dumps([WORKSPACE, stage, selected, retry_failed], sort_keys=True).encode())
+    digest.update(json.dumps([workspace_name, stage, selected, retry_failed, definition], sort_keys=True).encode())
     for path in sorted(inputs):
         digest.update(str(path.relative_to(root)).encode())
         digest.update(path.read_bytes())
     plan = {
-        "workspace": WORKSPACE, "stage": stage, "value_set": selected,
+        "workspace": workspace_name, "stage": stage, "value_set": selected,
         "fingerprint": digest.hexdigest(),
         "lakehouses": [values[key] for key in LAKEHOUSE_KEYS],
         "notebooks": [path.name.removesuffix(".Notebook") for path in notebooks.values()],
@@ -420,13 +428,15 @@ class Deployment:
                  gold_check=None):
         self.api, self.plan, self.variables = api, plan, variables
         self.values, self.notebooks, self.root = values, notebooks, root
+        self.workspace_name = plan["workspace"]
+        self.owner = f"Managed by deploy_workshop.py ({self.workspace_name})."
         self.gold_check = gold_check or (
             mcp_gold_gate if plan.get("sql_transport") == "mcp" else sql_gold_gate)
         self.ws, self.items = None, []
         self.job_ids = {}
 
     def discover(self):
-        workspace = unique(self.api.pages("workspaces"), WORKSPACE)
+        workspace = unique(self.api.pages("workspaces"), self.workspace_name)
         self.ws = workspace["id"]
         workspace = self.api.get(f"workspaces/{self.ws}")
         capacity = [item for item in self.api.pages("capacities")
@@ -434,7 +444,7 @@ class Deployment:
         require(len(capacity) == 1 and capacity[0].get("state") == "Active",
                 "Target workspace must have an assigned active capacity; no capacity changes are made.")
         self.items = self.api.pages(f"workspaces/{self.ws}/items")
-        return {"workspace": WORKSPACE, "capacity_active": True,
+        return {"workspace": self.workspace_name, "capacity_active": True,
                 "capacity_sku": capacity[0].get("sku"), "item_count": len(self.items)}
 
     def managed(self, name, type):
@@ -442,7 +452,7 @@ class Deployment:
         item = unique(collisions, name, type, optional=True)
         require(not collisions or item is not None, f"Managed name {name} collides with a different item type.")
         if item:
-            require(item.get("description", "").startswith(OWNER),
+            require(item.get("description", "").startswith(self.owner),
                     f"Existing item {name} is not owned by this tool; refusing to overwrite.")
         return item
 
@@ -471,7 +481,7 @@ class Deployment:
     def save_state(self, item, state):
         compact = {short: state[key] for key, short in
                    (("revision", "r"), ("job_id", "j"), ("job_revision", "jr")) if key in state}
-        description = OWNER + "\n" + json.dumps(compact, sort_keys=True, separators=(",", ":"))
+        description = self.owner + "\n" + json.dumps(compact, sort_keys=True, separators=(",", ":"))
         self.api.mutate("PATCH", f"workspaces/{self.ws}/items/{item['id']}", {"description": description})
         item["description"] = description
 
@@ -500,13 +510,16 @@ class Deployment:
             number = next(number for number, path in self.notebooks.items()
                           if path.name.removesuffix(".Notebook") == name)
             revision = self.notebook_revision(number)
+        collection = "ontologies" if type == "Ontology" else "items"
         if item is None:
-            body = {"displayName": name, "type": type, "description": OWNER}
+            body = {"displayName": name, "type": type, "description": self.owner}
+            if type == "Ontology":
+                del body["type"]
             if type == "Lakehouse":
                 body["creationPayload"] = {"enableSchemas": True}
             if definition:
                 body["definition"] = definition
-            self.api.mutate("POST", f"workspaces/{self.ws}/items", body)
+            self.api.mutate("POST", f"workspaces/{self.ws}/{collection}", body)
             # Never use .platform logicalId or an LRO operation ID as the item ID.
             self.items = self.api.pages(f"workspaces/{self.ws}/items")
             item = self.managed(name, type)
@@ -516,7 +529,7 @@ class Deployment:
         elif definition and self.state(item).get("revision") != revision:
             # Invalidate old job proof BEFORE an ambiguous/partially successful update.
             self.save_state(item, {})
-            self.api.mutate("POST", f"workspaces/{self.ws}/items/{item['id']}/updateDefinition",
+            self.api.mutate("POST", f"workspaces/{self.ws}/{collection}/{item['id']}/updateDefinition",
                             {"definition": definition})
             self.save_state(item, {"revision": revision})
         if type == "Lakehouse":
@@ -655,11 +668,17 @@ class Deployment:
 
     def deploy_models(self):
         target = self.gold_ready()
+        ontology = self.managed(ONTOLOGY, "Ontology")
         generator = load_generator(self.root)
         # Generator deletes its output folders. Redirect BEFORE calling any writer.
         scratch = self.root / "organizer" / (".deploy-workshop-" + uuid.uuid4().hex)
         previous_skill = getattr(self.api, "skill", "spark-cli")
         try:
+            if ontology:
+                self.api.skill = "fabriciq-ontology-cli"
+                detail = self.api.get(f"workspaces/{self.ws}/ontologies/{ontology['id']}")
+                require(detail.get("properties", {}).get("generation") == 2,
+                        "Existing ontology is not confirmed generation 2; use the Fabric migration/copy workflow.")
             scratch.mkdir()
             generator.MODELING_ROOT = scratch
             generator.apply_target(target)
@@ -669,11 +688,17 @@ class Deployment:
             generator.create_semantic_model(
                 MODELS[1] + ".SemanticModel", MODELS[1],
                 "Governed CMS reference.", generator.CMS_TABLES)
-            generator.create_ontology()
+            generator.create_ontology(source_annotations={
+                "ONT_WorkspaceName": self.workspace_name,
+                "ONT_ItemName": self.values["gold_lakehouse_name"],
+                "ONT_SqlDatabase": self.values["gold_lakehouse_name"],
+                "ONT_PinnedAtUtc": datetime.now(timezone.utc).isoformat(),
+            })
             self.api.skill = "semantic-model-authoring"
             for name in MODELS:
                 self.upsert(name, "SemanticModel", folder_definition(scratch / (name + ".SemanticModel"), "TMDL"))
             self.api.skill = "fabriciq-ontology-cli"
+            # Generation is inferred from parts; this endpoint rejects format="TMDL".
             self.upsert(ONTOLOGY, "Ontology",
                         folder_definition(scratch / (ONTOLOGY + ".Ontology"), include_platform=True))
         finally:
@@ -687,17 +712,20 @@ PUBLICATION_SQL = (
     "FROM scorecard.publication_state WHERE loaded_at = "
     "(SELECT MAX(loaded_at) FROM scorecard.publication_state)")
 VALIDATION_SQL = (
-    "SELECT COUNT_BIG(*) FROM scorecard.model_validation "
+    "SELECT COUNT_BIG(*) AS validation_issue_count FROM scorecard.model_validation "
     "WHERE publication_run_id <> ? OR publication_run_id IS NULL "
     "OR validation_status = 'FAIL'")
 COMPLETION_SQL = (
-    "SELECT COUNT_BIG(*) FROM scorecard.model_validation WHERE publication_run_id = ? "
+    "SELECT COUNT_BIG(*) AS publication_completion_count FROM scorecard.model_validation "
+    "WHERE publication_run_id = ? "
     "AND metric_group = 'publication' AND metric_name = 'run_state' "
     "AND validation_status = 'COMPLETE'")
 COLUMNS_SQL = "SELECT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS"
 COUNTS_SQL = (
-    "SELECT COUNT_BIG(*), COALESCE(SUM(CASE WHEN publication_run_id = ? "
-    "THEN CAST(0 AS bigint) ELSE CAST(1 AS bigint) END),0) FROM [{schema}].[{table}]")
+    "SELECT COUNT_BIG(*) AS published_row_count, "
+    "COALESCE(SUM(CASE WHEN publication_run_id = ? "
+    "THEN CAST(0 AS bigint) ELSE CAST(1 AS bigint) END),0) AS other_run_row_count "
+    "FROM [{schema}].[{table}]")
 
 
 class McpSqlCursor:

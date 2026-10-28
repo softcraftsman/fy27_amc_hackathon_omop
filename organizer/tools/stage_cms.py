@@ -118,6 +118,42 @@ class OneLake:
                        "OneLake package readback checksum/size mismatch; package was not committed.")
 
 
+def stage_package(storage, payload, files, destination):
+    existing = storage.request("GET", destination + "/package.json", optional=True)
+    if existing is not None:
+        with existing:
+            deploy.require(existing.read() == payload, "Existing package manifest differs; refusing overwrite.")
+    else:
+        for directory in ("Files/cms_staged", destination):
+            properties = storage.request("HEAD", directory, optional=True)
+            if properties is None:
+                with storage.request("PUT", directory + "?resource=directory", b""):
+                    pass
+            else:
+                with properties:
+                    deploy.require(properties.headers.get("x-ms-resource-type") == "directory",
+                                   "Staging directory collides with an existing file.")
+    expected = {}
+    for entry in json.loads(payload)["datasets"]:
+        for kind, suffix in (("metadata", ".metadata.json"), ("csv", ".csv")):
+            expected[entry["dataset_key"] + suffix] = (entry[kind + "_sha256"], entry[kind + "_bytes"])
+    for path in files:
+        target = destination + "/" + path.name
+        expected_hash, expected_size = expected[path.name]
+        if existing is None:
+            deploy.require(path.stat().st_size == expected_size and digest(path) == expected_hash,
+                           "Local CMS file changed after planning; package was not committed.")
+            storage.upload(target, path)
+        storage.verify(target, expected_hash, expected_size)
+    if existing is None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest = Path(temporary) / "package.json"
+            manifest.write_bytes(payload)
+            storage.upload(destination + "/package.json", manifest)
+    storage.verify(destination + "/package.json", hashlib.sha256(payload).hexdigest(), len(payload))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-directory", type=Path, required=True)
@@ -156,39 +192,7 @@ def main(argv=None):
             deploy.require(all(job.get("status") in ("Completed", "Failed", "Cancelled", "Canceled", "Deduped")
                                for job in jobs), "Managed notebook active; do not stage during a run.")
     storage = OneLake(ws, lakehouse["id"])
-    existing = storage.request("GET", destination + "/package.json", optional=True)
-    if existing is not None:
-        with existing:
-            deploy.require(existing.read() == payload, "Existing package manifest differs; refusing overwrite.")
-    else:
-        for directory in ("Files/cms_staged", destination):
-            properties = storage.request("HEAD", directory, optional=True)
-            if properties is None:
-                with storage.request("PUT", directory + "?resource=directory", b""):
-                    pass
-            else:
-                with properties:
-                    deploy.require(properties.headers.get("x-ms-resource-type") == "directory",
-                                   "Staging directory collides with an existing file.")
-    expected = {}
-    for entry in json.loads(payload)["datasets"]:
-        for kind, suffix in (("metadata", ".metadata.json"), ("csv", ".csv")):
-            expected[entry["dataset_key"] + suffix] = (entry[kind + "_sha256"], entry[kind + "_bytes"])
-    for path in files:
-        target = destination + "/" + path.name
-        expected_hash, expected_size = expected[path.name]
-        if existing is None:
-            deploy.require(path.stat().st_size == expected_size and digest(path) == expected_hash,
-                           "Local CMS file changed after planning; package was not committed.")
-            storage.upload(target, path)
-        storage.verify(target, expected_hash, expected_size)
-    if existing is None:
-        import tempfile
-        with tempfile.TemporaryDirectory() as temporary:
-            manifest = Path(temporary) / "package.json"
-            manifest.write_bytes(payload)
-            storage.upload(destination + "/package.json", manifest)
-    storage.verify(destination + "/package.json", hashlib.sha256(payload).hexdigest(), len(payload))
+    stage_package(storage, payload, files, destination)
     print(json.dumps({"staged_package": destination, "verified_files": len(files) + 1,
                       "workspace_id": ws, "lakehouse_id": lakehouse["id"]}))
     return 0

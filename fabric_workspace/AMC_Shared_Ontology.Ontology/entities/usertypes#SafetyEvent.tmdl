@@ -1,0 +1,54 @@
+entity usertypes#SafetyEvent
+	lineageTag: 75b79c6c-1961-516f-b805-43feb1512744
+	backingTable: fact_patient_safety
+	keyProperty: event_key
+	annotation AMC_DisplayNameProperty = event_type
+
+	property event_key
+		dataType: int64
+		lineageTag: d8568757-60a5-5c87-b166-f1005fc3e6f2
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.event_key
+
+	property event_type
+		dataType: string
+		lineageTag: a658086a-a645-5baa-8ea5-bfba990d67db
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.event_type
+
+	property harm_level
+		dataType: string
+		lineageTag: 2c542c7b-0d3f-586d-acb7-b755083a087b
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.harm_level
+
+	property hai_flag
+		dataType: boolean
+		lineageTag: c9955f35-9b68-5c7f-aa3c-dc531edd1af4
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.hai_flag
+
+	property fall_flag
+		dataType: boolean
+		lineageTag: 878e0215-4753-52a7-b336-b0ff06233fef
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.fall_flag
+
+	property pressure_injury_flag
+		dataType: boolean
+		lineageTag: cf18c675-d4b9-5f16-9076-1edaa7d0eb4e
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.pressure_injury_flag
+
+	property medication_event_flag
+		dataType: boolean
+		lineageTag: 24ec1451-d34d-5350-9ca2-8df5cdfa0805
+
+		backingConfiguration
+			valueColumn: fact_patient_safety.medication_event_flag

@@ -1,0 +1,61 @@
+entity usertypes#Patient
+	lineageTag: 0f169ca7-7f53-50d9-9621-43db596ddaf3
+	backingTable: dim_patient
+	keyProperty: patient_key
+	annotation AMC_DisplayNameProperty = patient_id
+
+	property patient_key
+		dataType: int64
+		lineageTag: d34b70ad-46d0-5af0-b97a-17bfbe41c199
+
+		backingConfiguration
+			valueColumn: dim_patient.patient_key
+
+	property patient_id
+		dataType: string
+		lineageTag: 90fbbf89-4532-5be5-ab9d-e4caf74c0987
+
+		backingConfiguration
+			valueColumn: dim_patient.patient_id
+
+	property age_group
+		dataType: string
+		lineageTag: c31b8cb4-bac1-5aed-b2c1-95334c3f584b
+
+		backingConfiguration
+			valueColumn: dim_patient.age_group
+
+	property gender
+		dataType: string
+		lineageTag: e04ac602-53e2-5862-ae71-57303b165bf6
+
+		backingConfiguration
+			valueColumn: dim_patient.gender
+
+	property race
+		dataType: string
+		lineageTag: d77bd5a2-85cd-5c73-807b-1fefd9d79370
+
+		backingConfiguration
+			valueColumn: dim_patient.race
+
+	property ethnicity
+		dataType: string
+		lineageTag: 48742439-78e1-5abf-b9ab-25a341992677
+
+		backingConfiguration
+			valueColumn: dim_patient.ethnicity
+
+	property medicare_indicator
+		dataType: boolean
+		lineageTag: 1b534d54-c34d-5dee-b663-7905810e0aff
+
+		backingConfiguration
+			valueColumn: dim_patient.medicare_indicator
+
+	property risk_score
+		dataType: double
+		lineageTag: 3b478d8f-21ca-5d8a-92d1-39215f1b85f4
+
+		backingConfiguration
+			valueColumn: dim_patient.risk_score

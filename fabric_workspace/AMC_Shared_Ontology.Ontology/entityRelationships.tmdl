@@ -1,0 +1,296 @@
+entityRelationship usertypes#Organization_contains_Facility
+	lineageTag: 5e5d98a4-cee6-560b-8416-178ddfa3e98a
+	label: Organization contains Facility
+	fromEntity: usertypes#Organization
+	toEntity: usertypes#Facility
+
+	backingConfiguration
+		relationship: 'f7347243-94b5-555b-bfe0-61be9ff37aa1'
+
+entityRelationship usertypes#Provider_belongs_to_Service_Line
+	lineageTag: fd3086e5-02b3-5b3e-86e6-ef644b52a465
+	label: Provider belongs to Service Line
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#ServiceLine
+
+	backingConfiguration
+		relationship: 'c5e23978-3408-50f4-ba14-39443c3a66df'
+
+entityRelationship usertypes#Facility_has_Measure_Result
+	lineageTag: 7d7e2600-0429-5b58-b22c-aba6ddc2d0bb
+	label: Facility has Measure Result
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#MeasureResult
+
+	backingConfiguration
+		relationship: '676d6c6d-8ac4-5f69-9285-f5227e4dedae'
+
+entityRelationship usertypes#CMS_Measure_has_Measure_Result
+	lineageTag: eb9c5501-489c-5b9e-8b5b-ffc62f1f1e9e
+	label: CMS Measure has Measure Result
+	fromEntity: usertypes#CMSMeasure
+	toEntity: usertypes#MeasureResult
+
+	backingConfiguration
+		relationship: '1d7b8bfc-9330-5208-9e22-e6dccec91288'
+
+entityRelationship usertypes#CMS_Measure_has_Benchmark
+	lineageTag: bb5a6220-7dfd-5915-a914-db92a45d4324
+	label: CMS Measure has Benchmark
+	fromEntity: usertypes#CMSMeasure
+	toEntity: usertypes#Benchmark
+
+	backingConfiguration
+		relationship: 'b4ae24f4-c96d-5f0f-bcfc-92bcce168d3a'
+
+entityRelationship usertypes#Facility_has_Star_Rating_Assessment
+	lineageTag: 73a78e33-808d-54f2-8d7c-54fd24af7287
+	label: Facility has Star Rating Assessment
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#StarRatingAssessment
+
+	backingConfiguration
+		relationship: '19893fc9-99aa-5535-9e8e-fce0726a78b5'
+
+entityRelationship usertypes#Reporting_Period_has_Star_Rating_Assessment
+	lineageTag: 219a1b38-ab45-5c21-b281-2435eff97472
+	label: Reporting Period has Star Rating Assessment
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#StarRatingAssessment
+
+	backingConfiguration
+		relationship: 'bfafdfe6-7052-5a51-aff2-65543c6dc2ef'
+
+entityRelationship usertypes#Patient_experienced_Readmission_Event
+	lineageTag: 754de8db-5091-526d-9b51-bd33d821ace1
+	label: Patient experienced Readmission Event
+	fromEntity: usertypes#Patient
+	toEntity: usertypes#ReadmissionEvent
+
+	backingConfiguration
+		relationship: 'aadb4ab8-4a46-5736-a347-67379f6466c4'
+
+entityRelationship usertypes#Facility_recorded_Readmission_Event
+	lineageTag: fd625780-dd06-5200-bf1e-b412d767a239
+	label: Facility recorded Readmission Event
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#ReadmissionEvent
+
+	backingConfiguration
+		relationship: '042cdefd-592d-55f7-9139-1df3f102fd73'
+
+entityRelationship usertypes#Provider_managed_Readmission_Event
+	lineageTag: 80fb2684-89cc-5d07-b5e5-259ed34e9407
+	label: Provider managed Readmission Event
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#ReadmissionEvent
+
+	backingConfiguration
+		relationship: '0d54e777-d8a8-549b-8975-4c214e30c169'
+
+entityRelationship usertypes#Reporting_Period_includes_Readmission_Event
+	lineageTag: 9221f562-6c91-5ab2-bd31-5909f9d5466d
+	label: Reporting Period includes Readmission Event
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#ReadmissionEvent
+
+	backingConfiguration
+		relationship: '386f105f-bcb3-5ba3-898b-2dcc6590ef82'
+
+entityRelationship usertypes#Patient_had_Mortality_Encounter
+	lineageTag: 87b6bee6-e310-5a07-933f-75db8fc192d8
+	label: Patient had Mortality Encounter
+	fromEntity: usertypes#Patient
+	toEntity: usertypes#MortalityEncounter
+
+	backingConfiguration
+		relationship: '5d80e881-22f8-5ff9-bfd0-64800a4befea'
+
+entityRelationship usertypes#Facility_recorded_Mortality_Encounter
+	lineageTag: 938b849f-ea5f-5781-a46b-c8709476192f
+	label: Facility recorded Mortality Encounter
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#MortalityEncounter
+
+	backingConfiguration
+		relationship: '7017e00d-52f6-5b61-8a54-c8fadab14398'
+
+entityRelationship usertypes#Provider_managed_Mortality_Encounter
+	lineageTag: d78d46fc-52b5-50ba-8653-a9bf9db8d22c
+	label: Provider managed Mortality Encounter
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#MortalityEncounter
+
+	backingConfiguration
+		relationship: '87ca240c-706d-51cc-b3f8-63df3a61364b'
+
+entityRelationship usertypes#Reporting_Period_includes_Mortality_Encounter
+	lineageTag: 55f9daad-ebb0-57fc-ae41-f7201b2d7328
+	label: Reporting Period includes Mortality Encounter
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#MortalityEncounter
+
+	backingConfiguration
+		relationship: 'd0673c89-c525-5264-8836-9371f591fbc3'
+
+entityRelationship usertypes#Patient_submitted_Experience_Survey
+	lineageTag: 8d18b3da-e65d-5fc6-98dd-509055dc7963
+	label: Patient submitted Experience Survey
+	fromEntity: usertypes#Patient
+	toEntity: usertypes#ExperienceSurvey
+
+	backingConfiguration
+		relationship: 'fcb37b1e-3e83-513a-9e79-fe59790a2f0c'
+
+entityRelationship usertypes#Facility_received_Experience_Survey
+	lineageTag: d87bdd7b-1193-57c4-8776-28221d6725d5
+	label: Facility received Experience Survey
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#ExperienceSurvey
+
+	backingConfiguration
+		relationship: '13956f5a-bc0a-50cc-8516-253b9b98ce4d'
+
+entityRelationship usertypes#Provider_associated_with_Experience_Survey
+	lineageTag: 373a0cee-a2a9-5dcc-8916-ef09f1efdcdd
+	label: Provider associated with Experience Survey
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#ExperienceSurvey
+
+	backingConfiguration
+		relationship: '0d9d7d30-3aa3-5e78-b24c-639fda7de821'
+
+entityRelationship usertypes#Service_Line_received_Experience_Survey
+	lineageTag: 5c26f032-9a39-5e40-a88f-bde4cba3d372
+	label: Service Line received Experience Survey
+	fromEntity: usertypes#ServiceLine
+	toEntity: usertypes#ExperienceSurvey
+
+	backingConfiguration
+		relationship: '5a342254-6da5-5ab3-9fcf-95c13fee6b42'
+
+entityRelationship usertypes#Reporting_Period_includes_Experience_Survey
+	lineageTag: f5f4bc1d-10e4-5520-8f3d-e2a433cd2214
+	label: Reporting Period includes Experience Survey
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#ExperienceSurvey
+
+	backingConfiguration
+		relationship: '287883b1-2a69-58ff-973b-d90b4573550b'
+
+entityRelationship usertypes#Patient_experienced_Safety_Event
+	lineageTag: 7c13f6c6-03f5-58c4-953d-e385375da8b4
+	label: Patient experienced Safety Event
+	fromEntity: usertypes#Patient
+	toEntity: usertypes#SafetyEvent
+
+	backingConfiguration
+		relationship: '162e7c83-ad24-5f11-b351-99f9f50e63ac'
+
+entityRelationship usertypes#Facility_recorded_Safety_Event
+	lineageTag: 4e0894a8-3c61-5256-b7c5-95953e3274e7
+	label: Facility recorded Safety Event
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#SafetyEvent
+
+	backingConfiguration
+		relationship: '4b41d6b4-ad73-5f60-b738-068a0aac8679'
+
+entityRelationship usertypes#Provider_associated_with_Safety_Event
+	lineageTag: 0cce40d9-e4d8-5dfe-b2eb-c8ecf7607c75
+	label: Provider associated with Safety Event
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#SafetyEvent
+
+	backingConfiguration
+		relationship: '8144c762-e449-507d-8fca-63e7fa31e08c'
+
+entityRelationship usertypes#Reporting_Period_includes_Safety_Event
+	lineageTag: eef84988-e579-504d-8ce0-f30ac7065fac
+	label: Reporting Period includes Safety Event
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#SafetyEvent
+
+	backingConfiguration
+		relationship: '16a96e98-f89e-5cff-b92f-049fa209a49b'
+
+entityRelationship usertypes#Patient_has_Preventive_Care_Opportunity
+	lineageTag: f9f0105e-862d-5674-b6be-1059be5ddbd7
+	label: Patient has Preventive Care Opportunity
+	fromEntity: usertypes#Patient
+	toEntity: usertypes#PreventiveCareOpportunity
+
+	backingConfiguration
+		relationship: '31c8e499-9702-580b-87cb-524667efeb61'
+
+entityRelationship usertypes#Facility_offers_Preventive_Care_Opportunity
+	lineageTag: 1591a3e9-6674-5f2f-b023-de13820479e0
+	label: Facility offers Preventive Care Opportunity
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#PreventiveCareOpportunity
+
+	backingConfiguration
+		relationship: '1b1c4a28-8b06-5425-b159-488c4b53ea03'
+
+entityRelationship usertypes#Provider_manages_Preventive_Care_Opportunity
+	lineageTag: 8b4b1b70-c8dd-5de1-bb9f-76974337f346
+	label: Provider manages Preventive Care Opportunity
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#PreventiveCareOpportunity
+
+	backingConfiguration
+		relationship: 'fa243485-968d-5a32-89b6-a97731a37813'
+
+entityRelationship usertypes#CMS_Measure_defines_Preventive_Care_Opportunity
+	lineageTag: 35da5a08-324d-537d-9a1d-27383a5de5ee
+	label: CMS Measure defines Preventive Care Opportunity
+	fromEntity: usertypes#CMSMeasure
+	toEntity: usertypes#PreventiveCareOpportunity
+
+	backingConfiguration
+		relationship: 'd69748ad-21bc-5518-a5af-26abb7150c99'
+
+entityRelationship usertypes#Reporting_Period_includes_Preventive_Care_Opportunity
+	lineageTag: 4aaa89fe-bfa3-59f7-8842-bed29cacbe3c
+	label: Reporting Period includes Preventive Care Opportunity
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#PreventiveCareOpportunity
+
+	backingConfiguration
+		relationship: '959613f9-40b0-5c4b-b12b-aebe78187a36'
+
+entityRelationship usertypes#Patient_has_Access_Event
+	lineageTag: da63503c-92c0-5e2a-84a5-c91a62a6bd76
+	label: Patient has Access Event
+	fromEntity: usertypes#Patient
+	toEntity: usertypes#AccessEvent
+
+	backingConfiguration
+		relationship: '6531942f-ee7e-5980-b2d8-0c87f7e2b3a4'
+
+entityRelationship usertypes#Facility_provides_Access_Event
+	lineageTag: 4643d1f5-4b70-5b41-a882-bdca227be942
+	label: Facility provides Access Event
+	fromEntity: usertypes#Facility
+	toEntity: usertypes#AccessEvent
+
+	backingConfiguration
+		relationship: 'bde6b3dd-ba13-5a7b-a406-ef27b9389505'
+
+entityRelationship usertypes#Provider_supports_Access_Event
+	lineageTag: 555e4409-327a-55b8-865e-3161a83e6cca
+	label: Provider supports Access Event
+	fromEntity: usertypes#Provider
+	toEntity: usertypes#AccessEvent
+
+	backingConfiguration
+		relationship: '19a7755c-323b-519c-b692-573f092cdd70'
+
+entityRelationship usertypes#Reporting_Period_includes_Access_Event
+	lineageTag: b77b0c3b-2aaa-5659-90c4-f2ecaaeeacd9
+	label: Reporting Period includes Access Event
+	fromEntity: usertypes#ReportingPeriod
+	toEntity: usertypes#AccessEvent
+
+	backingConfiguration
+		relationship: '35e2ab92-90a9-55c7-9645-44028a1caae7'

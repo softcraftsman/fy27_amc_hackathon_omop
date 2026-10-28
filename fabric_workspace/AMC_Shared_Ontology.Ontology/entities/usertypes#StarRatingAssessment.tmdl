@@ -1,0 +1,82 @@
+entity usertypes#StarRatingAssessment
+	lineageTag: 789db82f-77fd-565f-a458-f35441b8bc25
+	backingTable: fact_star_rating_scorecard
+	keyProperty: scorecard_key
+	annotation AMC_DisplayNameProperty = source_release
+
+	property scorecard_key
+		dataType: int64
+		lineageTag: 46ee615e-0312-5389-847c-037cb0fe8384
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.scorecard_key
+
+	property facility_key
+		dataType: int64
+		lineageTag: 3113f210-ccf5-52c3-a898-ad7e18f38624
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.facility_key
+
+	property date_key
+		dataType: int64
+		lineageTag: 4b645273-e576-5269-b118-0028813fa461
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.date_key
+
+	property source_release
+		dataType: string
+		lineageTag: dd23f858-c0bf-54c8-b715-af01ab6e9abd
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.source_release
+
+	property available_group_count
+		dataType: int64
+		lineageTag: 8bee465d-e568-5a32-b244-15738e913ca4
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.available_group_count
+
+	property published_overall_star_score
+		dataType: double
+		lineageTag: d1b058f6-fb1d-507e-adb6-1d832ba4c771
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.published_overall_star_score
+
+	property calculated_overall_star_score
+		dataType: double
+		lineageTag: 19f5f02d-0a7d-5fe0-8505-8d7e3d8f1222
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.calculated_overall_star_score
+
+	property overall_star_score
+		dataType: double
+		lineageTag: 06f11fb9-6585-559d-a469-4e44b3e282e8
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.overall_star_score
+
+	property overall_star_score_source
+		dataType: string
+		lineageTag: 1aa9da8f-f7b0-5e41-b730-397603b1caad
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.overall_star_score_source
+
+	property benchmark_target
+		dataType: double
+		lineageTag: f0642553-2b93-54b5-85dc-dec97bedc7f5
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.benchmark_target
+
+	property scenario_score
+		dataType: double
+		lineageTag: edc70abd-e8e0-54b8-923e-a241e45f6f48
+
+		backingConfiguration
+			valueColumn: fact_star_rating_scorecard.scenario_score

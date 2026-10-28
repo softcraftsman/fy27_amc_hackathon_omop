@@ -1,0 +1,153 @@
+table dim_patient
+	lineageTag: 38a8052e-28c6-5237-aa9b-8a17f035fc18
+
+	column patient_key
+		dataType: int64
+		lineageTag: 30219a49-6a9f-58e3-aadb-a4d90d534ff0
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column patient_id
+		dataType: string
+		lineageTag: 4fda729a-3cb9-56e7-b36b-70594f2b34b0
+		summarizeBy: none
+		sourceColumn: patient_id
+
+	column birthdate
+		dataType: dateTime
+		lineageTag: b5db4ac0-5c48-5266-a471-cd724cdcf997
+		summarizeBy: none
+		sourceColumn: birthdate
+
+	column deathdate
+		dataType: dateTime
+		lineageTag: 0576aa6e-72d2-505c-a8ca-ad68493b4048
+		summarizeBy: none
+		sourceColumn: deathdate
+
+	column age
+		dataType: int64
+		lineageTag: 96b5fe8e-5b75-5c47-a7b1-d5c0ad0c6afc
+		summarizeBy: none
+		sourceColumn: age
+
+	column age_group
+		dataType: string
+		lineageTag: ba87e3a2-a457-5c18-b407-f3c844f367f9
+		summarizeBy: none
+		sourceColumn: age_group
+
+	column gender
+		dataType: string
+		lineageTag: 0f177e9b-8060-5a97-9d59-decf8a040c24
+		summarizeBy: none
+		sourceColumn: gender
+
+	column race
+		dataType: string
+		lineageTag: 85f2001a-a817-5d73-ad96-842e4db3312c
+		summarizeBy: none
+		sourceColumn: race
+
+	column ethnicity
+		dataType: string
+		lineageTag: a4ecd0d0-b5dc-5652-ab7d-d5947318eb44
+		summarizeBy: none
+		sourceColumn: ethnicity
+
+	column city
+		dataType: string
+		lineageTag: ab084d1c-d97f-5ac0-922a-006d5a80742d
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: dc6fb141-b93d-583f-baa7-debf184773ff
+		summarizeBy: none
+		sourceColumn: state
+
+	column zip
+		dataType: string
+		lineageTag: 34bbcba1-cb50-54e7-931a-6d427bb41cde
+		summarizeBy: none
+		sourceColumn: zip
+
+	column medicare_indicator
+		dataType: boolean
+		lineageTag: e5b745e0-91ea-5fb0-b5a8-fe17be204ddc
+		summarizeBy: none
+		sourceColumn: medicare_indicator
+
+	column dual_eligibility_indicator
+		dataType: boolean
+		lineageTag: 7c636be6-a78a-503c-b8d5-66e1fc2cc337
+		summarizeBy: none
+		sourceColumn: dual_eligibility_indicator
+
+	column chronic_condition_count
+		dataType: int64
+		lineageTag: d9dac238-3bf3-58ed-a989-04b9d1d78974
+		summarizeBy: none
+		sourceColumn: chronic_condition_count
+
+	column risk_score
+		dataType: double
+		lineageTag: f75ce34a-b0f5-5119-960a-bd8c549e470e
+		summarizeBy: none
+		sourceColumn: risk_score
+
+	column source_system
+		dataType: string
+		lineageTag: ab1b6a2c-2a0a-5f3b-bc1a-f2f0df96f4de
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 6db8a949-40ae-51e1-86e7-680182a7e2af
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 42e1af7a-3023-5f28-ad2c-8851aa7ff318
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 0939ae2b-dc7f-5fa2-ab73-8a5eaec4aad5
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: c1c13140-cc63-5391-af87-c92e8147ce3f
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 230cf04b-d744-5456-b175-fa98fb883d31
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_patient = entity
+		mode: directLake
+		source
+			entityName: dim_patient
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

@@ -1,0 +1,36 @@
+model Model
+
+ref table dim_organization
+ref table dim_facility
+ref table dim_patient
+ref table dim_provider
+ref table dim_service_line
+ref table dim_cms_measure
+ref table fact_cms_measure_result
+ref table fact_cms_benchmark
+ref table dim_date
+ref table fact_star_rating_scorecard
+ref table fact_readmission
+ref table fact_mortality
+ref table fact_hcahps
+ref table fact_patient_safety
+ref table fact_preventive_care
+ref table fact_access_effectiveness
+ref entity usertypes#Organization
+ref entity usertypes#Facility
+ref entity usertypes#Patient
+ref entity usertypes#Provider
+ref entity usertypes#ServiceLine
+ref entity usertypes#CMSMeasure
+ref entity usertypes#MeasureResult
+ref entity usertypes#Benchmark
+ref entity usertypes#ReportingPeriod
+ref entity usertypes#StarRatingAssessment
+ref entity usertypes#ReadmissionEvent
+ref entity usertypes#MortalityEncounter
+ref entity usertypes#ExperienceSurvey
+ref entity usertypes#SafetyEvent
+ref entity usertypes#PreventiveCareOpportunity
+ref entity usertypes#AccessEvent
+ref namespace default
+ref namespace usertypes

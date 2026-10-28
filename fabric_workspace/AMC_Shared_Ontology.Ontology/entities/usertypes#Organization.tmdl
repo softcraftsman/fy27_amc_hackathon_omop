@@ -1,0 +1,40 @@
+entity usertypes#Organization
+	lineageTag: 897cfd7a-ac71-5037-b92f-13a567e59fac
+	backingTable: dim_organization
+	keyProperty: organization_key
+	annotation AMC_DisplayNameProperty = health_system
+
+	property organization_key
+		dataType: int64
+		lineageTag: 17dceddd-2b3d-58f1-8d1c-d0dd0b2e486a
+
+		backingConfiguration
+			valueColumn: dim_organization.organization_key
+
+	property health_system
+		dataType: string
+		lineageTag: 0fcd6506-f2f5-5bec-bd7a-974f8ffad57d
+
+		backingConfiguration
+			valueColumn: dim_organization.health_system
+
+	property market_name
+		dataType: string
+		lineageTag: 4c0968e8-a259-5323-8082-f5cefbcff2c4
+
+		backingConfiguration
+			valueColumn: dim_organization.market_name
+
+	property region
+		dataType: string
+		lineageTag: cf89c57e-35a9-5970-b02b-e7ede5b1f044
+
+		backingConfiguration
+			valueColumn: dim_organization.region
+
+	property state
+		dataType: string
+		lineageTag: f1e6ffaa-6d84-59bd-baf7-ac8de725bb9d
+
+		backingConfiguration
+			valueColumn: dim_organization.state

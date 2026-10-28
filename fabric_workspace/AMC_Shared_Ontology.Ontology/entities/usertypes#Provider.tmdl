@@ -1,0 +1,54 @@
+entity usertypes#Provider
+	lineageTag: 44971bd6-af9a-5a89-bb1b-2e802ee20af5
+	backingTable: dim_provider
+	keyProperty: provider_key
+	annotation AMC_DisplayNameProperty = provider_name
+
+	property provider_key
+		dataType: int64
+		lineageTag: 49349807-580c-543b-a1f7-4a106dc83239
+
+		backingConfiguration
+			valueColumn: dim_provider.provider_key
+
+	property provider_id
+		dataType: string
+		lineageTag: 507ea861-d720-5a3b-ba67-bc820c8c0d4e
+
+		backingConfiguration
+			valueColumn: dim_provider.provider_id
+
+	property provider_name
+		dataType: string
+		lineageTag: 1136fa33-6e35-5df2-a56b-fd310bbe5168
+
+		backingConfiguration
+			valueColumn: dim_provider.provider_name
+
+	property provider_type
+		dataType: string
+		lineageTag: fc2e9c8e-543b-543e-85d7-8b59f84b7868
+
+		backingConfiguration
+			valueColumn: dim_provider.provider_type
+
+	property specialty
+		dataType: string
+		lineageTag: 9c6f91f3-9ed4-56d3-ac7e-421bd63889ca
+
+		backingConfiguration
+			valueColumn: dim_provider.specialty
+
+	property department
+		dataType: string
+		lineageTag: 9a9f2c13-3e37-53d6-9e80-403156d7a19e
+
+		backingConfiguration
+			valueColumn: dim_provider.department
+
+	property service_line
+		dataType: string
+		lineageTag: d2d3e9e6-b1d5-525a-8351-d93bdd57091f
+
+		backingConfiguration
+			valueColumn: dim_provider.service_line

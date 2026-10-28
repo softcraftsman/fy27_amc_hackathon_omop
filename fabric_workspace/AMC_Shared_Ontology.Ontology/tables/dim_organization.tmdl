@@ -1,0 +1,93 @@
+table dim_organization
+	lineageTag: ec90de34-f062-57f2-90e1-cc42a12bd2ef
+
+	column organization_key
+		dataType: int64
+		lineageTag: 639131c9-a9f0-5508-9705-3a654362b215
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: organization_key
+
+	column organization_id
+		dataType: string
+		lineageTag: c3fe0acf-0026-563d-95ea-e48c56fd181b
+		summarizeBy: none
+		sourceColumn: organization_id
+
+	column health_system
+		dataType: string
+		lineageTag: 5f8e3dc8-5c3c-5842-af0a-e29c7fcbeb8b
+		summarizeBy: none
+		sourceColumn: health_system
+
+	column market_name
+		dataType: string
+		lineageTag: bf1029ec-da3c-5e8c-a3f9-ef23c8cc2360
+		summarizeBy: none
+		sourceColumn: market_name
+
+	column region
+		dataType: string
+		lineageTag: 92b697cd-8b12-5860-8efd-43b8025acfd8
+		summarizeBy: none
+		sourceColumn: region
+
+	column state
+		dataType: string
+		lineageTag: cdc265a1-95ed-5774-8bc7-89ec665d04c3
+		summarizeBy: none
+		sourceColumn: state
+
+	column source_system
+		dataType: string
+		lineageTag: 3246fc3b-984f-5ef9-bc20-a1e2967a6795
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 61081d00-4512-5548-bf81-79b26cee16fb
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: f179c9f8-7ec5-50f1-a81c-26794166e20f
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 9d95a0ab-fc2c-57b3-ab68-f59823e57e63
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: 0b4d5281-4c0a-5e53-a09c-310be34dfdd3
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: e5781a47-446d-5ef1-9587-17bb296de3c0
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_organization = entity
+		mode: directLake
+		source
+			entityName: dim_organization
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

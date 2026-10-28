@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import sys
 from types import SimpleNamespace
 import unittest
@@ -267,6 +268,8 @@ class FakeFabric:
             return {"value": [{"id": "capacity", "state": self.capacity_state, "sku": "F8"}]}
         if path.endswith("/items"):
             return {"value": list(self.items)}
+        if "/ontologies/" in path:
+            return {"properties": {"generation": 2}}
         if path.endswith("/jobs/instances"):
             item_id = path.split("/")[3]
             return {"value": self.jobs.get(item_id, [])}
@@ -282,8 +285,10 @@ class FakeFabric:
 
     def mutate(self, method, path, body, **kwargs):
         self.calls.append((method, path, body))
-        if path.endswith("/items"):
+        if path.endswith(("/items", "/ontologies")):
             item = {key: value for key, value in body.items() if key != "definition"}
+            if path.endswith("/ontologies"):
+                item["type"] = "Ontology"
             item["id"] = "physical-" + str(len(self.items) + 1)
             self.items.append(item)
             return item
@@ -490,27 +495,77 @@ class DeploymentTests(unittest.TestCase):
         ])
         self.assertEqual(self.api.skill, "spark-cli")
         consumers = [body for method, path, body in self.api.calls if method == "POST"
-                     and path.endswith("/items") and body["type"] in ("Ontology", "SemanticModel")]
-        self.assertEqual(len(consumers), 3)
+                     and path.endswith("/items") and body["type"] == "SemanticModel"]
+        self.assertEqual(len(consumers), 2)
         gold_id = self.deployment.lakehouses()[self.deployment.values["gold_lakehouse_name"]]
-        ontology = next(body for body in consumers if body["type"] == "Ontology")
+        ontology_calls = [body for method, path, body in self.api.calls
+                          if method == "POST" and path.endswith("/ontologies")]
+        self.assertEqual(len(ontology_calls), 1)
+        ontology = ontology_calls[0]
+        self.assertNotIn("type", ontology)
         metadata_part = next(entry for entry in ontology["definition"]["parts"]
                              if entry["path"] == ".platform")
         self.assertEqual(json.loads(base64.b64decode(metadata_part["payload"]))["metadata"]["type"], "Ontology")
-        binding_parts = [entry for entry in ontology["definition"]["parts"]
-                         if "/DataBindings/" in entry["path"] or "/Contextualizations/" in entry["path"]]
-        for entry in binding_parts:
-            text = base64.b64decode(entry["payload"]).decode()
-            self.assertIn("target-workspace", text)
-            self.assertIn(gold_id, text)
-        for model in (body for body in consumers if body["type"] == "SemanticModel"):
+        self.assertNotIn("format", ontology["definition"])
+        ontology_parts = {entry["path"]: base64.b64decode(entry["payload"]).decode()
+                          for entry in ontology["definition"]["parts"]}
+        self.assertIn("compatibilityLevel: 1000000", ontology_parts["database.tmdl"])
+        self.assertIn(
+            'Sql.Database("fresh.datawarehouse.fabric.microsoft.com", "fresh-sql-database")',
+            ontology_parts["expressions.tmdl"])
+        for name, text in ontology_parts.items():
+            if not name.startswith("tables/"):
+                continue
+            self.assertIn("annotation ONT_WorkspaceId = target-workspace", text)
+            self.assertIn(f"annotation ONT_ItemId = {gold_id}", text)
+            self.assertIn("annotation ONT_ItemKind = Lakehouse", text)
+            self.assertIn(f"annotation ONT_WorkspaceName = {deploy.WORKSPACE}", text)
+            self.assertIn("annotation ONT_ItemName = GoldLakehouse", text)
+            self.assertIn("annotation ONT_SqlDatabase = GoldLakehouse", text)
+            self.assertIn("annotation ONT_SqlEndpoint = fresh.datawarehouse.fabric.microsoft.com", text)
+            pinned = re.search(r"annotation ONT_PinnedAtUtc = (.+)", text)[1]
+            self.assertIsNotNone(datetime.fromisoformat(pinned).utcoffset())
+        self.assertFalse(any(path.startswith(("EntityTypes/", "RelationshipTypes/"))
+                             for path in ontology_parts))
+        for model in consumers:
             expression = next(entry for entry in model["definition"]["parts"]
                               if entry["path"] == "definition/expressions.tmdl")
             text = base64.b64decode(expression["payload"]).decode()
-            self.assertIn("fresh.datawarehouse.fabric.microsoft.com", text)
-            self.assertIn("fresh-sql-database", text)
+            self.assertIn(
+                f"https://onelake.dfs.fabric.microsoft.com/target-workspace/{gold_id}", text)
+            self.assertNotIn("Sql.Database(", text)
         self.assertEqual(original, {str(path): path.read_bytes() for path in modeling.rglob("*") if path.is_file()})
         self.assertFalse(list((deploy.ROOT / "organizer").glob(".deploy-workshop-*")))
+
+    def test_existing_generation_two_ontology_updates_through_typed_endpoint(self):
+        self.prepare_baseline()
+        self.api.items.append({"id": "existing-ontology", "displayName": deploy.ONTOLOGY,
+                               "type": "Ontology", "description": deploy.OWNER})
+        self.deployment.items = list(self.api.items)
+        self.deployment.deploy_models()
+        updates = [body for method, path, body in self.api.calls
+                   if method == "POST" and path.endswith("/ontologies/existing-ontology/updateDefinition")]
+        self.assertEqual(len(updates), 1)
+        self.assertNotIn("format", updates[0]["definition"])
+
+    def test_existing_legacy_or_unknown_ontology_blocks_consumer_writes(self):
+        self.prepare_baseline()
+        self.api.items.append({"id": "existing-ontology", "displayName": deploy.ONTOLOGY,
+                               "type": "Ontology", "description": deploy.OWNER})
+        self.deployment.items = list(self.api.items)
+        original_get = self.api.get
+        for generation in (1, None):
+            def ontology_detail(path):
+                if path.endswith("/ontologies/existing-ontology"):
+                    return {"properties": {"generation": generation}}
+                return original_get(path)
+            before = len(self.api.calls)
+            with self.subTest(generation=generation), \
+                    patch.object(self.api, "get", side_effect=ontology_detail):
+                with self.assertRaisesRegex(deploy.DeploymentError, "migration/copy"):
+                    self.deployment.deploy_models()
+            self.assertFalse(any(method in ("POST", "PATCH")
+                                 for method, _, _ in self.api.calls[before:]))
 
 
 class SqlGateTests(unittest.TestCase):
@@ -697,6 +752,20 @@ class McpSqlTests(unittest.TestCase):
             for call in calls[1:]:
                 self.assertEqual(call.get_header("Mcp-session-id"), "technical-session")
                 self.assertEqual(call.get_header("Mcp-protocol-version"), "2025-03-26")
+
+    def test_readiness_aggregates_alias_columns_for_sql_endpoint_csv_headers(self):
+        for query, params, aliases in (
+            (deploy.VALIDATION_SQL, ("run",), ("validation_issue_count",)),
+            (deploy.COMPLETION_SQL, ("run",), ("publication_completion_count",)),
+            (deploy.COUNTS_SQL.format(schema="conformed", table="dim_date"), ("run",),
+             ("published_row_count", "other_run_row_count")),
+        ):
+            with self.subTest(query=query):
+                client, calls = self.client(result=self.result([(0,) * len(aliases)]))
+                client.execute(query, *params)
+                sql = json.loads(calls[-1].data)["params"]["arguments"]["query"].lower()
+                for alias in aliases:
+                    self.assertIn(f"as {alias}", sql)
 
     def test_missing_ambiguous_failed_and_malformed_results_fail_closed(self):
         valid = self.result([(0,)])

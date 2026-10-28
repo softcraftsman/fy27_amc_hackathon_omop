@@ -1,0 +1,99 @@
+table dim_cms_measure
+	lineageTag: 039fcff2-8358-53f5-9f6b-8b8d63a22589
+
+	column measure_key
+		dataType: int64
+		lineageTag: ecadc26d-4d8c-5e13-b872-75566ea18f93
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: measure_key
+
+	column measure_id
+		dataType: string
+		lineageTag: ffec8776-4844-5637-8fc2-c41de8a18bf3
+		summarizeBy: none
+		sourceColumn: measure_id
+
+	column measure_name
+		dataType: string
+		lineageTag: 299f6c37-178c-576c-9a03-c4b69ba8be1b
+		summarizeBy: none
+		sourceColumn: measure_name
+
+	column cms_domain
+		dataType: string
+		lineageTag: 12f2c3da-595a-5c81-b15c-19121bfc1e80
+		summarizeBy: none
+		sourceColumn: cms_domain
+
+	column directionality
+		dataType: string
+		lineageTag: 7e9b9ce9-2e4d-5a69-ba38-ae553f57e819
+		summarizeBy: none
+		sourceColumn: directionality
+
+	column measure_weight
+		dataType: double
+		lineageTag: 525596cf-ce7d-57d8-8822-a66abeb8c451
+		summarizeBy: none
+		sourceColumn: measure_weight
+
+	column benchmark_method
+		dataType: string
+		lineageTag: d5c8e7cd-5950-5e34-a4ee-acabb9c9cd6b
+		summarizeBy: none
+		sourceColumn: benchmark_method
+
+	column source_dataset
+		dataType: string
+		lineageTag: 342adce2-c589-568f-8ee2-3f0e2b013f96
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column source_system
+		dataType: string
+		lineageTag: 1cfcae66-84c1-5deb-8af4-fc42d5c7ea7c
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 62b98fa2-bd1a-59fb-b680-fcb45f3c67c0
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 0f699275-2f1f-5052-8a79-d5f837d8d4e2
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: de347c54-f211-5491-8295-e03f9e099fb6
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: ebcdbbb2-895d-5a27-8811-21f6dd499d45
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_cms_measure = entity
+		mode: directLake
+		source
+			entityName: dim_cms_measure
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

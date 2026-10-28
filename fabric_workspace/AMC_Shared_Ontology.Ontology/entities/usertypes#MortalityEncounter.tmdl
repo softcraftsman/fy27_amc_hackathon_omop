@@ -1,0 +1,54 @@
+entity usertypes#MortalityEncounter
+	lineageTag: 83845ff4-9b57-5e68-bfd8-b075199881b6
+	backingTable: fact_mortality
+	keyProperty: mortality_fact_key
+	annotation AMC_DisplayNameProperty = encounter_id
+
+	property mortality_fact_key
+		dataType: int64
+		lineageTag: 5880d5a7-9502-5242-8014-927b7536f9b6
+
+		backingConfiguration
+			valueColumn: fact_mortality.mortality_fact_key
+
+	property encounter_id
+		dataType: string
+		lineageTag: a8cfe782-c13e-5d48-b849-36bae99916cb
+
+		backingConfiguration
+			valueColumn: fact_mortality.encounter_id
+
+	property mortality_flag
+		dataType: boolean
+		lineageTag: e51dc65c-29df-5bf7-b9b5-17cc882ed476
+
+		backingConfiguration
+			valueColumn: fact_mortality.mortality_flag
+
+	property expected_mortality
+		dataType: double
+		lineageTag: cc4bccb4-de39-59df-bfa1-e141d6702cea
+
+		backingConfiguration
+			valueColumn: fact_mortality.expected_mortality
+
+	property risk_adjusted_mortality
+		dataType: double
+		lineageTag: 99b1dac1-4fe6-5fbe-8140-b8b444e770fa
+
+		backingConfiguration
+			valueColumn: fact_mortality.risk_adjusted_mortality
+
+	property icu_flag
+		dataType: boolean
+		lineageTag: 498ecd9d-2b3d-53d1-9088-6e7f747d11f1
+
+		backingConfiguration
+			valueColumn: fact_mortality.icu_flag
+
+	property sepsis_flag
+		dataType: boolean
+		lineageTag: aea2a8e3-a2b5-54c4-9ded-162868c0b0b8
+
+		backingConfiguration
+			valueColumn: fact_mortality.sepsis_flag

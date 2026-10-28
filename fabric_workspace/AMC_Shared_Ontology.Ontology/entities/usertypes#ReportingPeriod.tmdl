@@ -1,0 +1,40 @@
+entity usertypes#ReportingPeriod
+	lineageTag: db87d9b5-4205-5800-abad-b952d5b8d9cc
+	backingTable: dim_date
+	keyProperty: date_key
+	annotation AMC_DisplayNameProperty = cms_reporting_period
+
+	property date_key
+		dataType: int64
+		lineageTag: 5425e68b-58c1-5542-8de9-2fb154bcff65
+
+		backingConfiguration
+			valueColumn: dim_date.date_key
+
+	property full_date
+		dataType: dateTime
+		lineageTag: dfe8cb4d-10ed-5ed1-a8e9-c0c297a9de10
+
+		backingConfiguration
+			valueColumn: dim_date.full_date
+
+	property calendar_year
+		dataType: int64
+		lineageTag: 95c68c76-b749-5059-8a72-78a7872b1dcd
+
+		backingConfiguration
+			valueColumn: dim_date.calendar_year
+
+	property fiscal_period
+		dataType: string
+		lineageTag: eb0f769f-a4a6-5d65-86ff-1b34b6c7e89c
+
+		backingConfiguration
+			valueColumn: dim_date.fiscal_period
+
+	property cms_reporting_period
+		dataType: string
+		lineageTag: 1515314f-ae59-51a4-aaa2-f742646f7eb1
+
+		backingConfiguration
+			valueColumn: dim_date.cms_reporting_period

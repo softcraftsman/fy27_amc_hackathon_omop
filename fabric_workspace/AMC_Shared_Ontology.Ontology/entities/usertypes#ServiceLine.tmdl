@@ -1,0 +1,26 @@
+entity usertypes#ServiceLine
+	lineageTag: f19261f5-65f1-5618-9f03-babc8906ec75
+	backingTable: dim_service_line
+	keyProperty: service_line_key
+	annotation AMC_DisplayNameProperty = service_line
+
+	property service_line_key
+		dataType: int64
+		lineageTag: 2c862190-ffd9-560e-b84a-4ea9f6f40f8d
+
+		backingConfiguration
+			valueColumn: dim_service_line.service_line_key
+
+	property service_line
+		dataType: string
+		lineageTag: f35c472a-fc15-545b-ad5f-1614f988e998
+
+		backingConfiguration
+			valueColumn: dim_service_line.service_line
+
+	property clinical_program
+		dataType: string
+		lineageTag: e29bb043-d39c-52e6-a3c9-1c224254001d
+
+		backingConfiguration
+			valueColumn: dim_service_line.clinical_program

@@ -1,0 +1,75 @@
+entity usertypes#MeasureResult
+	lineageTag: 48b165f9-3d27-509c-a01e-3970c40ae97b
+	backingTable: fact_cms_measure_result
+	keyProperty: measure_result_key
+	annotation AMC_DisplayNameProperty = measure_id
+
+	property measure_result_key
+		dataType: int64
+		lineageTag: 30832c3e-a73e-586d-8202-a094d0e8e0c2
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.measure_result_key
+
+	property measure_key
+		dataType: int64
+		lineageTag: aef4553f-52ca-57f4-8584-f12a93517c53
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.measure_key
+
+	property facility_key
+		dataType: int64
+		lineageTag: e5645e8d-4b09-56e4-ab78-04d541e7dad9
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.facility_key
+
+	property measure_id
+		dataType: string
+		lineageTag: d2e9f6f4-d749-5c8d-8589-c2dd990fcc34
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.measure_id
+
+	property cms_domain
+		dataType: string
+		lineageTag: 0c691a2b-8b33-5c8a-a63f-75324e7af683
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.cms_domain
+
+	property score_numeric
+		dataType: double
+		lineageTag: 740d56d2-cb90-5e45-9135-931abc90f1cb
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.score_numeric
+
+	property denominator
+		dataType: double
+		lineageTag: 3a5e3cca-56f4-5821-97fd-b0e1f72146db
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.denominator
+
+	property start_date
+		dataType: dateTime
+		lineageTag: 4ac6ff0e-38f8-547e-b548-1c70cc455913
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.start_date
+
+	property end_date
+		dataType: dateTime
+		lineageTag: 3d6e7a72-9052-5d85-96d4-f9f776d027b5
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.end_date
+
+	property source_release
+		dataType: string
+		lineageTag: 134d2e47-ec75-5145-a489-a720a95b2b21
+
+		backingConfiguration
+			valueColumn: fact_cms_measure_result.source_release

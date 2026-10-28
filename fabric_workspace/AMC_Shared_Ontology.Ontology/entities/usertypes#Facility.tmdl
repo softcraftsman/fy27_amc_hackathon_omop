@@ -1,0 +1,82 @@
+entity usertypes#Facility
+	lineageTag: 216750b7-c6a2-59dc-bf94-f62d4eeaa074
+	backingTable: dim_facility
+	keyProperty: facility_key
+	annotation AMC_DisplayNameProperty = facility_name
+
+	property facility_key
+		dataType: int64
+		lineageTag: e38b8dd8-2a4f-5058-9922-da542e42a15f
+
+		backingConfiguration
+			valueColumn: dim_facility.facility_key
+
+	property organization_key
+		dataType: int64
+		lineageTag: 2698e1a4-1607-5e61-90ae-81df02cf3df6
+
+		backingConfiguration
+			valueColumn: dim_facility.organization_key
+
+	property facility_id
+		dataType: string
+		lineageTag: bb22462e-0899-5a67-908c-aaec03593050
+
+		backingConfiguration
+			valueColumn: dim_facility.facility_id
+
+	property cms_provider_id
+		dataType: string
+		lineageTag: ef0d7262-ab42-575d-8c72-422d3166a3f1
+
+		backingConfiguration
+			valueColumn: dim_facility.cms_provider_id
+
+	property facility_name
+		dataType: string
+		lineageTag: 74d127ac-c1a9-5f03-8683-1d40f50ff392
+
+		backingConfiguration
+			valueColumn: dim_facility.facility_name
+
+	property facility_type
+		dataType: string
+		lineageTag: cc1f1592-3b3f-59e5-98e0-6d76100b576e
+
+		backingConfiguration
+			valueColumn: dim_facility.facility_type
+
+	property city
+		dataType: string
+		lineageTag: 3f6929e3-466a-57bd-a7eb-82ff8369dc03
+
+		backingConfiguration
+			valueColumn: dim_facility.city
+
+	property state
+		dataType: string
+		lineageTag: 2e8de006-3d8f-5f45-8d65-adfda33c15b4
+
+		backingConfiguration
+			valueColumn: dim_facility.state
+
+	property bed_size
+		dataType: string
+		lineageTag: 0c50b2a1-7f9a-5fb5-a80a-c2c2a25a93ef
+
+		backingConfiguration
+			valueColumn: dim_facility.bed_size
+
+	property teaching_status
+		dataType: string
+		lineageTag: 8421fa7c-96ec-5ef8-9a43-e131a02657e8
+
+		backingConfiguration
+			valueColumn: dim_facility.teaching_status
+
+	property market_name
+		dataType: string
+		lineageTag: 7ec86c28-493b-51e9-b29d-a89af47f647b
+
+		backingConfiguration
+			valueColumn: dim_facility.market_name

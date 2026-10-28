@@ -1,0 +1,61 @@
+entity usertypes#ExperienceSurvey
+	lineageTag: 022e98ff-3b41-58e3-9e26-8e210aa9409d
+	backingTable: fact_hcahps
+	keyProperty: survey_key
+	annotation AMC_DisplayNameProperty = survey_key
+
+	property survey_key
+		dataType: int64
+		lineageTag: d9e02a55-034f-5f5d-ab99-e66640728a56
+
+		backingConfiguration
+			valueColumn: fact_hcahps.survey_key
+
+	property overall_score
+		dataType: int64
+		lineageTag: 0fda71e4-e336-5540-97f7-45e1966ec72c
+
+		backingConfiguration
+			valueColumn: fact_hcahps.overall_score
+
+	property nurse_communication_score
+		dataType: int64
+		lineageTag: c71c5c0a-ee85-5a79-90fd-6378ef8f2004
+
+		backingConfiguration
+			valueColumn: fact_hcahps.nurse_communication_score
+
+	property physician_communication_score
+		dataType: int64
+		lineageTag: c8909f86-36ce-5ff9-bca7-21f1d84d70df
+
+		backingConfiguration
+			valueColumn: fact_hcahps.physician_communication_score
+
+	property responsiveness_score
+		dataType: int64
+		lineageTag: 81418f6e-430a-5b06-9078-743255438caf
+
+		backingConfiguration
+			valueColumn: fact_hcahps.responsiveness_score
+
+	property care_transition_score
+		dataType: int64
+		lineageTag: ac6e10ce-0a4e-5ef9-81a9-c494591389c0
+
+		backingConfiguration
+			valueColumn: fact_hcahps.care_transition_score
+
+	property recommend_hospital_flag
+		dataType: boolean
+		lineageTag: b524a1b0-a782-5cc4-b57c-3515e7f3c756
+
+		backingConfiguration
+			valueColumn: fact_hcahps.recommend_hospital_flag
+
+	property comment_text
+		dataType: string
+		lineageTag: b759537c-23e0-5a79-a3b0-77a09db40077
+
+		backingConfiguration
+			valueColumn: fact_hcahps.comment_text

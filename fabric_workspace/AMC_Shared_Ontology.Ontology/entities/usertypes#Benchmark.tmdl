@@ -1,0 +1,75 @@
+entity usertypes#Benchmark
+	lineageTag: 6dc586d1-8778-58c2-ac79-71bea18f1339
+	backingTable: fact_cms_benchmark
+	keyProperty: benchmark_key
+	annotation AMC_DisplayNameProperty = measure_id
+
+	property benchmark_key
+		dataType: int64
+		lineageTag: a191c20e-5090-5e7d-a164-f8abbf8d728f
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.benchmark_key
+
+	property measure_key
+		dataType: int64
+		lineageTag: a7f33cba-8fcc-5e83-9829-69ce8a171ef8
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.measure_key
+
+	property measure_id
+		dataType: string
+		lineageTag: 4fa9f946-7802-516a-9452-0984b63a9cbe
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.measure_id
+
+	property cms_domain
+		dataType: string
+		lineageTag: 8c6f10bf-6649-5c42-848a-9285ea5337d6
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.cms_domain
+
+	property benchmark_scope
+		dataType: string
+		lineageTag: 817948ee-c03e-5f8c-82b1-603fcff208a0
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.benchmark_scope
+
+	property benchmark_geography
+		dataType: string
+		lineageTag: 8fb420e2-c865-5baf-b63b-ad060ca5dc39
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.benchmark_geography
+
+	property average_value
+		dataType: double
+		lineageTag: 09cc35a6-d08e-5522-a97c-a03a760fc504
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.average_value
+
+	property median_value
+		dataType: double
+		lineageTag: 1c3041dd-e229-5d59-bd71-00be7fed1f6e
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.median_value
+
+	property benchmark_target
+		dataType: double
+		lineageTag: 7f4e2ea5-571c-5323-88e6-0ce5fdec9f1d
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.benchmark_target
+
+	property source_release
+		dataType: string
+		lineageTag: b88dc01e-af73-5824-9619-c50e3074efba
+
+		backingConfiguration
+			valueColumn: fact_cms_benchmark.source_release

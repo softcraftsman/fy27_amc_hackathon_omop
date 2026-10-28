@@ -1,0 +1,61 @@
+entity usertypes#AccessEvent
+	lineageTag: 8743081f-a2b9-560e-97b0-c9e6797e9fe6
+	backingTable: fact_access_effectiveness
+	keyProperty: access_fact_key
+	annotation AMC_DisplayNameProperty = encounter_id
+
+	property access_fact_key
+		dataType: int64
+		lineageTag: c43ec0d1-a442-5be8-8fed-1d88bb2a1bfe
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.access_fact_key
+
+	property encounter_id
+		dataType: string
+		lineageTag: f71f85ce-34d4-5313-8a87-99687487defe
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.encounter_id
+
+	property appointment_created_date
+		dataType: dateTime
+		lineageTag: 43471a57-d2e6-5855-85d4-0549ffc42944
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.appointment_created_date
+
+	property appointment_date
+		dataType: dateTime
+		lineageTag: e3707dd4-38df-5d10-adfb-1d092c60fa39
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.appointment_date
+
+	property days_to_appointment
+		dataType: int64
+		lineageTag: 3a821eab-7bf6-5ea3-b8c3-48e067214db5
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.days_to_appointment
+
+	property referral_conversion_flag
+		dataType: boolean
+		lineageTag: 3cb4869e-c72d-5f21-b0b4-8256ec54aff0
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.referral_conversion_flag
+
+	property time_to_treatment_minutes
+		dataType: int64
+		lineageTag: ebfe20a1-5ffe-5c30-b63d-630965b75287
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.time_to_treatment_minutes
+
+	property no_show_flag
+		dataType: boolean
+		lineageTag: 07e1bf34-e3b1-5786-89b1-ad3f9e5ae63b
+
+		backingConfiguration
+			valueColumn: fact_access_effectiveness.no_show_flag

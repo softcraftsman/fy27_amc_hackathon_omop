@@ -638,7 +638,9 @@ def tmdl_type(source_type: str) -> str:
     }[source_type]
 
 
-def table_tmdl(table_name: str) -> str:
+def table_tmdl(
+    table_name: str, *, include_measures: bool = True, mark_date_table: bool = True
+) -> str:
     schema, base_columns = TABLES[table_name]
     base_names = {name for name, _ in base_columns}
     columns = base_columns + [
@@ -648,12 +650,14 @@ def table_tmdl(table_name: str) -> str:
         f"table {table_name}",
         f"\tlineageTag: {stable_uuid('table:' + table_name)}",
     ]
-    if table_name in DATE_TABLE_MARKING:
+    date_key_column = DATE_TABLE_MARKING.get(table_name) if mark_date_table else None
+    if date_key_column is not None:
         # Marking the date table is what enables DAX time intelligence while
         # auto date/time tables stay disabled.
         lines.append("\tdataCategory: Time")
     lines.append("")
-    for name, expression, format_string, description in MEASURES.get(table_name, []):
+    measures = MEASURES.get(table_name, []) if include_measures else []
+    for name, expression, format_string, description in measures:
         lines.extend(
             [
                 f"\t/// {description}",
@@ -664,7 +668,6 @@ def table_tmdl(table_name: str) -> str:
             ]
         )
     key = KEY_COLUMNS[table_name]
-    date_key_column = DATE_TABLE_MARKING.get(table_name)
     sort_by = SORT_BY_COLUMNS.get(table_name, {})
     for column_name, source_type in columns:
         lines.extend(
@@ -712,6 +715,26 @@ def table_tmdl(table_name: str) -> str:
     return "\n".join(lines)
 
 
+def gold_expression(display_name: str, *, use_sql_endpoint: bool = False) -> str:
+    source = (
+        f'Sql.Database("{GOLD_SQL_SERVER}", "{GOLD_DATABASE}")'
+        if use_sql_endpoint
+        else (
+            "AzureStorage.DataLake("
+            f'"https://onelake.dfs.fabric.microsoft.com/{SOURCE_WORKSPACE_ID}/{GOLD_LAKEHOUSE_ID}", '
+            "[HierarchicalNavigation=true])"
+        )
+    )
+    return (
+        "expression GoldLakehouseQuery =\n"
+        "\t\tlet\n"
+        f"\t\t    lakehouse = {source}\n"
+        "\t\tin\n"
+        "\t\t    lakehouse\n"
+        f"\tlineageTag: {stable_uuid('expression:' + ITEM_IDENTITIES.get(display_name, display_name))}"
+    )
+
+
 def create_semantic_model(
     folder_name: str,
     display_name: str,
@@ -734,15 +757,7 @@ def create_semantic_model(
         ),
     )
     write_text(root / "definition" / "database.tmdl", "database\n\tcompatibilityLevel: 1604")
-    expression = (
-        "expression GoldLakehouseQuery =\n"
-        "\t\tlet\n"
-        f'\t\t    database = Sql.Database("{GOLD_SQL_SERVER}", "{GOLD_DATABASE}")\n'
-        "\t\tin\n"
-        "\t\t    database\n"
-        f"\tlineageTag: {stable_uuid('expression:' + ITEM_IDENTITIES.get(display_name, display_name))}"
-    )
-    write_text(root / "definition" / "expressions.tmdl", expression)
+    write_text(root / "definition" / "expressions.tmdl", gold_expression(display_name))
     refs = "\n".join(f"ref table {name}" for name in table_names)
     model = (
         "model Model\n"
@@ -781,18 +796,6 @@ def create_semantic_model(
             root / "definition" / "tables" / f"{table_name}.tmdl",
             table_tmdl(table_name),
         )
-
-
-def ontology_type(source_type: str) -> str:
-    return {
-        "integer": "BigInt",
-        "long": "BigInt",
-        "double": "Double",
-        "string": "String",
-        "boolean": "Boolean",
-        "date": "DateTime",
-        "timestamp": "DateTime",
-    }[source_type]
 
 
 ONTOLOGY_ENTITIES = {
@@ -851,83 +854,76 @@ ONTOLOGY_RELATIONSHIPS = [
 ]
 
 
-def create_ontology() -> None:
+def create_ontology(*, source_annotations: dict[str, str] | None = None) -> None:
+    """Generate the generation 2 TMDL contract, not the legacy entity JSON tree."""
     display_name = "AMC_Shared_Ontology"
     description = "Common healthcare quality vocabulary for hackathon teams to extend."
     root = MODELING_ROOT / f"{display_name}.Ontology"
     if root.exists():
         shutil.rmtree(root)
     write_ontology_text(root / ".platform", platform(display_name, "Ontology", description))
-    write_ontology_text(root / "definition.json", "{}")
-    entity_ids: dict[str, str] = {}
-    property_ids: dict[tuple[str, str], str] = {}
-
+    write_text(root / "database.tmdl", "database\n\tcompatibilityLevel: 1000000")
+    # Graph source discovery requires the SQL connector and ONT partition metadata.
+    write_text(root / "expressions.tmdl", gold_expression(display_name, use_sql_endpoint=True))
+    annotations = {
+        "ONT_WorkspaceId": SOURCE_WORKSPACE_ID,
+        "ONT_ItemId": GOLD_LAKEHOUSE_ID,
+        "ONT_ItemKind": "Lakehouse",
+        "ONT_SqlEndpoint": GOLD_SQL_SERVER,
+        "ONT_SqlDatabase": GOLD_DATABASE,
+        **(source_annotations or {}),
+    }
+    write_text(root / "namespaces" / "default.tmdl", "namespace default\n\tlineageTag: default")
+    write_text(
+        root / "namespaces" / "usertypes.tmdl",
+        f"namespace usertypes\n\tlineageTag: {stable_uuid('namespace:usertypes')}",
+    )
+    table_names = list(dict.fromkeys(entity[0] for entity in ONTOLOGY_ENTITIES.values()))
+    refs = [
+        *(f"ref table {name}" for name in table_names),
+        *(f"ref entity usertypes#{name}" for name in ONTOLOGY_ENTITIES),
+        "ref namespace default",
+        "ref namespace usertypes",
+    ]
+    write_text(root / "model.tmdl", "model Model\n\n" + "\n".join(refs))
+    for table_name in table_names:
+        write_text(
+            root / "tables" / f"{table_name}.tmdl",
+            # Ontology backing keys must match entity keys, not DAX date marking.
+            table_tmdl(table_name, include_measures=False, mark_date_table=False)
+            + "\n\n"
+            + "\n".join(f"\t\tannotation {name} = {value}" for name, value in annotations.items()),
+        )
     for entity_name, (table_name, property_names, key_name, label_name) in ONTOLOGY_ENTITIES.items():
-        entity_id = stable_int(f"entity:{entity_name}")
-        entity_ids[entity_name] = entity_id
         source_columns = dict(TABLES[table_name][1] + PROVENANCE_COLUMNS)
-        properties = []
+        lines = [
+            f"entity usertypes#{entity_name}",
+            f"\tlineageTag: {stable_uuid('entity:' + entity_name)}",
+            f"\tbackingTable: {table_name}",
+            f"\tkeyProperty: {key_name}",
+            # Generation 2 has no displayNamePropertyId; retain the label intent.
+            f"\tannotation AMC_DisplayNameProperty = {label_name}",
+            "",
+        ]
         for property_name in property_names:
-            property_id = stable_int(f"property:{entity_name}:{property_name}")
-            property_ids[(entity_name, property_name)] = property_id
-            properties.append(
-                {
-                    "id": property_id,
-                    "name": property_name,
-                    "redefines": None,
-                    "baseTypeNamespaceType": None,
-                    "valueType": ontology_type(source_columns[property_name]),
-                }
+            lines.extend(
+                [
+                    f"\tproperty {property_name}",
+                    f"\t\tdataType: {tmdl_type(source_columns[property_name])}",
+                    f"\t\tlineageTag: {stable_uuid('property:' + entity_name + ':' + property_name)}",
+                    "",
+                    "\t\tbackingConfiguration",
+                    f"\t\t\tvalueColumn: {table_name}.{property_name}",
+                    "",
+                ]
             )
-        entity_definition = {
-            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/entityType/1.0.0/schema.json",
-            "id": entity_id,
-            "namespace": "usertypes",
-            "baseEntityTypeId": None,
-            "name": entity_name,
-            "entityIdParts": [property_ids[(entity_name, key_name)]],
-            "displayNamePropertyId": property_ids[(entity_name, label_name)],
-            "namespaceType": "Custom",
-            "visibility": "Visible",
-            "properties": properties,
-            "timeseriesProperties": [],
-            "untypedProperties": [],
-        }
-        write_ontology_text(
-            root / "EntityTypes" / entity_id / "definition.json",
-            json.dumps(entity_definition, indent=2),
-        )
-        schema = TABLES[table_name][0]
-        binding = {
-            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/dataBinding/1.0.0/schema.json",
-            "id": stable_uuid(f"binding:{entity_name}"),
-            "dataBindingConfiguration": {
-                "dataBindingType": "NonTimeSeries",
-                "propertyBindings": [
-                    {
-                        "sourceColumnName": property_name,
-                        "targetPropertyId": property_ids[(entity_name, property_name)],
-                    }
-                    for property_name in property_names
-                ],
-                "sourceTableProperties": {
-                    "sourceType": "LakehouseTable",
-                    "workspaceId": SOURCE_WORKSPACE_ID,
-                    "itemId": GOLD_LAKEHOUSE_ID,
-                    "sourceTableName": table_name,
-                    "sourceSchema": schema,
-                },
-            },
-        }
-        write_ontology_text(
-            root
-            / "EntityTypes"
-            / entity_id
-            / "DataBindings"
-            / f"{binding['id']}.json",
-            json.dumps(binding, indent=2),
+        write_text(
+            root / "entities" / f"usertypes#{entity_name}.tmdl",
+            "\n".join(lines),
         )
 
+    relationships = []
+    entity_relationships = []
     for (
         relationship_name,
         source_entity,
@@ -936,57 +932,46 @@ def create_ontology() -> None:
         source_column,
         target_column,
     ) in ONTOLOGY_RELATIONSHIPS:
-        relationship_id = stable_int(f"relationship:{relationship_name}")
-        definition = {
-            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/relationshipType/1.0.0/schema.json",
-            "namespace": "usertypes",
-            "id": relationship_id,
-            "name": relationship_name.replace(" ", "_"),
-            "namespaceType": "Custom",
-            "source": {"entityTypeId": entity_ids[source_entity]},
-            "target": {"entityTypeId": entity_ids[target_entity]},
-        }
-        write_ontology_text(
-            root / "RelationshipTypes" / relationship_id / "definition.json",
-            json.dumps(definition, indent=2),
+        source_table, _, source_key, _ = ONTOLOGY_ENTITIES[source_entity]
+        target_table, _, target_key, _ = ONTOLOGY_ENTITIES[target_entity]
+        if binding_table == source_table and source_column == source_key:
+            from_table, from_column = source_table, target_column
+            to_table, to_column = target_table, target_key
+        elif binding_table == target_table and target_column == target_key:
+            from_table, from_column = target_table, source_column
+            to_table, to_column = source_table, source_key
+        else:
+            raise ValueError(f"{relationship_name} needs a dedicated junction-table binding")
+        relationship_id = stable_uuid("ontology-relationship:" + relationship_name)
+        # Keep the ontology edge without a second ServiceLine -> HCAHPS filter path.
+        activity = ["\tisActive: false"] if relationship_name == "Provider belongs to Service Line" else []
+        relationships.extend(
+            [
+                f"relationship '{relationship_id}'",
+                *activity,
+                "\tfromCardinality: many",
+                "\ttoCardinality: one",
+                "\tcrossFilteringBehavior: oneDirection",
+                f"\tfromColumn: {from_table}.{from_column}",
+                f"\ttoColumn: {to_table}.{to_column}",
+                "",
+            ]
         )
-        contextualization_id = stable_uuid(f"context:{relationship_name}")
-        schema = TABLES[binding_table][0]
-        contextualization = {
-            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/ontology/contextualization/1.0.0/schema.json",
-            "id": contextualization_id,
-            "dataBindingTable": {
-                "workspaceId": SOURCE_WORKSPACE_ID,
-                "itemId": GOLD_LAKEHOUSE_ID,
-                "sourceTableName": binding_table,
-                "sourceSchema": schema,
-                "sourceType": "LakehouseTable",
-            },
-            "sourceKeyRefBindings": [
-                {
-                    "sourceColumnName": source_column,
-                    "targetPropertyId": property_ids[
-                        (source_entity, ONTOLOGY_ENTITIES[source_entity][2])
-                    ],
-                }
-            ],
-            "targetKeyRefBindings": [
-                {
-                    "sourceColumnName": target_column,
-                    "targetPropertyId": property_ids[
-                        (target_entity, ONTOLOGY_ENTITIES[target_entity][2])
-                    ],
-                }
-            ],
-        }
-        write_ontology_text(
-            root
-            / "RelationshipTypes"
-            / relationship_id
-            / "Contextualizations"
-            / f"{contextualization_id}.json",
-            json.dumps(contextualization, indent=2),
+        entity_relationships.extend(
+            [
+                f"entityRelationship usertypes#{relationship_name.replace(' ', '_')}",
+                f"\tlineageTag: {stable_uuid('relationship:' + relationship_name)}",
+                f"\tlabel: {relationship_name}",
+                f"\tfromEntity: usertypes#{source_entity}",
+                f"\ttoEntity: usertypes#{target_entity}",
+                "",
+                "\tbackingConfiguration",
+                f"\t\trelationship: '{relationship_id}'",
+                "",
+            ]
         )
+    write_text(root / "relationships.tmdl", "\n".join(relationships))
+    write_text(root / "entityRelationships.tmdl", "\n".join(entity_relationships))
 
 
 def generate_artifacts() -> None:

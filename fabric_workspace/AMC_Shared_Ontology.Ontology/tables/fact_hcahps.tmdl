@@ -1,0 +1,140 @@
+table fact_hcahps
+	lineageTag: f7335951-6bbf-5377-a33f-11688f2fb3df
+
+	column survey_key
+		dataType: int64
+		lineageTag: 009c7a18-3f22-5f11-8991-9a9527b71ca0
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: survey_key
+
+	column patient_key
+		dataType: int64
+		lineageTag: 9c5648d6-0562-53b9-a54a-241f7a56401b
+		isHidden
+		summarizeBy: none
+		sourceColumn: patient_key
+
+	column facility_key
+		dataType: int64
+		lineageTag: 0f13aeac-d679-5d55-a391-79ad97ad9e26
+		isHidden
+		summarizeBy: none
+		sourceColumn: facility_key
+
+	column provider_key
+		dataType: int64
+		lineageTag: 213ddb89-cbbc-57de-abb2-a321bdee82f1
+		isHidden
+		summarizeBy: none
+		sourceColumn: provider_key
+
+	column service_line_key
+		dataType: int64
+		lineageTag: 4c524508-2217-5802-b839-122e0d7ee06a
+		isHidden
+		summarizeBy: none
+		sourceColumn: service_line_key
+
+	column date_key
+		dataType: int64
+		lineageTag: ecbe607b-25ea-591c-9cf4-e7058585a3c4
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column overall_score
+		dataType: int64
+		lineageTag: 001fc39e-ddf3-5ec4-acb0-20b9573796f6
+		summarizeBy: none
+		sourceColumn: overall_score
+
+	column nurse_communication_score
+		dataType: int64
+		lineageTag: c70d2741-a8c9-5a14-a87b-d66769e6d06b
+		summarizeBy: none
+		sourceColumn: nurse_communication_score
+
+	column physician_communication_score
+		dataType: int64
+		lineageTag: 3752f2d1-ab2d-5ace-a26a-39b32cea8111
+		summarizeBy: none
+		sourceColumn: physician_communication_score
+
+	column responsiveness_score
+		dataType: int64
+		lineageTag: 6920ca7c-a864-5055-a77a-d0442d3a912f
+		summarizeBy: none
+		sourceColumn: responsiveness_score
+
+	column care_transition_score
+		dataType: int64
+		lineageTag: a04fb5a9-8a0f-54da-aa4b-af0c3037915c
+		summarizeBy: none
+		sourceColumn: care_transition_score
+
+	column recommend_hospital_flag
+		dataType: boolean
+		lineageTag: 9f9fdc01-9cf7-5e91-88e8-ff8f7cac0281
+		summarizeBy: none
+		sourceColumn: recommend_hospital_flag
+
+	column comment_text
+		dataType: string
+		lineageTag: 8a56059d-fadd-590a-ad85-16e3eb4da78a
+		summarizeBy: none
+		sourceColumn: comment_text
+
+	column source_system
+		dataType: string
+		lineageTag: 8c0026b9-da52-510e-ae8e-2d4b0c14c0e4
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 9b928ae2-810b-536b-8a20-ebba647b19b5
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: c07de819-9ef3-57ce-9bc4-11581d091520
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: aceca615-2262-5f76-83d3-b904b555c12d
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: 5d1e4b4b-f2f5-5d28-9df1-61c8359fcf33
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 2c46d30a-2603-5eba-8829-a16213516f7c
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_hcahps = entity
+		mode: directLake
+		source
+			entityName: fact_hcahps
+			schemaName: quality
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

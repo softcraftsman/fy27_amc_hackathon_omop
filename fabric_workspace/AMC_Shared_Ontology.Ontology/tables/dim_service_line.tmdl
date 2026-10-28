@@ -1,0 +1,75 @@
+table dim_service_line
+	lineageTag: ff321b7c-8ea3-597b-b903-3f44733b7f78
+
+	column service_line_key
+		dataType: int64
+		lineageTag: 00fa98aa-e2a2-58b6-b73c-87c681637f65
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: service_line_key
+
+	column service_line
+		dataType: string
+		lineageTag: 3ec4b00d-ddc8-5262-9ae4-46eb6d7e9266
+		summarizeBy: none
+		sourceColumn: service_line
+
+	column clinical_program
+		dataType: string
+		lineageTag: 2f150be3-e7de-54bc-9de0-c9eb90ece8f1
+		summarizeBy: none
+		sourceColumn: clinical_program
+
+	column source_system
+		dataType: string
+		lineageTag: a76b3384-0ad9-560c-a95a-7f3823262e57
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 2792ca41-1058-5056-8bb6-b4ac8cdf987e
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: b682adb1-e656-57e8-bb12-4ffa6766ec77
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: 06dd323e-1c40-557a-a279-fe91a871f2bf
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: b0049839-2d27-58a5-95b4-12d520381319
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: ba09d1bc-0450-55e3-abd4-54aff5f84bc1
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition dim_service_line = entity
+		mode: directLake
+		source
+			entityName: dim_service_line
+			schemaName: conformed
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse

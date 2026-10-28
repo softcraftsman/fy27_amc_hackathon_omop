@@ -1,0 +1,40 @@
+entity usertypes#PreventiveCareOpportunity
+	lineageTag: 7790b33a-5646-510b-b3fb-8c1c60f58e94
+	backingTable: fact_preventive_care
+	keyProperty: opportunity_key
+	annotation AMC_DisplayNameProperty = opportunity_key
+
+	property opportunity_key
+		dataType: int64
+		lineageTag: 7ad271ea-3e85-5af6-bcf4-751b4a96870c
+
+		backingConfiguration
+			valueColumn: fact_preventive_care.opportunity_key
+
+	property eligible_flag
+		dataType: boolean
+		lineageTag: df47bdf8-ee38-5978-8378-a89e05154c13
+
+		backingConfiguration
+			valueColumn: fact_preventive_care.eligible_flag
+
+	property completed_flag
+		dataType: boolean
+		lineageTag: 1f825956-6302-5ffa-8344-0f3b7314bc9a
+
+		backingConfiguration
+			valueColumn: fact_preventive_care.completed_flag
+
+	property compliance_percent
+		dataType: double
+		lineageTag: b0732886-a1e6-5aa0-a764-e54a4a88614b
+
+		backingConfiguration
+			valueColumn: fact_preventive_care.compliance_percent
+
+	property outreach_needed_flag
+		dataType: boolean
+		lineageTag: c537ed49-2695-5d77-94de-9021b2f496d4
+
+		backingConfiguration
+			valueColumn: fact_preventive_care.outreach_needed_flag

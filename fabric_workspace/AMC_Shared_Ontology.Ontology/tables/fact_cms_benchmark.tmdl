@@ -1,0 +1,155 @@
+table fact_cms_benchmark
+	lineageTag: 33b32ab1-a04a-5e45-bd61-d37c7a0a22a9
+
+	column benchmark_key
+		dataType: int64
+		lineageTag: 47d478a3-aad8-557b-b8e7-585d690b0bf4
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: benchmark_key
+
+	column measure_key
+		dataType: int64
+		lineageTag: 90eb5a4e-dfc0-5bd2-b1dd-36f26c770f14
+		isHidden
+		summarizeBy: none
+		sourceColumn: measure_key
+
+	column measure_id
+		dataType: string
+		lineageTag: 938b2b7d-9630-59e3-995a-f682686c3457
+		summarizeBy: none
+		sourceColumn: measure_id
+
+	column cms_domain
+		dataType: string
+		lineageTag: fdce7934-7b21-58f3-b5bd-a0fa0945104f
+		summarizeBy: none
+		sourceColumn: cms_domain
+
+	column benchmark_scope
+		dataType: string
+		lineageTag: 650a6b90-9ba8-5a52-b6aa-77aeffe24beb
+		summarizeBy: none
+		sourceColumn: benchmark_scope
+
+	column benchmark_geography
+		dataType: string
+		lineageTag: 594612bf-38b1-505c-8029-8d8593efe05a
+		summarizeBy: none
+		sourceColumn: benchmark_geography
+
+	column start_date
+		dataType: dateTime
+		lineageTag: ef4f79f6-956a-503b-b57c-9297415d15be
+		summarizeBy: none
+		sourceColumn: start_date
+
+	column end_date
+		dataType: dateTime
+		lineageTag: 9716a1fe-0219-5f2b-bce5-e4b43240fd95
+		summarizeBy: none
+		sourceColumn: end_date
+
+	column date_key
+		dataType: int64
+		lineageTag: 89ebd516-44bc-5754-8460-d4784234ae02
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column facility_count
+		dataType: int64
+		lineageTag: 59366de0-a291-5886-97b8-6c65ecdfeb5c
+		summarizeBy: none
+		sourceColumn: facility_count
+
+	column average_value
+		dataType: double
+		lineageTag: 69514014-d566-5d2f-9f1d-2290269689d9
+		summarizeBy: none
+		sourceColumn: average_value
+
+	column p25_value
+		dataType: double
+		lineageTag: 6f249e33-4b4c-5f10-a858-9ff06b3fe376
+		summarizeBy: none
+		sourceColumn: p25_value
+
+	column median_value
+		dataType: double
+		lineageTag: b88b5453-983e-5adf-877b-9741d160abbc
+		summarizeBy: none
+		sourceColumn: median_value
+
+	column p75_value
+		dataType: double
+		lineageTag: ebf376db-59b6-516c-935a-d2538b46c791
+		summarizeBy: none
+		sourceColumn: p75_value
+
+	column benchmark_target
+		dataType: double
+		lineageTag: 702e257a-8c6d-5a03-8e40-f741bf3f377e
+		summarizeBy: none
+		sourceColumn: benchmark_target
+
+	column source_release
+		dataType: string
+		lineageTag: 1b281ebe-ae2f-5b5c-9404-e69cfe5ada38
+		summarizeBy: none
+		sourceColumn: source_release
+
+	column source_system
+		dataType: string
+		lineageTag: 2de8e773-fea0-5f65-b14b-7ae3f7b8cb40
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_system
+
+	column source_dataset
+		dataType: string
+		lineageTag: 8f12df5b-92ef-508c-a460-669b2a79e7f5
+		isHidden
+		summarizeBy: none
+		sourceColumn: source_dataset
+
+	column is_synthetic
+		dataType: boolean
+		lineageTag: 5630cf0f-26a2-5055-85ea-c1d3b462b1b6
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	column model_version
+		dataType: string
+		lineageTag: a54cc1ec-c1b4-5ecd-8ef1-f050e1498f48
+		isHidden
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column publication_run_id
+		dataType: string
+		lineageTag: ce75dfba-fe2e-5ca4-b4f3-49e6e37e4091
+		summarizeBy: none
+		sourceColumn: publication_run_id
+
+	column loaded_at
+		dataType: dateTime
+		lineageTag: 2d09e543-d28d-59e7-a44b-7efa7023a5ec
+		isHidden
+		summarizeBy: none
+		sourceColumn: loaded_at
+
+	partition fact_cms_benchmark = entity
+		mode: directLake
+		source
+			entityName: fact_cms_benchmark
+			schemaName: benchmark
+			expressionSource: GoldLakehouseQuery
+
+		annotation ONT_WorkspaceId = 6e9e526b-57c7-466e-819d-840ff2a02198
+		annotation ONT_ItemId = f883eac5-f5b3-4426-9a27-f005ac3935da
+		annotation ONT_ItemKind = Lakehouse
+		annotation ONT_SqlEndpoint = fpxstx2ewyte3couqo6qehyqka-nnjj43whk5xenam5qqh7fibbta.datawarehouse.fabric.microsoft.com
+		annotation ONT_SqlDatabase = GoldLakehouse
