@@ -9,6 +9,7 @@ participants.
 | [`facilitator-agenda.md`](facilitator-agenda.md) | Single-day, 8-hour agenda and pre-day checklist |
 | [`coach-dry-run-email.md`](coach-dry-run-email.md) | Email invitation for coaches to rehearse the participant experience |
 | [`participant-workspaces.md`](participant-workspaces.md) | Provision blank participant workspaces and participant Admin access from a local JSON roster |
+| [`imaging-sample.md`](imaging-sample.md) | Stage synthetic DICOM in OneLake and synchronize explicitly nonclinical teaching associations |
 | [`solutions-delivery.md`](solutions-delivery.md) | Plan for staged release of lab solutions |
 | [`workshop-delivery-risks.md`](workshop-delivery-risks.md) | Delivery risks and pre-workshop checklist |
 | [`omop-guidance-app-publishing.md`](omop-guidance-app-publishing.md) | Build/review the learning hub and prepare its native Fabric Apps/Rayfin implementation, SSO, release controls, and deployment |

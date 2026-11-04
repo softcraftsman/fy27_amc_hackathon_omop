@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "09 - Sync DICOM Teaching Sample",
+    "description": "Managed by imaging_setup.py; synthetic demonstration associations only."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0c20dbaa-a8d4-5430-b193-2fdbb1ee4172"
+  }
+}
