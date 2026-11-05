@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "00 - Patient Journey Copilot Guide",
+    "description": "Participant-style GitHub Copilot prompts for a two-hour patient journey and imaging notebook."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e2bdd578-b4f4-4a5c-abc7-4bc0a3ee53b1"
+  }
+}

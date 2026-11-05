@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "01 - Patient Journey",
+    "description": "Read-only synthetic patient journey and one explicitly nonclinical teaching DICOM frame."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "df2bf159-8260-41b7-bc98-2d0edb0811d0"
+  }
+}
