@@ -184,8 +184,8 @@ the completed source-publication gate and organizer-reviewed scenario selection.
 The <a href="09_architecture.html">architecture</a> and
 <a href="11_omop_data_reference.html">OMOP reference</a> are available throughout.</p>
 <p>Your slice reuses or builds the notebook, AI-ready model, report and Data Agent.
-The isolated fictional FIT exercise remains a reproducible reference, while
-actual supported Synthea exploration supplies real aggregate readiness and
+Start from the people/visits chain built in the labs. The isolated fictional
+FIT exercise is an optional reference, while supported Synthea exploration supplies aggregate readiness and
 recorded utilization/laboratory coverage. Never join the two populations.</p>
 <h3 id="08_open_hack_challenges--exact-readiness-catalog">Exact readiness catalog</h3>
 <p>The runtime register contains <strong>26 pairs</strong>: 25 across six tracks, plus dementia
@@ -236,10 +236,12 @@ reads an existing aggregate rather than requiring a new clinical definition.</p>
 </tbody></table></div>
 <h3 id="08_open_hack_challenges--choose-a-challenge">Choose a challenge</h3>
 <h4 id="08_open_hack_challenges--a-explain-evidence-and-uncertainty">A. Explain evidence and uncertainty</h4>
-<p><strong>Dependencies:</strong> the exact fictional FIT reference from the labs, real
+<p><strong>Dependencies:</strong> the optional organizer-provided fictional FIT reference, actual
 aggregate readiness, and an organizer-approved selected Synthea exploration.</p>
-<p><strong>Output:</strong> reuse <code>lab.fact_fit_assessment</code>, <code>lab.dim_person</code>,
-<code>lab.dim_classification</code> and disconnected <code>lab.candidate_readiness</code>; add a
+<p><strong>Output:</strong> use the separate <code>AMC_OMOP_Lab_Reference</code> tables:
+<code>lab.fact_fit_assessment</code>, <code>lab.dim_person</code>, <code>lab.dim_classification</code>, and
+disconnected <code>lab.candidate_readiness</code>. Build a separate model from the
+core people/visits model; add a
 notebook explanation, model measures, report and agent answers.</p>
 <p>Show <strong>3 up to date / 2 potential gaps / 3 unknown / 2 not eligible</strong> at
 <strong>2026-10-01</strong>. Explain why 2 of 5 assessable people gives <strong>40%</strong>. Eligibility,

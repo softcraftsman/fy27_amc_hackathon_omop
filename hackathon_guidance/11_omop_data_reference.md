@@ -13,20 +13,20 @@ access; otherwise this page can be read independently at any time.
 ## 1. Follow the source boundary
 
 The primary teaching source is the schema-enabled `OMOPLakehouse` in
-`AMC-HDAA-DE`. Its implementation targets **OMOP CDM 5.4**, version
+the facilitator-designated shared workspace (**HDAA-DataEngineering** in this
+deployment). Its implementation targets **OMOP CDM 5.4**, version
 `omop-workshop-v1`. It is a selected CDM teaching subset, not the complete
 CDM or an installed OHDSI analysis stack.
 
-The reference runtime has completed OMOP publication and notebook 07
-exploration. It used the pinned Athena vocabulary release **v5.0 29-AUG-26**;
-CDM and vocabulary versions are independent. Verify the current publication,
-package lineage, and session access rather than assuming reference deployment
-proves a new tenant ready. No fixed Synthea population/cohort count is promised
-here. A completed publication and organizer review remain separate gates.
+The sample uses the pinned Athena vocabulary release **v5.0 29-AUG-26**;
+CDM and vocabulary versions are independent. Record the source/version
+information supplied for your session. Synthea population and cohort counts
+come from your notebook checks, not fixed totals in this reference.
 
-Participants read the shared source by a facilitator-supplied technical
-Tables ABFSS URI. Their **team-owned schema-enabled lakehouse is default**;
-all learner writes belong in its `lab` schema. Never write `OMOPLakehouse`
+Participants read approved shared tables through **OneLake shortcuts in their
+own schema-enabled lakehouse**, which is their notebook's default. Core labs
+read people/visits without creating copied tables; optional team-derived
+outputs belong in a separate local `lab` schema. Never write through shortcuts or to `OMOPLakehouse`
 or shared Gold, change permissions/networking, generate more source data,
 or run a shared build/reset as a lab repair.
 
@@ -119,8 +119,9 @@ Do not sum counts across overlapping concepts, units, sources, or tracks.
 
 ### Candidate readiness register
 
-The exact `workshop.candidate_readiness` schema is copied to
-`lab.candidate_readiness` **unchanged**:
+The core setup shortcuts `workshop.candidate_readiness` without copying it.
+The optional frozen reference also contains an unchanged copy at
+`AMC_OMOP_Lab_Reference.lab.candidate_readiness`:
 
 | Column | Spark type | Interpretation |
 |---|---|---|
@@ -266,9 +267,9 @@ Participants do not run it; they attach the prepared lab tables.
 
 | Stage | What learners construct | Validation to preserve |
 |---|---|---|
-| [Lab 1 notebook](03_lab1_omop_notebook.md) | Guarded reads, both evidence paths, four team `lab` tables | Source run/versions, separate populations, exact fixture and copied register. |
-| [Lab 2 semantic model](04_lab2_omop_semantic_model.md) | Fixture star model, explicit measures, descriptions and AI properties | Unique dimension keys, single-direction relationships, 2/5 denominator, disconnected readiness. |
-| [Lab 3 report](05_lab3_omop_report.md) | Visible categories, denominator, evidence/provenance notes | Ten fictional people, five assessable; no population mixing or unsupported clinical comparison. |
+| [Lab 1 notebook](03_lab1_omop_notebook.md) | Read-only exploration of OMOP shortcuts | Unique/matching people and visit keys; aggregate counts; source publication recorded. |
+| [Lab 2 semantic model](04_lab2_omop_semantic_model.md) | Two source tables, one relationship, four measures | People-to-visits filtering; visits / all people; reconciliation to notebook. |
+| [Lab 3 report](05_lab3_omop_report.md) | People/visit cards, visit-type chart, person slicer | Filter behavior, unknown types, source/denominator notes; no clinical outcome claim. |
 | [Lab 4 data agent](06_lab4_omop_data_agent.md) | Grounded explanations and refusal/unknown handling | Same definitions as notebook/model/report; no fabricated evidence or clinical action. |
 
 ## Checks and checkpoint
@@ -276,7 +277,7 @@ Participants do not run it; they attach the prepared lab tables.
 Before handing off, can you state the source publication, population, grain,
 assessment date, numerator/denominator, units, missing evidence, and prohibited
 claim for every visual or agent answer? Can another learner reproduce the
-fixture counts and distinguish them from dynamic Synthea evidence?
+people/visit checks and distinguish them from optional fictional examples?
 
 **Fallback:** If a publication is unavailable, use the fabricated reference
 for a rule walkthrough and mark runtime validation **not run**. If a Synthea

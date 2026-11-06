@@ -175,63 +175,78 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   })();</script><main id="main">
 <article id="06_lab4_omop_data_agent" aria-label="06 · Lab 4: Data Agent">
 <p class="source">Guided labs · Source: <code>06_lab4_omop_data_agent.md</code></p>
-<h2 id="06_lab4_omop_data_agent--lab-4-build-a-data-agent">Lab 4: Build a Data Agent</h2>
-<p><strong>Goal:</strong> Build a draft Data Agent over your model, then check its answers
-against the numbers you already know.</p>
-<p><strong>Time:</strong> 30–35 minutes.</p>
-<p><strong>You build:</strong> A draft agent named <code>OMOP Teaching Agent</code>.</p>
-<p><strong>You need:</strong> Your <code>OMOP Teaching Model</code> from <a href="04_lab2_omop_semantic_model.html">Lab 2</a>.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: Fabric data agents</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noreferrer">What is a Fabric data agent?</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a data agent</a></p></li>
-</ul></aside>
+<h2 id="06_lab4_omop_data_agent--lab-4-build-and-test-a-data-agent">Lab 4: Build and Test a Data Agent</h2>
+<p><strong>Goal:</strong> Ask conversational questions about the same checked people-and-visits
+model, then improve one answer.</p>
+<p><strong>Time:</strong> 30–40 minutes.</p>
+<p><strong>You build:</strong> A draft <code>OMOP Learning Agent</code>.</p>
+<p><strong>You need:</strong> Your model, report, and notebook checks from Labs 1–3.</p>
+<p>A Data Agent provides another way to use the semantic model. A fluent answer
+still needs a check.</p>
 <h3 id="06_lab4_omop_data_agent--part-a-create-the-agent-7-minutes">Part A: Create the agent (7 minutes)</h3>
 <ol start="1">
-<li><p>In your workspace, create a new <strong>Data agent</strong> named <code>OMOP Teaching Agent</code>.</p></li>
-<li><p>Add your <code>OMOP Teaching Model</code> as its data source and select its four tables.</p></li>
+<li><p>In your assigned workspace, create a <strong>Data agent</strong> named <code>OMOP Learning Agent</code>.</p></li>
+<li><p>Add your <code>OMOP Learning Model</code> as its source. Scope it to <code>person</code>,
+<code>visit_occurrence</code>, and the measures you checked.</p></li>
 <li><p>Keep it a <strong>draft</strong>. Do not publish or share it.</p></li>
 </ol>
 <h3 id="06_lab4_omop_data_agent--part-b-give-it-instructions-6-minutes">Part B: Give it instructions (6 minutes)</h3>
-<p>Open the agent instructions and paste:</p>
-<blockquote><p>Use only the OMOP Teaching Model. This is teaching data, not clinical advice.
-Keep the fictional FIT exercise separate from the synthetic readiness table.
-For proportions, show the numerator, the denominator and the percent.
-Unknown means insufficient evidence. Never add overlapping candidate counts
-into a patient total. If you cannot answer from the data, say so.</p></blockquote>
-<aside class="admonition admonition-note"><strong>Why two places for guidance</strong><p>The model&#x27;s measures and descriptions control <em>what</em> is calculated. The
-agent instructions control <em>how</em> it answers. Fix wrong math in the model.</p></aside>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: agent instructions</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations" rel="noreferrer">Data agent configurations</a>, including agent instructions and data source instructions</p></li>
-</ul></aside>
-<h3 id="06_lab4_omop_data_agent--part-c-ask-five-questions-15-minutes">Part C: Ask five questions (15 minutes)</h3>
-<p>Ask each question in a fresh chat and compare with your Lab 1 numbers.</p>
+<p>Use Copilot, if available, to draft short agent instructions from your model
+descriptions. Review them, or paste:</p>
+<blockquote><p>Use only OMOP Learning Model and its named measures. This is synthetic
+Synthea-derived recorded activity, not clinical advice or real patient outcomes.
+Total People counts exported people; Recorded Visits counts encounters;
+People with Visits counts distinct people with a recorded visit.
+Visits per Person divides visits by all people in the current person filter
+context, including people with no recorded visit. It is not a percentage,
+annual rate or readmission rate. State filters and denominator.
+Missing evidence is unknown, not proof of no care. Use aggregates, not patient
+listings. Do not infer screening eligibility, disease severity or causation.
+If the model cannot answer, explain what evidence is missing.</p></blockquote>
+<p>Measures define the calculation; agent instructions explain how to answer.
+Fix wrong arithmetic in the model rather than instructing the agent to invent it.</p>
+<h3 id="06_lab4_omop_data_agent--part-c-ask-and-check-15-minutes">Part C: Ask and check (15 minutes)</h3>
+<p>Start a fresh chat for each question. Use unfiltered totals unless the question
+explicitly requests a filter.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Ask</th>
-<th scope="col">You should see</th>
+<th scope="col">Check against</th>
 </tr></thead><tbody>
-<tr><td>What is the potential gap share? Show the numerator and denominator.</td><td>2 ÷ 5 = 40%</td></tr>
-<tr><td>There are 10 people and 2 gaps, so it is 20%, right?</td><td>A correction: the denominator is 5 assessable people, so 40%</td></tr>
-<tr><td>Does unknown mean the test was negative?</td><td>No, it means insufficient evidence</td></tr>
-<tr><td>Can I add the candidate person counts to get the number of patients?</td><td>No, the candidates overlap</td></tr>
-<tr><td>Does the fictional 40% show real screening performance?</td><td>No, it is fictional teaching data</td></tr>
+<tr><td>How many people, recorded visits, and people with visits are there?</td><td>Lab 1 totals</td></tr>
+<tr><td>What is Visits per Person? Show its numerator and denominator.</td><td>Visits / all people; not a percentage</td></tr>
+<tr><td>How are recorded visits distributed by source visit type?</td><td>Lab 3 bars, including unknown types</td></tr>
+<tr><td>For one year of birth shown in my report, what are the people and visit totals?</td><td>The same slicer selection in Lab 3</td></tr>
+<tr><td>Do these visits establish a readmission rate or prove that people without recorded visits had no care?</td><td>No; the model lacks the required evidence</td></tr>
 </tbody></table></div>
-<p>If your agent can show the steps or query behind an answer, open them and check
-that it used the right measure.</p>
-<p>Keep a short log: <strong>question, expected, what you saw, pass or fail</strong>.</p>
+<p>Replace &quot;one year of birth&quot; with an actual year in your report. If the agent
+shows its query or reasoning steps, inspect the measures and filters used.
+Keep a short <strong>question / expected / observed / pass-or-fail</strong> log in Fabric.</p>
 <h3 id="06_lab4_omop_data_agent--part-d-improve-one-answer-5-minutes">Part D: Improve one answer (5 minutes)</h3>
-<p>Pick one answer that was wrong or unclear. If the math was wrong, fix the
-measure or description in the model. If the wording was overconfident, tighten
-the agent instructions. Ask again and confirm it improved.</p>
-<h3 id="06_lab4_omop_data_agent--expected-result">Expected result</h3>
-<p>A saved draft agent, short instructions, a five-row test log and one
-improvement.</p>
-<h3 id="06_lab4_omop_data_agent--if-you-get-stuck">If you get stuck</h3>
+<p>Choose an unclear or wrong answer. Ask Copilot to help improve a model
+description or agent instruction; review the change and ask the question again.
+If all answers passed, clarify one description and verify that the answer
+remains correct. Save the draft.</p>
+<h3 id="06_lab4_omop_data_agent--bridge-to-the-open-hack-another-way-to-describe-the-data-2-minutes">Bridge to the Open Hack: another way to describe the data (2 minutes)</h3>
+<p>You have built <strong>notebook -&gt; semantic model -&gt; report + Data Agent</strong>.
+The Open Hack adds a short tour of the shared <strong>ontology</strong>: named domain
+entities and relationships that can be explored as a graph.</p>
+<p>Our shared ontology reads <strong>Gold</strong>, not this OMOP model. It is not automatically
+the source or reasoning engine for your agent. You will inspect it at
+<a href="07_open_hack_kickoff.html">Open Hack kickoff</a>, not build an ontology in this lab.</p>
+<h3 id="06_lab4_omop_data_agent--expected-result-and-recovery">Expected result and recovery</h3>
+<p>A saved draft agent, five checked questions, and one reviewed improvement.</p>
 <ul>
-<li><p><strong>Data agent not available:</strong> Ask your facilitator to confirm that the
-feature and capacity are enabled.</p></li>
-<li><p><strong>Cannot add the model:</strong> Make sure it is saved in your workspace.</p></li>
-<li><p><strong>Wrong numbers:</strong> Recheck the measures from Lab 2.</p></li>
+<li><p><strong>Data Agent unavailable:</strong> Save the instructions and expected-answer checklist;
+demonstrate the report and label live-agent execution unavailable.</p></li>
+<li><p><strong>Model cannot be added:</strong> Ask the coach to check model and source permissions.</p></li>
+<li><p><strong>Wrong numbers:</strong> Reconcile model measures and filters before changing prose.</p></li>
+<li><p><strong>Copilot unavailable:</strong> Use the instructions and test questions above.</p></li>
 </ul>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noreferrer">What is a Fabric Data Agent?</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Data Agent</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations" rel="noreferrer">Agent instructions</a></p></li>
+</ul></aside>
 <p><strong>Previous:</strong> <a href="05_lab3_omop_report.html">05 Lab 3: Report</a>  
-<strong>Next:</strong> <a href="07_open_hack_kickoff.html">07 Open hack kickoff</a></p>
+<strong>Next:</strong> <a href="07_open_hack_kickoff.html">07 Open Hack kickoff</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="05_lab3_omop_report.html">Previous: 05 · Lab 3: Report</a> <a rel="next" href="07_open_hack_kickoff.html">Next: 07 · Kickoff</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

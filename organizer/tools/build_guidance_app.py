@@ -608,8 +608,8 @@ def build(source: Path) -> dict[str, bytes]:
         '<section aria-labelledby="course-overview"><h2 id="course-overview">Choose a lesson</h2>'
         '<p>Each lesson is a separate document. Use the course navigation in order with '
         'your facilitator; reference pages remain available throughout.</p>'
-        '<p>This static package is for unrestricted local review. Admin, Coach, and Participant '
-        'authorization and page-release controls are planned, not implemented. Do not expose '
+        '<p>This static package is for unrestricted local review. The deployed learning hub '
+        'uses Fabric item access and SQL lesson releases; this directory enforces neither. Do not expose '
         'this directory as a participant site expecting hidden links to protect lessons.</p></section>'
     )
     documents["index.html"] = document("Course index", "\n".join(nav), overview)

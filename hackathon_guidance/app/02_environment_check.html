@@ -175,83 +175,131 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   })();</script><main id="main">
 <article id="02_environment_check" aria-label="02 · Environment check">
 <p class="source">Start · Source: <code>02_environment_check.md</code></p>
-<h2 id="02_environment_check--setup-your-team-workspace-and-published-omop-source">Setup: Your Team Workspace and Published OMOP Source</h2>
+<h2 id="02_environment_check--setup-your-lakehouse-and-shared-omop-shortcuts">Setup: Your Lakehouse and Shared OMOP Shortcuts</h2>
 <p><strong>Goal:</strong> Confirm data, permissions, and authoring tools before starting.</p>
 <p><strong>Time:</strong> About 15 minutes.</p>
-<p><strong>You will prepare:</strong> Your own blank workspace and read access to the lab data.</p>
-<h3 id="02_environment_check--before-the-session">Before the session</h3>
-<p>The organizer must first deploy and validate the workshop source. Repository
-definitions alone do not create data. If the source, reference checks, or team
-authoring permissions have not been prepared, stop here; do not initialize the
-platform or generate replacement patients yourself.</p>
-<p>The reference environment has been deployed and rehearsed; a new tenant or
-team account must still pass these checks. Organizer automation and reference
-completion do not grant participant access or complete your labs.</p>
-<h4 id="02_environment_check--recognize-the-facilitator-references">Recognize the facilitator references</h4>
+<p><strong>You will prepare:</strong> A schema-enabled lakehouse in your assigned workspace,
+with OneLake shortcuts to approved shared OMOP tables.</p>
+<h3 id="02_environment_check--your-workshop-account">Your workshop account</h3>
+<p>Use the account and seat number supplied to you. Keep the learning hub and your
+assigned workspace open in separate browser tabs.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Setting</th>
+<th scope="col">What to use</th>
+</tr></thead><tbody>
+<tr><td>Workshop sign-in</td><td><code>amc-fabric-lab-hdaa26-&lt;seat&gt;@establishedcorp.com</code>, with your assigned seat number</td></tr>
+<tr><td>Your workspace</td><td><code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>; match the account and workspace seat number</td></tr>
+<tr><td>Workspace role</td><td>Create and edit items in your own workspace; shared sources stay read-only</td></tr>
+<tr><td>First sign-in</td><td>Obtain the initial credential privately from the instructor and change it when prompted</td></tr>
+</tbody></table></div>
+<p>Use a separate browser profile/private window to avoid your usual account or
+home tenant. Never put initial or changed passwords into slides, notebooks,
+screenshots, Git, or Copilot.</p>
+<h3 id="02_environment_check--know-your-shared-sources">Know your shared sources</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Reference item</th>
 <th scope="col">Purpose and boundary</th>
 </tr></thead><tbody>
-<tr><td><code>08 - Prepare OMOP Lab Reference</code> and <code>AMC_OMOP_Lab_Reference</code></td><td>Organizer-only, write-once preparation of the four <code>lab</code> tables; do not rerun or use as your team&#x27;s write target</td></tr>
-<tr><td><code>AMC OMOP Lab Reference</code> model/report</td><td>Comparison for the FIT measures and separate readiness page; create your own team model/report</td></tr>
-<tr><td><code>AMC OMOP Lab Reference Agent</code></td><td>Unpublished draft with the lab model&#x27;s four-table scope; not a published participant endpoint</td></tr>
+<tr><td><code>OMOPLakehouse</code></td><td>Shared synthetic clinical tables and disease-readiness evidence; use approved read-only shortcuts</td></tr>
+<tr><td><code>GoldLakehouse</code> and <code>AMC_Shared_Ontology</code></td><td>Separate curated analytics and domain relationships; introduced at Open Hack kickoff</td></tr>
+<tr><td><code>AMC_OMOP_Lab_Reference</code> and its model/report/agent</td><td>Optional fictional FIT comparison and frozen readiness reference; not the core-lab source or a participant write target</td></tr>
 <tr><td><code>AMC Shared Foundation Reference</code>, <code>AMC CMS Stars Reference</code>, and <code>AMC Shared Reference Agent</code></td><td>Separate baseline/CMS references; not additional sources for your Lab 4 agent</td></tr>
 </tbody></table></div>
-<p>Ask the facilitator which reference items are approved and accessible for this
-session. Shared references are read-only to learners. A recovery artifact must
-match the pinned source contract; an existing reference is not permission to
-overwrite, publish, or assume a team copy has been supplied.</p>
+<p>Use shared references read-only. Build your own items in your assigned workspace.</p>
 <h3 id="02_environment_check--1-find-the-learning-hub-and-your-authoring-workspace">1. Find the learning hub and your authoring workspace</h3>
 <ol start="1">
 <li><p>Sign in to <a href="https://app.fabric.microsoft.com" rel="noreferrer">Microsoft Fabric</a> with the
 workshop account.</p></li>
-<li><p>Open the organizer-provided learning hub (the planned native Fabric App).</p></li>
-<li><p>Open your assigned <strong>team workspace</strong> separately. You need permission to
+<li><p>Open the organizer-provided learning hub (the native Fabric App).</p></li>
+<li><p>Open your assigned <strong>participant workspace</strong> separately. You need permission to
 create notebooks, a lakehouse, a semantic model, a report, and a Data Agent
 there. Viewing an app does not grant these permissions.</p></li>
-<li><p>Record the team prefix supplied by the facilitator. Use it in item names,
-for example <code>Team A - OMOP Lab 1</code> and <code>Team A - OMOP Learning Model</code>.</p></li>
+<li><p>Use the naming prefix supplied by the facilitator. The lessons use
+<code>OMOP Learning Lakehouse</code>, <code>OMOP Learning Model</code>, and similar names; add your
+assigned prefix if requested. Team collaboration starts from these artifacts.</p></li>
 </ol>
 <p>Do not use the organizer&#x27;s shared workspace as your team&#x27;s scratch area.</p>
-<h3 id="02_environment_check--2-find-the-lab-data">2. Find the lab data</h3>
-<p>The facilitator has already prepared four small tables in the lab lakehouse
-<code>AMC_OMOP_Lab_Reference</code>. You attach it to your notebook in Lab 1; you do not
-build or copy the tables.</p>
+<h3 id="02_environment_check--2-create-your-lakehouse-and-shortcuts">2. Create your lakehouse and shortcuts</h3>
+<p>Open <strong>OMOPLakehouse</strong> in <strong>HDAA-DataEngineering</strong>. If you cannot find or
+read it, ask your coach for help before creating shortcuts.</p>
 <ol start="1">
-<li><p>Ask the facilitator for the workspace that holds <code>AMC_OMOP_Lab_Reference</code>.</p></li>
-<li><p>Open it and confirm you can see the <code>lab</code> schema with <code>dim_person</code>,
-<code>dim_classification</code>, <code>fact_fit_assessment</code>, and <code>candidate_readiness</code>.</p></li>
-<li><p>This data is read-only. Do not edit it, and do not create replacement data.</p></li>
+<li><p>In your assigned workspace, choose <strong>New item -&gt; Lakehouse</strong>, name it
+<code>OMOP Learning Lakehouse</code>, and ensure <strong>Lakehouse schemas</strong> is enabled.</p></li>
+<li><p>Under <strong>Tables</strong>, create a schema named <code>cdm</code>.</p></li>
+<li><p>In that schema, select <strong>New shortcut -&gt; Microsoft OneLake</strong>. Browse to the
+shared workspace, <code>OMOPLakehouse</code>, and its <code>Tables/cdm</code> location.</p></li>
+<li><p>Select <strong>person</strong> and <strong>visit_occurrence</strong>. Keep the source table names.
+Repeat the shortcut wizard for each table if your screen selects only one.</p></li>
+<li><p>Add <strong>condition_occurrence</strong> to <code>cdm</code> for dataset discovery. Create a
+<code>workshop</code> schema and add <strong>candidate_readiness</strong> from the shared
+<code>Tables/workshop</code> location for the Open Hack.</p></li>
+<li><p>Confirm the shortcut indicators and table schemas are visible. Do not load
+copies or upload source files.</p></li>
 </ol>
-<p>A visible lakehouse icon is not proof that the notebook and the semantic-model
-routes both work. Lab 1 and Lab 2 confirm them.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Shortcut</th>
+<th scope="col">What one row represents</th>
+<th scope="col">Used for</th>
+</tr></thead><tbody>
+<tr><td><code>cdm.person</code></td><td>One synthetic exported person</td><td>Core labs</td></tr>
+<tr><td><code>cdm.visit_occurrence</code></td><td>One recorded encounter</td><td>Core labs</td></tr>
+<tr><td><code>cdm.condition_occurrence</code></td><td>One source condition event / mapped target</td><td>Discovering the broader OMOP dataset</td></tr>
+<tr><td><code>workshop.candidate_readiness</code></td><td>One track/candidate pair; populations overlap</td><td>Selecting an Open Hack question</td></tr>
+</tbody></table></div>
+<p><strong>Why shortcuts:</strong> your lakehouse organizes access to data that remains in
+the primary lakehouse. Shortcuts do not grant source permissions or freeze a
+snapshot. Do not write through them.</p>
+<p>Lab 1 checks Spark access; Lab 2 checks the SQL/model route. Being Admin of your
+own workspace does not make either source route work automatically.
+Gold tables may be added later for a coach-approved Open Hack question; keep
+their schema and source identity separate from OMOP.</p>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn: lakehouses and shortcuts</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas" rel="noreferrer">Lakehouse schemas</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts" rel="noreferrer">OneLake shortcuts</a></p></li>
+</ul></aside>
 <h3 id="02_environment_check--3-check-the-authoring-features">3. Check the authoring features</h3>
-<p>Confirm these with the facilitator before spending lab time troubleshooting:</p>
-<ul>
-<li><p>Notebook editing and Spark execution work in your team workspace.</p></li>
-<li><p>The team lakehouse SQL analytics endpoint is provisioned.</p></li>
-<li><p>You can create and edit a semantic model and author a Power BI report.</p></li>
-<li><p>Your account and capacity support the Data Agent path used in the workshop.</p></li>
-<li><p>Copilot and model AI-preparation features are available where expected, or
-you know which manual alternative to follow.</p></li>
-</ul>
-<p>Capacity assignment, licensing, tenant switches, and preview availability are
-organizer checks. An F8 assignment or access to the app alone is not a promise
-that every account can use every feature.</p>
+<p>Find <strong>Notebook</strong>, <strong>Semantic model</strong>, <strong>Report</strong>, and <strong>Data agent</strong> in your
+workspace&#x27;s authoring options. The labs guide you through creating each item.
+Open your lakehouse&#x27;s <strong>SQL analytics endpoint</strong>; Lab 2 uses it to create the
+model. If an option is missing, ask your coach rather than changing settings.</p>
+<p>Use the in-product <strong>Copilot</strong> pane where available. If it is unavailable,
+follow the lesson&#x27;s copy/paste or manual steps.</p>
 <p>You do not need a Codespace or terminal assistant for the core labs. If you use
 one, keep business rows, credentials, and row-bearing errors out of it. Use the
 approved Fabric AI surface for any permitted in-environment data assistance.</p>
+<h3 id="02_environment_check--optional-launch-your-open-hack-codespace">Optional: Launch your Open Hack Codespace</h3>
+<p>Core Fabric labs do not require Codespaces. For the Open Hack, use the
+organization <strong>HDAA26-AMC-FabricHackOrg</strong> and its workshop mirror:
+<a href="https://github.com/HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace" rel="noreferrer">HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace</a>.</p>
+<ol start="1">
+<li><p>Use the instructor-supplied <strong>enterprise GitHub sign-in route</strong> with your
+workshop account. GitHub may still require a separate session; do not create
+a personal account or use the public upstream repository as a workaround.</p></li>
+<li><p>Open the organization mirror, launch a Codespace using the approved
+configuration, and run <strong>Codespace: Verify environment</strong> and
+<strong>Codespace: Verify required extensions</strong>.</p></li>
+<li><p>Open Copilot Chat and try a non-data prompt, such as &quot;Explain what a
+OneLake shortcut does.&quot;</p></li>
+<li><p>Sign Fabric Explorer and the terminal tooling into the designated workshop
+tenant; confirm your matching participant workspace is visible.</p></li>
+<li><p>Report EMU sign-in, repository, prebuild, Copilot, or Fabric-tenant blockers.
+Continue browser-only labs if blocked; do not purchase services or change
+enterprise settings. Stop the Codespace when finished.</p></li>
+</ol>
+<p>Keep credentials and data-bearing rows/errors out of Codespaces and GitHub
+Copilot. Shared source access remains a separate Fabric permission check.</p>
+<p>For the optional assistant exercise, see <a href="10_foundry_stretch.html">Foundry Stretch</a>.</p>
 <h3 id="02_environment_check--expected-result">Expected result</h3>
-<p>You can author in your team workspace, identify the shared source, and explain
-which lab tables you will use. You have not edited a shared item.</p>
+<p>You have your own schema-enabled lakehouse with four source shortcuts, can
+explain where the data lives, and have not edited a shared item.</p>
 <h3 id="02_environment_check--if-you-get-stuck">If you get stuck</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Symptom</th>
 <th scope="col">Recovery</th>
 </tr></thead><tbody>
 <tr><td>App opens but editing is unavailable</td><td>Open the team workspace; ask for the correct authoring role, not broader app visibility</td></tr>
-<tr><td>Cannot read the lab lakehouse</td><td>Ask the facilitator to check your permissions</td></tr>
-<tr><td>Model cannot see the lab tables</td><td>Ask the facilitator to check access and SQL synchronization</td></tr>
+<tr><td>Shortcut cannot read the source</td><td>Ask the facilitator to check source permissions; do not copy data as a workaround</td></tr>
+<tr><td>Model cannot see the shortcut tables</td><td>Check the participant SQL endpoint, source access, and synchronization with the facilitator</td></tr>
 <tr><td>Copilot or AI preparation is unavailable</td><td>Follow the manual lab path and record the feature gap</td></tr>
 </tbody></table></div>
 <p><strong>Previous:</strong> <a href="01_intro.html">01 Introduction</a></p>

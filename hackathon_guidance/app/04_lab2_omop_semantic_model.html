@@ -176,110 +176,91 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <article id="04_lab2_omop_semantic_model" aria-label="04 · Lab 2: AI-ready model">
 <p class="source">Guided labs · Source: <code>04_lab2_omop_semantic_model.md</code></p>
 <h2 id="04_lab2_omop_semantic_model--lab-2-build-a-semantic-model-copilot-can-understand">Lab 2: Build a Semantic Model Copilot Can Understand</h2>
-<p><strong>Goal:</strong> Build a small semantic model and prepare it so Copilot and Data
-Agents give accurate, well-explained answers.</p>
-<p><strong>Time:</strong> 30–35 minutes.</p>
-<p><strong>You build:</strong> A model named <code>OMOP Teaching Model</code> in your workspace. Labs 3
-and 4 use it.</p>
-<p><strong>You need:</strong> The numbers you recorded in <a href="03_lab1_omop_notebook.html">Lab 1</a>.</p>
-<h3 id="04_lab2_omop_semantic_model--why-this-matters">Why this matters</h3>
-<p>AI tools answer from the names, descriptions and relationships in your model.
-Cryptic names and missing descriptions produce confident but wrong answers.
-Preparing the model is the most effective way to improve AI results.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: semantic models</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models" rel="noreferrer">Create a semantic model from a lakehouse</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview" rel="noreferrer">Direct Lake overview</a></p></li>
-</ul></aside>
+<p><strong>Goal:</strong> Give the people-and-visits question reusable relationships, measures,
+and descriptions.</p>
+<p><strong>Time:</strong> 30–40 minutes.</p>
+<p><strong>You build:</strong> <code>OMOP Learning Model</code> in your assigned workspace.</p>
+<p><strong>You need:</strong> Your lakehouse shortcuts and checked numbers from
+<a href="03_lab1_omop_notebook.html">Lab 1</a>.</p>
+<p>A notebook explores data. A <strong>semantic model</strong> gives reports and agents a
+consistent definition of the answer.</p>
 <h3 id="04_lab2_omop_semantic_model--part-a-create-the-model-7-minutes">Part A: Create the model (7 minutes)</h3>
 <ol start="1">
-<li><p>In your workspace, create a new semantic model from the lab lakehouse
-<code>AMC_OMOP_Lab_Reference</code>. If the option is missing, ask your facilitator.</p></li>
-<li><p>Select the four tables in the <code>lab</code> schema: <code>dim_person</code>,
-<code>dim_classification</code>, <code>fact_fit_assessment</code> and <code>candidate_readiness</code>.</p></li>
-<li><p>Name the model <code>OMOP Teaching Model</code>.</p></li>
+<li><p>Open <strong>your</strong> <code>OMOP Learning Lakehouse</code> or its SQL analytics endpoint and
+choose <strong>New semantic model</strong>. If the route differs, ask the coach.</p></li>
+<li><p>Select only <code>cdm.person</code> and <code>cdm.visit_occurrence</code>.</p></li>
+<li><p>Name it <code>OMOP Learning Model</code> and save it in your assigned workspace.</p></li>
 </ol>
-<h3 id="04_lab2_omop_semantic_model--part-b-relationships-5-minutes">Part B: Relationships (5 minutes)</h3>
-<p>Open the model view and make these <strong>many-to-one, single-direction</strong>
-relationships. The dimension is on the &quot;one&quot; side.</p>
+<p>Use the model&#x27;s actual table names in the DAX below; the examples assume
+<code>person</code> and <code>visit_occurrence</code>. Do not add the condition/readiness tables yet.
+If the shortcut tables are missing or inaccessible, ask the coach to check
+SQL synchronization and the model&#x27;s source identity/access. Do not copy shared
+data or broaden permissions to work around a failure.</p>
+<h3 id="04_lab2_omop_semantic_model--part-b-connect-people-and-visits-5-minutes">Part B: Connect people and visits (5 minutes)</h3>
+<p>Ask Copilot, where available:</p>
+<blockquote><p>Explain the relationship between person and visit_occurrence on person_id.
+Which side is unique, and which direction should filters flow?</p></blockquote>
+<p>In <strong>model view</strong>, create or verify:</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">From (fact)</th>
-<th scope="col">To (dimension)</th>
+<th scope="col">From</th>
+<th scope="col">To</th>
+<th scope="col">Settings</th>
 </tr></thead><tbody>
-<tr><td><code>fact_fit_assessment[person_id]</code></td><td><code>dim_person[person_id]</code></td></tr>
-<tr><td><code>fact_fit_assessment[classification]</code></td><td><code>dim_classification[classification]</code></td></tr>
+<tr><td><code>person[person_id]</code></td><td><code>visit_occurrence[person_id]</code></td><td>One-to-many; active; single direction from person to visits</td></tr>
 </tbody></table></div>
-<p>Leave <code>candidate_readiness</code> unconnected. It describes a different dataset.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: relationships</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships" rel="noreferrer">Create and manage relationships</a></p></li>
-</ul></aside>
-<h3 id="04_lab2_omop_semantic_model--part-c-add-measures-with-copilot-10-minutes">Part C: Add measures with Copilot (10 minutes)</h3>
+<p>Lab 1 checked the unique keys and matching people. Do not accept an unexpected
+many-to-many relationship or enable bidirectional filtering to make totals fit.</p>
+<h3 id="04_lab2_omop_semantic_model--part-c-add-four-measures-10-minutes">Part C: Add four measures (10 minutes)</h3>
 <p>Ask Copilot:</p>
-<blockquote><p>Add a DAX measure named FIT Assessment Count to fact_fit_assessment that
-counts its rows.</p></blockquote>
-<p>Then add the remaining measures yourself. Select <code>fact_fit_assessment</code>, choose
-<strong>New measure</strong> and paste each one.</p>
-<pre><code class="language-dax">FIT Assessment Count = COUNTROWS(&#x27;fact_fit_assessment&#x27;)</code></pre>
-<pre><code class="language-dax">FIT Assessable =
-CALCULATE(
-    [FIT Assessment Count],
-    &#x27;fact_fit_assessment&#x27;[classification] IN { &quot;up_to_date&quot;, &quot;potential_gap&quot; },
-    REMOVEFILTERS(&#x27;dim_classification&#x27;),
-    REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
-)</code></pre>
-<pre><code class="language-dax">FIT Potential Gaps =
-CALCULATE(
-    [FIT Assessment Count],
-    &#x27;fact_fit_assessment&#x27;[classification] = &quot;potential_gap&quot;,
-    REMOVEFILTERS(&#x27;dim_classification&#x27;),
-    REMOVEFILTERS(&#x27;fact_fit_assessment&#x27;[classification])
-)</code></pre>
-<pre><code class="language-dax">FIT Gap Proportion = DIVIDE([FIT Potential Gaps], [FIT Assessable])</code></pre>
-<p>Ask Copilot to explain <code>FIT Gap Proportion</code>:</p>
-<blockquote><p>Why does FIT Gap Proportion divide by FIT Assessable instead of all
-assessments?</p></blockquote>
-<aside class="admonition admonition-note"><strong>Why DIVIDE</strong><p>With no assessable people, <code>DIVIDE</code> returns blank instead of an error or a
-misleading 0%. Unknown is not the same as zero.</p></aside>
-<p>Set <code>FIT Gap Proportion</code> to a percentage with one decimal place.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: measures and DAX</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures" rel="noreferrer">Create measures</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-tutorial-create-measures" rel="noreferrer">Tutorial: create your own measures</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/dax/calculate-function-dax" rel="noreferrer">CALCULATE</a>, <a href="https://learn.microsoft.com/en-us/dax/removefilters-function-dax" rel="noreferrer">REMOVEFILTERS</a> and <a href="https://learn.microsoft.com/en-us/dax/divide-function-dax" rel="noreferrer">DIVIDE</a></p></li>
-</ul></aside>
-<h3 id="04_lab2_omop_semantic_model--part-d-check-against-lab-1-5-minutes">Part D: Check against Lab 1 (5 minutes)</h3>
-<p>Create a quick table or card visual, or use the DAX query view. With no
-filters you must see <strong>10 assessments, 5 assessable, 2 potential gaps and 40.0%</strong>.
-If not, check the relationships before you continue.</p>
-<h3 id="04_lab2_omop_semantic_model--part-e-describe-and-tidy-5-minutes">Part E: Describe and tidy (5 minutes)</h3>
+<blockquote><p>Write DAX measures for Total People, Recorded Visits, People with Visits,
+and Visits per Person using person and visit_occurrence. The last measure
+divides recorded visits by ALL people in the current person filter context,
+including people with no recorded visits. Return blank for a zero denominator.</p></blockquote>
+<p>Review the suggestions. Use <strong>New measure</strong> to add each measure; the fallback is:</p>
+<pre><code class="language-dax">Total People = COUNTROWS(&#x27;person&#x27;)</code></pre>
+<pre><code class="language-dax">Recorded Visits = COALESCE(COUNTROWS(&#x27;visit_occurrence&#x27;), 0)</code></pre>
+<pre><code class="language-dax">People with Visits = COALESCE(DISTINCTCOUNT(&#x27;visit_occurrence&#x27;[person_id]), 0)</code></pre>
+<pre><code class="language-dax">Visits per Person = DIVIDE([Recorded Visits], [Total People])</code></pre>
+<p>Format the first three as whole numbers and the last with two decimal places,
+<strong>not as a percentage</strong>. It is a count per person, not a share of people.
+Zero recorded visits describes the available rows, not proof that no care occurred.</p>
+<h3 id="04_lab2_omop_semantic_model--part-d-reconcile-and-describe-10-minutes">Part D: Reconcile and describe (10 minutes)</h3>
 <ol start="1">
-<li><p>Hide the <code>person_id</code> key columns from report authors.</p></li>
-<li><p>Add a description to the fact table and to each measure. Say what it means,
-what one row is, and the unit. Ask Copilot for a first draft, then correct it.</p></li>
-<li><p>In the fact table description, say: <em>fictional teaching data, not real screening results</em>.</p></li>
-<li><p>For <code>candidate_readiness</code>, say: <em>overlapping candidates; counts cannot be added into a patient total</em>.</p></li>
+<li><p>Use a temporary report/card or DAX query view to check all four measures
+with <strong>no filters</strong>. They must match Lab 1; compare the average before rounding.</p></li>
+<li><p>Hide key/source-identifier columns from report authors; keep the relationship.</p></li>
+<li><p>Ask Copilot for short descriptions of the two tables and four measures.
+Review and save them.</p></li>
 </ol>
-<h3 id="04_lab2_omop_semantic_model--part-f-prepare-the-model-for-ai-optional-3-minutes">Part F: Prepare the model for AI (optional, 3 minutes)</h3>
-<p>Open <strong>Prep data for AI</strong> if you can see it. Choose only the tables and
-measures people should ask about. Add this instruction:</p>
-<blockquote><p>The data is fictional or synthetic. Always show gap share with its
-numerator and denominator. Unknown means insufficient evidence, not negative.
-Never present a value as an official rating.</p></blockquote>
-<p>If the option is missing, write &quot;unavailable&quot; in your notes and move on.</p>
-<h3 id="04_lab2_omop_semantic_model--part-g-test-it-optional">Part G: Test it (optional)</h3>
-<p>Ask Copilot, &quot;What is the potential gap share?&quot; The answer should be 40%,
-based on 2 of 5. If it is vague, improve a description and ask again.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: preparing data for AI</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai" rel="noreferrer">Prepare your data for AI (Prep data for AI)</a></p></li>
-</ul></aside>
-<h3 id="04_lab2_omop_semantic_model--expected-result">Expected result</h3>
-<p>A saved model with two relationships, four measures, numbers that match
-Lab 1, and clear descriptions.</p>
-<h3 id="04_lab2_omop_semantic_model--if-you-get-stuck">If you get stuck</h3>
+<p>Use this meaning in the descriptions:</p>
+<blockquote><p>Synthetic Synthea-derived OMOP data. Person has one row per exported person;
+visit_occurrence has one row per recorded encounter. Visits per Person uses
+all people in the current person filter context. It is not an annual rate,
+readmission rate, clinical outcome, or evidence of complete history.</p></blockquote>
+<p><code>visit_source_value</code> identifies the recorded source visit type, not a validated
+clinical classification. Missing values remain unknown.</p>
+<h3 id="04_lab2_omop_semantic_model--prepare-for-ai-optional-3-minutes">Prepare for AI (optional, 3 minutes)</h3>
+<p>If <strong>Prep data for AI</strong> is available, select these two tables and four measures.
+Add instructions to use the named measures, explain the denominator, and avoid
+clinical conclusions. If the feature is unavailable, keep the descriptions and
+continue; they also support the Data Agent exercise.</p>
+<h3 id="04_lab2_omop_semantic_model--expected-result-and-recovery">Expected result and recovery</h3>
+<p>A saved two-table model with one relationship, four checked measures, and
+plain-language descriptions.</p>
 <ul>
-<li><p><strong>Numbers do not match:</strong> Check the relationships and look for a filter.</p></li>
-<li><p><strong>Cannot create a model:</strong> Ask your facilitator.</p></li>
-<li><p><strong>Still stuck:</strong> Use the checkpoint model from your facilitator.</p></li>
+<li><p><strong>Numbers differ:</strong> Clear filters, check the source publication and relationship,
+then compare against Lab 1. If the shared source changed, ask the coach before
+rerunning and replacing your recorded checks.</p></li>
+<li><p><strong>Copilot unavailable:</strong> Paste the DAX and descriptions above.</p></li>
+<li><p><strong>Model route blocked:</strong> Ask the coach for an approved recovery model matching
+this people/visits contract, not the fictional FIT reference.</p></li>
 </ul>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models" rel="noreferrer">Create a semantic model from a lakehouse</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships" rel="noreferrer">Create relationships</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures" rel="noreferrer">Create measures</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai" rel="noreferrer">Prepare data for AI</a></p></li>
+</ul></aside>
 <p><strong>Previous:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Notebook</a>  
-<strong>Next:</strong> <a href="05_lab3_omop_report.html">05 Lab 3: Report</a>  
-<strong>Reference anytime:</strong> <a href="11_omop_data_reference.html">11 OMOP data reference</a></p>
+<strong>Next:</strong> <a href="05_lab3_omop_report.html">05 Lab 3: Report</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="03_lab1_omop_notebook.html">Previous: 03 · Lab 1: Notebook</a> <a rel="next" href="05_lab3_omop_report.html">Next: 05 · Lab 3: Report</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

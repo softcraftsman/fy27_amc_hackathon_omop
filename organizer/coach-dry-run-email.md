@@ -15,12 +15,24 @@ You do not need to deploy the platform, run setup scripts, or prepare source dat
 1. Sign in to [Microsoft Fabric](https://app.fabric.microsoft.com) with your supplied workshop account. A separate browser profile can help avoid accidentally using your usual account.
 2. Open **Workspaces** and locate your assigned workspace. Confirm it is blank and that you have permission to create items. Do not create a replacement workspace if yours is missing; let me know.
 3. Open **OneLake Catalog** and search for **`amc-omop-learning-hub`**. Open the Fabric App named **OMOP Learning Hub**. Keep it open as your instruction reference, with your assigned workspace in a separate tab.
-4. Start with **Introduction**, then complete **Environment Check**. Follow the instructions to locate the shared `AMC_OMOP_Lab_Reference` lakehouse and check your access before starting Lab 1.
+4. Start with **Introduction**, then complete **Environment Check**. Create your own schema-enabled lakehouse and shortcuts to the approved shared OMOP tables. Confirm source access before starting Lab 1.
 5. Continue through the labs as they become available in the course navigation. Introduction and Environment Check are enabled by default; I will release the remaining modules for the dry-run. If the next module is missing, refresh the app and check with me rather than looking for an alternate copy.
 
 If you cannot find or open the learning hub through OneLake Catalog, please report the search you tried and where you got stuck. Discovering the instructions is part of this test.
 
 ## Codespace setup: a separate GitHub sign-in
+
+**HDAA26 test-seat update:** seats 91-100 now use the enterprise-managed
+organization **HDAA26-AMC-FabricHackOrg** and
+[its workshop mirror](https://github.com/HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace).
+GitHub identities are reported provisioned from the workshop Entra accounts;
+use the instructor-provided enterprise sign-in route. Organization Copilot,
+Codespaces and the prebuild are reported enabled; verify your seat's access.
+For these seats, this replaces the personal-account/public-repository creation
+route below. Do not create another GitHub account or purchase access.
+Follow the current learning-hub Environment Check for seat/workspace matching.
+Foundry testing is conditional on additional project access: participant
+resource-group Reader alone is not sufficient.
 
 The core labs run in Fabric and do not require a Codespace. Please also test the optional Codespace setup so we can identify account or tooling issues before the event.
 
@@ -44,7 +56,17 @@ Start each lab with the blank item described in the instructions. Use the in-pro
 
 Create and edit items only in your assigned workspace. Treat the shared data and reference items as read-only. If a step requires permissions, prior knowledge, or code that the instructions have not supplied, record that as a blocker rather than silently working around it.
 
-Allow about **15 minutes for Environment Check** and **30-35 minutes per lab**. Please record your actual times; we are testing the pacing as well as the technical steps.
+Allow about **15 minutes for Environment Check** and **30–40 minutes per lab**. Please record your actual times; we are testing the pacing as well as the technical steps.
+
+The revised core path uses `cdm.person` and `cdm.visit_occurrence`: notebook
+checks -> two-table model -> one-page report -> draft Data Agent. The fictional
+FIT reference is optional and is not a matching recovery model for this path.
+Verify shortcut access through Spark **and** the SQL/model route under the
+participant identity. Keep the approved shared source stable throughout the
+rehearsal; shortcuts do not pin versions. At Open Hack kickoff, demonstrate one
+verified Gold-backed ontology relationship read-only, using a screen-share if
+participant graph access is unavailable. Do not imply the learner agent uses
+that graph.
 
 ## What to send back
 

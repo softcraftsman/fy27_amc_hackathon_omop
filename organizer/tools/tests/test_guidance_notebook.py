@@ -121,6 +121,17 @@ class PublicationIO:
 
 
 class GuidanceGateTests(unittest.TestCase):
+    def test_shortcut_lesson_python_cells_compile(self):
+        for name in ("03_lab1_omop_notebook.md", "07_open_hack_kickoff.md"):
+            page = ROOT / "hackathon_guidance" / name
+            cells = re.findall(
+                r"^```python\r?\n(.*?)^```", page.read_text(encoding="utf-8"),
+                re.MULTILINE | re.DOTALL,
+            )
+            for number, source in enumerate(cells, 1):
+                with self.subTest(page=name, cell=number):
+                    compile(source, f"{page}:cell-{number}", "exec")
+
     def test_every_published_python_cell_compiles(self):
         self.assertGreater(len(CELLS), 5)
         for number, source in enumerate(CELLS, 1):
@@ -331,6 +342,62 @@ class GuidanceSparkTests(unittest.TestCase):
         self.sources[("workshop", "candidate_readiness")] = readiness
         self.context.update(source=lambda schema, table: self.sources[(schema, table)],
                             readiness_source=readiness)
+
+    def run_visit_lesson(self, people, visits):
+        tables = {
+            "cdm.person": self.frame(people, "person_id long,year_of_birth int"),
+            "cdm.visit_occurrence": self.frame(
+                visits, "visit_occurrence_id long,person_id long,visit_source_value string"
+            ),
+        }
+        context = {
+            "spark": SimpleNamespace(table=lambda name: tables[name]),
+            "display": Mock(), "print": Mock(),
+        }
+        page = ROOT / "hackathon_guidance" / "03_lab1_omop_notebook.md"
+        cells = re.findall(
+            r"^```python\r?\n(.*?)^```", page.read_text(encoding="utf-8"),
+            re.MULTILINE | re.DOTALL,
+        )
+        for source in cells[1:]:
+            exec(compile(source, str(page), "exec"), context)
+        return context
+
+    def test_visit_lesson_uses_all_people_and_preserves_unknown_visit_types(self):
+        context = self.run_visit_lesson(
+            [(1, 1980), (2, 1990), (3, 2000)],
+            [(10, 1, "outpatient"), (11, 1, "outpatient"), (12, 2, None)],
+        )
+        self.assertEqual(context["total_people"], 3)
+        self.assertEqual(context["people_with_visits"], 2)
+        self.assertEqual(context["recorded_visits"], 3)
+        self.assertEqual(context["visits_per_person"], 1.0)
+        grouped = context["display"].call_args.args[0].collect()
+        self.assertEqual(
+            {row["visit_source_value"]: row["recorded_visits"] for row in grouped},
+            {None: 1, "outpatient": 2},
+        )
+
+    def test_visit_lesson_handles_empty_population_and_no_recorded_visits(self):
+        for people in ([], [(1, 1980)]):
+            with self.subTest(people=len(people)):
+                context = self.run_visit_lesson(people, [])
+                self.assertEqual(context["recorded_visits"], 0)
+                self.assertEqual(context["people_with_visits"], 0)
+                self.assertEqual(context["visits_per_person"], 0.0 if people else None)
+
+    def test_visit_lesson_rejects_invalid_keys_before_reporting(self):
+        cases = [
+            ([(1, 1980), (1, 1990)], [(10, 1, "outpatient")], "Duplicate person key"),
+            ([(None, 1980)], [], "Missing person key"),
+            ([(1, 1980)], [(10, 1, None), (10, 1, None)], "Duplicate visit key"),
+            ([(1, 1980)], [(10, None, None)], "Missing visit key"),
+            ([(1, 1980)], [(10, 2, None)], "Unmatched visit person"),
+        ]
+        for people, visits, message in cases:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(AssertionError, message):
+                    self.run_visit_lesson(people, visits)
 
     def tearDown(self):
         self.spark.catalog.clearCache()

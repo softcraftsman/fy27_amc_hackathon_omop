@@ -90,8 +90,8 @@ try {
     return element.classList.contains("notice-error") && rgb[0] > rgb[2];
   }), true, "Errors retain red styling");
   await page.goto(origin + "/?lesson=03_lab1_omop_notebook");
-  await page.waitForFunction(() => document.querySelector("article")?.innerText.includes("Explore the OMOP Lab Data"));
-  assert.match(await page.$eval("article", element => element.innerText), /30–35 minutes/);
+  await page.waitForFunction(() => document.querySelector("article")?.innerText.includes("Explore OMOP with Copilot"));
+  assert.match(await page.$eval("article", element => element.innerText), /30–40 minutes/);
   assert.doesNotMatch(await page.$eval("article", element => element.innerText), /def publication_snapshot|source_tables_uri/);
   await page.setViewport({ width: 390, height: 844 });
   assert.equal(await page.$eval("html", e => e.scrollWidth <= window.innerWidth), true);
@@ -103,6 +103,47 @@ try {
     body: JSON.stringify({ action: "read", input: "05_lab3_omop_report" }),
   })).text());
   assert.doesNotMatch(blocked, /source_tables_uri|publication_snapshot/);
+
+  const navigation = await browser.newPage();
+  const lessons = JSON.parse(await readFile("rayfin/functions/src/lessons.json", "utf8"));
+  await navigation.setRequestInterception(true);
+  navigation.on("request", request => {
+    if (request.url().endsWith("/api/workshop") && request.postData()?.includes('"catalog"')) {
+      return request.respond({ contentType: "application/json", body: JSON.stringify({
+        ok: true, data: { pages: lessons.map(({ id, label, section, revision }) =>
+          ({ id, label, section, revision })) },
+      }) });
+    }
+    return request.continue();
+  });
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
+    await navigation.setViewport(viewport);
+    await navigation.goto(origin);
+    await navigation.waitForFunction(() => document.querySelectorAll(".nav-lesson").length === 12);
+    const bounds = await navigation.evaluate(() => {
+      const menu = document.querySelector(".course-menu");
+      const nav = document.querySelector(".course-nav");
+      const last = nav.querySelector(".nav-lesson:last-child");
+      return {
+        open: menu.open,
+        fits: last.getBoundingClientRect().bottom <= innerHeight,
+        fullHeight: menu.getBoundingClientRect().bottom >= innerHeight,
+        scrolls: nav.scrollHeight > nav.clientHeight,
+        lastBottom: last.getBoundingClientRect().bottom,
+      };
+    });
+    assert.equal(bounds.open, true);
+    assert.equal(bounds.fits, true, `All twelve lessons fit within the desktop viewport: ${JSON.stringify(bounds)}`);
+    assert.equal(bounds.fullHeight, true, "Navigation panel fills the remaining window height");
+    assert.equal(bounds.scrolls, false, "Course navigation has no nested scrollbar");
+  }
+  await navigation.setViewport({ width: 390, height: 844 });
+  await navigation.goto(origin);
+  await navigation.waitForFunction(() => document.querySelectorAll(".nav-lesson").length === 12);
+  assert.equal(await navigation.$eval(".course-menu", element => element.open), false);
+  await navigation.click(".course-menu > summary");
+  assert.equal(await navigation.$eval("html", element => element.scrollWidth <= innerWidth), true);
+  await navigation.close();
 
   const native = await browser.newPage();
   native.on("pageerror", error => errors.push(error.message));

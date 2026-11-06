@@ -5,19 +5,53 @@
 Trace **one trustworthy analytical answer** from its source to a team report
 and agent. Your output is an **Architecture Walkthrough** in your existing
 notebook Markdown: a small diagram plus a source/grain/provenance explanation.
-This reference is available at any point in the course; no new deployment,
-image generation or slide deck is needed.
+Use this reference to connect the items you build to the shared platform.
 
 Use the [setup checks](02_environment_check.md),
 [OMOP reference](11_omop_data_reference.md) and your
-[challenge slice](08_open_hack_challenges.md). The reference environment has
-been deployed and rehearsed; the design below is not proof of readiness,
-permissions, or equivalent artifacts in a new tenant.
-Central Fabric item definitions reside in
-[`fabric_workspace`](../fabric_workspace/Readme.md); their presence in Git
-does not establish deployed items or permissions.
+[challenge slice](08_open_hack_challenges.md).
 
 ## Data flow and boundaries
+
+### Workshop architecture at a glance
+
+The platform has three separate responsibilities: **prepare shared evidence**,
+**build analytical experiences**, and **deliver workshop instructions**.
+
+| Built item | What it is for | How it relates to other items |
+|---|---|---|
+| `AMC-OMOP` Variable Library | Organizer environment settings | Preparation notebooks use it to select source locations and configuration |
+| `AMC - Run Data Steps` pipeline | Organizer orchestration | Runs the preparation notebooks in dependency order; participants do not run it |
+| BronzeLakehouse | Raw source storage | Supplies source-separated inputs to Silver |
+| SilverLakehouse | Typed, source-separated data | Supplies synthetic clinical inputs to Gold and the OMOP transformation; CMS stays separate |
+| GoldLakehouse | Quality facts, dimensions, CMS benchmarks and scorecards | Supplies the Shared Foundation/CMS models and the ontology directly |
+| OMOPLakehouse | Standardized clinical teaching data, vocabulary, evidence and publication metadata | Supplies approved OneLake shortcuts in participant lakehouses and organizer exploration |
+| `AMC_OMOP_Lab_Reference` | Four small, frozen teaching tables | Optional fictional FIT and readiness comparison, not the core-lab source |
+| Three reference semantic models | Relationships, named measures and analytical meaning | Supply matching sample reports; the Shared and Lab agents use their designated model scopes |
+| Three sample reports | Worked visual examples and reconciliation references | Query their semantic models; they do not generate or prepare source data |
+| Shared and Lab reference Data Agents | Conversational examples over designated model scopes | Return answers to inspect against measures and provenance; publication does not prove accuracy |
+| Shared ontology and materialized graph | Entity definitions and relationship traversal | Ontology binds directly to Gold; graph materialization is separate from model/report refresh |
+| `AMC_Imaging_Sample` and notebook 09 | Pinned DICOM teaching files and demonstration linkage | Support the instructor Patient Journey; demonstration links are not verified clinical links |
+| Instructor guide and Patient Journey notebooks | Facilitator orientation and a worked journey | Read approved shared clinical/imaging sources; not participant preparation scripts |
+| Learning hub Fabric App and its SQL database | Instructions, sign-in and lesson release decisions | Independent of analytical reports; SQL controls lesson availability, not clinical data |
+| Participant notebook, model, report and agent | Learner-owned analytical work | Read approved lab sources, check results, then expose the same meaning visually and conversationally |
+
+Shared data items are in **HDAA-DataEngineering**; the learning hub is in
+**HDAA-Instructor**. Build your own artifacts in your assigned participant
+workspace and read shared sources through approved shortcuts.
+
+**Core lab path:** create your own schema-enabled lakehouse with OMOP shortcuts,
+check people and visits in your notebook, build a two-table semantic model over
+the same shortcuts, then build your report and agent over that model.
+The instructor's prepared items are
+comparison references, not replacements for learner work. See the current
+[notebook lab](03_lab1_omop_notebook.md) and
+[semantic-model lab](04_lab2_omop_semantic_model.md) for the exact source and
+authoring steps.
+
+**Instruction path:** learning hub -> released lesson -> participant action.
+The hub is not an output of a team report or agent. Use **Refresh lessons**
+to pick up facilitator release changes; no automatic polling is required.
 
 ```mermaid
 flowchart TD
@@ -46,14 +80,18 @@ flowchart TD
     W --> PG
     FX --> PG
 
-    PG --> NB[Read-only pinned inputs to team notebook]
-    NB --> LO[Team lakehouse lab fixture copies and separate aggregates]
-    LO --> TM[Team-owned AI-ready semantic model]
+    PG --> SL[Approved OMOP shortcuts in participant lakehouse]
+    SL --> NB[Participant notebook explores people and visits]
+    NB --> CK[Checked notebook results]
+    PG --> LR[Optional frozen FIT and readiness reference]
+    SL --> TM[Participant model over person and visit_occurrence]
+    CK -. reconcile .-> TM
     TM --> RP[Team report draft]
     TM --> DA[Team Data Agent draft]
     RP --> RV[Organizer review]
     DA --> RV
-    RV --> AP[Native Fabric App Rayfin learning hub and release controls]
+    AP[Independent learning hub and SQL lesson release controls] -. instructions .-> NB
+    AP -. instructions .-> TM
 ```
 
 CMS is not a patient-level OMOP input. The diagram's shared Gold/model context
@@ -63,17 +101,16 @@ Gold patient keys. A vocabulary dependency is not a patient crosswalk.
 The generation-two shared ontology reads Gold tables through its SQL
 connector and source annotations; it is not downstream of either semantic
 model. Its 16 entity types and 33 relationship types feed an ontology-owned
-graph, materialized and verified queryable in the reference environment.
-Definition deployment and graph refresh are separate operations. In a new
-tenant the organizer reviews the definition preview, explicitly applies it,
-then materializes/refreshes through **Manage graph**. Learners do not change
-bindings, refresh the shared graph, or remove OneLake security roles.
+graph for relationship exploration.
+The graph is a separate representation of the ontology's entities and
+relationships. Explore it read-only during the Open Hack introduction; do not
+change shared bindings, refresh the graph, or change security roles.
 
 ## What each Fabric item does
 
 | Item or layer | Responsibility and learner boundary |
 |---|---|
-| `AMC-HDAA-DE` | Central workspace for baseline lakehouses, both shared semantic models, shared ontology and isolated `OMOPLakehouse`; learners do not modify shared artifacts |
+| Shared data-engineering workspace | Central workspace for baseline lakehouses, shared models, shared ontology and isolated `OMOPLakehouse`; learners do not modify shared artifacts |
 | BronzeLakehouse | Preserves source-separated raw inputs and ingestion provenance |
 | SilverLakehouse | Typed source-separated `synthea`, `cms`, `reference` and `synthetic` schemas; pinned Synthea Delta versions feed OMOP |
 | GoldLakehouse | Existing `conformed`, `quality`, `benchmark` and `scorecard` contracts; six legacy quality domains remain contextual |
@@ -82,34 +119,14 @@ bindings, refresh the shared graph, or remove OneLake security roles.
 | `AMC Shared Foundation` and `AMC CMS Stars Reference` | Baseline semantic definitions and the separate CMS reference; not the team OMOP model and not proof of source readiness |
 | `AMC_Shared_Ontology` | Generation-two TMDL ontology and separately materialized graph over Gold; optional team sketches do not modify either |
 | `AMC_OMOP_Lab_Reference` and its model/report/draft agent | Frozen organizer comparison built by write-once notebook 08; not a learner destination or an automatically refreshed team copy |
-| Team lakehouse/model | Team-controlled outputs and explicit analytical contracts; schema `lab` contains the controlled lab reference |
+| Participant lakehouse/model | Read-only `cdm`/`workshop` shortcuts and explicit analytical measures; optional team-derived outputs belong in a separate local `lab` schema |
 | Team report/Data Agent | Visible analytical evidence and natural-language access to the governed model; neither establishes clinical validity |
-| Fabric App (Rayfin) | Planned native learning application with Fabric SSO, protected lesson delivery, and persistent workshop release controls. **Not an Org app or authoring permission**; linked lab items and data require separate access |
+| Fabric App (Rayfin) | Native learning application with Fabric SSO, protected lesson delivery, and persistent SQL lesson release controls. **Not an Org app or authoring permission**; linked lab items and data require separate access |
 
 Creating an artifact, granting access and packaging an app are different actions.
 Use approved team locations and existing permissions. This workshop does not
 authorize identity, network or deployment changes. Navigation/page codes do
 not secure data; actual workspace, item and data permissions do.
-
-## Organizer automation versus learner work
-
-Two independent sequences support a destination install. The local **data**
-runner provisions/binds resources and deploys **AMC - Run Data Steps**, a native
-Fabric pipeline with success-only notebook dependencies for 01-07, selectable
-start/end steps, explicit write consent, and no notebook retries. The local
-**consumers** runner prepares notebook 08's isolated snapshot, models/refreshes,
-reports, draft agents, and a separately confirmed ontology definition. Neither
-sequence publishes agents or changes tenant settings/security.
-
-The portable runner has passed offline tests but not a live end-to-end
-destination rehearsal. It is organizer tooling, not a learner lab step.
-Connections, Prep for AI/Verified Answers, graph materialization, accessibility,
-and agent/query review retain manual gates. Successful reference rehearsals
-do not waive those gates or authorize rerunning write-once preparation.
-
-Learners still build the notebook, model, report, and draft agent in the
-four labs. The native learning app and release controls remain separate
-delivery work, not an outcome of either setup sequence.
 
 ## Read OMOP without inventing evidence
 
@@ -142,37 +159,33 @@ across overlapping groups, not summed group counts. Runtime proposals in
 `workshop.scenario_selection` need organizer review; support is adaptive,
 without universal numeric minima or a promise to run every candidate.
 
-## Two deliberate learner data contracts
+## Core labs and optional evidence paths
 
-1. **Controlled fictional reference:** team-owned `lab.fact_fit_assessment`
-   (`person_id`, `assessment_date`, `classification`, `reason`, `provenance`)
-   at one fictional person/assessment, with `lab.dim_person`
-   (`person_id`, `person_label`, `year_of_birth`) and
-   `lab.dim_classification` (`classification`, `classification_label`,
-   `display_order`, `is_assessable`). The fixed **2026-10-01** result is
-   3 up to date, 2 potential gaps, 3 unknown and 2 not eligible; **2 / 5 = 40%**
-   uses assessable eligible people. No fixture-to-Gold/Synthea join exists.
-2. **Actual supported exploration:** a disconnected `lab.candidate_readiness`
-   copy of the real aggregate register, plus the organizer-reviewed
-   `workshop.selected_cohort`, `workshop.selected_cohort_utilization` and
-   `workshop.selected_cohort_lab_coverage`. Team-derived outputs keep their
-   own grains and provenance. Real counts come from a completed run; they are
-   not predetermined by the fixture.
+**Core labs:** `cdm.person` has one row per exported synthetic person;
+`cdm.visit_occurrence` has one row per recorded encounter. Learner notebooks
+check keys and aggregate counts. Their models use one person-to-visits
+relationship and four measures: people, visits, people with visits, and
+visits per person. The denominator includes all people in the current person
+filter context. No clinical outcome or complete-history claim follows.
+
+**Open Hack:** `workshop.candidate_readiness` and coach-approved cohort/evidence
+tables introduce broader disease questions. Add selected shortcuts and keep
+any team-derived output's grain and provenance explicit. The Gold-backed
+ontology tour introduces entities and relationship traversal; it is not
+automatically connected to the learner's agent or OMOP shortcuts.
+
+**Optional fictional FIT reference:** the frozen reference has 3 up to date,
+2 potential gaps, 3 unknown, and 2 not eligible; **2 / 5 = 40%**.
+It is separate from the core people/visits chain and never joined to OMOP/Gold.
 
 ## Starter steps
 
 1. Trace your chosen answer through the diagram. Identify synthetic Synthea,
    fictional fixture, vocabulary, technical metadata and public CMS separately.
-2. Ask the organizer to verify that the **newest run is `COMPLETE`**, with
-   `Workshop.ready()` and matching `ops.output_inventory` versions/commit
-   lineage **before source use**. Multiple Delta writes are not one transaction.
-   SQL endpoint synchronization may lag Spark; do not accept partial outputs.
-   Never select an older success after a newer failure or interruption.
-   Learners use Lab 1's read-only checks, not organizer build-runtime imports.
-3. Record the pinned snapshot, assessment date and vocabulary/definition
-   versions in notebook Markdown. Inspect readiness and review the proposed
-   scenario with the organizer; technical completion is not final workshop
-   readiness or clinical validation.
+2. Record the source and publication information supplied for your session.
+   Keep Lab 1's key and aggregate checks beside your explanation.
+3. Record the assessment date and vocabulary/definition versions relevant to
+   your question. Inspect readiness and discuss the scenario with your coach.
 4. Trace a schema-level person/visit/domain-event relationship and the
    source-to-standard mapping path without exporting any business-row sample.
    Explain one uncertainty and one overlapping membership.
@@ -185,18 +198,19 @@ without universal numeric minima or a promise to run every candidate.
 ## Checkpoint, recovery and stretch
 
 - No shared source/Gold/model/ontology modifications; no fixture crosswalk.
-- Publication gate and organizer selection reviewed; no hardcoded real counts.
-- Exact fictional totals and overlap-aware actual aggregates reconcile.
+- Source/version information recorded; use notebook checks rather than hardcoded
+  synthetic population counts.
+- People/visit aggregates reconcile; optional fixture checks and overlapping
+  disease populations stay separate.
 - CMS remains an authoritative public aggregate reference, never an explanation
   of synthetic outcomes or comparison of participating AMCs.
 - No source rows, vocabulary files, credentials or signed URLs in Git,
   external AI or exports. Fabric Copilot is the approved data surface;
   GitHub Copilot is metadata/aggregate/fabricated-only.
 
-If source gate, access or SQL synchronization is unresolved, pause source
-consumption and ask the facilitator. Do not reset shared data, regenerate
-Synthea or alter identity/networking. Continue a schema-only walkthrough or an
-already approved fictional reference and label remaining readiness explicitly.
+If access or SQL synchronization is blocked, ask your coach. Do not reset shared
+data or change permissions. You can still trace the diagram and explain the
+table grains without querying source rows.
 
 **Bounded stretch:** sketch one trusted aggregate tool boundary using the
 [optional Foundry guide](10_foundry_stretch.md), with no Azure deployment.

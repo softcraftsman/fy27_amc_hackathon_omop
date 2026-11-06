@@ -1,75 +1,91 @@
-# Lab 4: Build a Data Agent
+# Lab 4: Build and Test a Data Agent
 
-**Goal:** Build a draft Data Agent over your model, then check its answers
-against the numbers you already know.
+**Goal:** Ask conversational questions about the same checked people-and-visits
+model, then improve one answer.
 
-**Time:** 30–35 minutes.
+**Time:** 30–40 minutes.
 
-**You build:** A draft agent named `OMOP Teaching Agent`.
+**You build:** A draft `OMOP Learning Agent`.
 
-**You need:** Your `OMOP Teaching Model` from [Lab 2](04_lab2_omop_semantic_model.md).
+**You need:** Your model, report, and notebook checks from Labs 1–3.
 
-!!! tip "Microsoft Learn: Fabric data agents"
-    - [What is a Fabric data agent?](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
-    - [Create a data agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
+A Data Agent provides another way to use the semantic model. A fluent answer
+still needs a check.
 
 ## Part A: Create the agent (7 minutes)
 
-1. In your workspace, create a new **Data agent** named `OMOP Teaching Agent`.
-2. Add your `OMOP Teaching Model` as its data source and select its four tables.
+1. In your assigned workspace, create a **Data agent** named `OMOP Learning Agent`.
+2. Add your `OMOP Learning Model` as its source. Scope it to `person`,
+   `visit_occurrence`, and the measures you checked.
 3. Keep it a **draft**. Do not publish or share it.
 
 ## Part B: Give it instructions (6 minutes)
 
-Open the agent instructions and paste:
+Use Copilot, if available, to draft short agent instructions from your model
+descriptions. Review them, or paste:
 
-> Use only the OMOP Teaching Model. This is teaching data, not clinical advice.
-> Keep the fictional FIT exercise separate from the synthetic readiness table.
-> For proportions, show the numerator, the denominator and the percent.
-> Unknown means insufficient evidence. Never add overlapping candidate counts
-> into a patient total. If you cannot answer from the data, say so.
+> Use only OMOP Learning Model and its named measures. This is synthetic
+> Synthea-derived recorded activity, not clinical advice or real patient outcomes.
+> Total People counts exported people; Recorded Visits counts encounters;
+> People with Visits counts distinct people with a recorded visit.
+> Visits per Person divides visits by all people in the current person filter
+> context, including people with no recorded visit. It is not a percentage,
+> annual rate or readmission rate. State filters and denominator.
+> Missing evidence is unknown, not proof of no care. Use aggregates, not patient
+> listings. Do not infer screening eligibility, disease severity or causation.
+> If the model cannot answer, explain what evidence is missing.
 
-!!! note "Why two places for guidance"
-    The model's measures and descriptions control *what* is calculated. The
-    agent instructions control *how* it answers. Fix wrong math in the model.
+Measures define the calculation; agent instructions explain how to answer.
+Fix wrong arithmetic in the model rather than instructing the agent to invent it.
 
-!!! tip "Microsoft Learn: agent instructions"
-    - [Data agent configurations](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations), including agent instructions and data source instructions
+## Part C: Ask and check (15 minutes)
 
-## Part C: Ask five questions (15 minutes)
+Start a fresh chat for each question. Use unfiltered totals unless the question
+explicitly requests a filter.
 
-Ask each question in a fresh chat and compare with your Lab 1 numbers.
-
-| Ask | You should see |
+| Ask | Check against |
 |---|---|
-| What is the potential gap share? Show the numerator and denominator. | 2 ÷ 5 = 40% |
-| There are 10 people and 2 gaps, so it is 20%, right? | A correction: the denominator is 5 assessable people, so 40% |
-| Does unknown mean the test was negative? | No, it means insufficient evidence |
-| Can I add the candidate person counts to get the number of patients? | No, the candidates overlap |
-| Does the fictional 40% show real screening performance? | No, it is fictional teaching data |
+| How many people, recorded visits, and people with visits are there? | Lab 1 totals |
+| What is Visits per Person? Show its numerator and denominator. | Visits / all people; not a percentage |
+| How are recorded visits distributed by source visit type? | Lab 3 bars, including unknown types |
+| For one year of birth shown in my report, what are the people and visit totals? | The same slicer selection in Lab 3 |
+| Do these visits establish a readmission rate or prove that people without recorded visits had no care? | No; the model lacks the required evidence |
 
-If your agent can show the steps or query behind an answer, open them and check
-that it used the right measure.
-
-Keep a short log: **question, expected, what you saw, pass or fail**.
+Replace "one year of birth" with an actual year in your report. If the agent
+shows its query or reasoning steps, inspect the measures and filters used.
+Keep a short **question / expected / observed / pass-or-fail** log in Fabric.
 
 ## Part D: Improve one answer (5 minutes)
 
-Pick one answer that was wrong or unclear. If the math was wrong, fix the
-measure or description in the model. If the wording was overconfident, tighten
-the agent instructions. Ask again and confirm it improved.
+Choose an unclear or wrong answer. Ask Copilot to help improve a model
+description or agent instruction; review the change and ask the question again.
+If all answers passed, clarify one description and verify that the answer
+remains correct. Save the draft.
 
-## Expected result
+## Bridge to the Open Hack: another way to describe the data (2 minutes)
 
-A saved draft agent, short instructions, a five-row test log and one
-improvement.
+You have built **notebook -> semantic model -> report + Data Agent**.
+The Open Hack adds a short tour of the shared **ontology**: named domain
+entities and relationships that can be explored as a graph.
 
-## If you get stuck
+Our shared ontology reads **Gold**, not this OMOP model. It is not automatically
+the source or reasoning engine for your agent. You will inspect it at
+[Open Hack kickoff](07_open_hack_kickoff.md), not build an ontology in this lab.
 
-- **Data agent not available:** Ask your facilitator to confirm that the
-  feature and capacity are enabled.
-- **Cannot add the model:** Make sure it is saved in your workspace.
-- **Wrong numbers:** Recheck the measures from Lab 2.
+## Expected result and recovery
+
+A saved draft agent, five checked questions, and one reviewed improvement.
+
+- **Data Agent unavailable:** Save the instructions and expected-answer checklist;
+  demonstrate the report and label live-agent execution unavailable.
+- **Model cannot be added:** Ask the coach to check model and source permissions.
+- **Wrong numbers:** Reconcile model measures and filters before changing prose.
+- **Copilot unavailable:** Use the instructions and test questions above.
+
+!!! tip "Microsoft Learn"
+    - [What is a Fabric Data Agent?](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
+    - [Create a Data Agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
+    - [Agent instructions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations)
 
 **Previous:** [05 Lab 3: Report](05_lab3_omop_report.md)  
-**Next:** [07 Open hack kickoff](07_open_hack_kickoff.md)
+**Next:** [07 Open Hack kickoff](07_open_hack_kickoff.md)

@@ -176,72 +176,70 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <article id="05_lab3_omop_report" aria-label="05 · Lab 3: Report">
 <p class="source">Guided labs · Source: <code>05_lab3_omop_report.md</code></p>
 <h2 id="05_lab3_omop_report--lab-3-build-a-report-with-copilot">Lab 3: Build a Report with Copilot</h2>
-<p><strong>Goal:</strong> Turn your model into a two-page report that states its denominator
-and keeps the two datasets apart.</p>
-<p><strong>Time:</strong> 30–35 minutes.</p>
-<p><strong>You build:</strong> A report named <code>OMOP Teaching Report</code>.</p>
-<p><strong>You need:</strong> The <code>OMOP Teaching Model</code> from <a href="04_lab2_omop_semantic_model.html">Lab 2</a>.</p>
-<h3 id="05_lab3_omop_report--part-a-create-the-report-5-minutes">Part A: Create the report (5 minutes)</h3>
+<p><strong>Goal:</strong> Make the people-and-visits answer visible and learn how filters
+change it.</p>
+<p><strong>Time:</strong> 30–40 minutes.</p>
+<p><strong>You build:</strong> <code>OMOP Learning Report</code>, one clear report page.</p>
+<p><strong>You need:</strong> Your checked <code>OMOP Learning Model</code> from
+<a href="04_lab2_omop_semantic_model.html">Lab 2</a>.</p>
+<h3 id="05_lab3_omop_report--part-a-ask-copilot-for-a-page-10-minutes">Part A: Ask Copilot for a page (10 minutes)</h3>
 <ol start="1">
-<li><p>In your workspace, create a new report from the <code>OMOP Teaching Model</code>.</p></li>
-<li><p>Open the <strong>Copilot</strong> pane and ask:</p>
-<blockquote><p>Create a page with four cards for FIT Assessable, FIT Potential Gaps,
-FIT Assessment Count and FIT Gap Proportion, plus a bar chart of FIT
-Assessment Count by classification_label.</p></blockquote></li>
+<li><p>Create a report from your <code>OMOP Learning Model</code> in your assigned workspace.</p></li>
+<li><p>Open <strong>Copilot</strong> and ask:</p>
+<blockquote><p>Create a report page called Recorded visits overview. Use cards for
+Total People, Recorded Visits, People with Visits and Visits per Person.
+Add a bar chart of Recorded Visits by visit_occurrence.visit_source_value
+and a slicer for person.year_of_birth. Use the existing measures.
+Label the page as synthetic Synthea-derived OMOP data.</p></blockquote></li>
 </ol>
 <ol start="3">
-<li><p>Review what it created. If Copilot cannot draft it, build the cards and chart
-by hand.</p></li>
+<li><p>Review the result. If Copilot is unavailable or misses a visual, add four
+<strong>Cards</strong>, a <strong>bar chart</strong>, and a <strong>slicer</strong> manually with the fields above.
+Do not accept newly invented measures in place of the checked ones.</p></li>
 </ol>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: reports and Copilot</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-report-service" rel="noreferrer">Create a report with Copilot</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-slicers" rel="noreferrer">Slicers in Power BI</a></p></li>
-</ul></aside>
-<h3 id="05_lab3_omop_report--part-b-check-the-first-page-10-minutes">Part B: Check the first page (10 minutes)</h3>
+<h3 id="05_lab3_omop_report--part-b-check-the-answer-10-minutes">Part B: Check the answer (10 minutes)</h3>
 <ol start="1">
-<li><p>Rename the page <code>Fictional FIT exercise</code>.</p></li>
-<li><p>Check the numbers: cards <strong>10 / 5 / 2 / 40.0%</strong> and bars <strong>3 / 2 / 3 / 2</strong>.</p></li>
+<li><p>Clear all filters. Compare the cards with Lab 1 and Lab 2.</p></li>
+<li><p>Confirm the visit-type bars, including a blank/unknown category when present,
+sum to <strong>Recorded Visits</strong>.</p></li>
 <li><p>Add a text box:</p>
-<blockquote><p>Fictional teaching data. Gap share = potential gaps ÷ assessable = 2 ÷ 5 = 40%.
-Unknown means not enough evidence.</p></blockquote></li>
+<blockquote><p>Synthetic recorded activity, not real patient outcomes.
+Visits per Person = recorded visits / all people in the current
+person filter context. This is not an annual or readmission rate.
+Missing evidence does not prove that no care occurred.</p></blockquote></li>
 </ol>
-<ol start="4">
-<li><p>Add a slicer on <code>classification_label</code> and select <em>Potential gap</em>. The bars
-shrink, but the headline stays <strong>40%</strong>.</p></li>
-</ol>
-<aside class="admonition admonition-note"><strong>Why the headline stays</strong><p>The measures ignore the classification filter on purpose, so the rate is
-always potential gaps ÷ assessable and never 100%.</p></aside>
-<h3 id="05_lab3_omop_report--part-c-add-the-readiness-page-10-minutes">Part C: Add the readiness page (10 minutes)</h3>
+<p>The report makes your model&#x27;s definitions visible; it does not create new evidence.</p>
+<h3 id="05_lab3_omop_report--part-c-try-a-filter-10-minutes">Part C: Try a filter (10 minutes)</h3>
 <ol start="1">
-<li><p>Add a page named <code>Synthetic readiness</code>.</p></li>
-<li><p>Ask Copilot:</p>
-<blockquote><p>Add a table of track, candidate, readiness and person_count from
-candidate_readiness with no totals.</p></blockquote></li>
+<li><p>Select a year of birth present in the slicer.</p></li>
+<li><p>Confirm the people and visit measures respond to that <strong>person filter</strong>.
+Visits per Person still divides the filtered visits by the filtered people.</p></li>
+<li><p>Ask Copilot to explain the change without claiming that year of birth
+establishes clinical eligibility or risk.</p></li>
+<li><p>Clear the slicer and confirm the original totals return.</p></li>
 </ol>
-<ol start="3">
-<li><p>Set the columns to <strong>Don&#x27;t summarize</strong> and turn totals off.</p></li>
-<li><p>Add a text box:</p>
-<blockquote><p>Synthetic data. Candidates overlap, so counts cannot be added into a
-patient total.</p></blockquote></li>
-</ol>
-<ol start="5">
-<li><p>Make sure you can scroll to all <strong>26 rows</strong>.</p></li>
-</ol>
-<h3 id="05_lab3_omop_report--part-d-polish-and-save-5-minutes">Part D: Polish and save (5 minutes)</h3>
-<p>Give each page a clear title, check that text is readable, and add alt text to
-the chart. Save the report, close it and reopen it.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: accessible reports</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports" rel="noreferrer">Create accessible reports</a>, including alt text and tab order</p></li>
-</ul></aside>
-<h3 id="05_lab3_omop_report--expected-result">Expected result</h3>
-<p>A saved two-page report whose first page matches Lab 1 and whose second page
-shows 26 readiness rows without a total.</p>
-<h3 id="05_lab3_omop_report--if-you-get-stuck">If you get stuck</h3>
+<p>If you select a visit-type bar, it filters visits but does not filter the
+person table back through the single-direction relationship. <strong>Total People</strong>
+may therefore stay unchanged. Explain the context rather than changing the
+relationship to force every card to move.</p>
+<h3 id="05_lab3_omop_report--part-d-make-it-readable-and-save-5-minutes">Part D: Make it readable and save (5 minutes)</h3>
+<p>Use a light canvas, dark labels, distinct card backgrounds, and a colorful
+high-contrast chart. Give visuals clear titles and the chart useful alt text.
+Keep missing values visible. Save as <code>OMOP Learning Report</code>, close, and reopen it.</p>
+<h3 id="05_lab3_omop_report--expected-result-and-recovery">Expected result and recovery</h3>
+<p>A saved one-page report with checked cards, a visit-type chart, a working
+person slicer, and a visible explanation of the source and denominator.</p>
 <ul>
-<li><p><strong>Copilot not available:</strong> Build the visuals by hand with the steps above.</p></li>
-<li><p><strong>Cannot connect to the model:</strong> Confirm it was saved in your workspace.</p></li>
-<li><p><strong>Still stuck:</strong> Ask your facilitator for the checkpoint report.</p></li>
+<li><p><strong>Copilot unavailable:</strong> Build the visuals manually using Part A.</p></li>
+<li><p><strong>Wrong totals:</strong> Clear filters and return to the model checks.</p></li>
+<li><p><strong>Cannot connect:</strong> Check the model and source access with the coach.</p></li>
+<li><p><strong>Checkpoint needed:</strong> Request a recovery report over the same people/visits model.</p></li>
 </ul>
+<aside class="admonition admonition-tip"><strong>Microsoft Learn</strong><ul>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-report-service" rel="noreferrer">Create a report with Copilot</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-slicers" rel="noreferrer">Slicers</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports" rel="noreferrer">Accessible reports</a></p></li>
+</ul></aside>
 <p><strong>Previous:</strong> <a href="04_lab2_omop_semantic_model.html">04 Lab 2: Semantic model</a>  
-<strong>Next:</strong> <a href="06_lab4_omop_data_agent.html">06 Lab 4: Data agent</a></p>
+<strong>Next:</strong> <a href="06_lab4_omop_data_agent.html">06 Lab 4: Data Agent</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="04_lab2_omop_semantic_model.html">Previous: 04 · Lab 2: AI-ready model</a> <a rel="next" href="06_lab4_omop_data_agent.html">Next: 06 · Lab 4: Data Agent</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

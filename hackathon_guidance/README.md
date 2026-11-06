@@ -1,13 +1,14 @@
 # OMOP and Fabric: Progressive Hackathon Learning
 
 Build four Fabric items, then use them together in an OMOP-focused open hack.
-The guided path combines exact fictional FIT reference checks with exploration
-of the organizer's supported Synthea-derived OMOP cohorts.
+The guided path uses actual Synthea-derived OMOP people and visits through
+OneLake shortcuts in each participant's own lakehouse.
 
 Each lab has a **30–40-minute Copilot-led core path** (aim for 35 minutes).
-Setup comes first. Learners import the supplied safety-scaffold notebook
-into their initially blank workspace, add small exploration cells, and build
-their own model, two-page report and draft agent. Manual fallbacks are included.
+Setup comes first. Learners create a schema-enabled lakehouse and approved
+OMOP shortcuts in their assigned workspace, then build a notebook, two-table
+model, one-page report, and draft agent around the same visits question.
+Copilot is the primary learning tool; copy/paste and manual fallbacks are included.
 Full implementations and extended tests stay in expandable references rather
 than the required lesson flow. The timeboxes are instructional targets,
 not a completed timed participant rehearsal.
@@ -18,11 +19,11 @@ not a completed timed participant rehearsal.
 |---|---|---|
 | 01 | [Introduction](01_intro.md) | Know the skills, sources, provenance, and safety rules |
 | 02 | [Setup](02_environment_check.md) | Prepare team authoring and read-only access to the published source |
-| 03 | [Lab 1: Explore the data with Copilot](03_lab1_omop_notebook.md) | Attach the prepared lab tables and verify what Copilot reports |
+| 03 | [Lab 1: Explore the data with Copilot](03_lab1_omop_notebook.md) | Explore OMOP shortcuts and verify people/visit aggregates |
 | 04 | [Lab 2: Build an AI-ready semantic model](04_lab2_omop_semantic_model.md) | Model grain and relationships; define measures and prepare AI properties |
-| 05 | [Lab 3: Build a report](05_lab3_omop_report.md) | Present the fixture and real cohort-readiness evidence without mixing populations |
+| 05 | [Lab 3: Build a report](05_lab3_omop_report.md) | Present recorded visits and understand person versus visit filters |
 | 06 | [Lab 4: Build a Data Agent](06_lab4_omop_data_agent.md) | Configure, test, and challenge conversational answers from the governed model |
-| 07 | [Hackathon kickoff](07_open_hack_kickoff.md) | Choose a bounded question and agree evidence and delivery contracts |
+| 07 | [Hackathon kickoff](07_open_hack_kickoff.md) | Explore the Gold-backed ontology and choose a bounded dataset question |
 | 08 | [Hack challenges](08_open_hack_challenges.md) | Investigate the six disease tracks and cross-cutting dementia |
 | 09 | [Architecture](09_architecture.md) | Connect sources, OMOP, learner artifacts, governance, and consumption |
 | 10 | [Foundry stretch](10_foundry_stretch.md) | Explore an optional governed agent extension |
@@ -38,7 +39,7 @@ Follow the sequence with the facilitator. Pages are not protected by a secret
 unlock code; navigation and application roles are not substitutes for data
 permissions or publication checks.
 
-## Independent pages and workshop roles
+## Independent pages and lesson releases
 
 The local review package at `app/index.html` is a navigation-only index. Each
 numbered lesson has its own matching `.html` document, which opens directly and
@@ -48,27 +49,26 @@ The **Course menu** can expand/collapse and starts collapsed on smaller screens.
 Architecture and Foundry flowcharts render as offline embedded graphics with a
 collapsible source equivalent; no Mermaid/CDN download is needed by participants.
 
-The separate learning App implements assigned roles, with native Microsoft
-Entra sign-in still requiring a Fabric pilot:
-**Admin** sees every page and can modify release controls; **Coach** sees every
-page and controls read-only; **Participant** sees only Admin-released pages.
-These are workshop application roles, not Fabric workspace permissions.
-Authentication and release enforcement are **not implemented in the static review
-package**; all its pages are accessible. The
-[publishing guide's role/release contract](../organizer/omop-guidance-app-publishing.md#entra-role-and-page-release-contract)
-defines the server-enforced boundary and native runtime acceptance checks.
+The deployed learning App uses Fabric item access and server-enforced SQL
+lesson releases, not separate Admin/Coach/Participant app roles. Participants
+select **Refresh lessons** when instructed. Source-data and authoring access
+remain separate permission checks. Authentication and release enforcement
+are **not implemented in the static review package**; all its pages are accessible.
 
 ## Inter-lab contract
 
-The facilitator prepares four small tables in the `lab` schema of `AMC_OMOP_Lab_Reference`, and participants attach them read-only in Lab 1:
-`dim_person`, `dim_classification`, `fact_fit_assessment`, and
-`candidate_readiness`. The first three describe only the controlled fictional
-fixture. The fourth is a separate aggregate reference from the shared OMOP
-build, intentionally disconnected in the model. Labs 2-4 reuse them and reconcile to the Lab 1 numbers.
+Participants shortcut `cdm.person`, `cdm.visit_occurrence`,
+`cdm.condition_occurrence`, and `workshop.candidate_readiness` from the approved
+shared OMOP source. Labs 1–4 use only people and visits for the analytical
+chain. Lab 1 records totals and visit-type counts; Lab 2 defines four measures;
+Lab 3 visualizes them; Lab 4 checks agent answers against the same values.
+Shortcuts do not freeze source versions; coaches confirm and keep the approved
+publication stable and verify both Spark and model access as participants.
 
-The fixture reference is 10 people: 3 up to date, 2 potential gaps, 3 unknown,
+The optional `AMC_OMOP_Lab_Reference` fixture is 10 people: 3 up to date, 2 potential gaps, 3 unknown,
 and 2 not eligible. The assessable denominator is 5, so the potential-gap
-proportion is **40%**. Counts for actual Synthea-derived cohorts must come from
+proportion is **40%**. It is no longer required for the core labs.
+Counts for actual Synthea-derived cohorts must come from
 the completed source build; overlapping candidate populations are not additive.
 
 ## Source and publication

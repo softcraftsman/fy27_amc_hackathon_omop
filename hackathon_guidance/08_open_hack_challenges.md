@@ -10,8 +10,8 @@ The [architecture](09_architecture.md) and
 [OMOP reference](11_omop_data_reference.md) are available throughout.
 
 Your slice reuses or builds the notebook, AI-ready model, report and Data Agent.
-The isolated fictional FIT exercise remains a reproducible reference, while
-actual supported Synthea exploration supplies real aggregate readiness and
+Start from the people/visits chain built in the labs. The isolated fictional
+FIT exercise is an optional reference, while supported Synthea exploration supplies aggregate readiness and
 recorded utilization/laboratory coverage. Never join the two populations.
 
 ## Exact readiness catalog
@@ -62,11 +62,13 @@ reads an existing aggregate rather than requiring a new clinical definition.
 
 ### A. Explain evidence and uncertainty
 
-**Dependencies:** the exact fictional FIT reference from the labs, real
+**Dependencies:** the optional organizer-provided fictional FIT reference, actual
 aggregate readiness, and an organizer-approved selected Synthea exploration.
 
-**Output:** reuse `lab.fact_fit_assessment`, `lab.dim_person`,
-`lab.dim_classification` and disconnected `lab.candidate_readiness`; add a
+**Output:** use the separate `AMC_OMOP_Lab_Reference` tables:
+`lab.fact_fit_assessment`, `lab.dim_person`, `lab.dim_classification`, and
+disconnected `lab.candidate_readiness`. Build a separate model from the
+core people/visits model; add a
 notebook explanation, model measures, report and agent answers.
 
 Show **3 up to date / 2 potential gaps / 3 unknown / 2 not eligible** at

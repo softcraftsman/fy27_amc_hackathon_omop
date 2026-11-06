@@ -184,18 +184,18 @@ notebook, semantic model, report, or data agent.</p>
 access; otherwise this page can be read independently at any time.</p>
 <h3 id="11_omop_data_reference--1-follow-the-source-boundary">1. Follow the source boundary</h3>
 <p>The primary teaching source is the schema-enabled <code>OMOPLakehouse</code> in
-<code>AMC-HDAA-DE</code>. Its implementation targets <strong>OMOP CDM 5.4</strong>, version
+the facilitator-designated shared workspace (<strong>HDAA-DataEngineering</strong> in this
+deployment). Its implementation targets <strong>OMOP CDM 5.4</strong>, version
 <code>omop-workshop-v1</code>. It is a selected CDM teaching subset, not the complete
 CDM or an installed OHDSI analysis stack.</p>
-<p>The reference runtime has completed OMOP publication and notebook 07
-exploration. It used the pinned Athena vocabulary release <strong>v5.0 29-AUG-26</strong>;
-CDM and vocabulary versions are independent. Verify the current publication,
-package lineage, and session access rather than assuming reference deployment
-proves a new tenant ready. No fixed Synthea population/cohort count is promised
-here. A completed publication and organizer review remain separate gates.</p>
-<p>Participants read the shared source by a facilitator-supplied technical
-Tables ABFSS URI. Their <strong>team-owned schema-enabled lakehouse is default</strong>;
-all learner writes belong in its <code>lab</code> schema. Never write <code>OMOPLakehouse</code>
+<p>The sample uses the pinned Athena vocabulary release <strong>v5.0 29-AUG-26</strong>;
+CDM and vocabulary versions are independent. Record the source/version
+information supplied for your session. Synthea population and cohort counts
+come from your notebook checks, not fixed totals in this reference.</p>
+<p>Participants read approved shared tables through **OneLake shortcuts in their
+own schema-enabled lakehouse**, which is their notebook&#x27;s default. Core labs
+read people/visits without creating copied tables; optional team-derived
+outputs belong in a separate local <code>lab</code> schema. Never write through shortcuts or to <code>OMOPLakehouse</code>
 or shared Gold, change permissions/networking, generate more source data,
 or run a shared build/reset as a lab repair.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
@@ -286,8 +286,9 @@ workshop provenance columns; use companion evidence for lineage.</p>
 person-linked availability, not disease-specific or complete history.
 Do not sum counts across overlapping concepts, units, sources, or tracks.</p>
 <h4 id="11_omop_data_reference--candidate-readiness-register">Candidate readiness register</h4>
-<p>The exact <code>workshop.candidate_readiness</code> schema is copied to
-<code>lab.candidate_readiness</code> <strong>unchanged</strong>:</p>
+<p>The core setup shortcuts <code>workshop.candidate_readiness</code> without copying it.
+The optional frozen reference also contains an unchanged copy at
+<code>AMC_OMOP_Lab_Reference.lab.candidate_readiness</code>:</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Column</th>
 <th scope="col">Spark type</th>
@@ -435,16 +436,16 @@ readmission metric. Cancer diagnosis does not establish screening intent.</p></l
 <th scope="col">What learners construct</th>
 <th scope="col">Validation to preserve</th>
 </tr></thead><tbody>
-<tr><td><a href="03_lab1_omop_notebook.html">Lab 1 notebook</a></td><td>Guarded reads, both evidence paths, four team <code>lab</code> tables</td><td>Source run/versions, separate populations, exact fixture and copied register.</td></tr>
-<tr><td><a href="04_lab2_omop_semantic_model.html">Lab 2 semantic model</a></td><td>Fixture star model, explicit measures, descriptions and AI properties</td><td>Unique dimension keys, single-direction relationships, 2/5 denominator, disconnected readiness.</td></tr>
-<tr><td><a href="05_lab3_omop_report.html">Lab 3 report</a></td><td>Visible categories, denominator, evidence/provenance notes</td><td>Ten fictional people, five assessable; no population mixing or unsupported clinical comparison.</td></tr>
+<tr><td><a href="03_lab1_omop_notebook.html">Lab 1 notebook</a></td><td>Read-only exploration of OMOP shortcuts</td><td>Unique/matching people and visit keys; aggregate counts; source publication recorded.</td></tr>
+<tr><td><a href="04_lab2_omop_semantic_model.html">Lab 2 semantic model</a></td><td>Two source tables, one relationship, four measures</td><td>People-to-visits filtering; visits / all people; reconciliation to notebook.</td></tr>
+<tr><td><a href="05_lab3_omop_report.html">Lab 3 report</a></td><td>People/visit cards, visit-type chart, person slicer</td><td>Filter behavior, unknown types, source/denominator notes; no clinical outcome claim.</td></tr>
 <tr><td><a href="06_lab4_omop_data_agent.html">Lab 4 data agent</a></td><td>Grounded explanations and refusal/unknown handling</td><td>Same definitions as notebook/model/report; no fabricated evidence or clinical action.</td></tr>
 </tbody></table></div>
 <h3 id="11_omop_data_reference--checks-and-checkpoint">Checks and checkpoint</h3>
 <p>Before handing off, can you state the source publication, population, grain,
 assessment date, numerator/denominator, units, missing evidence, and prohibited
 claim for every visual or agent answer? Can another learner reproduce the
-fixture counts and distinguish them from dynamic Synthea evidence?</p>
+people/visit checks and distinguish them from optional fictional examples?</p>
 <p><strong>Fallback:</strong> If a publication is unavailable, use the fabricated reference
 for a rule walkthrough and mark runtime validation <strong>not run</strong>. If a Synthea
 candidate lacks support, keep it unavailable and seek organizer review; do not

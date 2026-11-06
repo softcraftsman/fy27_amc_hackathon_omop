@@ -8,33 +8,43 @@ not only browse somebody else's solution.
 
 | Stage | Fabric item you create | What you learn about the data |
 |---|---|---|
-| [Lab 1](03_lab1_omop_notebook.md) | A notebook that explores the prepared lab tables | The grain of each table, the denominator, and fictional versus synthetic data |
+| [Lab 1](03_lab1_omop_notebook.md) | A notebook over OMOP shortcuts in your own lakehouse | People, recorded visits, table grain, and aggregate checks |
 | [Lab 2](04_lab2_omop_semantic_model.md) | A semantic model with relationships, measures, and AI preparation | Why a denominator, an unknown, and a relationship change an answer |
 | [Lab 3](05_lab3_omop_report.md) | A report using that model | How to communicate evidence without combining incompatible populations |
 | [Lab 4](06_lab4_omop_data_agent.md) | A Data Agent using the governed model | How to scope, instruct, test, and challenge conversational answers |
 | [Open hack](07_open_hack_kickoff.md) | A small team solution using these skills | Which disease-track questions the recorded evidence can actually support |
 
-Lakehouses store data; notebooks transform it; semantic models give it governed
-meaning; reports and agents provide different ways to use it. The planned native
-Fabric App, built with Rayfin, hosts the learning experience and workshop release
-controls. App access is not permission to author lab items or read their source data.
+Lakehouses store data; notebooks explore and transform it; semantic models give
+it governed meaning; reports and agents provide different ways to use it.
+The deployed native Fabric App hosts the learning experience. App access is not
+permission to author lab items or read their source data.
 [Architecture](09_architecture.md) explains the complete solution when you need
 the bigger picture. [Foundry](10_foundry_stretch.md) is an optional extension,
 not a prerequisite for the labs.
 
-## Two examples, deliberately different
+## The dataset you will explore
 
-**A controlled fictional FIT example** gives everyone the same reference check:
-10 fictional people, 3 up to date, 2 potential gaps, 3 unknown, and 2 not eligible.
-Only 5 are assessable and eligible, so the potential-gap proportion is
-**2 / 5 = 40%**, not 2 / 10. Its asserted eligibility and coverage are teaching
-fixtures, not conclusions inferred from ordinary patient records.
+**Shared Synthea-derived OMOP data** contains synthetic people, visits,
+conditions, drugs, procedures, measurements, and observations. In your own
+schema-enabled lakehouse, OneLake shortcuts point to approved shared tables
+without copying their data. Start with one simple question:
+**How many people and visits are recorded, and how are visits distributed by type?**
+Carry that question through all four labs, using Copilot first and the supplied
+copy/paste steps when needed. Counts come from the approved source, not a fixed
+answer printed in the lesson.
 
-**Shared Synthea-derived OMOP data** lets you explore recorded people, visits,
-conditions, drugs, procedures, measurements, and observations. You will inspect
-the 26 track/candidate entries and the supported examples selected by the
-organizer. Their counts depend on the completed build; a diagnosis does not
-establish disease severity, complete follow-up, or screening eligibility.
+**Bronze, Silver, and Gold** are the shared preparation layers: raw inputs,
+cleaned data, and curated analytics. **OMOPLakehouse** is a separate standardized
+clinical teaching layer. Your lakehouse is a learner workspace over selected
+sources, not another Bronze/Silver/Gold stage.
+
+The Open Hack introduces the broader disease-readiness catalog and the shared
+**Gold-backed ontology**, a way to explore domain entities and relationships.
+It does not cover every OMOP table.
+
+An **optional fictional FIT example** in `AMC_OMOP_Lab_Reference` demonstrates
+denominators with a known answer: 2 potential gaps among 5 assessable people =
+**40%**. It is a separate teaching fixture, not the source for the core labs.
 
 Never join the fictional people to Synthea or Gold people. Never add overlapping
 candidate counts together and call the result unique patients.
@@ -56,27 +66,26 @@ synthetic and fictional examples.
 ## How to learn progressively
 
 Each lab has a goal, prerequisites, guided steps, a check, and a recovery path.
-Plan **30–35 minutes per lab**. Every lab starts with a blank item in your own
-workspace. Ask in-product Copilot a short question, run the code it suggests,
-and check the result; a short snippet is provided when Copilot is unavailable.
+Plan **30–40 minutes per lab**.
+Setup creates your lakehouse and shortcuts. Each lab builds one new item in
+your assigned workspace and reuses the earlier work. Ask in-product Copilot a
+short question, review what it suggests, and check the result; copy/paste or
+manual steps are provided when Copilot is unavailable.
 Keep your notebook checks: later labs must reconcile to them. Review AI-generated
 code and verify an answer before changing a description or trusting a chart.
 Manual paths remain available when Copilot or a preview feature is unavailable.
 
-The facilitator moves the group forward at checkpoints. The learning hub's
-navigation is not a password gate or a security control. Each lesson is an
-independent page, but later labs still depend on earlier checked outputs.
-All pages are accessible in the current static review package. The separate
-learning App implements gates so Admin can release pages, Coach can read all
-pages without changing controls, and Participant read only released pages.
-Its local preview uses simulated identities; native Fabric sign-in and
-deployment remain to be piloted. Reference pages are intended for use
-throughout; do not skip a failed data or permissions check simply because the
-next page can be opened.
+The facilitator moves the group forward at checkpoints. Fabric item access
+controls entry to the learning hub; SQL release settings control which lessons
+are available. There are no separate Admin/Coach/Participant app roles.
+Select **Refresh lessons** when instructed to pick up releases. Opening a
+lesson does not grant data permissions or remove dependencies on earlier labs.
+Use reference pages when released; do not skip a failed data or permissions check.
 
 ## Working safely
 
-- Create artifacts only in your assigned team workspace and lakehouse.
+- Create artifacts only in your assigned participant workspace and lakehouse;
+  collaborate with your team using the coach-approved arrangement.
 - Treat the shared OMOP, vocabulary, Gold tables, and shared models as read-only.
 - Keep row-level data and detailed errors in the approved Fabric environment.
   External assistants and Git receive only approved technical metadata,

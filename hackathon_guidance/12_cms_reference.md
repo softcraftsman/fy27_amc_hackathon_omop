@@ -9,10 +9,9 @@ in your existing report draft or notebook Markdown. This is an optional
 reference, not a new disease track or a requirement to reproduce CMS methodology.
 
 Use [setup](02_environment_check.md) to confirm access to the separately
-published baseline CMS reference. The central workspace is `AMC-HDAA-DE`;
+published baseline CMS reference. The shared workspace is `HDAA-DataEngineering`;
 learners do not edit shared Gold tables, models or ontology. If the reference
 is not available, complete a metadata-only explanation with the labels below.
-Local definitions do not prove a live source publication.
 
 ## Separate the three values
 
@@ -100,8 +99,8 @@ supply missing CMS eligibility or risk adjustment.
 
 ### Optional reference-report interaction check
 
-The deployed CMS reference was rehearsed with measure and benchmark-scope
-slicers. If the facilitator supplies this report, clear those selections and
+If you open the CMS reference report, clear its measure and benchmark-scope
+slicer selections and
 confirm guarded comparison cards are blank until their required context is
 selected. Choose a nonblank measure and benchmark scope, verify the cards
 populate, then clear the selections and verify the guarded blanks return.

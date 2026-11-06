@@ -1,80 +1,78 @@
 # Lab 3: Build a Report with Copilot
 
-**Goal:** Turn your model into a two-page report that states its denominator
-and keeps the two datasets apart.
+**Goal:** Make the people-and-visits answer visible and learn how filters
+change it.
 
-**Time:** 30–35 minutes.
+**Time:** 30–40 minutes.
 
-**You build:** A report named `OMOP Teaching Report`.
+**You build:** `OMOP Learning Report`, one clear report page.
 
-**You need:** The `OMOP Teaching Model` from [Lab 2](04_lab2_omop_semantic_model.md).
+**You need:** Your checked `OMOP Learning Model` from
+[Lab 2](04_lab2_omop_semantic_model.md).
 
-## Part A: Create the report (5 minutes)
+## Part A: Ask Copilot for a page (10 minutes)
 
-1. In your workspace, create a new report from the `OMOP Teaching Model`.
-2. Open the **Copilot** pane and ask:
+1. Create a report from your `OMOP Learning Model` in your assigned workspace.
+2. Open **Copilot** and ask:
 
-    > Create a page with four cards for FIT Assessable, FIT Potential Gaps,
-    > FIT Assessment Count and FIT Gap Proportion, plus a bar chart of FIT
-    > Assessment Count by classification_label.
+    > Create a report page called Recorded visits overview. Use cards for
+    > Total People, Recorded Visits, People with Visits and Visits per Person.
+    > Add a bar chart of Recorded Visits by visit_occurrence.visit_source_value
+    > and a slicer for person.year_of_birth. Use the existing measures.
+    > Label the page as synthetic Synthea-derived OMOP data.
 
-3. Review what it created. If Copilot cannot draft it, build the cards and chart
-   by hand.
+3. Review the result. If Copilot is unavailable or misses a visual, add four
+   **Cards**, a **bar chart**, and a **slicer** manually with the fields above.
+   Do not accept newly invented measures in place of the checked ones.
 
-!!! tip "Microsoft Learn: reports and Copilot"
-    - [Create a report with Copilot](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-report-service)
-    - [Slicers in Power BI](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-slicers)
+## Part B: Check the answer (10 minutes)
 
-## Part B: Check the first page (10 minutes)
-
-1. Rename the page `Fictional FIT exercise`.
-2. Check the numbers: cards **10 / 5 / 2 / 40.0%** and bars **3 / 2 / 3 / 2**.
+1. Clear all filters. Compare the cards with Lab 1 and Lab 2.
+2. Confirm the visit-type bars, including a blank/unknown category when present,
+   sum to **Recorded Visits**.
 3. Add a text box:
 
-    > Fictional teaching data. Gap share = potential gaps ÷ assessable = 2 ÷ 5 = 40%.
-    > Unknown means not enough evidence.
+    > Synthetic recorded activity, not real patient outcomes.
+    > Visits per Person = recorded visits / all people in the current
+    > person filter context. This is not an annual or readmission rate.
+    > Missing evidence does not prove that no care occurred.
 
-4. Add a slicer on `classification_label` and select *Potential gap*. The bars
-   shrink, but the headline stays **40%**.
+The report makes your model's definitions visible; it does not create new evidence.
 
-!!! note "Why the headline stays"
-    The measures ignore the classification filter on purpose, so the rate is
-    always potential gaps ÷ assessable and never 100%.
+## Part C: Try a filter (10 minutes)
 
-## Part C: Add the readiness page (10 minutes)
+1. Select a year of birth present in the slicer.
+2. Confirm the people and visit measures respond to that **person filter**.
+   Visits per Person still divides the filtered visits by the filtered people.
+3. Ask Copilot to explain the change without claiming that year of birth
+   establishes clinical eligibility or risk.
+4. Clear the slicer and confirm the original totals return.
 
-1. Add a page named `Synthetic readiness`.
-2. Ask Copilot:
+If you select a visit-type bar, it filters visits but does not filter the
+person table back through the single-direction relationship. **Total People**
+may therefore stay unchanged. Explain the context rather than changing the
+relationship to force every card to move.
 
-    > Add a table of track, candidate, readiness and person_count from
-    > candidate_readiness with no totals.
+## Part D: Make it readable and save (5 minutes)
 
-3. Set the columns to **Don't summarize** and turn totals off.
-4. Add a text box:
+Use a light canvas, dark labels, distinct card backgrounds, and a colorful
+high-contrast chart. Give visuals clear titles and the chart useful alt text.
+Keep missing values visible. Save as `OMOP Learning Report`, close, and reopen it.
 
-    > Synthetic data. Candidates overlap, so counts cannot be added into a
-    > patient total.
+## Expected result and recovery
 
-5. Make sure you can scroll to all **26 rows**.
+A saved one-page report with checked cards, a visit-type chart, a working
+person slicer, and a visible explanation of the source and denominator.
 
-## Part D: Polish and save (5 minutes)
+- **Copilot unavailable:** Build the visuals manually using Part A.
+- **Wrong totals:** Clear filters and return to the model checks.
+- **Cannot connect:** Check the model and source access with the coach.
+- **Checkpoint needed:** Request a recovery report over the same people/visits model.
 
-Give each page a clear title, check that text is readable, and add alt text to
-the chart. Save the report, close it and reopen it.
-
-!!! tip "Microsoft Learn: accessible reports"
-    - [Create accessible reports](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports), including alt text and tab order
-
-## Expected result
-
-A saved two-page report whose first page matches Lab 1 and whose second page
-shows 26 readiness rows without a total.
-
-## If you get stuck
-
-- **Copilot not available:** Build the visuals by hand with the steps above.
-- **Cannot connect to the model:** Confirm it was saved in your workspace.
-- **Still stuck:** Ask your facilitator for the checkpoint report.
+!!! tip "Microsoft Learn"
+    - [Create a report with Copilot](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-report-service)
+    - [Slicers](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-slicers)
+    - [Accessible reports](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-accessibility-creating-reports)
 
 **Previous:** [04 Lab 2: Semantic model](04_lab2_omop_semantic_model.md)  
-**Next:** [06 Lab 4: Data agent](06_lab4_omop_data_agent.md)
+**Next:** [06 Lab 4: Data Agent](06_lab4_omop_data_agent.md)

@@ -175,135 +175,96 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   })();</script><main id="main">
 <article id="07_open_hack_kickoff" aria-label="07 · Kickoff">
 <p class="source">Open hack · Source: <code>07_open_hack_kickoff.md</code></p>
-<h2 id="07_open_hack_kickoff--hackathon-kickoff">Hackathon Kickoff</h2>
-<h3 id="07_open_hack_kickoff--goal-and-named-output">Goal and named output</h3>
-<p>Turn the four lab skills into <strong>one small, trustworthy OMOP exploration</strong>.
-Your output is a <strong>Team Demo Slice</strong>: a notebook, an AI-ready semantic model,
-a report and a Data Agent that answer the same bounded question. Reuse your
-lab artifacts; you do not need to implement an entire healthcare platform.</p>
-<p>The six disease tracks are the primary hackathon catalog. The older Gold
-quality domains remain contextual extensions, not six required team assignments.
-All participants use the same baseline; this is not an AMC performance contest.</p>
-<h3 id="07_open_hack_kickoff--prerequisites">Prerequisites</h3>
-<ul>
-<li><p>Complete <a href="02_environment_check.html">setup</a> and
-<a href="03_lab1_omop_notebook.html">Lab 1</a>,
-<a href="04_lab2_omop_semantic_model.html">Lab 2</a>,
-<a href="05_lab3_omop_report.html">Lab 3</a> and
-<a href="06_lab4_omop_data_agent.html">Lab 4</a>.</p></li>
-<li><p>Identify your team-owned notebook, schema-enabled lakehouse, model, report
-and agent. Ask the facilitator where your team may create items; a dedicated
-workspace, Git integration or new service is not assumed.</p></li>
-<li><p>Confirm organizer approval of the source publication and selected scenario.
-Local implementation exists; that is <strong>not</strong> evidence of a live Fabric build.</p></li>
-</ul>
-<p>Shared <code>OMOPLakehouse</code> in <code>AMC-HDAA-DE</code> is read-only for learners. That central
-workspace also contains the baseline lakehouses, shared models and ontology.
-Do not modify them. Fabric notebooks perform reproducible exploration and write
-only team outputs; semantic models define measures and relationships; reports
-make those measures visible; Data Agents answer governed analytical questions.
-Use <a href="09_architecture.html">Architecture</a> as an optional reference at any time.</p>
-<h3 id="07_open_hack_kickoff--starter-steps">Starter steps</h3>
+<h2 id="07_open_hack_kickoff--open-hack-kickoff">Open Hack Kickoff</h2>
+<p><strong>Goal:</strong> Use your four Fabric skills to answer one new question about the
+sample dataset. Keep the solution small and explain its limitations.</p>
+<p><strong>You build:</strong> A <strong>Team Demo Slice</strong>: notebook, semantic model, report, and
+Data Agent answering the same question. Reuse your lab work.</p>
+<h3 id="07_open_hack_kickoff--1-start-from-what-you-have-built">1. Start from what you have built</h3>
+<p>Your participant lakehouse has read-only OMOP shortcuts. Your notebook checks
+the data; your model defines measures; your report and agent use those measures.
+Agree with the coach which assigned workspace will hold the team demo.
+Do not move to the shared workspace or change sharing as a workaround.</p>
+<p>If source access or a feature is blocked, ask your coach for help and
+label the gap. Do not rerun preparation notebooks or regenerate data.</p>
+<h3 id="07_open_hack_kickoff--2-meet-the-ontology-510-minutes">2. Meet the ontology (5–10 minutes)</h3>
+<p>An <strong>ontology</strong> describes domain entities and their relationships. Its
+materialized <strong>graph</strong> lets you follow those relationships. A <strong>semantic model</strong>
+defines analytical relationships and measures for reports and agents.
+These are complementary tools, not interchangeable names for the same item.</p>
+<p>With the coach:</p>
 <ol start="1">
-<li><p><strong>Reconcile the controlled reference.</strong> Retain these tables in your team&#x27;s
-<code>lab</code> schema:</p>
-<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Table</th>
-<th scope="col">Contract</th>
-</tr></thead><tbody>
-<tr><td><code>lab.fact_fit_assessment</code></td><td><code>person_id</code>, <code>assessment_date</code>, <code>classification</code>, <code>reason</code>, <code>provenance</code>; one fictional person per assessment</td></tr>
-<tr><td><code>lab.dim_person</code></td><td><code>person_id</code>, <code>person_label</code>, <code>year_of_birth</code></td></tr>
-<tr><td><code>lab.dim_classification</code></td><td><code>classification</code>, <code>classification_label</code>, <code>display_order</code>, <code>is_assessable</code></td></tr>
-<tr><td><code>lab.candidate_readiness</code></td><td>Disconnected copy of the real aggregate <code>workshop.candidate_readiness</code> register</td></tr>
-</tbody></table></div>
-<p>On <strong>2026-10-01</strong>, the fictional FIT reference has 3 up to date, 2 potential
-gaps, 3 unknown and 2 not eligible. The assessable denominator is 5, so the
-potential-gap proportion is <strong>2 / 5 = 40%</strong>, not 2 / 10. Keep uncertainty
-visible. Never join these fictional people to Synthea or Gold.</p></li>
+<li><p>Open the shared <code>AMC_Shared_Ontology</code> in <strong>HDAA-DataEngineering</strong>.</p></li>
+<li><p>Inspect one entity type: its name, properties, and backing Gold table.</p></li>
+<li><p>Open the graph exploration experience and follow one coach-verified
+relationship to another entity. Explain what the relationship means.</p></li>
+<li><p>Ask: **What question could this connection help us explore, and which
+source table or measure would we check before trusting an answer?**</p></li>
 </ol>
-<ol start="2">
-<li><p><strong>Read the live-readiness evidence before using shared sources.</strong> Have the
-organizer confirm <code>Workshop.ready()</code> with the <strong>newest run</strong> in <code>COMPLETE</code> and
-matching <code>ops.output_inventory</code> versions and run lineage. A table existing,
-an old success or SQL endpoint visibility alone is not sufficient. Then
-review <code>workshop.scenario_selection</code>: <code>proposed_pending_organizer_review</code>
-requires organizer review, not automatic acceptance.
-Never fall back to an older completed run after a newer failed or
-interrupted run. Learners reuse Lab 1&#x27;s read-only publication checks;
-they do not import or invoke the organizer&#x27;s build runtime.</p></li>
-</ol>
-<ol start="3">
-<li><p><strong>Choose from evidence, not the disease label.</strong> Inspect all **26
-track/candidate pairs**, including cross-cutting dementia, in
-<code>lab.candidate_readiness</code>. Keep <code>readiness</code>, <code>reason</code>, <code>missing_evidence</code>,
-<code>permissible_demo</code>, <code>assessment_date</code> and <code>definition_version</code> visible.
-The <a href="08_open_hack_challenges.html">challenge catalog</a> lists the exact pairs.
-There is no universal numeric minimum or promise that every candidate runs.</p></li>
-</ol>
-<ol start="4">
-<li><p><strong>Choose one supported Synthea question.</strong> Start with the organizer-reviewed
-<code>workshop.selected_cohort</code>; inspect its recorded visit distribution in
-<code>workshop.selected_cohort_utilization</code> and HbA1c availability by original
-unit in <code>workshop.selected_cohort_lab_coverage</code>. Counts come from the
-completed run, never from a fixed expected Synthea total. Selection prefers
-T2D when supported, otherwise another supported track-1 cohort. HbA1c
-absence is an evidence limitation, not uncontrolled diabetes.</p></li>
-</ol>
-<ol start="5">
-<li><p><strong>Write a one-question scope in your notebook Markdown.</strong> State the
-population, recorded-diagnosis definition, assessment date, definition and
-vocabulary versions, time window, person/event grain, source provenance,
-denominator, unknown handling and prohibited conclusions. A recorded
-diagnosis is not a validated phenotype, severity, screening eligibility or
-clinical recommendation.</p></li>
-</ol>
-<ol start="6">
-<li><p><strong>Build the smallest coherent chain.</strong> Reuse the lab model/report/agent
-for the FIT explanation and disconnected real readiness view. Add only the
-reviewed aggregate needed for your chosen Synthea question. Preserve its
-grain in a separate team-owned output; do not graft real people onto the
-fixture model. Add model descriptions, explicit measures and a report
-limitation panel before asking the agent the same question.</p></li>
-</ol>
-<ol start="7">
-<li><p><strong>Rehearse and prepare for review.</strong> Reconcile notebook/model/report/agent
-aggregates. Keep source rows and vocabulary files inside the approved
-Fabric environment. Fabric Copilot is the approved data surface;
-GitHub Copilot may receive only metadata, safe aggregates or fabricated
-examples. Do not commit or export source rows, vocabulary files or secrets.
-Save team artifacts as drafts; prepare App-ready content for organizer
-review, <strong>not publication</strong>.</p></li>
-</ol>
-<h3 id="07_open_hack_kickoff--checkpoint-demo-evidence">Checkpoint: demo evidence</h3>
+<p>The ontology is <strong>Gold-backed</strong>, not a complete map of OMOP disease tracks.
+Its graph is materialized separately from model/report refresh. Your Lab 4
+agent still reads your semantic model; this tour does not connect it to the graph.
+Explore read-only: do not change shared bindings or refresh the shared graph.</p>
+<p>If participant graph access is unavailable, follow the coach&#x27;s screen-share
+and trace the backing tables in <a href="09_architecture.html">Architecture</a>.
+Building a learner-owned ontology is an optional stretch, not a fifth required lab.</p>
+<h3 id="07_open_hack_kickoff--3-discover-a-question-in-the-broader-dataset">3. Discover a question in the broader dataset</h3>
+<p>Open your <code>workshop.candidate_readiness</code> shortcut. Ask <strong>Fabric Copilot</strong>:</p>
+<blockquote><p>Show track, candidate, readiness, reason, missing_evidence and permissible_demo
+from workshop.candidate_readiness. Suggest one small recorded-evidence
+question supported by these rows. Do not invent eligibility or clinical outcomes.</p></blockquote>
+<p>If Copilot is unavailable, run this in your notebook:</p>
+<pre><code class="language-python">display(
+    spark.table(&quot;workshop.candidate_readiness&quot;).select(
+        &quot;track&quot;,
+        &quot;candidate&quot;,
+        &quot;readiness&quot;,
+        &quot;reason&quot;,
+        &quot;missing_evidence&quot;,
+        &quot;permissible_demo&quot;,
+    ).orderBy(&quot;track&quot;, &quot;candidate&quot;)
+)</code></pre>
+<p>There are <strong>26 track/candidate pairs</strong>, including cross-cutting dementia.
+People overlap across candidates; do not sum their counts into unique people.
+Readiness describes evidence available for teaching, not clinical eligibility.</p>
+<p>Choose one question with the coach. Examples:</p>
 <ul>
-<li><p>Show the four linked team artifacts and the question each answers.</p></li>
-<li><p>Reproduce the exact fictional totals, 5-person denominator and 40%, including
-duplicate-event, date-boundary, eligibility, coverage and intent safeguards
-from <a href="03_lab1_omop_notebook.html">Lab 1</a>.</p></li>
-<li><p>Display the full 26-pair readiness register without converting null
-eligibility/exclusion counts to zero or hiding unavailable candidates.</p></li>
-<li><p>Reconcile distinct people and source events across overlapping memberships;
-do not sum COPD, heart-failure or dementia subgroup counts into a union.</p></li>
-<li><p>Explain source code versus standard concept, <code>Maps to</code> versus descendant
-expansion, and why missing evidence remains unknown; consult the
-<a href="11_omop_data_reference.html">OMOP reference</a>.</p></li>
-<li><p>Check agent answers against the model and report, including an unsupported
-question that should receive a bounded refusal or evidence limitation.</p></li>
-<li><p>Keep synthetic findings separate from
-<a href="12_cms_reference.html">authoritative public CMS aggregates</a>.</p></li>
+<li><p>What visits are recorded for one supported diagnosis cohort?</p></li>
+<li><p>Which recorded measurements or procedures are available for that cohort?</p></li>
+<li><p>What evidence is missing, and what questions therefore cannot be answered?</p></li>
+<li><p>For an approved Gold question, how do its entities and relationships help
+explain the source? Keep public CMS and synthetic patient evidence separate.</p></li>
 </ul>
-<h3 id="07_open_hack_kickoff--recovery-and-bounded-stretch">Recovery and bounded stretch</h3>
-<p>If publication is incomplete or selection is unreviewed, stop shared-source
-queries and ask the facilitator. Continue only with an approved, already
-available fictional reference and label the Synthea exploration pending.
-Do not replace missing shared-data support with invented fixture links,
-generate more data, reset a shared lakehouse or change identity/network access.
-If the agent is unavailable, preserve its instructions and question/expected
-aggregate checklist as a draft and demo the report; label the live-agent
-prerequisite unresolved.</p>
-<p>Once the slice reconciles, choose <strong>one</strong> extension: an overlap-aware comparison,
-an evidence-coverage view or the conceptual <a href="10_foundry_stretch.html">Foundry stretch</a>.
-New clinical rules or source-specific deep dives require supporting data and
-organizer review. No patient outreach or automated clinical action.</p>
-<p><strong>Next:</strong> <a href="08_open_hack_challenges.html">Hack Challenges</a></p>
+<p>Use <a href="08_open_hack_challenges.html">Hack Challenges</a> as a menu, not a list of
+requirements. Add only the OMOP/Gold shortcuts needed for your chosen question;
+preserve source schemas and use coach-reviewed joins and definitions.
+Do not guess disease membership from a free-text label.</p>
+<h3 id="07_open_hack_kickoff--4-build-one-small-chain-with-copilot">4. Build one small chain with Copilot</h3>
+<ol start="1">
+<li><p>Write one sentence stating the question, population, source, and limitation.</p></li>
+<li><p>Ask Copilot for a read-only notebook exploration and an aggregate check.
+For disease work, start with coach-approved <code>workshop</code> cohort/evidence
+tables rather than inventing clinical rules.</p></li>
+<li><p>If a new analytical output is needed, write it only to your own lakehouse&#x27;s
+<code>lab</code> schema, never to a shortcut or shared table.</p></li>
+<li><p>Extend your model with only the necessary tables, relationships, and measures.</p></li>
+<li><p>Update the report and ask the agent the same question. Check all four agree.</p></li>
+</ol>
+<p>No requirement to preserve the fictional FIT tables or its 40% measure.
+The separate FIT reference remains available as an optional known-answer exercise;
+never join its fictional people to OMOP or Gold.</p>
+<h3 id="07_open_hack_kickoff--5-demonstrate-the-result">5. Demonstrate the result</h3>
+<p>Show the question, the four linked artifacts, one reconciled aggregate, and
+one limitation or unsupported question. Explain where the data lives and why
+your denominator is appropriate. If you used the ontology, show the relationship
+you explored and its backing source; do not claim an unbuilt agent integration.</p>
+<p>Keep source rows and detailed diagnostics in approved Fabric surfaces.
+GitHub Copilot and Git receive only approved technical metadata, redacted
+aggregates, code, or fabricated examples. Use the optional Codespace only when
+access is confirmed; browser Fabric is sufficient for the core solution.</p>
+<p><strong>Optional stretch:</strong> an overlap-aware comparison, a learner-owned ontology
+sketch, or <a href="10_foundry_stretch.html">Foundry</a>. No clinical action, shared-platform
+changes, or new deployment is required.</p>
+<p><strong>Previous:</strong> <a href="06_lab4_omop_data_agent.html">06 Lab 4: Data Agent</a></p>
+<p><strong>Next:</strong> <a href="08_open_hack_challenges.html">08 Hack Challenges</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="06_lab4_omop_data_agent.html">Previous: 06 · Lab 4: Data Agent</a> <a rel="next" href="08_open_hack_challenges.html">Next: 08 · Challenges</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

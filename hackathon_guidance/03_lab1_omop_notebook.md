@@ -1,157 +1,160 @@
-# Lab 1: Explore the OMOP Lab Data with Copilot in a Notebook
+# Lab 1: Explore OMOP with Copilot in a Notebook
 
-**Goal:** Learn what is in the four lab tables by asking Copilot questions,
-then check its answers yourself.
+**Goal:** Use Copilot to explore actual shared OMOP tables through your
+lakehouse's shortcuts, then check a simple analytical answer.
 
-**Time:** 30–35 minutes.
+**Time:** 30–40 minutes.
 
-**You build:** A notebook that profiles the lab data. Labs 2–4 reuse the
-numbers you record here.
+**You build:** `OMOP Learning Notebook`. Labs 2–4 reuse its question and checks.
 
-**You need:** A blank notebook in your own workspace and read access to the
-facilitator's lab lakehouse (see the [environment check](02_environment_check.md)).
+**You need:** Your schema-enabled `OMOP Learning Lakehouse` and the shortcuts
+from [Setup](02_environment_check.md).
 
-!!! note "About the screens"
-    Fabric changes often. If a button has a different name, ask Copilot or
-    your facilitator.
+**Our question:** How many people and visits are recorded, and how are visits
+distributed by type? This is synthetic recorded activity, not real outcomes
+or a measure of complete care.
 
-## Two datasets, never mixed
+## Part A: Attach your own lakehouse (5 minutes)
 
-| Dataset | What it is |
-|---|---|
-| **Fictional FIT exercise** | Ten invented people. It gives an exact answer you can check. |
-| **Synthetic OMOP readiness** | An overview of which health conditions the synthetic Synthea data can support. It is not real patient data. |
+1. In your assigned workspace, create a notebook named `OMOP Learning Notebook`.
+2. Add **your** `OMOP Learning Lakehouse` and set it as the **default lakehouse**
+   before starting Spark. If a session is already running, stop it and restart
+   after changing the default.
+3. Expand `cdm.person`, `cdm.visit_occurrence`, and `cdm.condition_occurrence`.
+   Notice `person_id` in each and `visit_occurrence_id` in the event tables.
 
-You will see both. They are never joined together.
+The shortcut points to shared data; the notebook belongs to you. We will read
+sources, not change them.
 
-!!! tip "Microsoft Learn: notebooks and Copilot"
-    - [Author and run Fabric notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook)
-    - [Overview of Copilot in Fabric notebooks](https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview)
-    - [Copilot in Fabric: overview and data-use considerations](https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview)
+## Part B: Ask Copilot about the tables (8 minutes)
 
-## Part A: Attach the data (5 minutes)
+Open the notebook **Copilot** pane and ask:
 
-1. Open a new notebook in your workspace and name it `Lab 1 - Explore OMOP`.
-2. In the Explorer pane, choose **Add data items** and add the existing lab
-   lakehouse `AMC_OMOP_Lab_Reference` from the facilitator's workspace.
-3. Expand it. Open the `lab` schema and note the four tables:
-   `dim_person`, `dim_classification`, `fact_fit_assessment`, and
-   `candidate_readiness`.
+> Using cdm.person, cdm.visit_occurrence and cdm.condition_occurrence in my
+> default lakehouse, show their schemas and row counts, not patient rows.
+> Explain what one row represents and which keys connect the tables.
+> Generate PySpark code that only reads these tables.
 
-!!! note "Why attach instead of copy"
-    The facilitator has already prepared and checked these tables. You learn
-    the data first. Building data pipelines comes later in the hackathon.
-
-!!! tip "Microsoft Learn: lakehouses and schemas"
-    - [What is a lakehouse?](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview)
-    - [Lakehouse schemas](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas)
-    - [OneLake shortcuts](https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts), for reading data that lives in another workspace
-
-## Part B: Ask Copilot what is there (8 minutes)
-
-1. Open the **Copilot** pane from the notebook ribbon.
-2. Ask:
-
-    > List the tables in the lab schema with their row counts.
-
-3. Insert the code into a cell and run it. If you have no Copilot, run this:
-
-    ```python
-    for t in ["dim_person", "dim_classification", "fact_fit_assessment", "candidate_readiness"]:
-        print(t, spark.table(f"lab.{t}").count())
-    ```
-
-4. Compare with what you saw in the Explorer. You should see **10, 4, 10 and 26** rows.
-
-!!! note "Why verify"
-    Copilot writes plausible code. Read it, run it, and compare the result
-    with something you already know.
-
-## Part C: Understand the fictional FIT exercise (10 minutes)
-
-`fact_fit_assessment` has **one row per fictional person**. Each row has a
-`classification`. Ask Copilot:
-
-> Show the columns of lab.fact_fit_assessment and explain what each one
-> likely means.
-
-Then ask:
-
-> Count the rows in lab.fact_fit_assessment for each classification.
-
-Compare the result with this snippet:
+Review the code, insert it into a cell, and run it. If Copilot is unavailable,
+paste this into a Python cell:
 
 ```python
-display(spark.table("lab.fact_fit_assessment").groupBy("classification").count())
+for table in [
+    "cdm.person",
+    "cdm.visit_occurrence",
+    "cdm.condition_occurrence",
+]:
+    df = spark.table(table)
+    df.printSchema()
+    print(table, df.count())
 ```
 
-You should see **up_to_date 3, potential_gap 2, unknown 3, not_eligible 2**.
+People and visits have different grains. One person can have many visits.
+Condition rows can include multiple mapped targets for one source event;
+their row count is not automatically a count of independent diagnoses.
+Use the [OMOP reference](11_omop_data_reference.md) for definitions.
 
-Now work out the headline number with your partner:
+## Part C: Answer the visits question (12 minutes)
 
-- Only `up_to_date` and `potential_gap` people can be judged. That is **5** people.
-- Two of them are potential gaps: **2 ÷ 5 = 40%**.
+Ask Copilot:
 
-!!! note "Why not 2 ÷ 10"
-    *Unknown* means there is not enough evidence. It does not mean negative.
-    *Not eligible* people are outside the question. Neither belongs in the
-    denominator. A good analyst states the denominator every time.
+> Generate read-only PySpark for cdm.person and cdm.visit_occurrence. Check
+> non-null unique person and visit keys, and that every visit person_id exists
+> in person. Report total people, recorded visits, distinct people with visits,
+> and visits divided by ALL people. Show visit counts by visit_source_value,
+> preserving unknown types. Display only aggregates. Do not infer clinical outcomes.
 
-Add a Markdown cell and write one sentence explaining the 40% in your own words.
+**Copy/paste fallback:** Run the following cells in order. Keep each check;
+if one fails, ask the coach before proceeding.
 
-## Part D: Look at the readiness overview (7 minutes)
+```python
+people = spark.table("cdm.person")
+visits = spark.table("cdm.visit_occurrence")
 
-`candidate_readiness` has **one row per condition we could study**, not one
-per patient. Ask Copilot:
+assert people.filter("person_id IS NULL").count() == 0, "Missing person key"
+assert people.groupBy("person_id").count().filter("count > 1").count() == 0, "Duplicate person key"
+assert visits.filter("visit_occurrence_id IS NULL OR person_id IS NULL").count() == 0, "Missing visit key"
+assert visits.groupBy("visit_occurrence_id").count().filter("count > 1").count() == 0, "Duplicate visit key"
+assert visits.join(people.select("person_id"), "person_id", "left_anti").count() == 0, "Unmatched visit person"
+```
 
-> Show the track, candidate, readiness and person_count columns of
-> lab.candidate_readiness, sorted by track and candidate.
+```python
+from pyspark.sql import functions as F
 
-Run it, then ask:
+total_people = people.count()
+recorded_visits = visits.count()
+people_with_visits = visits.select("person_id").distinct().count()
+visits_per_person = recorded_visits / total_people if total_people else None
 
-> How many candidates are in each readiness value?
+print({
+    "total_people": total_people,
+    "recorded_visits": recorded_visits,
+    "people_with_visits": people_with_visits,
+    "visits_per_person": visits_per_person,
+})
 
-Check that there are **26 rows** in total.
+display(
+    visits.groupBy("visit_source_value").agg(
+        F.count("*").alias("recorded_visits")
+    ).orderBy("visit_source_value")
+)
+```
 
-!!! warning "Do not add these counts up"
-    Many people appear under more than one condition. Adding the
-    `person_count` values does **not** give the number of patients.
+Compare the Copilot result with the fallback or your partner's checked query.
+There is no fixed expected population count. The visit-type counts, including
+unknown types, must sum to total recorded visits. People with visits must not
+exceed total people.
 
-## Part E: Try Data Wrangler (optional, 3 minutes)
+## Part D: Explain your answer (5 minutes)
 
-Load `lab.candidate_readiness` into a DataFrame, open **Data Wrangler** on the
-**Data** tab, and find columns that contain missing values. The eligibility
-columns are empty on purpose: *not assessed* is not the same as zero.
+Add a **Markdown cell** after the checks. Record:
 
-!!! tip "Microsoft Learn: Data Wrangler"
-    - [Data Wrangler in Microsoft Fabric](https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler)
-
-## Record your numbers
-
-In a Markdown cell, copy and fill in this table. Lab 2 checks your model against it.
-
-| Item | Your value |
+| Check | Your value |
 |---|---|
-| Rows in `dim_person` |  |
-| Fictional assessments / assessable / potential gaps |  |
-| Gap share of assessable (as a percent) |  |
-| Rows in `candidate_readiness` |  |
+| Total people | |
+| Recorded visits | |
+| People with recorded visits | |
+| Visits per person: visits / all people | |
+| Visit-type counts sum to total visits | |
 
-## Expected result
+Also record the source workspace/lakehouse and the coach-supplied publication
+run/version information. Explain that visits per person includes people with
+no recorded visits in the denominator. No recorded visit is not proof of no
+care, and this is not an annual rate or a readmission measure.
 
-You can explain the four tables, you can explain why the answer is 40%
-rather than 20%, and you have a notebook with working queries.
+Save the notebook. You do not need to copy source tables or write new tables
+for the core labs; the model will read the same approved shortcuts.
 
-## If you get stuck
+## Explore next (optional, 5 minutes)
 
-- **Table not found:** Check that the lab lakehouse is attached and use the
-  `lab.` prefix, for example `lab.dim_person`.
-- **Copilot code fails:** Paste the error message back into Copilot and ask it
-  to fix the code.
-- **No access:** Ask your facilitator. Do not create replacement data.
-- **Still stuck:** Open the checkpoint notebook from your facilitator.
+Ask Copilot to explain the columns of `workshop.candidate_readiness` and show
+its track, candidate, readiness, and reason. It has 26 **track/candidate pairs**,
+not 26 distinct patient populations. Save a question you might explore in the
+Open Hack. Do not add overlapping candidate person counts.
 
-**Previous:** [02 Environment check](02_environment_check.md)  
-**Next:** [04 Lab 2: Semantic model](04_lab2_omop_semantic_model.md)  
-**Reference anytime:** [11 OMOP data reference](11_omop_data_reference.md) ·
-[12 CMS reference](12_cms_reference.md) · [Workshop introduction](01_intro.md)
+The broader shared OMOP source also includes drugs, procedures, measurements,
+observations, and terminology. Add only coach-approved shortcuts when needed.
+The separate fictional FIT reference is optional: its 2/5 = 40% check teaches
+denominators but is never joined to these synthetic people.
+
+## Expected result and recovery
+
+A saved notebook with aggregate checks, a clear denominator, and a description
+of how your shortcuts reach the shared dataset.
+
+- **Table not found:** Check your default lakehouse, schema, shortcut names,
+  and source permissions with the coach.
+- **A key check fails:** Stop; do not deduplicate or repair shared tables yourself.
+- **Copilot unavailable:** Use the cells above.
+- **Code fails:** Use approved Fabric Copilot for in-environment troubleshooting.
+  Keep row-bearing errors out of GitHub Copilot; share only redacted technical
+  details outside Fabric.
+
+!!! tip "Microsoft Learn"
+    - [Author and run Fabric notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook)
+    - [Copilot in notebooks](https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview)
+    - [Data Wrangler](https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler) is an optional way to inspect aggregate results.
+
+**Previous:** [02 Setup](02_environment_check.md)
+
+**Next:** [04 Lab 2: Semantic model](04_lab2_omop_semantic_model.md)

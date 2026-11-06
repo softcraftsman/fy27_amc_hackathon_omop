@@ -1,146 +1,120 @@
 # Lab 2: Build a Semantic Model Copilot Can Understand
 
-**Goal:** Build a small semantic model and prepare it so Copilot and Data
-Agents give accurate, well-explained answers.
+**Goal:** Give the people-and-visits question reusable relationships, measures,
+and descriptions.
 
-**Time:** 30–35 minutes.
+**Time:** 30–40 minutes.
 
-**You build:** A model named `OMOP Teaching Model` in your workspace. Labs 3
-and 4 use it.
+**You build:** `OMOP Learning Model` in your assigned workspace.
 
-**You need:** The numbers you recorded in [Lab 1](03_lab1_omop_notebook.md).
+**You need:** Your lakehouse shortcuts and checked numbers from
+[Lab 1](03_lab1_omop_notebook.md).
 
-## Why this matters
-
-AI tools answer from the names, descriptions and relationships in your model.
-Cryptic names and missing descriptions produce confident but wrong answers.
-Preparing the model is the most effective way to improve AI results.
-
-!!! tip "Microsoft Learn: semantic models"
-    - [Create a semantic model from a lakehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models)
-    - [Direct Lake overview](https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview)
+A notebook explores data. A **semantic model** gives reports and agents a
+consistent definition of the answer.
 
 ## Part A: Create the model (7 minutes)
 
-1. In your workspace, create a new semantic model from the lab lakehouse
-   `AMC_OMOP_Lab_Reference`. If the option is missing, ask your facilitator.
-2. Select the four tables in the `lab` schema: `dim_person`,
-   `dim_classification`, `fact_fit_assessment` and `candidate_readiness`.
-3. Name the model `OMOP Teaching Model`.
+1. Open **your** `OMOP Learning Lakehouse` or its SQL analytics endpoint and
+   choose **New semantic model**. If the route differs, ask the coach.
+2. Select only `cdm.person` and `cdm.visit_occurrence`.
+3. Name it `OMOP Learning Model` and save it in your assigned workspace.
 
-## Part B: Relationships (5 minutes)
+Use the model's actual table names in the DAX below; the examples assume
+`person` and `visit_occurrence`. Do not add the condition/readiness tables yet.
+If the shortcut tables are missing or inaccessible, ask the coach to check
+SQL synchronization and the model's source identity/access. Do not copy shared
+data or broaden permissions to work around a failure.
 
-Open the model view and make these **many-to-one, single-direction**
-relationships. The dimension is on the "one" side.
+## Part B: Connect people and visits (5 minutes)
 
-| From (fact) | To (dimension) |
-|---|---|
-| `fact_fit_assessment[person_id]` | `dim_person[person_id]` |
-| `fact_fit_assessment[classification]` | `dim_classification[classification]` |
+Ask Copilot, where available:
 
-Leave `candidate_readiness` unconnected. It describes a different dataset.
+> Explain the relationship between person and visit_occurrence on person_id.
+> Which side is unique, and which direction should filters flow?
 
-!!! tip "Microsoft Learn: relationships"
-    - [Create and manage relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships)
+In **model view**, create or verify:
 
-## Part C: Add measures with Copilot (10 minutes)
+| From | To | Settings |
+|---|---|---|
+| `person[person_id]` | `visit_occurrence[person_id]` | One-to-many; active; single direction from person to visits |
+
+Lab 1 checked the unique keys and matching people. Do not accept an unexpected
+many-to-many relationship or enable bidirectional filtering to make totals fit.
+
+## Part C: Add four measures (10 minutes)
 
 Ask Copilot:
 
-> Add a DAX measure named FIT Assessment Count to fact_fit_assessment that
-> counts its rows.
+> Write DAX measures for Total People, Recorded Visits, People with Visits,
+> and Visits per Person using person and visit_occurrence. The last measure
+> divides recorded visits by ALL people in the current person filter context,
+> including people with no recorded visits. Return blank for a zero denominator.
 
-Then add the remaining measures yourself. Select `fact_fit_assessment`, choose
-**New measure** and paste each one.
+Review the suggestions. Use **New measure** to add each measure; the fallback is:
 
 ```dax
-FIT Assessment Count = COUNTROWS('fact_fit_assessment')
+Total People = COUNTROWS('person')
 ```
 
 ```dax
-FIT Assessable =
-CALCULATE(
-    [FIT Assessment Count],
-    'fact_fit_assessment'[classification] IN { "up_to_date", "potential_gap" },
-    REMOVEFILTERS('dim_classification'),
-    REMOVEFILTERS('fact_fit_assessment'[classification])
-)
+Recorded Visits = COALESCE(COUNTROWS('visit_occurrence'), 0)
 ```
 
 ```dax
-FIT Potential Gaps =
-CALCULATE(
-    [FIT Assessment Count],
-    'fact_fit_assessment'[classification] = "potential_gap",
-    REMOVEFILTERS('dim_classification'),
-    REMOVEFILTERS('fact_fit_assessment'[classification])
-)
+People with Visits = COALESCE(DISTINCTCOUNT('visit_occurrence'[person_id]), 0)
 ```
 
 ```dax
-FIT Gap Proportion = DIVIDE([FIT Potential Gaps], [FIT Assessable])
+Visits per Person = DIVIDE([Recorded Visits], [Total People])
 ```
 
-Ask Copilot to explain `FIT Gap Proportion`:
+Format the first three as whole numbers and the last with two decimal places,
+**not as a percentage**. It is a count per person, not a share of people.
+Zero recorded visits describes the available rows, not proof that no care occurred.
 
-> Why does FIT Gap Proportion divide by FIT Assessable instead of all
-> assessments?
+## Part D: Reconcile and describe (10 minutes)
 
-!!! note "Why DIVIDE"
-    With no assessable people, `DIVIDE` returns blank instead of an error or a
-    misleading 0%. Unknown is not the same as zero.
+1. Use a temporary report/card or DAX query view to check all four measures
+   with **no filters**. They must match Lab 1; compare the average before rounding.
+2. Hide key/source-identifier columns from report authors; keep the relationship.
+3. Ask Copilot for short descriptions of the two tables and four measures.
+   Review and save them.
 
-Set `FIT Gap Proportion` to a percentage with one decimal place.
+Use this meaning in the descriptions:
 
-!!! tip "Microsoft Learn: measures and DAX"
+> Synthetic Synthea-derived OMOP data. Person has one row per exported person;
+> visit_occurrence has one row per recorded encounter. Visits per Person uses
+> all people in the current person filter context. It is not an annual rate,
+> readmission rate, clinical outcome, or evidence of complete history.
+
+`visit_source_value` identifies the recorded source visit type, not a validated
+clinical classification. Missing values remain unknown.
+
+## Prepare for AI (optional, 3 minutes)
+
+If **Prep data for AI** is available, select these two tables and four measures.
+Add instructions to use the named measures, explain the denominator, and avoid
+clinical conclusions. If the feature is unavailable, keep the descriptions and
+continue; they also support the Data Agent exercise.
+
+## Expected result and recovery
+
+A saved two-table model with one relationship, four checked measures, and
+plain-language descriptions.
+
+- **Numbers differ:** Clear filters, check the source publication and relationship,
+  then compare against Lab 1. If the shared source changed, ask the coach before
+  rerunning and replacing your recorded checks.
+- **Copilot unavailable:** Paste the DAX and descriptions above.
+- **Model route blocked:** Ask the coach for an approved recovery model matching
+  this people/visits contract, not the fictional FIT reference.
+
+!!! tip "Microsoft Learn"
+    - [Create a semantic model from a lakehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models)
+    - [Create relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships)
     - [Create measures](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures)
-    - [Tutorial: create your own measures](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-tutorial-create-measures)
-    - [CALCULATE](https://learn.microsoft.com/en-us/dax/calculate-function-dax), [REMOVEFILTERS](https://learn.microsoft.com/en-us/dax/removefilters-function-dax) and [DIVIDE](https://learn.microsoft.com/en-us/dax/divide-function-dax)
-
-## Part D: Check against Lab 1 (5 minutes)
-
-Create a quick table or card visual, or use the DAX query view. With no
-filters you must see **10 assessments, 5 assessable, 2 potential gaps and 40.0%**.
-If not, check the relationships before you continue.
-
-## Part E: Describe and tidy (5 minutes)
-
-1. Hide the `person_id` key columns from report authors.
-2. Add a description to the fact table and to each measure. Say what it means,
-   what one row is, and the unit. Ask Copilot for a first draft, then correct it.
-3. In the fact table description, say: *fictional teaching data, not real screening results*.
-4. For `candidate_readiness`, say: *overlapping candidates; counts cannot be added into a patient total*.
-
-## Part F: Prepare the model for AI (optional, 3 minutes)
-
-Open **Prep data for AI** if you can see it. Choose only the tables and
-measures people should ask about. Add this instruction:
-
-> The data is fictional or synthetic. Always show gap share with its
-> numerator and denominator. Unknown means insufficient evidence, not negative.
-> Never present a value as an official rating.
-
-If the option is missing, write "unavailable" in your notes and move on.
-
-## Part G: Test it (optional)
-
-Ask Copilot, "What is the potential gap share?" The answer should be 40%,
-based on 2 of 5. If it is vague, improve a description and ask again.
-
-!!! tip "Microsoft Learn: preparing data for AI"
-    - [Prepare your data for AI (Prep data for AI)](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai)
-
-## Expected result
-
-A saved model with two relationships, four measures, numbers that match
-Lab 1, and clear descriptions.
-
-## If you get stuck
-
-- **Numbers do not match:** Check the relationships and look for a filter.
-- **Cannot create a model:** Ask your facilitator.
-- **Still stuck:** Use the checkpoint model from your facilitator.
+    - [Prepare data for AI](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai)
 
 **Previous:** [03 Lab 1: Notebook](03_lab1_omop_notebook.md)  
-**Next:** [05 Lab 3: Report](05_lab3_omop_report.md)  
-**Reference anytime:** [11 OMOP data reference](11_omop_data_reference.md)
+**Next:** [05 Lab 3: Report](05_lab3_omop_report.md)
