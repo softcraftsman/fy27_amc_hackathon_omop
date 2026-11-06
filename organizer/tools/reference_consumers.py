@@ -32,6 +32,58 @@ def literal(value):
     return {"expr": {"Literal": {"Value": value}}}
 
 
+def color(value):
+    return {"solid": {"color": literal(value)}}
+
+
+def style_visual(item):
+    config = item["visual"]
+    containers = config.setdefault("visualContainerObjects", {})
+    containers["background"] = [{"properties": {"show": literal(True),
+        "color": color("#FFFFFF"), "transparency": literal(0)}}]
+    containers["border"] = [{"properties": {"show": literal(True),
+        "color": color("#526B91"), "radius": literal(8)}}]
+    for title in containers.get("title", []):
+        title["properties"].update({"fontColor": color("#FFFFFF"),
+                                    "background": color("#17365D")})
+    objects = config.setdefault("objects", {})
+    kind = config["visualType"]
+    if kind == "tableEx":
+        objects.setdefault("columnHeaders", [{"properties": {}}])[0]["properties"].update({
+            "fontColor": color("#FFFFFF"), "backColor": color("#17365D")})
+        objects.setdefault("values", [{"properties": {}}])[0]["properties"].update({
+            "fontColorPrimary": color("#172B4D"), "backColorPrimary": color("#FFFFFF"),
+            "fontColorSecondary": color("#172B4D"), "backColorSecondary": color("#E5EFFB")})
+        objects.setdefault("grid", [{"properties": {}}])[0]["properties"].update({
+            "gridVertical": literal(True), "gridVerticalColor": color("#8EA6C7"),
+            "gridHorizontal": literal(True), "gridHorizontalColor": color("#8EA6C7")})
+    elif kind == "card":
+        accents = ["#005A9C", "#006B5E", "#7438A8", "#A33C00"]
+        accent = accents[item["position"].get("tabOrder", 0) % len(accents)]
+        objects["labels"] = [{"properties": {"color": color(accent), "fontSize": literal(28)}}]
+        objects["categoryLabels"] = [{"properties": {"color": color("#172B4D")}}]
+    elif kind == "slicer":
+        objects.setdefault("items", [{"properties": {}}])[0]["properties"].update({
+            "fontColor": color("#172B4D"), "background": color("#E5EFFB")})
+    elif kind == "textbox":
+        containers["background"][0]["properties"]["color"] = color("#DCEAF9")
+        for general in objects.get("general", []):
+            for paragraph in general["properties"].get("paragraphs", []):
+                for run in paragraph.get("textRuns", []):
+                    run.setdefault("textStyle", {})["color"] = "#172B4D"
+    elif kind == "clusteredBarChart":
+        objects["dataPoint"] = [{"properties": {"defaultColor": color("#007F88")}}]
+        for axis in ("categoryAxis", "valueAxis"):
+            objects.setdefault(axis, [{"properties": {}}])[0]["properties"]["labelColor"] = color("#172B4D")
+    return item
+
+
+def style_page(page):
+    page.setdefault("objects", {})["background"] = [{"properties": {
+        "color": color("#EDF3FA"), "transparency": literal(0)}}]
+    return page
+
+
 def field(table, column, measure=False):
     return {("Measure" if measure else "Column"): {
         "Expression": {"SourceRef": {"Entity": table}}, "Property": column,
@@ -93,13 +145,13 @@ def make_report(name, model, pages):
     })
     for page in pages:
         folder = root / "definition" / "pages" / page["name"]
-        write_json(folder / "page.json", {
+        write_json(folder / "page.json", style_page({
             "$schema": SCHEMA + "report/definition/page/2.0.0/schema.json",
             "name": page["name"], "displayName": page["title"], "displayOption": "FitToWidth",
             "height": page.get("height", 900), "width": 1280,
-        })
+        }))
         for item in page["visuals"]:
-            write_json(folder / "visuals" / item["name"] / "visual.json", item)
+            write_json(folder / "visuals" / item["name"] / "visual.json", style_visual(item))
     return root
 
 

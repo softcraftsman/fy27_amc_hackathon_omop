@@ -1,9 +1,12 @@
 """Local imaging tests using generated DICOM fixtures; never emit clinical rows."""
+import base64
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import Mock, patch
 
 TOOLS = Path(__file__).resolve().parents[1]
@@ -14,6 +17,120 @@ import imaging_spark
 
 
 class ImagingTests(unittest.TestCase):
+    def test_operator_confirmed_capacity_skips_capacity_api(self):
+        api = Mock()
+        api.pages.side_effect = AssertionError("capacity API must not be called")
+        self.assertEqual(imaging_setup.verify_capacity(api, {"capacityId": "operator-confirmed"}, True),
+                         "operator-confirmed")
+        api.pages.assert_not_called()
+
+    def test_api_capacity_path_requires_assigned_active_capacity(self):
+        api = Mock()
+        api.pages.return_value = [{"id": "capacity", "state": "Active"}]
+        self.assertEqual(imaging_setup.verify_capacity(api, {"capacityId": "capacity"}, False),
+                         "Fabric API")
+        api.pages.assert_called_once_with("capacities")
+        api.pages.return_value = [{"id": "capacity", "state": "Paused"}]
+        with self.assertRaisesRegex(imaging_setup.deploy.DeploymentError, "Active capacity"):
+            imaging_setup.verify_capacity(api, {"capacityId": "capacity"}, False)
+
+    def test_job_receipts_are_scoped_to_workspace_not_shared_sample(self):
+        first = imaging_setup.job_receipt_path("workspace-a")
+        second = imaging_setup.job_receipt_path("workspace-b")
+        self.assertNotEqual(first, second)
+        self.assertEqual(first.parts[-4:], (".workspace", "imaging-setup", "workspace-a", "job-receipt.json"))
+
+    def test_review_plan_binds_capacity_mode_package_and_run_choice(self):
+        package = {"dataset": dicom_sample.DATASET, "license": dicom_sample.LICENSE,
+                   "objects": [{"bytes": 11, "file": "a" * 64 + ".dcm", "sha256": "b" * 64}]}
+        confirmed = imaging_setup.make_plan("HDAA-DataEngineering", package, 1, True, False)
+        api_checked = imaging_setup.make_plan("HDAA-DataEngineering", package, 1, False, False)
+        run = imaging_setup.make_plan("HDAA-DataEngineering", package, 1, True, True)
+        self.assertNotEqual(confirmed["fingerprint"], api_checked["fingerprint"])
+        self.assertNotEqual(confirmed["fingerprint"], run["fingerprint"])
+        self.assertEqual(confirmed["capacity_verification"], "operator-confirmed")
+        self.assertFalse(confirmed["run_notebook"])
+        self.assertEqual(run["sample_bytes"], 11)
+
+    def test_plan_verifies_pinned_package_without_network_or_mutating_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            image = path / ("a" * 64 + ".dcm")
+            image.write_bytes(b"fixture")
+            package = {"dataset": dicom_sample.DATASET, "license": dicom_sample.LICENSE,
+                       "objects": [{"file": image.name, "bytes": image.stat().st_size,
+                                    "sha256": dicom_sample.checksum(image)}]}
+            (path / "package.json").write_text(json.dumps(package), encoding="utf-8")
+            before = {item.name for item in path.iterdir()}
+            with patch.object(dicom_sample, "catalog", side_effect=AssertionError("network")):
+                self.assertEqual(imaging_setup.pinned_package(path, 1), package)
+            self.assertEqual({item.name for item in path.iterdir()}, before)
+            image.write_bytes(b"changed")
+            with self.assertRaisesRegex(imaging_setup.deploy.DeploymentError, "changed"):
+                imaging_setup.pinned_package(path, 1)
+
+    def test_imaging_notebook_readback_must_match_reviewed_ipynb(self):
+        expected = {"nbformat": 4, "cells": [], "metadata": {}}
+        api = Mock()
+        api.mutate.return_value = {"definition": {"parts": [{
+            "path": "notebook-content.ipynb",
+            "payload": base64.b64encode(json.dumps(expected).encode()).decode(),
+        }]}}
+        imaging_setup.verify_notebook_definition(api, "workspace", "notebook", expected)
+        api.mutate.assert_called_once_with(
+            "POST", "workspaces/workspace/items/notebook/getDefinition?format=ipynb", {}, result=True)
+        with self.assertRaisesRegex(imaging_setup.deploy.DeploymentError, "differs"):
+            imaging_setup.verify_notebook_definition(api, "workspace", "notebook", {"cells": []})
+
+    def test_run_can_be_reviewed_offline_without_fabric_calls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            image = path / ("a" * 64 + ".dcm")
+            image.write_bytes(b"fixture")
+            package = {"dataset": dicom_sample.DATASET, "license": dicom_sample.LICENSE,
+                       "objects": [{"file": image.name, "bytes": image.stat().st_size,
+                                    "sha256": dicom_sample.checksum(image)}]}
+            (path / "package.json").write_text(json.dumps(package), encoding="utf-8")
+            output = io.StringIO()
+            with (
+                redirect_stdout(output),
+                patch.object(imaging_setup, "generate",
+                             side_effect=AssertionError("plan must not write")),
+                patch.object(imaging_setup.deploy, "Fabric",
+                             side_effect=AssertionError("plan must not call Fabric")),
+            ):
+                result = imaging_setup.main([
+                    "--workspace", "HDAA-DataEngineering", "--source-directory", directory,
+                    "--sample-count", "1", "--capacity-confirmed", "--run",
+                ])
+            self.assertEqual(result, 0)
+            plan = json.loads(output.getvalue())
+            self.assertTrue(plan["run_notebook"])
+            self.assertEqual(plan["capacity_verification"], "operator-confirmed")
+
+    def test_apply_rejects_stale_review_before_generation_or_fabric_access(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            image = path / ("a" * 64 + ".dcm")
+            image.write_bytes(b"fixture")
+            package = {"dataset": dicom_sample.DATASET, "license": dicom_sample.LICENSE,
+                       "objects": [{"file": image.name, "bytes": image.stat().st_size,
+                                    "sha256": dicom_sample.checksum(image)}]}
+            (path / "package.json").write_text(json.dumps(package), encoding="utf-8")
+            with (
+                redirect_stdout(io.StringIO()),
+                patch.object(imaging_setup, "generate",
+                             side_effect=AssertionError("stale plan must stop before generation")),
+                patch.object(imaging_setup.deploy, "Fabric",
+                             side_effect=AssertionError("stale plan must stop before Fabric")),
+                self.assertRaisesRegex(imaging_setup.deploy.DeploymentError, "identical offline plan"),
+            ):
+                imaging_setup.main([
+                    "--workspace", "HDAA-DataEngineering", "--source-directory", directory,
+                    "--sample-count", "1", "--capacity-confirmed", "--apply",
+                    "--reviewed-plan-sha256", "0" * 64,
+                ])
+
     def test_recent_jobs_accept_utc_timestamps_without_timezone_suffix(self):
         for timestamp in ["2020-01-01T00:00:00", "2020-01-01T00:00:00Z"]:
             api = Mock()

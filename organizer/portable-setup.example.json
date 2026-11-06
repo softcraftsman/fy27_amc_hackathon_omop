@@ -6,7 +6,7 @@
     "omop_vocabulary_version": "v5.0 29-AUG-26",
     "synthea_reference_date": "20261001",
     "synthea_force_reload": false,
-    "cms_source_mode": "api",
+    "cms_source_mode": "direct",
     "cms_staged_package": ""
   }
 }

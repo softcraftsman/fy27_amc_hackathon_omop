@@ -116,7 +116,11 @@ def configuration(path):
     deploy.require(isinstance(variables, dict), "variables must be a configuration object.")
     required = {"omop_athena_url", "omop_vocabulary_version", "synthea_reference_date", "cms_source_mode"}
     deploy.require(required <= set(variables), "Explicit Athena, vocabulary, Synthea date and CMS source settings required.")
-    deploy.require(variables["cms_source_mode"] in ("api", "staged"), "CMS source mode must be api or staged.")
+    # Preserve configurations from the earlier runner, but deploy the notebook's canonical value.
+    if variables["cms_source_mode"] == "api":
+        variables = {**variables, "cms_source_mode": "direct"}
+    deploy.require(variables["cms_source_mode"] in ("direct", "staged"),
+                   "CMS source mode must be direct or staged.")
     deploy.require(not re.search(r"[?#]", variables["omop_athena_url"])
                    and variables["omop_athena_url"].startswith("https://"),
                    "Athena location must be an unsigned HTTPS location; never put tokens in configuration.")
@@ -150,6 +154,7 @@ def build_plan(args):
     plan.update({
         "pipeline": args.pipeline, "steps": steps, "range": [args.start_step, args.end_step],
         "initialize_baseline": args.initialize_baseline, "run_label": args.run_label,
+        "capacity_confirmed": getattr(args, "capacity_confirmed", False),
         "timeout_seconds": args.timeout_seconds, "sql_transport": args.sql_transport,
         "source_hashes": source_hashes, "manual_gates": MANUAL_GATES,
         "ontology_confirmation": args.ontology_preview_sha256,
@@ -326,7 +331,8 @@ class Setup(deploy.Deployment):
             notebook = self.managed(self.notebooks[number].name.removesuffix(".Notebook"), "Notebook")
             matches = [entry for entry in self.api.pages(
                 f"workspaces/{self.ws}/items/{notebook['id']}/jobs/instances")
-                if entry.get("jobType") == "RunNotebook" and entry.get("status") == "Completed"
+                if entry.get("jobType") in ("RunNotebook", "PipelineRunNotebook")
+                and entry.get("status") == "Completed"
                 and entry.get("startTimeUtc") and entry.get("endTimeUtc")
                 and started <= timestamp(entry["startTimeUtc"]) <= timestamp(entry["endTimeUtc"]) <= ended]
             deploy.require(len(matches) == 1, "Pipeline notebook evidence missing/ambiguous; no consumer handoff.")
@@ -418,6 +424,12 @@ class Setup(deploy.Deployment):
         existing = self.managed(name, kind)
         revision = self.definition_revision(definition)
         if existing:
+            if kind == "Notebook" and not self.state(existing):
+                deploy.require(not self.api.pages(
+                    f"workspaces/{self.ws}/items/{existing['id']}/jobs/instances"),
+                    "Unproven lab notebook has execution history; inspect, do not adopt or rerun.")
+                self.verify_consumer(existing, kind, definition)
+                self.save_state(existing, {"revision": revision})
             deploy.require(self.state(existing).get("revision") == revision,
                            "Existing consumer differs or is unproven; preserved unchanged. Use a new reviewed artifact.")
             return existing["id"]
@@ -440,7 +452,17 @@ class Setup(deploy.Deployment):
         expected = {p["path"]: base64.b64decode(p["payload"]).decode().replace("\r\n", "\n")
                     for p in definition["parts"]}
         deploy.require(set(expected) <= set(received), "Consumer readback missing required definition parts.")
-        if kind == "DataAgent":
+        if kind == "Notebook":
+            wanted = json.loads(expected["notebook-content.ipynb"])
+            got = json.loads(received["notebook-content.ipynb"])
+            cells = lambda document: [
+                (cell["cell_type"], "".join(cell["source"]).replace("\r\n", "\n"), cell.get("metadata", {}))
+                for cell in document["cells"]
+            ]
+            deploy.require(cells(got) == cells(wanted)
+                           and got.get("metadata") == wanted.get("metadata"),
+                           "Notebook source/bindings readback mismatch; preserving it unchanged.")
+        elif kind == "DataAgent":
             deploy.require(not any("/published/" in path or path.endswith("publish_info.json") for path in received),
                            "Agent is not draft-only; inspect in Fabric.")
             for path in expected:
@@ -520,9 +542,7 @@ class Setup(deploy.Deployment):
             self.receipts.save()
             _, headers, _ = client.request("POST", base, {"type": "full", "commitMode": "transactional"})
             location = headers.get("location")
-            deploy.require(location and client.url(location).startswith(client.url(base) + "/"),
-                           "Refresh accepted without valid location; inspect, no retry.")
-            receipt["location"] = location
+            receipt["location"] = client.refresh_location(base, location)
             self.receipts.save()
         deploy.require(receipt.get("location"), "Refresh receipt ambiguous; inspect connections/history before retry.")
         deadline = self.api.clock() + self.api.timeout
@@ -566,7 +586,8 @@ class Setup(deploy.Deployment):
     def get_definition(self, kind, item):
         collection = {"Ontology": "ontologies", "SemanticModel": "semanticModels", "Report": "reports",
                       "DataAgent": "dataAgents", "Notebook": "notebooks"}.get(kind, "items")
-        return self.api.mutate("POST", f"workspaces/{self.ws}/{collection}/{item['id']}/getDefinition", {},
+        suffix = "?format=ipynb" if kind == "Notebook" else ""
+        return self.api.mutate("POST", f"workspaces/{self.ws}/{collection}/{item['id']}/getDefinition" + suffix, {},
                                result=True)
 
     def ontology_preview(self):
@@ -765,6 +786,21 @@ class PowerBI(deploy.Fabric):
                          sleep=api.sleep, clock=api.clock, timeout=api.timeout, skill="semantic-model-authoring")
 
     @staticmethod
+    def refresh_location(base, location):
+        deploy.require(isinstance(location, str), "Refresh accepted without valid location; inspect, no retry.")
+        parsed = deploy.urllib.parse.urlsplit(location)
+        expected_path = deploy.urllib.parse.urlsplit(PowerBI.url(base)).path + "/"
+        deploy.require(parsed.scheme == "https" and parsed.hostname
+                       and not parsed.username and not parsed.password and not parsed.query and not parsed.fragment
+                       and parsed.path.startswith(expected_path),
+                       "Refresh accepted without valid location; inspect, no retry.")
+        request_id = parsed.path[len(expected_path):]
+        deploy.require(re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", request_id),
+                       "Refresh accepted without valid request ID; inspect, no retry.")
+        # Never forward credentials to the regional host returned in Location.
+        return PowerBI.url(base + "/" + request_id)
+
+    @staticmethod
     def url(path):
         base = "https://api.powerbi.com/v1.0/myorg/"
         url = path if path.startswith("https://") else base + path
@@ -787,6 +823,8 @@ def main(argv=None):
     parser.add_argument("--end-step", type=int, default=7)
     parser.add_argument("--run-label", default="initial")
     parser.add_argument("--initialize-baseline", action="store_true")
+    parser.add_argument("--capacity-confirmed", action="store_true",
+                        help="Operator has verified assigned active Fabric capacity; skip capacity API verification.")
     parser.add_argument("--state-directory", type=Path, default=ROOT / ".workspace" / "portable-setup")
     parser.add_argument("--timeout-seconds", type=int, default=7200)
     parser.add_argument("--sql-transport", choices=("odbc", "mcp"), default="odbc")

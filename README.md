@@ -202,6 +202,13 @@ Every command first produces an **offline plan**. To execute it, rerun the same
 command with `--apply --reviewed-plan-sha256 <fingerprint>` using the displayed
 fingerprint. Do not copy a fingerprint between different steps or options.
 
+If the operator has manually verified that the workspace is assigned to active
+Fabric capacity but cannot list capacities, add `--capacity-confirmed` to both
+the plan and apply commands. This skips capacity API verification and reports
+capacity as operator-confirmed, without claiming an API-verified SKU or state.
+It does not grant permissions or change the capacity. The option is included
+in the plan fingerprint; all other review and deployment checks remain in place.
+
 ```powershell
 # Sign in to the intended destination tenant before any --apply command.
 az login --tenant <destination-tenant-id>

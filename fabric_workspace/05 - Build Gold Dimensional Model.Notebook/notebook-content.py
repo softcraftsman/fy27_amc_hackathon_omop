@@ -112,7 +112,7 @@ def gold_provenance(
     df: DataFrame,
     source_system: str,
     source_dataset: str,
-    is_synthetic: bool = False,
+    is_synthetic: bool,
 ) -> DataFrame:
     return (
         df.withColumn("source_system", F.lit(source_system))
@@ -150,7 +150,7 @@ def write_validation(metrics) -> None:
         ["metric_group", "metric_name", "metric_value", "validation_status"],
     )
     (
-        gold_provenance(frame, "Gold validation", "model publication checks")
+        gold_provenance(frame, "Gold validation", "model publication checks", False)
         .write.format("delta")
         .mode("overwrite")
         .option("overwriteSchema", "true")
@@ -177,7 +177,7 @@ def write_publication_state(state: str) -> None:
         ["publication_state"],
     )
     (
-        gold_provenance(frame, "Gold validation", "model publication state")
+        gold_provenance(frame, "Gold validation", "model publication state", False)
         .write.format("delta")
         .mode("append")
         .option("mergeSchema", "true")
@@ -259,7 +259,7 @@ dim_date = (
 write_gold(
     "conformed",
     "dim_date",
-    gold_provenance(dim_date, "Derived", "Silver clinical dates"),
+    gold_provenance(dim_date, "Derived", "Silver clinical dates", True),
 )
 
 chronic_counts = (
@@ -342,7 +342,7 @@ dim_patient = (
 write_gold(
     "conformed",
     "dim_patient",
-    gold_provenance(dim_patient, "Synthea + Derived", "patients/conditions/coverage"),
+    gold_provenance(dim_patient, "Synthea + Derived", "patients/conditions/coverage", True),
 )
 
 dim_organization = (
@@ -453,6 +453,7 @@ write_gold(
         dim_service_line,
         "Derived reference",
         "service_line_mapping",
+        True,
     ),
 )
 
@@ -478,7 +479,7 @@ dim_provider = (
 write_gold(
     "conformed",
     "dim_provider",
-    gold_provenance(dim_provider, "Synthea + Derived", "providers"),
+    gold_provenance(dim_provider, "Synthea + Derived", "providers", True),
 )
 
 diagnosis_reference = (
@@ -542,6 +543,7 @@ write_gold(
         dim_diagnosis,
         "Synthea + Derived",
         "diagnosis_classification",
+        True,
     ),
 )
 
@@ -576,7 +578,7 @@ dim_payer = (
 write_gold(
     "conformed",
     "dim_payer",
-    gold_provenance(dim_payer, "Synthea", "payers"),
+    gold_provenance(dim_payer, "Synthea", "payers", True),
 )
 
 supplemental_measures = spark.createDataFrame(
@@ -654,6 +656,7 @@ write_gold(
         dim_cms_measure,
         "CMS + Synthetic reference",
         "cms_measure_catalog",
+        False,
     ),
 )
 
@@ -800,6 +803,7 @@ write_gold(
         fact_readmission,
         "Synthea + Derived",
         "encounters",
+        True,
     ),
 )
 
@@ -873,6 +877,7 @@ write_gold(
         fact_mortality,
         "Synthea + Demo risk model",
         "encounters/patients/conditions",
+        True,
     ),
 )
 
@@ -1074,6 +1079,7 @@ write_gold(
         fact_cms_measure_result,
         "CMS Provider Data Catalog",
         "measure_results",
+        False,
     ),
 )
 
@@ -1174,6 +1180,7 @@ write_gold(
         fact_cms_benchmark,
         "CMS-derived benchmark",
         "CMS hospital-level measure distribution",
+        False,
     ),
 )
 
@@ -1370,6 +1377,7 @@ write_gold(
         fact_star_rating_scorecard,
         "CMS + Derived scenario",
         "CMS measure results",
+        False,
     ),
 )
 

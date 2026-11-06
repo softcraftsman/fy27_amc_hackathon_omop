@@ -35,17 +35,30 @@ access in the target workspace.
 ```powershell
 python -m pip install -r organizer\tools\requirements-imaging.txt
 
-# Local plan and notebook generation only; no tenant writes or sample download.
-python organizer\tools\imaging_setup.py
+# Stage/verify the bounded sample locally (no Fabric calls).
+python organizer\tools\imaging_setup.py --stage-sample
 
-# Download/validate the pinned sample, deploy, execute, and verify aggregate output.
-python organizer\tools\imaging_setup.py --workspace AMC-HDAA-DE --apply --run
+# Review an offline plan. Include --run here if the reviewed plan should execute Spark.
+python organizer\tools\imaging_setup.py --workspace HDAA-DataEngineering --capacity-confirmed --run
+
+# After reviewing the exact fingerprint and plan output, apply that same plan.
+python organizer\tools\imaging_setup.py --workspace HDAA-DataEngineering --capacity-confirmed --run `
+  --apply --reviewed-plan-sha256 <fingerprint-from-reviewed-plan>
 ```
 
-`--apply` without `--run` stages and deploys without executing the notebook.
-Selection is pinned in the ignored `.workspace\dicom-sample` directory; reruns
-verify local checksums and refuse missing/changed files. Use `--source-directory`
-with a new local directory to deliberately select another package.
+The default command is local-only: it verifies the already-pinned package and
+prints a content-bound SHA-256 plan without generating files or contacting Fabric.
+`--capacity-confirmed` records the operator's manual capacity check and skips
+the capacity-list API. Without it, apply verifies the assigned capacity through
+Fabric. Do not list capacities when using manual confirmation.
+
+The apply gate requires the exact plan fingerprint. `--apply` without `--run`
+stages and deploys without executing the notebook; include `--run` in both the
+review and apply commands to approve the bounded Spark job. The selected package
+is pinned in ignored `.workspace\dicom-sample`; plans and apply verify every
+file's SHA-256 and size. Use `--source-directory` with a new local directory to
+deliberately select another package. `--stage-sample` performs the bounded public
+download locally and never calls Fabric.
 The deployment cap is 10 objects and 128 MiB total; current object sizes mean
 fewer than 10 can fit. A requested count that cannot fit fails rather than
 silently reducing the sample.
@@ -54,6 +67,30 @@ The organizer notebook is `09 - Sync DICOM Teaching Sample`. It installs
 `pydicom==3.0.1`; its default parameters refuse unreviewed execution. The deployment
 script supplies discovered lakehouse IDs and explicitly approves demonstration
 associations. Uploads are verified by size and SHA-256 readback.
+
+## EstablishedCorp instructor notebooks
+
+The canonical examples remain targeted to the original workshop tenant. To
+prepare, review, and deploy destination-specific copies without editing those
+canonical sources:
+
+```powershell
+# Prepare ignored .workspace artifacts and print an offline definition fingerprint.
+python organizer\tools\prepare_instructor.py --workspace HDAA-Instructor
+
+# Review that plan, then create/update only the two managed notebooks.
+python organizer\tools\prepare_instructor.py --workspace HDAA-Instructor `
+  --apply --reviewed-plan-sha256 <fingerprint-from-reviewed-plan>
+```
+
+The destination copies point read-only source discovery at `HDAA-DataEngineering`,
+stay unbound to a default lakehouse, and are written under
+`.workspace\establishedcorp-instructor`. Apply resolves the workspace and items
+by exact name, stops on unmanaged collisions or active notebooks, and reads back
+each persisted IPYNB definition to compare it with the reviewed content. It does
+not start Spark jobs, grant access, or publish/share anything. After deployment,
+open the guide as a normal instructor, then validate journey source access and
+the nonclinical teaching-image flow inside Fabric under the intended user.
 
 ## Storage and publication
 
@@ -100,10 +137,12 @@ messages, local variable values, or patient rows are included.
 
 Only one sync may run at a time. Recent jobs are monitored rather than duplicated;
 wait at least five minutes before deliberately requesting another completed run.
-The local `job-receipt.json` prevents automatic retries after failures or ambiguous
+The workspace-scoped receipt at
+`.workspace\imaging-setup\<workspace-id>\job-receipt.json` prevents accidental
+cross-tenant receipt reuse and automatic retries after failures or ambiguous
 submission. Inspect Fabric run history and the progress file first. Archive that
 specific receipt only after confirming the old run is terminal and that no other
-imaging run is active.
+imaging run is active. The original shared sample's receipt is left untouched.
 
 `Files/imaging/sync.lock` uses conditional creation. Normal completion or a caught
 failure removes it. A terminated session can leave it behind: confirm there is

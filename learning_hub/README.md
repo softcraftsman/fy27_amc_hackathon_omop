@@ -5,6 +5,8 @@ user management: anyone who can open the Fabric App sees the course navigation.
 A facilitator-controlled table, `workshop.LessonRelease`, decides which lessons
 appear. Lesson bodies stay in the Functions backend and are returned only for
 released lessons.
+Availability updates on manual **Refresh lessons**, navigation, or sign-in, not
+on a timer or tab focus. Already displayed content remains until the next check.
 
 ## Local review
 
@@ -26,12 +28,13 @@ facilitator-only preparation scaffold lives in `organizer/omop-lab-reference-pre
 1. `npx rayfin login`, review `npx rayfin up --dry-run --workspace-id <id>`, then
    `npx rayfin up --workspace-id <id>`.
 2. Run `tools\initialize.sql` against the app child SQL database. It creates only
-   `workshop.LessonRelease`; all lessons start closed.
+   `workshop.LessonRelease`; intro and setup start open, and the other ten lessons
+   start closed. Existing release decisions are preserved.
 3. Set `WORKSHOP_SQL_SERVER` and `WORKSHOP_SQL_DATABASE` with `npx rayfin secret set`.
 4. Re-run `npx rayfin up`.
 5. Release or withdraw lessons by editing and running `tools\release.sql`
    (`sqlcmd -S <server>,1433 -d <db> -G -i tools\release.sql`). Navigation updates
-   within about a minute; no redeploy is needed.
+   when participants select **Refresh lessons**; no redeploy is needed.
 6. Share the App with participants (Run and interact) and verify Catalog discovery.
 
 Withdrawal cannot erase content a participant has already read.

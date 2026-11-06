@@ -11,6 +11,7 @@ services:
       - http://localhost:5173
       - http://127.0.0.1:5173
       - https://keen-grove-73790f0867-northcentralus.webapp.fabricapps.net
+      - https://early-dune-a910f3684d-eastus2.webapp.fabricapps.net
   data:
     enabled: true
     dialect: mssql

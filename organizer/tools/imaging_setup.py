@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -17,6 +18,91 @@ NAME = "09 - Sync DICOM Teaching Sample"
 LAKEHOUSE = "AMC_Imaging_Sample"
 OWNER = "Managed by imaging_setup.py; synthetic demonstration associations only."
 TERMINAL = {"Completed", "Failed", "Cancelled", "Canceled", "Deduped"}
+MAX_BYTES = 128 * 1024 * 1024
+
+
+def pinned_package(directory, sample_count):
+    directory = Path(directory)
+    manifest_path = directory / "package.json"
+    deploy.require(manifest_path.is_file(),
+                   "Pinned sample is missing; stage it locally with --stage-sample before planning.")
+    package = json.loads(manifest_path.read_text(encoding="utf-8"))
+    deploy.require(len(package.get("objects", [])) == sample_count,
+                   "Sample count changed; use a different local staging directory.")
+    deploy.require(package.get("dataset") == dicom_sample.DATASET
+                   and package.get("license") == dicom_sample.LICENSE,
+                   "Pinned sample source or license is unexpected.")
+    total = 0
+    for entry in package["objects"]:
+        filename = entry.get("file", "")
+        deploy.require(__import__("re").fullmatch(r"[a-f0-9]{64}\.dcm", filename) is not None,
+                       "Pinned sample has an invalid filename.")
+        path = directory / filename
+        deploy.require(path.is_file() and path.stat().st_size == entry.get("bytes")
+                       and dicom_sample.checksum(path) == entry.get("sha256"),
+                       "Pinned sample changed or is incomplete.")
+        total += entry["bytes"]
+    deploy.require(total <= MAX_BYTES, "Pinned sample exceeds the deployment byte limit.")
+    return package
+
+
+def make_plan(workspace, package, sample_count, capacity_confirmed, run):
+    plan = {
+        "workspace": workspace,
+        "destination_lakehouse": LAKEHOUSE,
+        "notebook": NAME,
+        "sample_count": sample_count,
+        "sample_bytes": sum(row["bytes"] for row in package["objects"]),
+        "package_fingerprint": dicom_sample.fingerprint(package),
+        "implementation_sha256": {
+            path.name: dicom_sample.checksum(path)
+            for path in (Path(__file__), Path(deploy.__file__), Path(dicom_sample.__file__),
+                         TOOLS / "imaging_spark.py", Path(stage_cms.__file__))
+        },
+        "notebook_fingerprint": dicom_sample.fingerprint(notebook_source()),
+        "capacity_verification": "operator-confirmed" if capacity_confirmed else "Fabric API",
+        "job_receipt": ".workspace/imaging-setup/<resolved-workspace-id>/job-receipt.json",
+        "run_notebook": run,
+        "writes": [
+            "upload checksum-pinned sample and attribution to OneLake",
+            "create or update only managed imaging lakehouse and notebook definitions",
+            *(["run the imaging synchronization notebook"] if run else []),
+        ],
+    }
+    plan["fingerprint"] = dicom_sample.fingerprint(plan)
+    return plan
+
+
+def verify_capacity(api, workspace, operator_confirmed):
+    deploy.require(workspace.get("capacityId"), "Target workspace has no assigned capacity.")
+    if operator_confirmed:
+        return "operator-confirmed"
+    capacities = [row for row in api.pages("capacities") if row["id"] == workspace.get("capacityId")]
+    deploy.require(len(capacities) == 1 and capacities[0].get("state") == "Active",
+                   "Active capacity required; confirm it manually or resolve capacity access.")
+    return "Fabric API"
+
+
+def verify_notebook_definition(api, workspace_id, notebook_id, expected):
+    response = api.mutate(
+        "POST",
+        f"workspaces/{workspace_id}/items/{notebook_id}/getDefinition?format=ipynb",
+        {},
+        result=True,
+    )
+    parts = response.get("definition", {}).get("parts", [])
+    matches = [part for part in parts if part.get("path") == "notebook-content.ipynb"]
+    deploy.require(len(matches) == 1, "Imaging notebook readback omitted the expected IPYNB part.")
+    try:
+        actual = json.loads(base64.b64decode(matches[0]["payload"], validate=True))
+    except (ValueError, KeyError, TypeError):
+        raise deploy.DeploymentError("Imaging notebook readback payload is invalid.") from None
+    deploy.require(actual == expected,
+                   "Persisted imaging notebook differs from the reviewed definition.")
+
+
+def job_receipt_path(workspace_id):
+    return deploy.ROOT / ".workspace" / "imaging-setup" / workspace_id / "job-receipt.json"
 
 
 def notebook_source():
@@ -207,17 +293,32 @@ def main(argv=None):
     parser.add_argument("--workspace", default="AMC-HDAA-DE")
     parser.add_argument("--source-directory", type=Path, default=deploy.ROOT / ".workspace" / "dicom-sample")
     parser.add_argument("--sample-count", type=int, default=3)
+    parser.add_argument("--capacity-confirmed", action="store_true",
+                        help="Operator verified the target workspace's assigned active capacity; skip capacity listing.")
+    parser.add_argument("--stage-sample", action="store_true",
+                        help="Select and verify the bounded public sample locally; does not call Fabric.")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--run", action="store_true")
+    parser.add_argument("--reviewed-plan-sha256")
     args = parser.parse_args(argv)
     deploy.require(1 <= args.sample_count <= 10, "Sample count must be between 1 and 10.")
-    folder = generate()
-    if not args.apply:
-        print(json.dumps({"workspace": args.workspace, "destination": LAKEHOUSE, "sample_files": args.sample_count,
-                          "max_bytes": 128 * 1024 * 1024, "generated_notebook": str(folder),
-                          "writes": False, "association_kind": "demonstration_association"}))
+    deploy.require(not args.stage_sample or not args.apply and not args.run,
+                   "--stage-sample is a local-only operation and cannot be combined with --apply or --run.")
+    if args.stage_sample:
+        package = dicom_sample.sample(args.source_directory, args.sample_count, MAX_BYTES)
+        print(json.dumps({"staged": True, "sample_files": len(package["objects"]),
+                          "sample_bytes": sum(row["bytes"] for row in package["objects"]),
+                          "package_fingerprint": dicom_sample.fingerprint(package),
+                          "fabric_writes": False}))
         return 0
-    package = dicom_sample.sample(args.source_directory, args.sample_count)
+    package = pinned_package(args.source_directory, args.sample_count)
+    plan = make_plan(args.workspace, package, args.sample_count, args.capacity_confirmed, args.run)
+    print(json.dumps(plan, indent=2))
+    if not args.apply:
+        return 0
+    deploy.require(args.reviewed_plan_sha256 == plan["fingerprint"],
+                   "Review the identical offline plan before applying.")
+    generate()
     # Validate all selected public samples locally before any tenant writes.
     accepted, rejected = dicom_sample.validate_instances([
         dicom_sample.metadata(args.source_directory / row["file"], row) for row in package["objects"]
@@ -226,8 +327,7 @@ def main(argv=None):
     api = deploy.Fabric(apply=True, skill="spark-cli")
     ws = deploy.unique(api.pages("workspaces"), args.workspace)["id"]
     workspace = api.get("workspaces/" + ws)
-    capacities = [row for row in api.pages("capacities") if row["id"] == workspace.get("capacityId")]
-    deploy.require(len(capacities) == 1 and capacities[0]["state"] == "Active", "Active capacity required.")
+    verify_capacity(api, workspace, args.capacity_confirmed)
     items = api.pages(f"workspaces/{ws}/items")
     sources = {}
     for name in ["SilverLakehouse", "OMOPLakehouse"]:
@@ -275,10 +375,11 @@ def main(argv=None):
         notebook = api.mutate("POST", f"workspaces/{ws}/items", {
             "displayName": NAME, "type": "Notebook", "description": OWNER, "definition": definition,
         }, result=True)
+    verify_notebook_definition(api, ws, notebook["id"], document)
     print(json.dumps({"deployed": True, "sample_files": len(accepted),
                       "sample_bytes": sum(row["bytes"] for row in accepted)}), flush=True)
     if args.run:
-        run_job(api, ws, notebook, config, args.source_directory / "job-receipt.json")
+        run_job(api, ws, notebook, config, job_receipt_path(ws))
         with storage.request("GET", "Files/imaging/summary.json") as response:
             summary = json.loads(response.read())
         print(json.dumps({"verified_summary": summary}))

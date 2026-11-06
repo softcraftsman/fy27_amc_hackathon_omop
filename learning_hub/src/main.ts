@@ -52,6 +52,7 @@ function shell() {
   const header = node("header", "", "hub-header");
   const brand = button("OMOP / Learning Hub", () => go(), "brand");
   const account = node("div", "", "account");
+  account.append(button("Refresh lessons", refresh));
   if (!catalog && !preview) account.append(button("Continue with Microsoft Fabric", async () => {
     await signIn();
     await refresh();
@@ -99,7 +100,7 @@ function overview(main: HTMLElement) {
     node("div", "More lessons open as your facilitator releases them", "stat"));
   main.append(summary);
   if (!catalog.pages.length) {
-    main.append(node("article", "Your facilitator has not released any lessons yet. Keep this page open; availability refreshes automatically."));
+    main.append(node("article", "Your facilitator has not released any lessons yet. Select Refresh lessons to check availability."));
   }
   const search = node("input");
   search.type = "search";
@@ -169,13 +170,4 @@ root.addEventListener("click", event => {
   }
 });
 window.addEventListener("popstate", () => { void refresh(); });
-window.addEventListener("focus", () => { void refresh(); });
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    generation++;
-    catalog = null;
-    root.replaceChildren(node("p", "Return to recheck access.", "notice"));
-  } else void refresh();
-});
-setInterval(() => { if (!document.hidden) void refresh(); }, 60000);
 void initialize().then(refresh).catch(error => { shell(); showError(error); });

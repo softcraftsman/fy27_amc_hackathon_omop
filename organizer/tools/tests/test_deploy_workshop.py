@@ -373,7 +373,7 @@ class DeploymentTests(unittest.TestCase):
     def test_recent_existing_job_monitored_without_post(self):
         self.deployment.provision()
         item = deploy.unique(self.api.items, self.deployment.notebooks[1].name.removesuffix(".Notebook"), "Notebook")
-        self.api.jobs[item["id"]] = [{"id": "already-running", "status": "Running", "jobType": "RunNotebook",
+        self.api.jobs[item["id"]] = [{"id": "already-running", "status": "Running", "jobType": "PipelineRunNotebook",
                                       "startTimeUtc": datetime.now(timezone.utc).isoformat()}]
         revision = self.deployment.notebook_revision(1)
         self.deployment.save_state(item, {"revision": revision, "job_id": "already-running",

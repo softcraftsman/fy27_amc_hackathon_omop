@@ -1,5 +1,6 @@
 """Regression checks for a shared Git root with non-destructive verification."""
 
+import ast
 import contextlib
 import importlib.util
 import io
@@ -17,6 +18,57 @@ TOOLS = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("verify_platform", TOOLS / "verify_platform.py")
 verify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verify)
+
+
+class NotebookProvenanceTests(unittest.TestCase):
+    def check_provenance(self, notebook, function, synthetic_frames):
+        path = TOOLS.parents[1] / "fabric_workspace" / f"{notebook}.Notebook" / "notebook-content.py"
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        definition = next(node for node in tree.body
+                          if isinstance(node, ast.FunctionDef) and node.name == function)
+
+        class Frame(dict):
+            def withColumn(self, name, value):
+                self[name] = value
+                return self
+
+        namespace = {
+            "DataFrame": Frame, "SYNTHETIC_VERSION": "test-generation",
+            "MODEL_VERSION": "test-model", "PUBLICATION_RUN_ID": "test-publication",
+            "F": SimpleNamespace(lit=lambda value: value, current_timestamp=lambda: "timestamp"),
+        }
+        exec(compile(ast.Module(body=[definition], type_ignores=[]), str(path), "exec"), namespace)
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == function]
+        self.assertTrue(calls)
+        for call in calls:
+            frame_name = ast.unparse(call.args[0])
+            with self.subTest(notebook=notebook, frame=frame_name, line=call.lineno):
+                frame = Frame()
+                args = [frame] + [argument.value if isinstance(argument, ast.Constant) else "fixture"
+                                  for argument in call.args[1:]]
+                kwargs = {keyword.arg: ast.literal_eval(keyword.value) for keyword in call.keywords}
+                actual = namespace[function](*args, **kwargs)
+                expected = frame_name in synthetic_frames or args[1] == "Multi-AMC synthetic generator"
+                self.assertIs(actual["is_synthetic"], expected)
+                if function == "add_provenance":
+                    self.assertEqual(actual["generation_version"], "test-generation" if expected else None)
+                else:
+                    self.assertEqual(actual["publication_run_id"], "test-publication")
+        with self.assertRaises(TypeError):
+            namespace[function](Frame(), "Synthea", "patients")
+
+    def test_silver_synthea_and_derived_rows_are_synthetic_but_cms_is_not(self):
+        self.check_provenance("04 - Build Source-Separated Silver", "add_provenance", {
+            "source", "provider_reference", "diagnosis_classification", "service_line_mapping",
+        })
+
+    def test_gold_synthea_facts_and_dimensions_keep_synthetic_provenance(self):
+        self.check_provenance("05 - Build Gold Dimensional Model", "gold_provenance", {
+            "dim_date", "dim_patient", "dim_organization", "dim_facility", "dim_service_line",
+            "dim_provider", "dim_diagnosis", "dim_payer", "fact_readmission", "fact_mortality",
+            "fact_hcahps", "fact_patient_safety", "fact_preventive_care", "fact_access_effectiveness",
+        })
 
 
 class SharedWorkspaceVerificationTests(unittest.TestCase):

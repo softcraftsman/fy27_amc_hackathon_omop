@@ -438,6 +438,10 @@ class Deployment:
     def discover(self):
         workspace = unique(self.api.pages("workspaces"), self.workspace_name)
         self.ws = workspace["id"]
+        if self.plan.get("capacity_confirmed") is True:
+            self.items = self.api.pages(f"workspaces/{self.ws}/items")
+            return {"workspace": self.workspace_name, "capacity_verification": "operator-confirmed",
+                    "item_count": len(self.items)}
         workspace = self.api.get(f"workspaces/{self.ws}")
         capacity = [item for item in self.api.pages("capacities")
                     if item["id"] == workspace.get("capacityId")]
@@ -562,7 +566,8 @@ class Deployment:
         revision = self.require_revision(number, item)
         state = self.state(item)
         base = f"workspaces/{self.ws}/items/{item['id']}/jobs/instances"
-        jobs = [job for job in self.api.pages(base) if job.get("jobType") == "RunNotebook"]
+        jobs = [job for job in self.api.pages(base)
+                if job.get("jobType") in ("RunNotebook", "PipelineRunNotebook")]
         jobs.sort(key=lambda job: job.get("startTimeUtc", ""), reverse=True)
         now = datetime.now(timezone.utc)
         recent = []
@@ -633,7 +638,7 @@ class Deployment:
             revision = self.require_revision(number, item)
             jobs = [job for job in self.api.pages(
                 f"workspaces/{self.ws}/items/{item['id']}/jobs/instances")
-                    if job.get("jobType") == "RunNotebook"]
+                    if job.get("jobType") in ("RunNotebook", "PipelineRunNotebook")]
             require(bool(jobs), "Baseline 01-05 must complete before OMOP/models.")
             require(all(job.get("status") in ("Completed", "Failed", "Cancelled", "Canceled", "Deduped")
                         for job in jobs), "Baseline has an active job; Gold is not ready.")

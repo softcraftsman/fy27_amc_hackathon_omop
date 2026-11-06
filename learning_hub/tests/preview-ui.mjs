@@ -22,6 +22,19 @@ try {
   });
   browser = await puppeteer.launch({ headless: true });
   const page = await browser.newPage();
+  let catalogRequests = 0;
+  const intervals = [];
+  page.on("request", request => {
+    if (request.url().endsWith("/api/workshop") && request.postData()?.includes('"catalog"')) catalogRequests++;
+  });
+  await page.exposeFunction("recordInterval", delay => intervals.push(delay));
+  await page.evaluateOnNewDocument(() => {
+    const original = window.setInterval;
+    window.setInterval = (callback, delay, ...args) => {
+      void window.recordInterval(delay);
+      return original(callback, delay, ...args);
+    };
+  });
   page.on("dialog", dialog => { void dialog.accept(); });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -33,6 +46,17 @@ try {
   };
   await page.goto(origin);
   await page.waitForFunction(() => document.querySelectorAll(".lesson-card").length === 2);
+  const initialRequests = catalogRequests;
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await new Promise(resolve => setTimeout(resolve, 300));
+  assert.equal(catalogRequests, initialRequests, "Tab events do not refresh lessons");
+  assert.equal(intervals.includes(60000), false, "No minute-based refresh timer");
+  await clickText("Refresh lessons");
+  await page.waitForFunction(() => document.querySelectorAll(".lesson-card").length === 2);
+  assert.equal(catalogRequests, initialRequests + 1, "Manual refresh fetches current availability");
   assert.equal(await page.evaluate(() => [...document.querySelectorAll("button")]
     .some(e => /Release|Withdraw|Preview|Sign out/.test(e.textContent))), false);
   for (const theme of ["light", "dark"]) {

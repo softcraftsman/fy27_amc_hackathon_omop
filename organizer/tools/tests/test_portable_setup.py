@@ -67,7 +67,10 @@ class FakeFabric:
 
     def mutate(self, method, path, body, result=False):
         self.calls.append((method, path, body))
-        if path.endswith("/getDefinition"):
+        if path.split("?")[0].endswith("/getDefinition"):
+            if "/notebooks/" in path:
+                if not path.endswith("?format=ipynb"):
+                    return {"definition": {"parts": [deploy.part("notebook-content.py", "# Fabric notebook")]}}
             return {"definition": self.definitions[path.split("/")[3]]}
         if path.endswith("/updateDefinition"):
             self.definitions[path.split("/")[3]] = body["definition"]
@@ -105,7 +108,7 @@ class FakeFabric:
                 notebook = pipeline["properties"]["activities"][number]["typeProperties"]["ifTrueActivities"][0]
                 notebook_id = notebook["typeProperties"]["notebookId"]
                 self.jobs.setdefault(notebook_id, []).append({
-                    **job, "id": "child-" + notebook_id, "jobType": "RunNotebook",
+                    **job, "id": "child-" + notebook_id, "jobType": "PipelineRunNotebook",
                     "startTimeUtc": (started + timedelta(seconds=1)).isoformat(),
                     "endTimeUtc": (ended - timedelta(seconds=1)).isoformat(),
                 })
@@ -121,10 +124,11 @@ class FakePowerBI:
         pass
 
     url = staticmethod(portable.PowerBI.url)
+    refresh_location = staticmethod(portable.PowerBI.refresh_location)
 
     def request(self, method, path, body):
         type(self).refresh_posts += 1
-        return 202, {"location": self.url(path) + "/refresh-id"}, {}
+        return 202, {"location": self.url(path) + "/00000000-0000-0000-0000-000000000001"}, {}
 
     def get(self, _):
         return {"status": "Completed"}
@@ -137,6 +141,50 @@ class FakePowerBI:
 
 
 class PortableSetupTests(unittest.TestCase):
+    def test_refresh_location_uses_canonical_host_and_rejects_wrong_resource(self):
+        base = "groups/workspace/datasets/model/refreshes"
+        request_id = "00000000-0000-0000-0000-000000000001"
+        path = "/v1.0/myorg/" + base + "/" + request_id
+        self.assertEqual(portable.PowerBI.refresh_location(
+            base, "https://regional.example.com" + path), portable.PowerBI.url(base + "/" + request_id))
+        for location in [
+            "http://regional.example.com" + path,
+            "https://regional.example.com" + path + "?token=unexpected",
+            "https://regional.example.com" + path.replace("/model/", "/other/"),
+            "https://user@regional.example.com" + path,
+            "https://regional.example.com" + path + "/extra",
+        ]:
+            with self.subTest(location=location), self.assertRaises(deploy.DeploymentError):
+                portable.PowerBI.refresh_location(base, location)
+
+    def test_cms_api_alias_deploys_canonical_direct_mode(self):
+        config = json.loads(self.config.read_text())
+        for mode in ["api", "direct", "staged"]:
+            config["variables"]["cms_source_mode"] = mode
+            self.config.write_text(json.dumps(config))
+            _, _, variables = portable.configuration(self.config)
+            self.assertEqual(variables["cms_source_mode"], "direct" if mode == "api" else mode)
+        config["variables"]["cms_source_mode"] = "invalid"
+        self.config.write_text(json.dumps(config))
+        with self.assertRaisesRegex(deploy.DeploymentError, "direct or staged"):
+            portable.configuration(self.config)
+
+    def test_operator_capacity_confirmation_skips_capacity_api(self):
+        api = FakeFabric()
+        setup = portable.Setup(api, {"workspace": api.workspace, "capacity_confirmed": True},
+                               {}, {}, {}, Path("unused"))
+        original_pages = api.pages
+        def pages(path):
+            if path == "capacities":
+                raise AssertionError("Capacity listing must not be called")
+            return original_pages(path)
+        with patch.object(api, "pages", side_effect=pages):
+            result = setup.discover()
+        self.assertEqual(result["capacity_verification"], "operator-confirmed")
+        self.assertNotIn("capacity_active", result)
+        self.assertNotIn("capacity_sku", result)
+        self.assertEqual(api.calls, [])
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -248,6 +296,13 @@ class PortableSetupTests(unittest.TestCase):
         with self.assertRaisesRegex(deploy.DeploymentError, "another range"):
             self.setup.run_data()
 
+    def test_pipeline_baseline_still_requires_current_revision_proof(self):
+        self.data()
+        self.setup.variables = {**self.setup.variables, "reviewed_test_change": True}
+        self.setup.provision()
+        with self.assertRaisesRegex(deploy.DeploymentError, "reviewed deployed revision"):
+            self.setup.baseline_complete()
+
     def test_submission_ambiguity_is_persistent_and_never_resubmitted(self):
         self.setup.provision()
         self.api.ambiguous = True
@@ -279,6 +334,45 @@ class PortableSetupTests(unittest.TestCase):
         self.setup.plan["range"] = [6, 7]
         with self.assertRaises(deploy.DeploymentError):
             self.setup.run_data()
+
+    def test_unexecuted_lab_recovers_only_after_matching_ipynb_readback(self):
+        self.data()
+        lakehouse = self.setup.artifact(portable.LAB, "Lakehouse")
+        definition = self.setup.lab_definition(lakehouse)
+        self.setup.create_consumer(portable.LAB_NOTEBOOK, "Notebook", definition)
+        item = self.setup.managed(portable.LAB_NOTEBOOK, "Notebook")
+        self.setup.save_state(item, {})
+        self.setup.create_consumer(portable.LAB_NOTEBOOK, "Notebook", definition)
+        self.assertEqual(self.setup.state(item)["revision"], self.setup.definition_revision(definition))
+        self.assertTrue(any(path.endswith("/getDefinition?format=ipynb")
+                            for _, path, _ in self.api.calls))
+        self.assertFalse(self.api.jobs.get(item["id"]))
+
+    def test_unproven_lab_recovery_rejects_changed_source_bindings_or_execution(self):
+        self.data()
+        lakehouse = self.setup.artifact(portable.LAB, "Lakehouse")
+        definition = self.setup.lab_definition(lakehouse)
+        self.setup.create_consumer(portable.LAB_NOTEBOOK, "Notebook", definition)
+        item = self.setup.managed(portable.LAB_NOTEBOOK, "Notebook")
+        self.setup.save_state(item, {})
+        for change in ("source", "binding", "execution"):
+            with self.subTest(change=change):
+                document = json.loads(base64.b64decode(definition["parts"][0]["payload"]))
+                if change == "source":
+                    document["cells"][0]["source"] = ["changed\n"]
+                elif change == "binding":
+                    document["metadata"]["dependencies"]["lakehouse"]["default_lakehouse"] = "other"
+                else:
+                    self.api.jobs[item["id"]] = [{"id": "historical", "status": "Completed"}]
+                self.api.definitions[item["id"]] = {
+                    "parts": [deploy.part("notebook-content.ipynb", json.dumps(document))]
+                }
+                before = len(self.api.calls)
+                with self.assertRaises(deploy.DeploymentError):
+                    self.setup.create_consumer(portable.LAB_NOTEBOOK, "Notebook", definition)
+                self.assertEqual(self.setup.state(item), {})
+                self.assertFalse(any(not path.split("?")[0].endswith("/getDefinition")
+                                     for _, path, _ in self.api.calls[before:]))
 
     def test_write_once_lab_reuses_success_and_preserves_four_table_guards(self):
         self.lab()

@@ -132,7 +132,8 @@ def add_provenance(
     source_system: str,
     source_dataset: str,
     source_release: str = None,
-    is_synthetic: bool = False,
+    *,
+    is_synthetic: bool,
 ) -> DataFrame:
     return (
         df.withColumn("source_system", F.lit(source_system))
@@ -161,7 +162,7 @@ for table_name in SYNTHEA_TABLES:
     write_delta(
         "synthea",
         table_name,
-        add_provenance(source, "Synthea", table_name),
+        add_provenance(source, "Synthea", table_name, is_synthetic=True),
     )
 
 provider_reference = spark.read.format("delta").load(
@@ -174,6 +175,7 @@ write_delta(
         provider_reference,
         "Synthea",
         "provider reference files",
+        is_synthetic=True,
     ),
 )
 
@@ -195,6 +197,7 @@ for dataset_key in release_by_dataset:
         "CMS Provider Data Catalog",
         dataset_key,
         release_by_dataset[dataset_key],
+        is_synthetic=False,
     )
     write_delta("cms", dataset_key, cms_tables[dataset_key])
 
@@ -483,6 +486,7 @@ write_delta(
         "Derived crosswalk",
         "Synthea facility to CMS provider",
         max(release_by_dataset.values()),
+        is_synthetic=False,
     ),
 )
 
@@ -522,6 +526,7 @@ write_delta(
         diagnosis_classification,
         "Derived reference",
         "Synthea diagnosis classification",
+        is_synthetic=True,
     ),
 )
 
@@ -554,6 +559,7 @@ write_delta(
         service_line_mapping,
         "Derived reference",
         "Provider specialty service-line mapping",
+        is_synthetic=True,
     ),
 )
 
@@ -890,7 +896,7 @@ for table_name, df in synthetic_tables.items():
         "Multi-AMC synthetic generator",
         table_name,
         SYNTHETIC_VERSION,
-        True,
+        is_synthetic=True,
     )
     raw_path = f"{BRONZE_SYNTHETIC_ROOT}/{table_name}"
     enriched.write.mode("overwrite").parquet(raw_path)
