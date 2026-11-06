@@ -1,11 +1,13 @@
 # Hack Challenges
 
+[Learning resources and help](#learning-resources)
+
 ## Goal, prerequisites and named output
 
 Build a **Challenge Demo Slice** answering one recorded-evidence question, not
 an end-to-end healthcare platform. Begin with the
-[kickoff](07_open_hack_kickoff.md), four completed labs, team-owned artifacts,
-the completed source-publication gate and organizer-reviewed scenario selection.
+[kickoff](07_open_hack_kickoff.md), four completed labs, your assigned workspace,
+and a question reviewed with your coach.
 The [architecture](09_architecture.md) and
 [OMOP reference](11_omop_data_reference.md) are available throughout.
 
@@ -14,15 +16,22 @@ Start from the people/visits chain built in the labs. The isolated fictional
 FIT exercise is an optional reference, while supported Synthea exploration supplies aggregate readiness and
 recorded utilization/laboratory coverage. Never join the two populations.
 
+!!! info "Choose your approach"
+    The questions, formulas, and solution paths below are examples, not a fixed
+    recipe. One possible formula is the one supplied in the workshop; you may
+    use it, adapt it, or propose another calculation that answers your question.
+    Explain your numerator, denominator, units, filters, and assumptions.
+    Check the result in your notebook and use the same definition in your
+    model, report, and agent. A different formula still needs supporting
+    evidence; it does not make missing clinical facts available.
+
 ## Exact readiness catalog
 
 The runtime register contains **26 pairs**: 25 across six tracks, plus dementia
 under track `0`. It does not contain a generic “other inpatient groups” row.
-Additional groups require explicit definitions, register entries and review.
 Candidate identifiers below match `workshop.candidate_readiness`. Parentheses
-show the exact educational **SNOMED seed codes** in `CANDIDATES` from
-`organizer/tools/omop_workshop.py`, not OMOP concept IDs or validated phenotypes.
-The pinned vocabulary must resolve them; a code's presence is not a case count.
+show educational **SNOMED seed codes**, not OMOP concept IDs or validated
+phenotypes. A code's presence is not a case count.
 
 | Track | Exact candidates | Bounded starter question and evidence | Do not infer |
 |---|---|---|---|
@@ -41,18 +50,19 @@ candidates with recorded cases remain limited because follow-up or screening
 evidence is unproven. No universal per-disease minimum applies and no candidate
 is promised runnable merely because its vocabulary concepts exist.
 
-### Runnable route and missing-data fallback by track
+### Possible starting routes and missing-data fallbacks
 
 Every route produces a notebook explanation, a separate aggregate model view,
 a report limitation panel and a Data Agent answer using the same definitions.
-Use **C's coverage starter below** for any reviewed non-unavailable pair; it
-reads an existing aggregate rather than requiring a new clinical definition.
+**C's coverage starter below** is one option for a reviewed non-unavailable
+pair: it reads an existing aggregate rather than requiring a new clinical
+definition. You can choose a different evidence-backed approach with your coach.
 
 | Track | First bounded output | Evidence check | Missing-data fallback |
 |---|---|---|---|
 | 1 | B: selected-cohort visits by year/class; C: HbA1c availability by original unit | Match the reviewed selection and distinct visit/person counts; retain unknown units | If HbA1c is absent, use visits only; if T2D is unavailable, review the proposed supported track-1 fallback |
 | 2 | C: recorded visit/evidence coverage for one reviewed limited diagnosis cohort | Show its limited status, available inpatient counts and missing follow-up | Show the register reason; choose another reviewed candidate or stop, never substitute a readmission rate |
-| 3 | A: exact fictional FIT explanation plus C: separate recorded-cancer coverage | Reproduce 3/2/3/2 and 40%; cancer counts do not establish screening eligibility | Keep the fixture labeled fictional; show unavailable cancer evidence without claiming a real screening pathway |
+| 3 | C: recorded-cancer evidence coverage; A is an optional fictional exercise | Cancer counts do not establish screening eligibility | Show unavailable cancer evidence without claiming a real screening pathway |
 | 4 | C: person-linked evidence availability for one recorded behavioral-health cohort | Preserve domain/unit grain and distinguish exposure from adherence | Retain diagnosis/readiness evidence only when medication or symptom evidence is absent |
 | 5 | C: recorded medication/procedure availability for one musculoskeletal cohort | Show mapped domains; do not infer pain or functional improvement | Narrow to recorded-condition coverage when procedures or direct functional observations are absent |
 | 6 | C: respiratory evidence coverage; optionally D: COPD overlap across tracks 2/6 | Check distinct people/events, not summed cross-track counts | Use the reviewed asthma/COPD alternative or register-only explanation; missing lung-function data stays unknown |
@@ -71,11 +81,15 @@ disconnected `lab.candidate_readiness`. Build a separate model from the
 core people/visits model; add a
 notebook explanation, model measures, report and agent answers.
 
-Show **3 up to date / 2 potential gaps / 3 unknown / 2 not eligible** at
-**2026-10-01**. Explain why 2 of 5 assessable people gives **40%**. Eligibility,
-coverage, screening intent and completion are explicit fictional evidence;
-age alone is insufficient. Pair this with a separately labeled view of real
-candidate readiness and selected-cohort visit/lab coverage.
+The supplied fictional example has **3 up to date / 2 potential gaps /
+3 unknown / 2 not eligible** at **2026-10-01**. One possible measure is
+**potential gaps / assessable people = 2 / 5 = 40%**. This is the supplied
+measure's reference result, not a required formula for every Open Hack solution.
+You could instead explore the unknown share or classification distribution;
+name the question and denominator explicitly rather than calling a different
+ratio the same measure. Eligibility, coverage, screening intent and completion
+are explicit fictional evidence; age alone is insufficient. Keep any view of
+actual candidate readiness and selected-cohort visit/lab coverage separate.
 
 **Evidence:** agreement across all four artifacts, unknowns retained, no
 fixture-to-Synthea/Gold relationship, and no implication that the FIT-only
@@ -131,45 +145,34 @@ imaging, caregiver or functional-status facts from unimplemented sources.
 
 #### Coverage starter in the existing Lab 1 notebook
 
-Run only in approved Fabric after completing Lab 1's publication/destination
-guards. Reuse its `source`, `assert_source_unchanged`, `publication` and `F`;
-do not import the organizer runtime. Record organizer approval of the exact
-pair and coverage-only question before setting the confirmation flag.
+1. Agree one exact track/candidate pair and a coverage question with your coach.
+2. Add a read-only shortcut to `workshop.candidate_evidence_inventory` in your
+   own lakehouse, using the same shortcut process as Setup.
+3. Use Notebook Copilot to generate an aggregate-only query:
 
-```python
-track, candidate = 1, "t2d"  # replace with the reviewed exact catalog pair
-coverage_question_approved = False
-assert coverage_question_approved, "Record organizer review before proceeding"
-assert_source_unchanged()
-approved = source("workshop", "candidate_readiness").filter(
-    (F.col("track") == track) & (F.col("candidate") == candidate)
-    & (F.col("readiness") != "unavailable")
-)
-assert approved.count() == 1, "No available reviewed pair; use the fallback"
-challenge_evidence_coverage = (
-    source("workshop", "candidate_evidence_inventory")
-    .filter((F.col("track") == track) & (F.col("candidate") == candidate))
-    .join(approved.select("track", "candidate", "assessment_date"),
-          ["track", "candidate"], "inner")
-    .withColumn("publication_run_id", F.lit(publication["run_id"]))
-)
-assert_source_unchanged()
-```
+    !!! copilot "Notebook Copilot: inspect evidence coverage"
+        Ask me for the reviewed track and candidate. Filter
+        workshop.candidate_readiness to that exact pair and show its readiness
+        and limitations. If unavailable, stop. Otherwise show matching rows from
+        workshop.candidate_evidence_inventory, preserving source_table, domain_id,
+        concept_id, unit_source_value, definition_version and evidence_scope.
+        Do not sum overlapping people/event counts or infer clinical outcomes.
 
-The output preserves the inventory's full aggregate grain, definition version
-and `evidence_scope`; it contains no person/event identifiers. An empty result
-means **no inventory rows**, not zero clinical need. Do not sum people or events
-across concept/unit groups: one person or source event may occur in several.
-Use the readiness register's distinct candidate totals for denominators, not
-the sum of this inventory.
+4. Review the code before running it. Without Copilot, open the two shortcut
+   tables in the lakehouse table preview, filter each to the exact `track` and
+   `candidate`, and compare their readiness, reason, and evidence fields.
+5. Record the source/version information and explain one limitation in notebook
+   Markdown. Extend the model only after agreeing the output's grain with your coach.
 
-If retaining `lab.challenge_evidence_coverage`, follow Lab 1's guarded,
-no-overwrite write-and-readback procedure in the confirmed team lakehouse.
-Do not replace any of the four core lab outputs. Keep this table disconnected
-from the fictional star schema; its measures, report and agent must state
-the selected pair, aggregate grain, run/date/version and coverage-only scope.
-For alternative tracks the same code needs only an approved catalog pair;
-it does not relabel `selected_cohort` or establish a new clinical rule.
+!!! info "Empty coverage is not zero clinical need"
+    An empty inventory means no inventory rows. A person or source event may
+    appear in several concept/unit groups; do not sum those counts into a total.
+    Use the readiness register's distinct candidate totals for denominators.
+
+Keep the core lab artifacts. For this read-only starter, no new table is required.
+If you need to retain a derived output, ask your coach to review the write target
+in your own lakehouse first; never write to a shortcut or overwrite an existing
+table. Keep any fictional FIT model separate.
 
 ### D. Overlap-aware cohort navigation
 
@@ -194,26 +197,30 @@ not an edit to the shared ontology or a claim that dementia proves care needs.
 
 ## Numbered starter path for any challenge
 
-1. With the organizer, check that the **newest publication run is `COMPLETE`**
-   and its inventory/lineage matches before reading shared source tables. Confirm the snapshot,
-   assessment date, definition and vocabulary versions.
+1. Record the source, assessment date, and version information supplied for
+   your session. Ask your coach if the source is unavailable.
 2. Read every register pair, including unavailable candidates and reasons.
    Review `workshop.scenario_selection`; its proposed choice is not approval.
-3. Select one question and one permitted fallback. Default to the reviewed
-   `workshop.selected_cohort`, not whichever disease name sounds interesting.
+3. Select one question, an evidence-backed calculation, and a fallback.
+   The reviewed `workshop.selected_cohort` is one starting option; you can choose
+   another supported candidate with your coach rather than assuming a disease
+   label guarantees sufficient evidence.
 4. In your team notebook, define grain, keys, time window, denominator, unknown
    handling and provenance. Perform approved data work inside Fabric; keep
    business rows out of GitHub Copilot, Git and external AI.
 5. Reuse the four lab artifacts. Add only the small reviewed aggregate needed;
    preserve separate fixture, readiness and actual-cohort grains. Describe the
    model for AI, build the report, and test the agent against the same measures.
-6. Reconcile results, save drafts and prepare an App-ready demo for review.
+6. Reconcile results, save drafts and prepare a small team demo.
    No publishing, deployment, source regeneration or shared-item modification.
 
 ## Checkpoint: demo evidence and recovery
 
 Show the question, four artifact links, source/run/definition provenance,
 aggregate reconciliation, one unknown/unsupported answer and one limitation.
+Explain why you chose the supplied example formula or an alternative and what
+your result measures. Changing a definition may change the result; verify the
+new definition rather than trying to reproduce an example's number.
 The agent should answer about recorded evidence and its limits, not prescribe
 care or rank participating AMCs. Do not assert fixed real cohort counts.
 The exact fixed counts belong only to the fictional FIT reference.
@@ -233,3 +240,11 @@ Deep extensions require their own source/rule review. Keep
 cause published CMS outcomes nor establish participant AMC performance.
 
 **Next:** [Architecture](09_architecture.md)
+
+## Learning resources
+
+- [Open Hack kickoff](07_open_hack_kickoff.md) gives the build and demo sequence.
+- [OMOP data reference](11_omop_data_reference.md) explains table grains and fields.
+- [CMS reference](12_cms_reference.md) explains the separate public benchmarks.
+- If a question lacks evidence, ask your coach to narrow it or choose another
+  supported candidate rather than inventing a clinical rule.

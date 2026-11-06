@@ -35,6 +35,14 @@
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
   --cp-highlight: rgba(0, 103, 184, 0.12);
+  --lesson-prompt-bg: #e8f2ff;
+  --lesson-prompt-fg: #004578;
+  --lesson-code-bg: #edf8ef;
+  --lesson-code-fg: #164b2b;
+  --lesson-info-bg: #fff8d6;
+  --lesson-info-fg: #634b00;
+  --lesson-caution-bg: #fff0ef;
+  --lesson-caution-fg: #8e1b14;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -61,6 +69,14 @@ html[data-theme="dark"] {
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
   --cp-highlight: rgba(130, 199, 255, 0.12);
+  --lesson-prompt-bg: #102e49;
+  --lesson-prompt-fg: #c9e6ff;
+  --lesson-code-bg: #153322;
+  --lesson-code-fg: #c8efd1;
+  --lesson-info-bg: #3b3215;
+  --lesson-info-fg: #ffe599;
+  --lesson-caution-bg: #421e1c;
+  --lesson-caution-fg: #ffd1cc;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -94,23 +110,32 @@ article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
   border: 1px solid var(--cp-border); border-radius: 16px; }
 article > :first-child { margin-top: 0; }
 article h2 { font-size: 1.75rem; line-height: 1.25; }
-article h3 { font-size: 1.35rem; line-height: 1.35; }
+article h3 { font-size: 1.35rem; line-height: 1.35; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border-strong); padding-top: 1.25rem; }
 h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
 p, li { overflow-wrap: anywhere; }
-pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
-  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+pre { padding: 1rem; overflow-x: auto; background: var(--lesson-code-bg);
+  color: var(--lesson-code-fg); border: 1px solid var(--cp-success);
+  border-radius: .625rem; line-height: 1.5; }
 code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
-:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+:not(pre) > code { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  padding: .1rem .25rem; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
   vertical-align: top; min-width: 6rem; }
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
-  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+  background: var(--lesson-info-bg); color: var(--lesson-info-fg);
+  border-left: 4px solid var(--cp-warning); }
+.admonition-copilot { background: var(--lesson-prompt-bg); color: var(--lesson-prompt-fg);
+  border-left-color: var(--cp-accent); }
 .admonition-warning, .admonition-caution, .admonition-danger {
-  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
-.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
+  background: var(--lesson-caution-bg); color: var(--lesson-caution-fg);
+  border-left-color: var(--cp-danger); }
+.admonition a, blockquote a { color: inherit; }
+.admonition-success { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -176,25 +201,31 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <article id="08_open_hack_challenges" aria-label="08 · Challenges">
 <p class="source">Open hack · Source: <code>08_open_hack_challenges.md</code></p>
 <h2 id="08_open_hack_challenges--hack-challenges">Hack Challenges</h2>
+<p><a href="#08_open_hack_challenges--learning-resources">Learning resources and help</a></p>
 <h3 id="08_open_hack_challenges--goal-prerequisites-and-named-output">Goal, prerequisites and named output</h3>
 <p>Build a <strong>Challenge Demo Slice</strong> answering one recorded-evidence question, not
 an end-to-end healthcare platform. Begin with the
-<a href="07_open_hack_kickoff.html">kickoff</a>, four completed labs, team-owned artifacts,
-the completed source-publication gate and organizer-reviewed scenario selection.
+<a href="07_open_hack_kickoff.html">kickoff</a>, four completed labs, your assigned workspace,
+and a question reviewed with your coach.
 The <a href="09_architecture.html">architecture</a> and
 <a href="11_omop_data_reference.html">OMOP reference</a> are available throughout.</p>
 <p>Your slice reuses or builds the notebook, AI-ready model, report and Data Agent.
 Start from the people/visits chain built in the labs. The isolated fictional
 FIT exercise is an optional reference, while supported Synthea exploration supplies aggregate readiness and
 recorded utilization/laboratory coverage. Never join the two populations.</p>
+<aside class="admonition admonition-info"><strong>Choose your approach</strong><p>The questions, formulas, and solution paths below are examples, not a fixed
+recipe. One possible formula is the one supplied in the workshop; you may
+use it, adapt it, or propose another calculation that answers your question.
+Explain your numerator, denominator, units, filters, and assumptions.
+Check the result in your notebook and use the same definition in your
+model, report, and agent. A different formula still needs supporting
+evidence; it does not make missing clinical facts available.</p></aside>
 <h3 id="08_open_hack_challenges--exact-readiness-catalog">Exact readiness catalog</h3>
 <p>The runtime register contains <strong>26 pairs</strong>: 25 across six tracks, plus dementia
 under track <code>0</code>. It does not contain a generic “other inpatient groups” row.
-Additional groups require explicit definitions, register entries and review.
 Candidate identifiers below match <code>workshop.candidate_readiness</code>. Parentheses
-show the exact educational <strong>SNOMED seed codes</strong> in <code>CANDIDATES</code> from
-<code>organizer/tools/omop_workshop.py</code>, not OMOP concept IDs or validated phenotypes.
-The pinned vocabulary must resolve them; a code&#x27;s presence is not a case count.</p>
+show educational <strong>SNOMED seed codes</strong>, not OMOP concept IDs or validated
+phenotypes. A code&#x27;s presence is not a case count.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Track</th>
 <th scope="col">Exact candidates</th>
@@ -215,11 +246,12 @@ phenotypes**. The register may mark a candidate <code>supported</code>, <code>li
 candidates with recorded cases remain limited because follow-up or screening
 evidence is unproven. No universal per-disease minimum applies and no candidate
 is promised runnable merely because its vocabulary concepts exist.</p>
-<h4 id="08_open_hack_challenges--runnable-route-and-missing-data-fallback-by-track">Runnable route and missing-data fallback by track</h4>
+<h4 id="08_open_hack_challenges--possible-starting-routes-and-missing-data-fallbacks">Possible starting routes and missing-data fallbacks</h4>
 <p>Every route produces a notebook explanation, a separate aggregate model view,
 a report limitation panel and a Data Agent answer using the same definitions.
-Use <strong>C&#x27;s coverage starter below</strong> for any reviewed non-unavailable pair; it
-reads an existing aggregate rather than requiring a new clinical definition.</p>
+<strong>C&#x27;s coverage starter below</strong> is one option for a reviewed non-unavailable
+pair: it reads an existing aggregate rather than requiring a new clinical
+definition. You can choose a different evidence-backed approach with your coach.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Track</th>
 <th scope="col">First bounded output</th>
@@ -228,7 +260,7 @@ reads an existing aggregate rather than requiring a new clinical definition.</p>
 </tr></thead><tbody>
 <tr><td>1</td><td>B: selected-cohort visits by year/class; C: HbA1c availability by original unit</td><td>Match the reviewed selection and distinct visit/person counts; retain unknown units</td><td>If HbA1c is absent, use visits only; if T2D is unavailable, review the proposed supported track-1 fallback</td></tr>
 <tr><td>2</td><td>C: recorded visit/evidence coverage for one reviewed limited diagnosis cohort</td><td>Show its limited status, available inpatient counts and missing follow-up</td><td>Show the register reason; choose another reviewed candidate or stop, never substitute a readmission rate</td></tr>
-<tr><td>3</td><td>A: exact fictional FIT explanation plus C: separate recorded-cancer coverage</td><td>Reproduce 3/2/3/2 and 40%; cancer counts do not establish screening eligibility</td><td>Keep the fixture labeled fictional; show unavailable cancer evidence without claiming a real screening pathway</td></tr>
+<tr><td>3</td><td>C: recorded-cancer evidence coverage; A is an optional fictional exercise</td><td>Cancer counts do not establish screening eligibility</td><td>Show unavailable cancer evidence without claiming a real screening pathway</td></tr>
 <tr><td>4</td><td>C: person-linked evidence availability for one recorded behavioral-health cohort</td><td>Preserve domain/unit grain and distinguish exposure from adherence</td><td>Retain diagnosis/readiness evidence only when medication or symptom evidence is absent</td></tr>
 <tr><td>5</td><td>C: recorded medication/procedure availability for one musculoskeletal cohort</td><td>Show mapped domains; do not infer pain or functional improvement</td><td>Narrow to recorded-condition coverage when procedures or direct functional observations are absent</td></tr>
 <tr><td>6</td><td>C: respiratory evidence coverage; optionally D: COPD overlap across tracks 2/6</td><td>Check distinct people/events, not summed cross-track counts</td><td>Use the reviewed asthma/COPD alternative or register-only explanation; missing lung-function data stays unknown</td></tr>
@@ -243,11 +275,15 @@ aggregate readiness, and an organizer-approved selected Synthea exploration.</p>
 disconnected <code>lab.candidate_readiness</code>. Build a separate model from the
 core people/visits model; add a
 notebook explanation, model measures, report and agent answers.</p>
-<p>Show <strong>3 up to date / 2 potential gaps / 3 unknown / 2 not eligible</strong> at
-<strong>2026-10-01</strong>. Explain why 2 of 5 assessable people gives <strong>40%</strong>. Eligibility,
-coverage, screening intent and completion are explicit fictional evidence;
-age alone is insufficient. Pair this with a separately labeled view of real
-candidate readiness and selected-cohort visit/lab coverage.</p>
+<p>The supplied fictional example has **3 up to date / 2 potential gaps /
+3 unknown / 2 not eligible<strong> at </strong>2026-10-01**. One possible measure is
+<strong>potential gaps / assessable people = 2 / 5 = 40%</strong>. This is the supplied
+measure&#x27;s reference result, not a required formula for every Open Hack solution.
+You could instead explore the unknown share or classification distribution;
+name the question and denominator explicitly rather than calling a different
+ratio the same measure. Eligibility, coverage, screening intent and completion
+are explicit fictional evidence; age alone is insufficient. Keep any view of
+actual candidate readiness and selected-cohort visit/lab coverage separate.</p>
 <p><strong>Evidence:</strong> agreement across all four artifacts, unknowns retained, no
 fixture-to-Synthea/Gold relationship, and no implication that the FIT-only
 rule applies to general Synthea patients.</p>
@@ -289,40 +325,32 @@ prove adherence. Empty coverage is not clinical absence.</p>
 reviewed rule support it. Do not invent severity, screening pathways or payer,
 imaging, caregiver or functional-status facts from unimplemented sources.</p>
 <h5 id="08_open_hack_challenges--coverage-starter-in-the-existing-lab-1-notebook">Coverage starter in the existing Lab 1 notebook</h5>
-<p>Run only in approved Fabric after completing Lab 1&#x27;s publication/destination
-guards. Reuse its <code>source</code>, <code>assert_source_unchanged</code>, <code>publication</code> and <code>F</code>;
-do not import the organizer runtime. Record organizer approval of the exact
-pair and coverage-only question before setting the confirmation flag.</p>
-<pre><code class="language-python">track, candidate = 1, &quot;t2d&quot;  # replace with the reviewed exact catalog pair
-coverage_question_approved = False
-assert coverage_question_approved, &quot;Record organizer review before proceeding&quot;
-assert_source_unchanged()
-approved = source(&quot;workshop&quot;, &quot;candidate_readiness&quot;).filter(
-    (F.col(&quot;track&quot;) == track) &amp; (F.col(&quot;candidate&quot;) == candidate)
-    &amp; (F.col(&quot;readiness&quot;) != &quot;unavailable&quot;)
-)
-assert approved.count() == 1, &quot;No available reviewed pair; use the fallback&quot;
-challenge_evidence_coverage = (
-    source(&quot;workshop&quot;, &quot;candidate_evidence_inventory&quot;)
-    .filter((F.col(&quot;track&quot;) == track) &amp; (F.col(&quot;candidate&quot;) == candidate))
-    .join(approved.select(&quot;track&quot;, &quot;candidate&quot;, &quot;assessment_date&quot;),
-          [&quot;track&quot;, &quot;candidate&quot;], &quot;inner&quot;)
-    .withColumn(&quot;publication_run_id&quot;, F.lit(publication[&quot;run_id&quot;]))
-)
-assert_source_unchanged()</code></pre>
-<p>The output preserves the inventory&#x27;s full aggregate grain, definition version
-and <code>evidence_scope</code>; it contains no person/event identifiers. An empty result
-means <strong>no inventory rows</strong>, not zero clinical need. Do not sum people or events
-across concept/unit groups: one person or source event may occur in several.
-Use the readiness register&#x27;s distinct candidate totals for denominators, not
-the sum of this inventory.</p>
-<p>If retaining <code>lab.challenge_evidence_coverage</code>, follow Lab 1&#x27;s guarded,
-no-overwrite write-and-readback procedure in the confirmed team lakehouse.
-Do not replace any of the four core lab outputs. Keep this table disconnected
-from the fictional star schema; its measures, report and agent must state
-the selected pair, aggregate grain, run/date/version and coverage-only scope.
-For alternative tracks the same code needs only an approved catalog pair;
-it does not relabel <code>selected_cohort</code> or establish a new clinical rule.</p>
+<ol start="1">
+<li><p>Agree one exact track/candidate pair and a coverage question with your coach.</p></li>
+<li><p>Add a read-only shortcut to <code>workshop.candidate_evidence_inventory</code> in your
+own lakehouse, using the same shortcut process as Setup.</p></li>
+<li><p>Use Notebook Copilot to generate an aggregate-only query:</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: inspect evidence coverage</strong><p>Ask me for the reviewed track and candidate. Filter
+workshop.candidate_readiness to that exact pair and show its readiness
+and limitations. If unavailable, stop. Otherwise show matching rows from
+workshop.candidate_evidence_inventory, preserving source_table, domain_id,
+concept_id, unit_source_value, definition_version and evidence_scope.
+Do not sum overlapping people/event counts or infer clinical outcomes.</p></aside></li>
+</ol>
+<ol start="4">
+<li><p>Review the code before running it. Without Copilot, open the two shortcut
+tables in the lakehouse table preview, filter each to the exact <code>track</code> and
+<code>candidate</code>, and compare their readiness, reason, and evidence fields.</p></li>
+<li><p>Record the source/version information and explain one limitation in notebook
+Markdown. Extend the model only after agreeing the output&#x27;s grain with your coach.</p></li>
+</ol>
+<aside class="admonition admonition-info"><strong>Empty coverage is not zero clinical need</strong><p>An empty inventory means no inventory rows. A person or source event may
+appear in several concept/unit groups; do not sum those counts into a total.
+Use the readiness register&#x27;s distinct candidate totals for denominators.</p></aside>
+<p>Keep the core lab artifacts. For this read-only starter, no new table is required.
+If you need to retain a derived output, ask your coach to review the write target
+in your own lakehouse first; never write to a shortcut or overwrite an existing
+table. Keep any fictional FIT model separate.</p>
 <h4 id="08_open_hack_challenges--d-overlap-aware-cohort-navigation">D. Overlap-aware cohort navigation</h4>
 <p><strong>Dependencies:</strong> reviewed versioned <code>workshop.cohort_membership</code> and
 <code>workshop.cohort_evidence</code>, plus approved aggregate derivation.</p>
@@ -341,25 +369,29 @@ multiple independent events.</p>
 not an edit to the shared ontology or a claim that dementia proves care needs.</p>
 <h3 id="08_open_hack_challenges--numbered-starter-path-for-any-challenge">Numbered starter path for any challenge</h3>
 <ol start="1">
-<li><p>With the organizer, check that the **newest publication run is <code>COMPLETE</code>**
-and its inventory/lineage matches before reading shared source tables. Confirm the snapshot,
-assessment date, definition and vocabulary versions.</p></li>
+<li><p>Record the source, assessment date, and version information supplied for
+your session. Ask your coach if the source is unavailable.</p></li>
 <li><p>Read every register pair, including unavailable candidates and reasons.
 Review <code>workshop.scenario_selection</code>; its proposed choice is not approval.</p></li>
-<li><p>Select one question and one permitted fallback. Default to the reviewed
-<code>workshop.selected_cohort</code>, not whichever disease name sounds interesting.</p></li>
+<li><p>Select one question, an evidence-backed calculation, and a fallback.
+The reviewed <code>workshop.selected_cohort</code> is one starting option; you can choose
+another supported candidate with your coach rather than assuming a disease
+label guarantees sufficient evidence.</p></li>
 <li><p>In your team notebook, define grain, keys, time window, denominator, unknown
 handling and provenance. Perform approved data work inside Fabric; keep
 business rows out of GitHub Copilot, Git and external AI.</p></li>
 <li><p>Reuse the four lab artifacts. Add only the small reviewed aggregate needed;
 preserve separate fixture, readiness and actual-cohort grains. Describe the
 model for AI, build the report, and test the agent against the same measures.</p></li>
-<li><p>Reconcile results, save drafts and prepare an App-ready demo for review.
+<li><p>Reconcile results, save drafts and prepare a small team demo.
 No publishing, deployment, source regeneration or shared-item modification.</p></li>
 </ol>
 <h3 id="08_open_hack_challenges--checkpoint-demo-evidence-and-recovery">Checkpoint: demo evidence and recovery</h3>
 <p>Show the question, four artifact links, source/run/definition provenance,
 aggregate reconciliation, one unknown/unsupported answer and one limitation.
+Explain why you chose the supplied example formula or an alternative and what
+your result measures. Changing a definition may change the result; verify the
+new definition rather than trying to reproduce an example&#x27;s number.
 The agent should answer about recorded evidence and its limits, not prescribe
 care or rank participating AMCs. Do not assert fixed real cohort counts.
 The exact fixed counts belong only to the fictional FIT reference.</p>
@@ -376,4 +408,12 @@ Deep extensions require their own source/rule review. Keep
 <a href="12_cms_reference.html">public CMS learning</a> separate; synthetic events neither
 cause published CMS outcomes nor establish participant AMC performance.</p>
 <p><strong>Next:</strong> <a href="09_architecture.html">Architecture</a></p>
+<h3 id="08_open_hack_challenges--learning-resources">Learning resources</h3>
+<ul>
+<li><p><a href="07_open_hack_kickoff.html">Open Hack kickoff</a> gives the build and demo sequence.</p></li>
+<li><p><a href="11_omop_data_reference.html">OMOP data reference</a> explains table grains and fields.</p></li>
+<li><p><a href="12_cms_reference.html">CMS reference</a> explains the separate public benchmarks.</p></li>
+<li><p>If a question lacks evidence, ask your coach to narrow it or choose another
+supported candidate rather than inventing a clinical rule.</p></li>
+</ul>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="07_open_hack_kickoff.html">Previous: 07 · Kickoff</a> <a rel="next" href="09_architecture.html">Next: 09 · Architecture</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

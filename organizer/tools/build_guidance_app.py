@@ -82,6 +82,14 @@ CSS = """
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
   --cp-highlight: rgba(0, 103, 184, 0.12);
+  --lesson-prompt-bg: #e8f2ff;
+  --lesson-prompt-fg: #004578;
+  --lesson-code-bg: #edf8ef;
+  --lesson-code-fg: #164b2b;
+  --lesson-info-bg: #fff8d6;
+  --lesson-info-fg: #634b00;
+  --lesson-caution-bg: #fff0ef;
+  --lesson-caution-fg: #8e1b14;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -108,6 +116,14 @@ html[data-theme="dark"] {
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
   --cp-highlight: rgba(130, 199, 255, 0.12);
+  --lesson-prompt-bg: #102e49;
+  --lesson-prompt-fg: #c9e6ff;
+  --lesson-code-bg: #153322;
+  --lesson-code-fg: #c8efd1;
+  --lesson-info-bg: #3b3215;
+  --lesson-info-fg: #ffe599;
+  --lesson-caution-bg: #421e1c;
+  --lesson-caution-fg: #ffd1cc;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -141,23 +157,32 @@ article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
   border: 1px solid var(--cp-border); border-radius: 16px; }
 article > :first-child { margin-top: 0; }
 article h2 { font-size: 1.75rem; line-height: 1.25; }
-article h3 { font-size: 1.35rem; line-height: 1.35; }
+article h3 { font-size: 1.35rem; line-height: 1.35; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border-strong); padding-top: 1.25rem; }
 h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
 p, li { overflow-wrap: anywhere; }
-pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
-  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+pre { padding: 1rem; overflow-x: auto; background: var(--lesson-code-bg);
+  color: var(--lesson-code-fg); border: 1px solid var(--cp-success);
+  border-radius: .625rem; line-height: 1.5; }
 code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
-:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+:not(pre) > code { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  padding: .1rem .25rem; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
   vertical-align: top; min-width: 6rem; }
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
-  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+  background: var(--lesson-info-bg); color: var(--lesson-info-fg);
+  border-left: 4px solid var(--cp-warning); }
+.admonition-copilot { background: var(--lesson-prompt-bg); color: var(--lesson-prompt-fg);
+  border-left-color: var(--cp-accent); }
 .admonition-warning, .admonition-caution, .admonition-danger {
-  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
-.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
+  background: var(--lesson-caution-bg); color: var(--lesson-caution-fg);
+  border-left-color: var(--cp-danger); }
+.admonition a, blockquote a { color: inherit; }
+.admonition-success { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -311,7 +336,7 @@ class Renderer:
                 continue
             fence = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
             heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
-            admonition = re.match(r'^!!!\s+(\w+)(?:\s+"([^"]*)")?\s*$', line)
+            admonition = re.match(r'^(\s*)!!!\s+(\w+)(?:\s+"([^"]*)")?\s*$', line)
             listing = re.match(r"^(\s*)([-+*]|\d+[.)])\s+(.+)$", line)
             details = re.match(r"^::: details (.+)$", line)
             if details:
@@ -368,13 +393,14 @@ class Renderer:
                 out.append(f'<h{depth} id="{page_id(source)}--{fragment}">' +
                            self.inline(title, source) + f"</h{depth}>")
             elif admonition:
-                kind, title = admonition.groups()
+                indent, kind, title = admonition.groups()
+                prefix = " " * (len(indent) + 4)
                 body = []
                 i += 1
                 while i < len(lines):
-                    if lines[i].startswith("    "):
-                        body.append(lines[i][4:])
-                    elif not lines[i].strip() and i + 1 < len(lines) and lines[i + 1].startswith("    "):
+                    if lines[i].startswith(prefix):
+                        body.append(lines[i][len(prefix):])
+                    elif not lines[i].strip() and i + 1 < len(lines) and lines[i + 1].startswith(prefix):
                         body.append("")
                     else:
                         break

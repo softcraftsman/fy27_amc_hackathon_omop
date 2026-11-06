@@ -35,6 +35,14 @@
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
   --cp-highlight: rgba(0, 103, 184, 0.12);
+  --lesson-prompt-bg: #e8f2ff;
+  --lesson-prompt-fg: #004578;
+  --lesson-code-bg: #edf8ef;
+  --lesson-code-fg: #164b2b;
+  --lesson-info-bg: #fff8d6;
+  --lesson-info-fg: #634b00;
+  --lesson-caution-bg: #fff0ef;
+  --lesson-caution-fg: #8e1b14;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -61,6 +69,14 @@ html[data-theme="dark"] {
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
   --cp-highlight: rgba(130, 199, 255, 0.12);
+  --lesson-prompt-bg: #102e49;
+  --lesson-prompt-fg: #c9e6ff;
+  --lesson-code-bg: #153322;
+  --lesson-code-fg: #c8efd1;
+  --lesson-info-bg: #3b3215;
+  --lesson-info-fg: #ffe599;
+  --lesson-caution-bg: #421e1c;
+  --lesson-caution-fg: #ffd1cc;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -94,23 +110,32 @@ article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
   border: 1px solid var(--cp-border); border-radius: 16px; }
 article > :first-child { margin-top: 0; }
 article h2 { font-size: 1.75rem; line-height: 1.25; }
-article h3 { font-size: 1.35rem; line-height: 1.35; }
+article h3 { font-size: 1.35rem; line-height: 1.35; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border-strong); padding-top: 1.25rem; }
 h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
 p, li { overflow-wrap: anywhere; }
-pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
-  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+pre { padding: 1rem; overflow-x: auto; background: var(--lesson-code-bg);
+  color: var(--lesson-code-fg); border: 1px solid var(--cp-success);
+  border-radius: .625rem; line-height: 1.5; }
 code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
-:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+:not(pre) > code { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  padding: .1rem .25rem; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
   vertical-align: top; min-width: 6rem; }
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
-  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+  background: var(--lesson-info-bg); color: var(--lesson-info-fg);
+  border-left: 4px solid var(--cp-warning); }
+.admonition-copilot { background: var(--lesson-prompt-bg); color: var(--lesson-prompt-fg);
+  border-left-color: var(--cp-accent); }
 .admonition-warning, .admonition-caution, .admonition-danger {
-  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
-.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
+  background: var(--lesson-caution-bg); color: var(--lesson-caution-fg);
+  border-left-color: var(--cp-danger); }
+.admonition a, blockquote a { color: inherit; }
+.admonition-success { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -176,6 +201,7 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <article id="02_environment_check" aria-label="02 · Environment check">
 <p class="source">Start · Source: <code>02_environment_check.md</code></p>
 <h2 id="02_environment_check--setup-your-lakehouse-and-shared-omop-shortcuts">Setup: Your Lakehouse and Shared OMOP Shortcuts</h2>
+<p><a href="#02_environment_check--learning-resources">Learning resources and help</a></p>
 <p><strong>Goal:</strong> Confirm data, permissions, and authoring tools before starting.</p>
 <p><strong>Time:</strong> About 15 minutes.</p>
 <p><strong>You will prepare:</strong> A schema-enabled lakehouse in your assigned workspace,
@@ -192,33 +218,26 @@ assigned workspace open in separate browser tabs.</p>
 <tr><td>Workspace role</td><td>Create and edit items in your own workspace; shared sources stay read-only</td></tr>
 <tr><td>First sign-in</td><td>Obtain the initial credential privately from the instructor and change it when prompted</td></tr>
 </tbody></table></div>
-<p>Use a separate browser profile/private window to avoid your usual account or
-home tenant. Never put initial or changed passwords into slides, notebooks,
-screenshots, Git, or Copilot.</p>
+<aside class="admonition admonition-caution"><strong>Use your workshop account</strong><p>Use a separate browser profile/private window to avoid your usual account
+or home tenant. </p></aside>
 <h3 id="02_environment_check--know-your-shared-sources">Know your shared sources</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Reference item</th>
 <th scope="col">Purpose and boundary</th>
 </tr></thead><tbody>
-<tr><td><code>OMOPLakehouse</code></td><td>Shared synthetic clinical tables and disease-readiness evidence; use approved read-only shortcuts</td></tr>
+<tr><td><code>OMOPLakehouse</code></td><td>Shared synthetic clinical tables and disease-readiness evidence</td></tr>
 <tr><td><code>GoldLakehouse</code> and <code>AMC_Shared_Ontology</code></td><td>Separate curated analytics and domain relationships; introduced at Open Hack kickoff</td></tr>
 <tr><td><code>AMC_OMOP_Lab_Reference</code> and its model/report/agent</td><td>Optional fictional FIT comparison and frozen readiness reference; not the core-lab source or a participant write target</td></tr>
-<tr><td><code>AMC Shared Foundation Reference</code>, <code>AMC CMS Stars Reference</code>, and <code>AMC Shared Reference Agent</code></td><td>Separate baseline/CMS references; not additional sources for your Lab 4 agent</td></tr>
+<tr><td><code>AMC Shared Foundation Reference</code>, <code>AMC CMS Stars Reference</code>, and <code>AMC Shared Reference Agent</code></td><td>Separate baseline/CMS references</td></tr>
 </tbody></table></div>
 <p>Use shared references read-only. Build your own items in your assigned workspace.</p>
 <h3 id="02_environment_check--1-find-the-learning-hub-and-your-authoring-workspace">1. Find the learning hub and your authoring workspace</h3>
 <ol start="1">
-<li><p>Sign in to <a href="https://app.fabric.microsoft.com" rel="noreferrer">Microsoft Fabric</a> with the
-workshop account.</p></li>
-<li><p>Open the organizer-provided learning hub (the native Fabric App).</p></li>
 <li><p>Open your assigned <strong>participant workspace</strong> separately. You need permission to
 create notebooks, a lakehouse, a semantic model, a report, and a Data Agent
 there. Viewing an app does not grant these permissions.</p></li>
-<li><p>Use the naming prefix supplied by the facilitator. The lessons use
-<code>OMOP Learning Lakehouse</code>, <code>OMOP Learning Model</code>, and similar names; add your
-assigned prefix if requested. Team collaboration starts from these artifacts.</p></li>
+<li><p>Do not use My Workspace nor the organizer&#x27;s shared workspace as your team&#x27;s scratch area.</p></li>
 </ol>
-<p>Do not use the organizer&#x27;s shared workspace as your team&#x27;s scratch area.</p>
 <h3 id="02_environment_check--2-create-your-lakehouse-and-shortcuts">2. Create your lakehouse and shortcuts</h3>
 <p>Open <strong>OMOPLakehouse</strong> in <strong>HDAA-DataEngineering</strong>. If you cannot find or
 read it, ask your coach for help before creating shortcuts.</p>
@@ -246,17 +265,13 @@ copies or upload source files.</p></li>
 <tr><td><code>cdm.condition_occurrence</code></td><td>One source condition event / mapped target</td><td>Discovering the broader OMOP dataset</td></tr>
 <tr><td><code>workshop.candidate_readiness</code></td><td>One track/candidate pair; populations overlap</td><td>Selecting an Open Hack question</td></tr>
 </tbody></table></div>
-<p><strong>Why shortcuts:</strong> your lakehouse organizes access to data that remains in
-the primary lakehouse. Shortcuts do not grant source permissions or freeze a
-snapshot. Do not write through them.</p>
+<aside class="admonition admonition-info"><strong>Why shortcuts?</strong><p>Your lakehouse organizes access to data that remains in the primary lakehouse.
+Shortcuts do not grant source permissions or freeze a snapshot. Read them
+without changing their source data.</p></aside>
 <p>Lab 1 checks Spark access; Lab 2 checks the SQL/model route. Being Admin of your
 own workspace does not make either source route work automatically.
 Gold tables may be added later for a coach-approved Open Hack question; keep
 their schema and source identity separate from OMOP.</p>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn: lakehouses and shortcuts</strong><ul>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas" rel="noreferrer">Lakehouse schemas</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts" rel="noreferrer">OneLake shortcuts</a></p></li>
-</ul></aside>
 <h3 id="02_environment_check--3-check-the-authoring-features">3. Check the authoring features</h3>
 <p>Find <strong>Notebook</strong>, <strong>Semantic model</strong>, <strong>Report</strong>, and <strong>Data agent</strong> in your
 workspace&#x27;s authoring options. The labs guide you through creating each item.
@@ -267,28 +282,6 @@ follow the lesson&#x27;s copy/paste or manual steps.</p>
 <p>You do not need a Codespace or terminal assistant for the core labs. If you use
 one, keep business rows, credentials, and row-bearing errors out of it. Use the
 approved Fabric AI surface for any permitted in-environment data assistance.</p>
-<h3 id="02_environment_check--optional-launch-your-open-hack-codespace">Optional: Launch your Open Hack Codespace</h3>
-<p>Core Fabric labs do not require Codespaces. For the Open Hack, use the
-organization <strong>HDAA26-AMC-FabricHackOrg</strong> and its workshop mirror:
-<a href="https://github.com/HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace" rel="noreferrer">HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace</a>.</p>
-<ol start="1">
-<li><p>Use the instructor-supplied <strong>enterprise GitHub sign-in route</strong> with your
-workshop account. GitHub may still require a separate session; do not create
-a personal account or use the public upstream repository as a workaround.</p></li>
-<li><p>Open the organization mirror, launch a Codespace using the approved
-configuration, and run <strong>Codespace: Verify environment</strong> and
-<strong>Codespace: Verify required extensions</strong>.</p></li>
-<li><p>Open Copilot Chat and try a non-data prompt, such as &quot;Explain what a
-OneLake shortcut does.&quot;</p></li>
-<li><p>Sign Fabric Explorer and the terminal tooling into the designated workshop
-tenant; confirm your matching participant workspace is visible.</p></li>
-<li><p>Report EMU sign-in, repository, prebuild, Copilot, or Fabric-tenant blockers.
-Continue browser-only labs if blocked; do not purchase services or change
-enterprise settings. Stop the Codespace when finished.</p></li>
-</ol>
-<p>Keep credentials and data-bearing rows/errors out of Codespaces and GitHub
-Copilot. Shared source access remains a separate Fabric permission check.</p>
-<p>For the optional assistant exercise, see <a href="10_foundry_stretch.html">Foundry Stretch</a>.</p>
 <h3 id="02_environment_check--expected-result">Expected result</h3>
 <p>You have your own schema-enabled lakehouse with four source shortcuts, can
 explain where the data lives, and have not edited a shared item.</p>
@@ -303,5 +296,14 @@ explain where the data lives, and have not edited a shared item.</p>
 <tr><td>Copilot or AI preparation is unavailable</td><td>Follow the manual lab path and record the feature gap</td></tr>
 </tbody></table></div>
 <p><strong>Previous:</strong> <a href="01_intro.html">01 Introduction</a></p>
+<h3 id="02_environment_check--learning-resources">Learning resources</h3>
+<ul>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas" rel="noreferrer">Lakehouse schemas</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts" rel="noreferrer">OneLake shortcuts</a></p></li>
+<li><p><a href="03_lab1_omop_notebook.html">Notebook lab</a> checks your Spark access;
+<a href="04_lab2_omop_semantic_model.html">semantic-model lab</a> checks the model route.</p></li>
+<li><p>If an item or source is unavailable, give your coach the step and a redacted
+description of the problem. Do not change permissions to work around it.</p></li>
+</ul>
 <p><strong>Next:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Build an OMOP notebook</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="01_intro.html">Previous: 01 · Introduction</a> <a rel="next" href="03_lab1_omop_notebook.html">Next: 03 · Lab 1: Notebook</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

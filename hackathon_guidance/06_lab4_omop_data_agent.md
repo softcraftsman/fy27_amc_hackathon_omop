@@ -1,5 +1,7 @@
 # Lab 4: Build and Test a Data Agent
 
+[Learning resources and help](#learning-resources)
+
 **Goal:** Ask conversational questions about the same checked people-and-visits
 model, then improve one answer.
 
@@ -9,8 +11,12 @@ model, then improve one answer.
 
 **You need:** Your model, report, and notebook checks from Labs 1–3.
 
-A Data Agent provides another way to use the semantic model. A fluent answer
-still needs a check.
+## Why this matters
+
+A Data Agent lets someone ask analytical questions in everyday language.
+You need this skill to choose its sources, give it useful instructions, and
+test whether it answers from the same definitions as your report.
+A fluent answer still needs a check.
 
 ## Part A: Create the agent (7 minutes)
 
@@ -21,8 +27,16 @@ still needs a check.
 
 ## Part B: Give it instructions (6 minutes)
 
-Use Copilot, if available, to draft short agent instructions from your model
-descriptions. Review them, or paste:
+Use in-product Copilot where available to draft instructions. Do not assume the
+Data Agent editor has a separate Copilot authoring pane.
+
+!!! copilot "Fabric Copilot, where available: draft instructions"
+    Draft short Data Agent instructions for OMOP Learning Model. Use its four
+    named measures, explain the all-people denominator and filters, return only
+    aggregates, and identify questions the synthetic people/visits data cannot answer.
+
+Review the draft and paste it into the agent's instructions. If Copilot is
+unavailable, paste this fallback:
 
 > Use only OMOP Learning Model and its named measures. This is synthetic
 > Synthea-derived recorded activity, not clinical advice or real patient outcomes.
@@ -35,8 +49,9 @@ descriptions. Review them, or paste:
 > listings. Do not infer screening eligibility, disease severity or causation.
 > If the model cannot answer, explain what evidence is missing.
 
-Measures define the calculation; agent instructions explain how to answer.
-Fix wrong arithmetic in the model rather than instructing the agent to invent it.
+!!! info "Measures and instructions have different jobs"
+    Measures define the calculation; agent instructions explain how to answer.
+    Fix wrong arithmetic in the model rather than instructing the agent to invent it.
 
 ## Part C: Ask and check (15 minutes)
 
@@ -62,6 +77,18 @@ description or agent instruction; review the change and ask the question again.
 If all answers passed, clarify one description and verify that the answer
 remains correct. Save the draft.
 
+!!! copilot "Fabric Copilot, where available: improve one instruction"
+    Using my model descriptions and the failed or unclear aggregate answer,
+    suggest one instruction or description change. Preserve the checked
+    measures and identify whether the problem is arithmetic, filters or wording.
+
+Review and apply only a justified change. Without Copilot, compare the answer
+with Part B and clarify the missing definition manually.
+
+!!! caution "Keep the agent bounded"
+    Keep the agent a draft. Do not add sources or invent a clinical rule just
+    to make it answer an unsupported question.
+
 ## Bridge to the Open Hack: another way to describe the data (2 minutes)
 
 You have built **notebook -> semantic model -> report + Data Agent**.
@@ -82,10 +109,13 @@ A saved draft agent, five checked questions, and one reviewed improvement.
 - **Wrong numbers:** Reconcile model measures and filters before changing prose.
 - **Copilot unavailable:** Use the instructions and test questions above.
 
-!!! tip "Microsoft Learn"
-    - [What is a Fabric Data Agent?](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
-    - [Create a Data Agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
-    - [Agent instructions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations)
+## Learning resources
+
+- [What is a Fabric Data Agent?](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
+- [Create a Data Agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
+- [Agent instructions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations)
+- If live-agent access is blocked, save your instructions and test checklist,
+  then ask your coach for help.
 
 **Previous:** [05 Lab 3: Report](05_lab3_omop_report.md)  
 **Next:** [07 Open Hack kickoff](07_open_hack_kickoff.md)

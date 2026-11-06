@@ -93,6 +93,39 @@ try {
   await page.waitForFunction(() => document.querySelector("article")?.innerText.includes("Explore OMOP with Copilot"));
   assert.match(await page.$eval("article", element => element.innerText), /30–40 minutes/);
   assert.doesNotMatch(await page.$eval("article", element => element.innerText), /def publication_snapshot|source_tables_uri/);
+  assert.match(await page.$eval("article", element => element.innerText), /Why this matters/);
+  for (const theme of ["light", "dark"]) {
+    const panels = await page.evaluate(theme => {
+      document.documentElement.dataset.theme = theme;
+      const channels = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const luminance = rgb => rgb.map(value => {
+        const c = value / 255;
+        return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+      }).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
+      return [".admonition-copilot", "pre", ".admonition-info", ".admonition-caution"].map(selector => {
+        const style = getComputedStyle(document.querySelector(`article ${selector}`));
+        const background = channels(style.backgroundColor);
+        const values = [luminance(background), luminance(channels(style.color))].sort((a, b) => b - a);
+        return { selector, background, contrast: (values[0] + .05) / (values[1] + .05) };
+      });
+    }, theme);
+    for (const panel of panels) {
+      assert.ok(panel.contrast >= 4.5, `${theme} ${panel.selector} text meets WCAG AA`);
+    }
+    const [blue, green, yellow, red] = panels.map(panel => panel.background);
+    assert.ok(blue[2] > blue[0] && blue[2] > blue[1], "Copilot prompts are blue");
+    assert.ok(green[1] > green[0] && green[1] > green[2], "Code is green");
+    assert.ok(yellow[0] >= yellow[1] && yellow[1] > yellow[2], "Information is yellow");
+    assert.ok(red[0] > red[1] && red[0] > red[2], "Cautions are red");
+  }
+  assert.equal(await page.$eval("article h3", element =>
+    getComputedStyle(element).borderTopStyle), "solid", "Sections have visible dividers");
+  await page.click('article a[href$="--learning-resources"]');
+  await page.waitForFunction(() => {
+    const target = document.querySelector('[id$="--learning-resources"]');
+    return target && location.hash.endsWith("--learning-resources")
+      && target.getBoundingClientRect().top < innerHeight;
+  });
   await page.setViewport({ width: 390, height: 844 });
   assert.equal(await page.$eval("html", e => e.scrollWidth <= window.innerWidth), true);
   await page.goto(origin + "/?scoutTheme=dark");
@@ -106,6 +139,11 @@ try {
 
   const navigation = await browser.newPage();
   const lessons = JSON.parse(await readFile("rayfin/functions/src/lessons.json", "utf8"));
+  for (const lesson of lessons) {
+    assert.doesNotMatch(lesson.body, /!!! copilot/, `${lesson.id} renders nested Copilot callouts`);
+    assert.match(lesson.body, /Learning resources and help/, `${lesson.id} links to help at the top`);
+    assert.match(lesson.body, /id="[^"]+--learning-resources"/, `${lesson.id} includes learning resources`);
+  }
   await navigation.setRequestInterception(true);
   navigation.on("request", request => {
     if (request.url().endsWith("/api/workshop") && request.postData()?.includes('"catalog"')) {

@@ -1,5 +1,7 @@
 # Architecture
 
+[Learning resources and help](#learning-resources)
+
 ## Goal, prerequisites and named output
 
 Trace **one trustworthy analytical answer** from its source to a team report
@@ -32,8 +34,7 @@ The platform has three separate responsibilities: **prepare shared evidence**,
 | Shared and Lab reference Data Agents | Conversational examples over designated model scopes | Return answers to inspect against measures and provenance; publication does not prove accuracy |
 | Shared ontology and materialized graph | Entity definitions and relationship traversal | Ontology binds directly to Gold; graph materialization is separate from model/report refresh |
 | `AMC_Imaging_Sample` and notebook 09 | Pinned DICOM teaching files and demonstration linkage | Support the instructor Patient Journey; demonstration links are not verified clinical links |
-| Instructor guide and Patient Journey notebooks | Facilitator orientation and a worked journey | Read approved shared clinical/imaging sources; not participant preparation scripts |
-| Learning hub Fabric App and its SQL database | Instructions, sign-in and lesson release decisions | Independent of analytical reports; SQL controls lesson availability, not clinical data |
+| Learning hub Fabric App | Protected participant instructions | Independent of analytical reports; use it alongside your assigned workspace |
 | Participant notebook, model, report and agent | Learner-owned analytical work | Read approved lab sources, check results, then expose the same meaning visually and conversationally |
 
 Shared data items are in **HDAA-DataEngineering**; the learning hub is in
@@ -49,9 +50,9 @@ comparison references, not replacements for learner work. See the current
 [semantic-model lab](04_lab2_omop_semantic_model.md) for the exact source and
 authoring steps.
 
-**Instruction path:** learning hub -> released lesson -> participant action.
-The hub is not an output of a team report or agent. Use **Refresh lessons**
-to pick up facilitator release changes; no automatic polling is required.
+!!! info "The hub delivers instructions, not analytical data"
+    Use **Refresh lessons** when instructed. The hub is separate from the
+    notebook/model/report/agent chain and is not an output of your report.
 
 ```mermaid
 flowchart TD
@@ -76,7 +77,7 @@ flowchart TD
     V --> W
     FI[Standalone fictional FIT inputs] --> FX[OMOPLakehouse fixture]
     V --> FX
-    CD --> PG[ops COMPLETE and matching output inventory gate]
+    CD --> PG[Approved shared publication]
     W --> PG
     FX --> PG
 
@@ -90,7 +91,7 @@ flowchart TD
     TM --> DA[Team Data Agent draft]
     RP --> RV[Organizer review]
     DA --> RV
-    AP[Independent learning hub and SQL lesson release controls] -. instructions .-> NB
+    AP[Learning hub delivers participant instructions] -. instructions .-> NB
     AP -. instructions .-> TM
 ```
 
@@ -121,7 +122,7 @@ change shared bindings, refresh the graph, or change security roles.
 | `AMC_OMOP_Lab_Reference` and its model/report/draft agent | Frozen organizer comparison built by write-once notebook 08; not a learner destination or an automatically refreshed team copy |
 | Participant lakehouse/model | Read-only `cdm`/`workshop` shortcuts and explicit analytical measures; optional team-derived outputs belong in a separate local `lab` schema |
 | Team report/Data Agent | Visible analytical evidence and natural-language access to the governed model; neither establishes clinical validity |
-| Fabric App (Rayfin) | Native learning application with Fabric SSO, protected lesson delivery, and persistent SQL lesson release controls. **Not an Org app or authoring permission**; linked lab items and data require separate access |
+| Fabric App (Rayfin) | Native learning application with Fabric sign-in and protected instructions; linked lab items and data require separate access |
 
 Creating an artifact, granting access and packaging an app are different actions.
 Use approved team locations and existing permissions. This workshop does not
@@ -216,3 +217,11 @@ table grains without querying source rows.
 [optional Foundry guide](10_foundry_stretch.md), with no Azure deployment.
 
 **Next:** [Foundry Stretch](10_foundry_stretch.md)
+
+## Learning resources
+
+- [Fabric overview](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview)
+- [Setup](02_environment_check.md) explains the shared-source shortcut path.
+- [OMOP reference](11_omop_data_reference.md) and [CMS reference](12_cms_reference.md)
+  explain the different source types.
+- Ask your coach for help tracing a table or relationship you cannot identify.

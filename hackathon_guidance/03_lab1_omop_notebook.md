@@ -1,5 +1,7 @@
 # Lab 1: Explore OMOP with Copilot in a Notebook
 
+[Learning resources and help](#learning-resources)
+
 **Goal:** Use Copilot to explore actual shared OMOP tables through your
 lakehouse's shortcuts, then check a simple analytical answer.
 
@@ -13,6 +15,13 @@ from [Setup](02_environment_check.md).
 **Our question:** How many people and visits are recorded, and how are visits
 distributed by type? This is synthetic recorded activity, not real outcomes
 or a measure of complete care.
+
+## Why this matters
+
+A notebook lets you explore an unfamiliar dataset and check an answer before
+you build a report or ask an agent. You will use this skill whenever you need
+to understand tables, test a join, or verify Copilot's suggested calculation.
+Here, people and visits give you a small starting point for the broader OMOP data.
 
 ## Part A: Attach your own lakehouse (5 minutes)
 
@@ -30,10 +39,11 @@ sources, not change them.
 
 Open the notebook **Copilot** pane and ask:
 
-> Using cdm.person, cdm.visit_occurrence and cdm.condition_occurrence in my
-> default lakehouse, show their schemas and row counts, not patient rows.
-> Explain what one row represents and which keys connect the tables.
-> Generate PySpark code that only reads these tables.
+!!! copilot "Notebook Copilot: discover the tables"
+    Using cdm.person, cdm.visit_occurrence and cdm.condition_occurrence in my
+    default lakehouse, show their schemas and row counts, not patient rows.
+    Explain what one row represents and which keys connect the tables.
+    Generate PySpark code that only reads these tables.
 
 Review the code, insert it into a cell, and run it. If Copilot is unavailable,
 paste this into a Python cell:
@@ -49,20 +59,28 @@ for table in [
     print(table, df.count())
 ```
 
-People and visits have different grains. One person can have many visits.
-Condition rows can include multiple mapped targets for one source event;
-their row count is not automatically a count of independent diagnoses.
-Use the [OMOP reference](11_omop_data_reference.md) for definitions.
+!!! info "One row does not always mean one person"
+    People and visits have different grains. One person can have many visits.
+    A source condition event can map to multiple target rows. Its table's row
+    count is not automatically a count of independent diagnoses.
+    Use the [OMOP reference](11_omop_data_reference.md) for definitions.
 
 ## Part C: Answer the visits question (12 minutes)
 
 Ask Copilot:
 
-> Generate read-only PySpark for cdm.person and cdm.visit_occurrence. Check
-> non-null unique person and visit keys, and that every visit person_id exists
-> in person. Report total people, recorded visits, distinct people with visits,
-> and visits divided by ALL people. Show visit counts by visit_source_value,
-> preserving unknown types. Display only aggregates. Do not infer clinical outcomes.
+!!! copilot "Notebook Copilot: answer the visits question"
+    Generate read-only PySpark for cdm.person and cdm.visit_occurrence. Check
+    non-null unique person and visit keys, and that every visit person_id exists
+    in person. Report total people, recorded visits, distinct people with visits,
+    and visits divided by ALL people. Show visit counts by visit_source_value,
+    preserving unknown types. Display only aggregates. Do not infer clinical outcomes.
+
+Review the suggested code before running it. It should read the two shortcut
+tables without writing data or displaying patient rows.
+
+!!! caution "Stop if a key check fails"
+    Ask your coach before proceeding. Do not repair or deduplicate shared tables.
 
 **Copy/paste fallback:** Run the following cells in order. Keep each check;
 if one fails, ask the coach before proceeding.
@@ -127,8 +145,13 @@ for the core labs; the model will read the same approved shortcuts.
 
 ## Explore next (optional, 5 minutes)
 
-Ask Copilot to explain the columns of `workshop.candidate_readiness` and show
-its track, candidate, readiness, and reason. It has 26 **track/candidate pairs**,
+!!! copilot "Notebook Copilot: explore what is available"
+    Explain the columns of workshop.candidate_readiness. Show track, candidate,
+    readiness and reason, and suggest one question the evidence can support.
+
+Review the generated query before running it. If Copilot is unavailable, inspect
+the table's column names and the [readiness reference](11_omop_data_reference.md#candidate-readiness-register).
+It has 26 **track/candidate pairs**,
 not 26 distinct patient populations. Save a question you might explore in the
 Open Hack. Do not add overlapping candidate person counts.
 
@@ -150,10 +173,12 @@ of how your shortcuts reach the shared dataset.
   Keep row-bearing errors out of GitHub Copilot; share only redacted technical
   details outside Fabric.
 
-!!! tip "Microsoft Learn"
-    - [Author and run Fabric notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook)
-    - [Copilot in notebooks](https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview)
-    - [Data Wrangler](https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler) is an optional way to inspect aggregate results.
+## Learning resources
+
+- [Author and run Fabric notebooks](https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook)
+- [Copilot in notebooks](https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview)
+- [Data Wrangler](https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler) is an optional way to inspect aggregate results.
+- If you are blocked, share the lesson step and last successful check with your coach.
 
 **Previous:** [02 Setup](02_environment_check.md)
 

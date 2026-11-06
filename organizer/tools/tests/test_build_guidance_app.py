@@ -157,6 +157,45 @@ if n < 4 and x > 2:
         self.assertEqual("local-review-only-not-published", manifest["status"])
         self.assertNotIn("generated_at", manifest)
 
+    def test_copilot_callouts_preserve_nested_prompts_and_resource_links(self):
+        self.write("""# Lesson 1
+
+[Learning resources and help](#learning-resources)
+
+## Checkpoint
+
+1. Open Copilot.
+2. Ask:
+
+    !!! copilot "Notebook Copilot: inspect <tables>"
+        Explain `cdm.person` without displaying patient rows.
+
+!!! info "Information"
+    One person can have many visits.
+
+!!! caution "Caution"
+    Do not write to the source.
+
+## Learning resources
+
+[Learn](https://learn.microsoft.com/en-us/fabric/)
+""")
+        artifacts = app.build(self.source)
+        document = self.lesson(artifacts)
+        self.assertIn('href="#01_intro--learning-resources"', document)
+        self.assertIn(
+            '<aside class="admonition admonition-copilot"><strong>'
+            'Notebook Copilot: inspect &lt;tables&gt;</strong>', document,
+        )
+        self.assertIn("<code>cdm.person</code>", document)
+        self.assertIsNotNone(re.search(
+            r'<li><p>Ask:</p>\s*<aside class="admonition admonition-copilot">.*?</aside></li>',
+            document, re.S,
+        ))
+        self.assertIn('class="admonition admonition-info"', document)
+        self.assertIn('class="admonition admonition-caution"', document)
+        self.assert_packaged_links(artifacts)
+
     def test_reference_details_are_closed_escaped_and_preserve_links_and_code(self):
         self.write("""# Lesson 1
 

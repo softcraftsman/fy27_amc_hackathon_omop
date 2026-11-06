@@ -1,5 +1,7 @@
 # OMOP data reference
 
+[Learning resources and help](#learning-resources)
+
 **Goal:** Choose the right evidence, grain, and provenance for an OMOP
 notebook, semantic model, report, or data agent.
 
@@ -291,3 +293,11 @@ invent counts, generate replacements, or substitute the FIT fixture.
 **Previous reference:** [10 Foundry stretch](10_foundry_stretch.md)  
 **Next reference:** [12 CMS reference](12_cms_reference.md)  
 **Start:** [01 Introduction](01_intro.md)
+
+## Learning resources
+
+- [Lab 1](03_lab1_omop_notebook.md) demonstrates aggregate checks over the shortcuts.
+- [Architecture](09_architecture.md) locates OMOP in the broader Fabric solution.
+- [Challenges](08_open_hack_challenges.md) connects tables to bounded questions.
+- Ask your coach when a column, mapping, or missing value does not support the
+  interpretation you need. Do not invent clinical meaning from a field name.

@@ -35,6 +35,14 @@
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
   --cp-highlight: rgba(0, 103, 184, 0.12);
+  --lesson-prompt-bg: #e8f2ff;
+  --lesson-prompt-fg: #004578;
+  --lesson-code-bg: #edf8ef;
+  --lesson-code-fg: #164b2b;
+  --lesson-info-bg: #fff8d6;
+  --lesson-info-fg: #634b00;
+  --lesson-caution-bg: #fff0ef;
+  --lesson-caution-fg: #8e1b14;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -61,6 +69,14 @@ html[data-theme="dark"] {
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
   --cp-highlight: rgba(130, 199, 255, 0.12);
+  --lesson-prompt-bg: #102e49;
+  --lesson-prompt-fg: #c9e6ff;
+  --lesson-code-bg: #153322;
+  --lesson-code-fg: #c8efd1;
+  --lesson-info-bg: #3b3215;
+  --lesson-info-fg: #ffe599;
+  --lesson-caution-bg: #421e1c;
+  --lesson-caution-fg: #ffd1cc;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -94,23 +110,32 @@ article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
   border: 1px solid var(--cp-border); border-radius: 16px; }
 article > :first-child { margin-top: 0; }
 article h2 { font-size: 1.75rem; line-height: 1.25; }
-article h3 { font-size: 1.35rem; line-height: 1.35; }
+article h3 { font-size: 1.35rem; line-height: 1.35; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border-strong); padding-top: 1.25rem; }
 h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
 p, li { overflow-wrap: anywhere; }
-pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
-  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+pre { padding: 1rem; overflow-x: auto; background: var(--lesson-code-bg);
+  color: var(--lesson-code-fg); border: 1px solid var(--cp-success);
+  border-radius: .625rem; line-height: 1.5; }
 code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
-:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+:not(pre) > code { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  padding: .1rem .25rem; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
   vertical-align: top; min-width: 6rem; }
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
-  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+  background: var(--lesson-info-bg); color: var(--lesson-info-fg);
+  border-left: 4px solid var(--cp-warning); }
+.admonition-copilot { background: var(--lesson-prompt-bg); color: var(--lesson-prompt-fg);
+  border-left-color: var(--cp-accent); }
 .admonition-warning, .admonition-caution, .admonition-danger {
-  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
-.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
+  background: var(--lesson-caution-bg); color: var(--lesson-caution-fg);
+  border-left-color: var(--cp-danger); }
+.admonition a, blockquote a { color: inherit; }
+.admonition-success { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -176,6 +201,7 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <article id="03_lab1_omop_notebook" aria-label="03 · Lab 1: Notebook">
 <p class="source">Guided labs · Source: <code>03_lab1_omop_notebook.md</code></p>
 <h2 id="03_lab1_omop_notebook--lab-1-explore-omop-with-copilot-in-a-notebook">Lab 1: Explore OMOP with Copilot in a Notebook</h2>
+<p><a href="#03_lab1_omop_notebook--learning-resources">Learning resources and help</a></p>
 <p><strong>Goal:</strong> Use Copilot to explore actual shared OMOP tables through your
 lakehouse&#x27;s shortcuts, then check a simple analytical answer.</p>
 <p><strong>Time:</strong> 30–40 minutes.</p>
@@ -185,6 +211,11 @@ from <a href="02_environment_check.html">Setup</a>.</p>
 <p><strong>Our question:</strong> How many people and visits are recorded, and how are visits
 distributed by type? This is synthetic recorded activity, not real outcomes
 or a measure of complete care.</p>
+<h3 id="03_lab1_omop_notebook--why-this-matters">Why this matters</h3>
+<p>A notebook lets you explore an unfamiliar dataset and check an answer before
+you build a report or ask an agent. You will use this skill whenever you need
+to understand tables, test a join, or verify Copilot&#x27;s suggested calculation.
+Here, people and visits give you a small starting point for the broader OMOP data.</p>
 <h3 id="03_lab1_omop_notebook--part-a-attach-your-own-lakehouse-5-minutes">Part A: Attach your own lakehouse (5 minutes)</h3>
 <ol start="1">
 <li><p>In your assigned workspace, create a notebook named <code>OMOP Learning Notebook</code>.</p></li>
@@ -198,10 +229,10 @@ Notice <code>person_id</code> in each and <code>visit_occurrence_id</code> in th
 sources, not change them.</p>
 <h3 id="03_lab1_omop_notebook--part-b-ask-copilot-about-the-tables-8-minutes">Part B: Ask Copilot about the tables (8 minutes)</h3>
 <p>Open the notebook <strong>Copilot</strong> pane and ask:</p>
-<blockquote><p>Using cdm.person, cdm.visit_occurrence and cdm.condition_occurrence in my
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: discover the tables</strong><p>Using cdm.person, cdm.visit_occurrence and cdm.condition_occurrence in my
 default lakehouse, show their schemas and row counts, not patient rows.
 Explain what one row represents and which keys connect the tables.
-Generate PySpark code that only reads these tables.</p></blockquote>
+Generate PySpark code that only reads these tables.</p></aside>
 <p>Review the code, insert it into a cell, and run it. If Copilot is unavailable,
 paste this into a Python cell:</p>
 <pre><code class="language-python">for table in [
@@ -212,17 +243,20 @@ paste this into a Python cell:</p>
     df = spark.table(table)
     df.printSchema()
     print(table, df.count())</code></pre>
-<p>People and visits have different grains. One person can have many visits.
-Condition rows can include multiple mapped targets for one source event;
-their row count is not automatically a count of independent diagnoses.
-Use the <a href="11_omop_data_reference.html">OMOP reference</a> for definitions.</p>
+<aside class="admonition admonition-info"><strong>One row does not always mean one person</strong><p>People and visits have different grains. One person can have many visits.
+A source condition event can map to multiple target rows. Its table&#x27;s row
+count is not automatically a count of independent diagnoses.
+Use the <a href="11_omop_data_reference.html">OMOP reference</a> for definitions.</p></aside>
 <h3 id="03_lab1_omop_notebook--part-c-answer-the-visits-question-12-minutes">Part C: Answer the visits question (12 minutes)</h3>
 <p>Ask Copilot:</p>
-<blockquote><p>Generate read-only PySpark for cdm.person and cdm.visit_occurrence. Check
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: answer the visits question</strong><p>Generate read-only PySpark for cdm.person and cdm.visit_occurrence. Check
 non-null unique person and visit keys, and that every visit person_id exists
 in person. Report total people, recorded visits, distinct people with visits,
 and visits divided by ALL people. Show visit counts by visit_source_value,
-preserving unknown types. Display only aggregates. Do not infer clinical outcomes.</p></blockquote>
+preserving unknown types. Display only aggregates. Do not infer clinical outcomes.</p></aside>
+<p>Review the suggested code before running it. It should read the two shortcut
+tables without writing data or displaying patient rows.</p>
+<aside class="admonition admonition-caution"><strong>Stop if a key check fails</strong><p>Ask your coach before proceeding. Do not repair or deduplicate shared tables.</p></aside>
 <p><strong>Copy/paste fallback:</strong> Run the following cells in order. Keep each check;
 if one fails, ask the coach before proceeding.</p>
 <pre><code class="language-python">people = spark.table(&quot;cdm.person&quot;)
@@ -275,8 +309,11 @@ care, and this is not an annual rate or a readmission measure.</p>
 <p>Save the notebook. You do not need to copy source tables or write new tables
 for the core labs; the model will read the same approved shortcuts.</p>
 <h3 id="03_lab1_omop_notebook--explore-next-optional-5-minutes">Explore next (optional, 5 minutes)</h3>
-<p>Ask Copilot to explain the columns of <code>workshop.candidate_readiness</code> and show
-its track, candidate, readiness, and reason. It has 26 <strong>track/candidate pairs</strong>,
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: explore what is available</strong><p>Explain the columns of workshop.candidate_readiness. Show track, candidate,
+readiness and reason, and suggest one question the evidence can support.</p></aside>
+<p>Review the generated query before running it. If Copilot is unavailable, inspect
+the table&#x27;s column names and the <a href="11_omop_data_reference.html#11_omop_data_reference--candidate-readiness-register">readiness reference</a>.
+It has 26 <strong>track/candidate pairs</strong>,
 not 26 distinct patient populations. Save a question you might explore in the
 Open Hack. Do not add overlapping candidate person counts.</p>
 <p>The broader shared OMOP source also includes drugs, procedures, measurements,
@@ -295,11 +332,13 @@ and source permissions with the coach.</p></li>
 Keep row-bearing errors out of GitHub Copilot; share only redacted technical
 details outside Fabric.</p></li>
 </ul>
-<aside class="admonition admonition-tip"><strong>Microsoft Learn</strong><ul>
+<h3 id="03_lab1_omop_notebook--learning-resources">Learning resources</h3>
+<ul>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook" rel="noreferrer">Author and run Fabric notebooks</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview" rel="noreferrer">Copilot in notebooks</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler" rel="noreferrer">Data Wrangler</a> is an optional way to inspect aggregate results.</p></li>
-</ul></aside>
+<li><p>If you are blocked, share the lesson step and last successful check with your coach.</p></li>
+</ul>
 <p><strong>Previous:</strong> <a href="02_environment_check.html">02 Setup</a></p>
 <p><strong>Next:</strong> <a href="04_lab2_omop_semantic_model.html">04 Lab 2: Semantic model</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="02_environment_check.html">Previous: 02 · Environment check</a> <a rel="next" href="04_lab2_omop_semantic_model.html">Next: 04 · Lab 2: AI-ready model</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

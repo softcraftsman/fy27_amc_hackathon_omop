@@ -35,6 +35,14 @@
   --cp-panel-strong: rgba(255, 255, 255, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.55);
   --cp-highlight: rgba(0, 103, 184, 0.12);
+  --lesson-prompt-bg: #e8f2ff;
+  --lesson-prompt-fg: #004578;
+  --lesson-code-bg: #edf8ef;
+  --lesson-code-fg: #164b2b;
+  --lesson-info-bg: #fff8d6;
+  --lesson-info-fg: #634b00;
+  --lesson-caution-bg: #fff0ef;
+  --lesson-caution-fg: #8e1b14;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -61,6 +69,14 @@ html[data-theme="dark"] {
   --cp-panel-strong: rgba(41, 41, 41, 0.96);
   --cp-sheen: rgba(255, 255, 255, 0.04);
   --cp-highlight: rgba(130, 199, 255, 0.12);
+  --lesson-prompt-bg: #102e49;
+  --lesson-prompt-fg: #c9e6ff;
+  --lesson-code-bg: #153322;
+  --lesson-code-fg: #c8efd1;
+  --lesson-info-bg: #3b3215;
+  --lesson-info-fg: #ffe599;
+  --lesson-caution-bg: #421e1c;
+  --lesson-caution-fg: #ffd1cc;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; }
@@ -94,23 +110,32 @@ article { margin: 0 0 2rem; padding: 2rem; background: var(--cp-surface);
   border: 1px solid var(--cp-border); border-radius: 16px; }
 article > :first-child { margin-top: 0; }
 article h2 { font-size: 1.75rem; line-height: 1.25; }
-article h3 { font-size: 1.35rem; line-height: 1.35; }
+article h3 { font-size: 1.35rem; line-height: 1.35; margin-top: 2rem;
+  border-top: 1px solid var(--cp-border-strong); padding-top: 1.25rem; }
 h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
 p, li { overflow-wrap: anywhere; }
-pre { padding: 1rem; overflow-x: auto; background: var(--cp-surface-soft);
-  border: 1px solid var(--cp-border); border-radius: .625rem; line-height: 1.5; }
+pre { padding: 1rem; overflow-x: auto; background: var(--lesson-code-bg);
+  color: var(--lesson-code-fg); border: 1px solid var(--cp-success);
+  border-radius: .625rem; line-height: 1.5; }
 code { font-family: Consolas, "Courier New", Courier, monospace; font-size: .9em; }
-:not(pre) > code { background: var(--cp-surface-soft); padding: .1rem .25rem; }
+:not(pre) > code { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  padding: .1rem .25rem; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .75rem; border: 1px solid var(--cp-border); text-align: left;
   vertical-align: top; min-width: 6rem; }
 th { background: var(--cp-surface-soft); }
 blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
-  background: var(--cp-accent-soft); border-left: 4px solid var(--cp-accent); }
+  background: var(--lesson-info-bg); color: var(--lesson-info-fg);
+  border-left: 4px solid var(--cp-warning); }
+.admonition-copilot { background: var(--lesson-prompt-bg); color: var(--lesson-prompt-fg);
+  border-left-color: var(--cp-accent); }
 .admonition-warning, .admonition-caution, .admonition-danger {
-  background: color-mix(in srgb, var(--cp-danger) 9%, transparent); border-left-color: var(--cp-danger); }
-.admonition-tip, .admonition-success { background: color-mix(in srgb, var(--cp-success) 10%, transparent); border-left-color: var(--cp-success); }
+  background: var(--lesson-caution-bg); color: var(--lesson-caution-fg);
+  border-left-color: var(--cp-danger); }
+.admonition a, blockquote a { color: inherit; }
+.admonition-success { background: var(--lesson-code-bg); color: var(--lesson-code-fg);
+  border-left-color: var(--cp-success); }
 .admonition > :last-child, blockquote > :last-child { margin-bottom: 0; }
 .source, .reference { color: var(--cp-text); font-size: .9em; }
 .paging { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;
@@ -176,6 +201,7 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <article id="07_open_hack_kickoff" aria-label="07 · Kickoff">
 <p class="source">Open hack · Source: <code>07_open_hack_kickoff.md</code></p>
 <h2 id="07_open_hack_kickoff--open-hack-kickoff">Open Hack Kickoff</h2>
+<p><a href="#07_open_hack_kickoff--learning-resources">Learning resources and help</a></p>
 <p><strong>Goal:</strong> Use your four Fabric skills to answer one new question about the
 sample dataset. Keep the solution small and explain its limitations.</p>
 <p><strong>You build:</strong> A <strong>Team Demo Slice</strong>: notebook, semantic model, report, and
@@ -201,19 +227,20 @@ relationship to another entity. Explain what the relationship means.</p></li>
 <li><p>Ask: **What question could this connection help us explore, and which
 source table or measure would we check before trusting an answer?**</p></li>
 </ol>
-<p>The ontology is <strong>Gold-backed</strong>, not a complete map of OMOP disease tracks.
+<aside class="admonition admonition-info"><strong>Ontology, graph, and model are different tools</strong><p>The ontology is <strong>Gold-backed</strong>, not a complete map of OMOP disease tracks.
 Its graph is materialized separately from model/report refresh. Your Lab 4
-agent still reads your semantic model; this tour does not connect it to the graph.
-Explore read-only: do not change shared bindings or refresh the shared graph.</p>
+agent still reads your semantic model; this tour does not connect it to the graph.</p></aside>
+<aside class="admonition admonition-caution"><strong>Explore the shared graph read-only</strong><p>Do not change shared bindings, refresh the shared graph, or change permissions.</p></aside>
 <p>If participant graph access is unavailable, follow the coach&#x27;s screen-share
 and trace the backing tables in <a href="09_architecture.html">Architecture</a>.
 Building a learner-owned ontology is an optional stretch, not a fifth required lab.</p>
 <h3 id="07_open_hack_kickoff--3-discover-a-question-in-the-broader-dataset">3. Discover a question in the broader dataset</h3>
 <p>Open your <code>workshop.candidate_readiness</code> shortcut. Ask <strong>Fabric Copilot</strong>:</p>
-<blockquote><p>Show track, candidate, readiness, reason, missing_evidence and permissible_demo
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: choose an evidence-backed question</strong><p>Show track, candidate, readiness, reason, missing_evidence and permissible_demo
 from workshop.candidate_readiness. Suggest one small recorded-evidence
-question supported by these rows. Do not invent eligibility or clinical outcomes.</p></blockquote>
-<p>If Copilot is unavailable, run this in your notebook:</p>
+question supported by these rows. Do not invent eligibility or clinical outcomes.</p></aside>
+<p>Review the suggested query and the evidence it returns. If Copilot is unavailable,
+run this in your notebook:</p>
 <pre><code class="language-python">display(
     spark.table(&quot;workshop.candidate_readiness&quot;).select(
         &quot;track&quot;,
@@ -265,6 +292,36 @@ access is confirmed; browser Fabric is sufficient for the core solution.</p>
 <p><strong>Optional stretch:</strong> an overlap-aware comparison, a learner-owned ontology
 sketch, or <a href="10_foundry_stretch.html">Foundry</a>. No clinical action, shared-platform
 changes, or new deployment is required.</p>
+<h3 id="07_open_hack_kickoff--optional-launch-your-open-hack-codespace">Optional: Launch your Open Hack Codespace</h3>
+<p>Core Fabric labs do not require Codespaces. For the Open Hack, use the
+organization <strong>HDAA26-AMC-FabricHackOrg</strong> and its workshop mirror:
+<a href="https://github.com/HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace" rel="noreferrer">HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace</a>.</p>
+<ol start="1">
+<li><p>Use the instructor-supplied <strong>enterprise GitHub sign-in route</strong> with your
+workshop account. GitHub may still require a separate session; do not create
+a personal account or use the public upstream repository as a workaround.</p></li>
+<li><p>Open the organization mirror, launch a Codespace using the approved
+configuration, and run <strong>Codespace: Verify environment</strong> and
+<strong>Codespace: Verify required extensions</strong>.</p></li>
+<li><p>Open Copilot Chat and try the non-data prompt below.</p></li>
+<li><p>Sign Fabric Explorer and the terminal tooling into the designated workshop
+tenant; confirm your matching participant workspace is visible.</p></li>
+<li><p>Report EMU sign-in, repository, prebuild, Copilot, or Fabric-tenant blockers.
+Continue browser-only labs if blocked; do not purchase services or change
+enterprise settings. Stop the Codespace when finished.</p></li>
+</ol>
+<p>Keep credentials and data-bearing rows/errors out of Codespaces and GitHub
+Copilot. Shared source access remains a separate Fabric permission check.</p>
+<aside class="admonition admonition-copilot"><strong>Copilot Chat: try a non-data question</strong><p>Explain what a OneLake shortcut does and how it differs from copying a table.</p></aside>
+<p>For the optional assistant exercise, see <a href="10_foundry_stretch.html">Foundry Stretch</a>.</p>
 <p><strong>Previous:</strong> <a href="06_lab4_omop_data_agent.html">06 Lab 4: Data Agent</a></p>
+<h3 id="07_open_hack_kickoff--learning-resources">Learning resources</h3>
+<ul>
+<li><p><a href="09_architecture.html">Architecture</a> explains the Gold-backed ontology and the
+OMOP shortcuts used in the core labs.</p></li>
+<li><p><a href="08_open_hack_challenges.html">Challenge catalog</a> and
+<a href="11_omop_data_reference.html">OMOP data reference</a> help you choose source tables.</p></li>
+<li><p>Ask your coach to review your one-question scope before extending the solution.</p></li>
+</ul>
 <p><strong>Next:</strong> <a href="08_open_hack_challenges.html">08 Hack Challenges</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="06_lab4_omop_data_agent.html">Previous: 06 · Lab 4: Data Agent</a> <a rel="next" href="08_open_hack_challenges.html">Next: 08 · Challenges</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

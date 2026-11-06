@@ -1,5 +1,7 @@
 # Foundry Stretch
 
+[Learning resources and help](#learning-resources)
+
 ## Goal, prerequisites and named output
 
 Design an optional **Governed Aggregate Tool Contract** for an assistant that
@@ -27,9 +29,10 @@ has access to the shared project. The contract exercise below works without it.
 | Shared project | `mfproj-amc-fabric-lab-use2` |
 | Model deployment | `gpt-6.1-sol`, version `2026-09-29`, Global Standard |
 
-Do not create a deployment or transfer Fabric data for this exercise. If project
-access is unavailable, complete the fabricated contract below.
-Global Standard does not promise East US 2-only processing.
+!!! caution "Use fabricated examples only"
+    Do not create a deployment, connect tools to Fabric, or transfer source data
+    for this exercise. If project access is unavailable, complete the contract
+    below. Global Standard does not promise East US 2-only processing.
 
 ```mermaid
 flowchart LR
@@ -140,3 +143,10 @@ organizer review.
 
 **Next:** [OMOP Data Reference](11_omop_data_reference.md)  
 **Anytime reference:** [CMS Reference](12_cms_reference.md)
+
+## Learning resources
+
+- [Architecture](09_architecture.md) shows where an optional assistant fits.
+- [Data Agent lab](06_lab4_omop_data_agent.md) explains the existing Fabric path.
+- If Foundry is unavailable, the fabricated contract completes this exercise.
+  Ask your coach before attempting any separate integration.

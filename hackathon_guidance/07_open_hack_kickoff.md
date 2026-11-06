@@ -1,5 +1,7 @@
 # Open Hack Kickoff
 
+[Learning resources and help](#learning-resources)
+
 **Goal:** Use your four Fabric skills to answer one new question about the
 sample dataset. Keep the solution small and explain its limitations.
 
@@ -32,10 +34,13 @@ With the coach:
 4. Ask: **What question could this connection help us explore, and which
    source table or measure would we check before trusting an answer?**
 
-The ontology is **Gold-backed**, not a complete map of OMOP disease tracks.
-Its graph is materialized separately from model/report refresh. Your Lab 4
-agent still reads your semantic model; this tour does not connect it to the graph.
-Explore read-only: do not change shared bindings or refresh the shared graph.
+!!! info "Ontology, graph, and model are different tools"
+    The ontology is **Gold-backed**, not a complete map of OMOP disease tracks.
+    Its graph is materialized separately from model/report refresh. Your Lab 4
+    agent still reads your semantic model; this tour does not connect it to the graph.
+
+!!! caution "Explore the shared graph read-only"
+    Do not change shared bindings, refresh the shared graph, or change permissions.
 
 If participant graph access is unavailable, follow the coach's screen-share
 and trace the backing tables in [Architecture](09_architecture.md).
@@ -45,11 +50,13 @@ Building a learner-owned ontology is an optional stretch, not a fifth required l
 
 Open your `workshop.candidate_readiness` shortcut. Ask **Fabric Copilot**:
 
-> Show track, candidate, readiness, reason, missing_evidence and permissible_demo
-> from workshop.candidate_readiness. Suggest one small recorded-evidence
-> question supported by these rows. Do not invent eligibility or clinical outcomes.
+!!! copilot "Notebook Copilot: choose an evidence-backed question"
+    Show track, candidate, readiness, reason, missing_evidence and permissible_demo
+    from workshop.candidate_readiness. Suggest one small recorded-evidence
+    question supported by these rows. Do not invent eligibility or clinical outcomes.
 
-If Copilot is unavailable, run this in your notebook:
+Review the suggested query and the evidence it returns. If Copilot is unavailable,
+run this in your notebook:
 
 ```python
 display(
@@ -112,6 +119,43 @@ access is confirmed; browser Fabric is sufficient for the core solution.
 sketch, or [Foundry](10_foundry_stretch.md). No clinical action, shared-platform
 changes, or new deployment is required.
 
+
+## Optional: Launch your Open Hack Codespace
+
+Core Fabric labs do not require Codespaces. For the Open Hack, use the
+organization **HDAA26-AMC-FabricHackOrg** and its workshop mirror:
+[HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace](https://github.com/HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace).
+
+1. Use the instructor-supplied **enterprise GitHub sign-in route** with your
+   workshop account. GitHub may still require a separate session; do not create
+   a personal account or use the public upstream repository as a workaround.
+2. Open the organization mirror, launch a Codespace using the approved
+   configuration, and run **Codespace: Verify environment** and
+   **Codespace: Verify required extensions**.
+3. Open Copilot Chat and try the non-data prompt below.
+4. Sign Fabric Explorer and the terminal tooling into the designated workshop
+   tenant; confirm your matching participant workspace is visible.
+5. Report EMU sign-in, repository, prebuild, Copilot, or Fabric-tenant blockers.
+   Continue browser-only labs if blocked; do not purchase services or change
+   enterprise settings. Stop the Codespace when finished.
+
+Keep credentials and data-bearing rows/errors out of Codespaces and GitHub
+Copilot. Shared source access remains a separate Fabric permission check.
+
+!!! copilot "Copilot Chat: try a non-data question"
+    Explain what a OneLake shortcut does and how it differs from copying a table.
+
+For the optional assistant exercise, see [Foundry Stretch](10_foundry_stretch.md).
+
+
 **Previous:** [06 Lab 4: Data Agent](06_lab4_omop_data_agent.md)
+
+## Learning resources
+
+- [Architecture](09_architecture.md) explains the Gold-backed ontology and the
+  OMOP shortcuts used in the core labs.
+- [Challenge catalog](08_open_hack_challenges.md) and
+  [OMOP data reference](11_omop_data_reference.md) help you choose source tables.
+- Ask your coach to review your one-question scope before extending the solution.
 
 **Next:** [08 Hack Challenges](08_open_hack_challenges.md)

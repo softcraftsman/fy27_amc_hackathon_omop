@@ -1,5 +1,7 @@
 # Lab 2: Build a Semantic Model Copilot Can Understand
 
+[Learning resources and help](#learning-resources)
+
 **Goal:** Give the people-and-visits question reusable relationships, measures,
 and descriptions.
 
@@ -10,8 +12,12 @@ and descriptions.
 **You need:** Your lakehouse shortcuts and checked numbers from
 [Lab 1](03_lab1_omop_notebook.md).
 
+## Why this matters
+
 A notebook explores data. A **semantic model** gives reports and agents a
-consistent definition of the answer.
+consistent definition of the answer. You need this skill when several visuals
+or users should calculate the same metric the same way, without rebuilding
+the logic in every report or prompt.
 
 ## Part A: Create the model (7 minutes)
 
@@ -30,8 +36,9 @@ data or broaden permissions to work around a failure.
 
 Ask Copilot, where available:
 
-> Explain the relationship between person and visit_occurrence on person_id.
-> Which side is unique, and which direction should filters flow?
+!!! copilot "Model Copilot, where available: explain the relationship"
+    Explain the relationship between person and visit_occurrence on person_id.
+    Which side is unique, and which direction should filters flow?
 
 In **model view**, create or verify:
 
@@ -39,17 +46,19 @@ In **model view**, create or verify:
 |---|---|---|
 | `person[person_id]` | `visit_occurrence[person_id]` | One-to-many; active; single direction from person to visits |
 
-Lab 1 checked the unique keys and matching people. Do not accept an unexpected
-many-to-many relationship or enable bidirectional filtering to make totals fit.
+!!! caution "Check the relationship, not just the total"
+    Lab 1 checked the unique keys and matching people. Do not accept an unexpected
+    many-to-many relationship or enable bidirectional filtering to make totals fit.
 
 ## Part C: Add four measures (10 minutes)
 
 Ask Copilot:
 
-> Write DAX measures for Total People, Recorded Visits, People with Visits,
-> and Visits per Person using person and visit_occurrence. The last measure
-> divides recorded visits by ALL people in the current person filter context,
-> including people with no recorded visits. Return blank for a zero denominator.
+!!! copilot "Model Copilot, where available: draft the measures"
+    Write DAX measures for Total People, Recorded Visits, People with Visits,
+    and Visits per Person using person and visit_occurrence. The last measure
+    divides recorded visits by ALL people in the current person filter context,
+    including people with no recorded visits. Return blank for a zero denominator.
 
 Review the suggestions. Use **New measure** to add each measure; the fallback is:
 
@@ -69,17 +78,22 @@ People with Visits = COALESCE(DISTINCTCOUNT('visit_occurrence'[person_id]), 0)
 Visits per Person = DIVIDE([Recorded Visits], [Total People])
 ```
 
-Format the first three as whole numbers and the last with two decimal places,
-**not as a percentage**. It is a count per person, not a share of people.
-Zero recorded visits describes the available rows, not proof that no care occurred.
+!!! info "Choose the right unit"
+    Format the first three as whole numbers and the last with two decimal places,
+    **not as a percentage**. It is a count per person, not a share of people.
+    Zero recorded visits describes the available rows, not proof that no care occurred.
 
 ## Part D: Reconcile and describe (10 minutes)
 
 1. Use a temporary report/card or DAX query view to check all four measures
    with **no filters**. They must match Lab 1; compare the average before rounding.
 2. Hide key/source-identifier columns from report authors; keep the relationship.
-3. Ask Copilot for short descriptions of the two tables and four measures.
-   Review and save them.
+3. Use the prompt below for short descriptions, or use the supplied wording.
+   Review and save the descriptions in the model's properties.
+
+!!! copilot "Model Copilot, where available: describe the model"
+    Draft short descriptions for person, visit_occurrence and the four measures.
+    State the grain, source, denominator and units. Do not infer clinical outcomes.
 
 Use this meaning in the descriptions:
 
@@ -110,11 +124,13 @@ plain-language descriptions.
 - **Model route blocked:** Ask the coach for an approved recovery model matching
   this people/visits contract, not the fictional FIT reference.
 
-!!! tip "Microsoft Learn"
-    - [Create a semantic model from a lakehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models)
-    - [Create relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships)
-    - [Create measures](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures)
-    - [Prepare data for AI](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai)
+## Learning resources
+
+- [Create a semantic model from a lakehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/semantic-models)
+- [Create relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships)
+- [Create measures](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures)
+- [Prepare data for AI](https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-prepare-data-ai)
+- If a model option is missing, use the manual steps or ask your coach.
 
 **Previous:** [03 Lab 1: Notebook](03_lab1_omop_notebook.md)  
 **Next:** [05 Lab 3: Report](05_lab3_omop_report.md)

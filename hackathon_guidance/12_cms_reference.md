@@ -1,5 +1,7 @@
 # CMS Reference
 
+[Learning resources and help](#learning-resources)
+
 ## Goal, prerequisites and named output
 
 Learn to distinguish an **authoritative public facility aggregate** from a
@@ -106,7 +108,7 @@ selected. Choose a nonblank measure and benchmark scope, verify the cards
 populate, then clear the selections and verify the guarded blanks return.
 Explain a blank as missing selection/context, not a zero result. This checks
 reference-report behavior, not official CMS methodology, and adds no CMS
-source to your four-table OMOP model or Lab 4 agent.
+source to your two-table OMOP model or Lab 4 agent.
 
 ## Checkpoint, recovery and bounded stretch
 
@@ -129,11 +131,13 @@ standardization, group scores/weights, peer assignment, cluster boundaries,
 special rules and comparison to published ratings. That is separate reviewed
 engineering, not a DAX shortcut or required hackathon deliverable.
 
-## Authoritative references
+## Learning resources
 
 - [CMS Overall Hospital Quality Star Rating resources](https://qualitynet.cms.gov/inpatient/public-reporting/overall-ratings/resources)
 - [CMS Provider Data Catalog: Overall hospital quality star rating](https://data.cms.gov/provider-data/topics/hospitals/overall-hospital-quality-star-rating/)
 - [CMS Provider Data Catalog](https://data.cms.gov/provider-data/)
+- Ask your coach if a source release, reporting period, or comparison context
+  is missing. Do not replace missing official values with synthetic scores.
 
 **Return:** [Hack Challenges](08_open_hack_challenges.md) ·
 [Architecture](09_architecture.md) · [Course start](01_intro.md)

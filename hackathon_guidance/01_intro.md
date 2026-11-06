@@ -1,5 +1,7 @@
 # Welcome: Learn Fabric Through OMOP
 
+[Learning resources and help](#learning-resources)
+
 Build confidence in four guided labs, then use the same skills to investigate
 a healthcare question with your team. You will create the Fabric items yourself,
 not only browse somebody else's solution.
@@ -75,22 +77,22 @@ Keep your notebook checks: later labs must reconcile to them. Review AI-generate
 code and verify an answer before changing a description or trusting a chart.
 Manual paths remain available when Copilot or a preview feature is unavailable.
 
-The facilitator moves the group forward at checkpoints. Fabric item access
-controls entry to the learning hub; SQL release settings control which lessons
-are available. There are no separate Admin/Coach/Participant app roles.
-Select **Refresh lessons** when instructed to pick up releases. Opening a
-lesson does not grant data permissions or remove dependencies on earlier labs.
-Use reference pages when released; do not skip a failed data or permissions check.
+!!! info "Follow the course at your own checkpoint"
+    Select **Refresh lessons** when instructed to see newly available pages.
+    Keep the learning hub and your workspace in separate tabs. If a lesson or
+    data source is unavailable, ask your coach before moving ahead.
 
-## Working safely
+!!! caution "Keep shared data safe"
+    Build only in your assigned workspace. Shared data and reference items stay
+    read-only. Keep source rows, detailed diagnostics, credentials, and private
+    vocabulary files out of Git and external assistants.
 
-- Create artifacts only in your assigned participant workspace and lakehouse;
-  collaborate with your team using the coach-approved arrangement.
-- Treat the shared OMOP, vocabulary, Gold tables, and shared models as read-only.
-- Keep row-level data and detailed errors in the approved Fabric environment.
-  External assistants and Git receive only approved technical metadata,
-  redacted aggregates, code, and explicitly fictional examples.
-- Do not upload Athena files, credentials, or patient extracts to the app or Git.
-- Label synthetic, fictional, and public authoritative sources visibly.
+## Learning resources
+
+- [Microsoft Fabric overview](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview)
+- [Architecture](09_architecture.md), [OMOP data reference](11_omop_data_reference.md),
+  and [CMS reference](12_cms_reference.md) explain the sample sources.
+- Need help? Share your lesson, step, expected result, and last successful check
+  with your coach. Keep data-bearing diagnostics inside Fabric.
 
 **Next:** [02 Environment check](02_environment_check.md)
