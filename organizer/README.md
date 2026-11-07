@@ -8,6 +8,8 @@ participants.
 | [`deployment-guide.md`](deployment-guide.md) | Deploying and operating the platform in a tenant |
 | [`facilitator-agenda.md`](facilitator-agenda.md) | Single-day, 8-hour agenda and pre-day checklist |
 | [`coach-dry-run-email.md`](coach-dry-run-email.md) | Email invitation for coaches to rehearse the participant experience |
+| [`HDAA26_Fabric_Workshop.pptx`](HDAA26_Fabric_Workshop.pptx) | Current workshop deck: AI-support rationale, source-to-answer architecture, and notebook/table/chart/Data Agent lab demonstrations |
+| [`HDAA26_Open_Hack.pptx`](HDAA26_Open_Hack.pptx) | Current Open Hack deck: useful analysis, conversational answers, optional ontology exploration, and team demonstrations |
 | [`participant-workspaces.md`](participant-workspaces.md) | Provision blank participant workspaces and participant Admin access from a local JSON roster |
 | [`imaging-sample.md`](imaging-sample.md) | Stage synthetic DICOM in OneLake and synchronize explicitly nonclinical teaching associations |
 | [`solutions-delivery.md`](solutions-delivery.md) | Plan for staged release of lab solutions |
@@ -25,3 +27,9 @@ participants.
 | `*.pptx`, `*.excalidraw` | Presenter deck and workspace architecture diagram |
 
 Participant guidance is in [`/hackathon_guidance`](../hackathon_guidance/README.md).
+
+Build the two current decks with `npm run build:decks` from the repository root.
+Both use `tools\build_hdaa26_deck.js`, the established Microsoft styling, and
+official Fabric icons. Demo steps and operational guidance are in speaker notes.
+The older `Multi-AMC_*.pptx` decks are retained as historical references, not the
+current participant lab sequence.
