@@ -9,11 +9,11 @@ can explain your team's analytical evidence. A notebook Markdown contract and
 fabricated request/response example are sufficient. **No Foundry project,
 Azure deployment, new model endpoint or row transfer is required.**
 
-First complete your [challenge slice](08_open_hack_challenges.md): notebook,
-AI-ready semantic model, report and Fabric Data Agent, with reconciled
-aggregates and visible uncertainty. Review the [architecture](09_architecture.md).
-If any core artifact is blocked, finish
-or document that prerequisite before stretching.
+First build and check a small [challenge result](08_open_hack_challenges.md)
+in the tools you chose, with reconciled evidence and visible uncertainty.
+Choose the tools and artifacts that make your result useful and reproducible.
+Review the [architecture](09_architecture.md). If a needed source or feature is
+blocked, document that prerequisite before stretching.
 
 ## The optional pattern
 
@@ -38,7 +38,7 @@ has access to the shared project. The contract exercise below works without it.
 flowchart LR
     U[User analytical question] --> A[Optional approved Foundry assistant]
     A --> T[Allowlisted governed aggregate tool]
-    T --> M[Team model or approved Fabric Data Agent]
+    T --> M[Reviewed lakehouse summary query or approved Fabric Data Agent]
     M --> G[Authorized completed-run analytical outputs]
     T --> E[Evidence version provenance limitations]
     E --> A
@@ -47,7 +47,7 @@ flowchart LR
 
 Fabric supplies governed analytical definitions; an optional Foundry assistant
 coordinates approved tools and explains returned evidence. It does not
-replace model measures, confer data permissions, validate a phenotype or
+replace checked analytical definitions, confer data permissions, validate a phenotype or
 turn synthetic findings into clinical advice. Do not assume a ready-made
 Foundry-to-Data-Agent connection exists simply because a project is available.
 
@@ -131,9 +131,10 @@ Foundry-to-Data-Agent connection exists simply because a project is available.
 ## Recovery and bounded extension
 
 If Foundry access or approval is absent, the contract walkthrough **completes
-this optional exercise**. Demo the existing Fabric report/Data Agent directly;
+this optional exercise**. Demo the existing Fabric notebook or Data Agent directly;
 do not deploy another endpoint or request broader access. Fabric Copilot is
-the approved data surface; GitHub Copilot remains metadata/aggregate/fabricated-only.
+the approved data surface; external assistants receive only approved metadata,
+redacted aggregates, code, or fabricated examples.
 
 If the team later receives separate approval, a single pre-approved aggregate
 tool integration is a reasonable extension, with authentication, monitoring,

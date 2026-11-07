@@ -163,10 +163,15 @@ Start with the [hackathon guidance](hackathon_guidance/README.md) for the
 overall architecture, team learning paths, challenge definitions, and demo
 integration contract.
 
-The OMOP learning path builds a notebook, an AI-ready semantic model, a report,
-and a Data Agent before the disease-track open hack. The exact fictional FIT
-exercise provides reference checks; actual Synthea OMOP evidence is explored
-separately. See the [learning-hub publishing guide](organizer/omop-guidance-app-publishing.md)
+The OMOP learning path uses a schema-enabled lakehouse in the capacity-backed
+assigned participant workspace, one notebook for exploration, analytical Delta summaries and
+charts, and a Data Agent reading those summaries directly. The labs connect
+reproducible analysis and visual evidence with AI-supported questions;
+Open Hack teams choose available Fabric tools that best serve their idea.
+The fictional FIT exercise is an optional, independent known-answer example.
+Participant source access and the complete revised Free-account path still
+require end-to-end rehearsal; local builds are not proof of live readiness.
+See the [learning-hub publishing guide](organizer/omop-guidance-app-publishing.md)
 for the local package and native Fabric Apps/Rayfin deployment requirements;
 no Org app is planned, and nothing is published by a Git push.
 

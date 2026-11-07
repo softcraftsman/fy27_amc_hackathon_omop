@@ -18,10 +18,18 @@ binds only to loopback and is not a deployment.
 Run `npm test`, `npm run build`, and `npm run check:static`.
 Node 24+ is required for the local SQLite preview/tests.
 
-The four labs each take 30–35 minutes. Every lab starts with a blank item in the
-learner's own workspace and uses short Copilot prompts with small manual
-fallbacks. Learners attach the facilitator-prepared lab lakehouse read-only; the
-facilitator-only preparation scaffold lives in `organizer/omop-lab-reference-preparation.md`.
+The four labs target 30–40 minutes each, using short Fabric notebook Copilot
+prompts and manual fallbacks. Learners create a schema-enabled lakehouse with
+approved OMOP shortcuts in their capacity-backed assigned participant workspace.
+Labs 1-3 reuse one
+notebook for source checks, two analytical Delta tables, and charts. Lab 4
+selects the summary tables directly in a Data Agent. The path connects
+reproducible analysis and visual evidence with checked conversational answers.
+Setup covers account and capacity requirements; source permissions, AI settings,
+and participant end-to-end rehearsal remain separate prerequisites.
+Lesson source and offline HTML filenames describe the current lab content.
+Internal lesson IDs and SQL release keys retain their original values, mapped
+by the guidance builder, so protected-app bookmarks and release decisions survive.
 
 ## Native Fabric deployment
 

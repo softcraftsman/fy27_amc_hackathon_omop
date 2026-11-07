@@ -87,8 +87,8 @@ function overview(main: HTMLElement) {
   const hero = node("section", "", "hero");
   hero.append(node("p", "MICROSOFT FABRIC / GUIDED WORKSHOP", "eyebrow"),
     node("h1", "Build. Verify. Explain."),
-    node("p", "Carry one trustworthy answer from an OMOP notebook to a semantic model, a report, and a Data Agent.", "lead"),
-    node("p", "Your workspace starts blank. Build your own items; shared sources and facilitator references stay read-only."));
+    node("p", "Explore OMOP in a notebook, prepare checked tables, visualize findings, and build a lakehouse Data Agent for AI-supported analysis.", "lead"),
+    node("p", "Build in your assigned Fabric-capacity workspace. Use notebook checks to ground Data Agent answers in evidence; shared sources stay read-only."));
   main.append(hero);
   if (!catalog) {
     main.append(node("article", "Continue with Microsoft Fabric to see the lessons available to you."));
@@ -96,7 +96,7 @@ function overview(main: HTMLElement) {
   }
   const summary = node("div", "", "summary-grid");
   summary.append(node("div", `${catalog.pages.length} lessons available`, "stat"),
-    node("div", "4 learner-built Fabric items", "stat"),
+    node("div", "4 connected labs for AI-supported analysis", "stat"),
     node("div", "More lessons open as your facilitator releases them", "stat"));
   main.append(summary);
   if (!catalog.pages.length) {

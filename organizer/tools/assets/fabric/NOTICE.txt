@@ -1,0 +1,9 @@
+Microsoft Fabric product and item icons
+
+Source: https://github.com/microsoft/fabric-samples/blob/main/docs-samples/Icons.zip
+Downloaded: 2026-11-06 (archive v6.1.0)
+Usage terms: https://learn.microsoft.com/en-us/fabric/fundamentals/icons
+
+Microsoft permits these icons in architecture diagrams, training materials,
+and documentation. Microsoft reserves all other rights. Do not crop, rotate,
+distort, or use these icons to represent another product.

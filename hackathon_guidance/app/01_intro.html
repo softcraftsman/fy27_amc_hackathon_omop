@@ -169,16 +169,16 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 }
 </style></head>
 <body><a class="skip" href="#main">Skip to learning content</a>
-<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore → prepare analytical tables → chart → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
 <div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
 <li><a href="01_intro.html">01 · Introduction</a></li>
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
 <li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
-<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
-<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
@@ -203,7 +203,7 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <h2 id="01_intro--welcome-learn-fabric-through-omop">Welcome: Learn Fabric Through OMOP</h2>
 <p><a href="#01_intro--learning-resources">Learning resources and help</a></p>
 <p>Build confidence in four guided labs, then use the same skills to investigate
-a healthcare question with your team. You will create the Fabric items yourself,
+a question or useful tool of your choice with your team. You will create the Fabric items yourself,
 not only browse somebody else&#x27;s solution.</p>
 <h3 id="01_intro--what-you-will-build">What you will build</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
@@ -212,13 +212,17 @@ not only browse somebody else&#x27;s solution.</p>
 <th scope="col">What you learn about the data</th>
 </tr></thead><tbody>
 <tr><td><a href="03_lab1_omop_notebook.html">Lab 1</a></td><td>A notebook over OMOP shortcuts in your own lakehouse</td><td>People, recorded visits, table grain, and aggregate checks</td></tr>
-<tr><td><a href="04_lab2_omop_semantic_model.html">Lab 2</a></td><td>A semantic model with relationships, measures, and AI preparation</td><td>Why a denominator, an unknown, and a relationship change an answer</td></tr>
-<tr><td><a href="05_lab3_omop_report.html">Lab 3</a></td><td>A report using that model</td><td>How to communicate evidence without combining incompatible populations</td></tr>
-<tr><td><a href="06_lab4_omop_data_agent.html">Lab 4</a></td><td>A Data Agent using the governed model</td><td>How to scope, instruct, test, and challenge conversational answers</td></tr>
-<tr><td><a href="07_open_hack_kickoff.html">Open hack</a></td><td>A small team solution using these skills</td><td>Which disease-track questions the recorded evidence can actually support</td></tr>
+<tr><td><a href="04_lab2_omop_analytical_tables.html">Lab 2</a></td><td>Two checked analytical tables in your lakehouse</td><td>How grain, denominators, unknowns, and run metadata make results reusable</td></tr>
+<tr><td><a href="05_lab3_omop_notebook_charts.html">Lab 3</a></td><td>Charts and an explanation in the same notebook</td><td>How to communicate evidence and reconcile a visual to saved results</td></tr>
+<tr><td><a href="06_lab4_omop_data_agent.html">Lab 4</a></td><td>A Data Agent reading those lakehouse tables directly</td><td>How to scope, instruct, test, and challenge conversational answers</td></tr>
+<tr><td><a href="07_open_hack_kickoff.html">Open hack</a></td><td>A result or tool you choose, using the Fabric capabilities you need</td><td>How to turn the available data into a useful, checked result</td></tr>
 </tbody></table></div>
-<p>Lakehouses store data; notebooks explore and transform it; semantic models give
-it governed meaning; reports and agents provide different ways to use it.
+<p>Lakehouses store data; notebooks explore, prepare, check, and visualize it;
+Data Agents provide a conversational way to use selected tables.
+Together, they support AI-assisted analysis grounded in checked data: investigate
+a question in a notebook, make the results reusable, and test conversational
+answers against the same evidence. <a href="02_environment_check.html">Setup</a> explains
+your workshop account, capacity, data access, and AI-feature prerequisites.
 The deployed native Fabric App hosts the learning experience. App access is not
 permission to author lab items or read their source data.
 <a href="09_architecture.html">Architecture</a> explains the complete solution when you need
@@ -237,9 +241,13 @@ answer printed in the lesson.</p>
 cleaned data, and curated analytics. <strong>OMOPLakehouse</strong> is a separate standardized
 clinical teaching layer. Your lakehouse is a learner workspace over selected
 sources, not another Bronze/Silver/Gold stage.</p>
-<p>The Open Hack introduces the broader disease-readiness catalog and the shared
-<strong>Gold-backed ontology</strong>, a way to explore domain entities and relationships.
-It does not cover every OMOP table.</p>
+<p>The Open Hack is open-ended: choose your own question and tools. You can explore
+the OMOP events, synthetic Gold experience/access examples, separate public CMS
+references, or the shared <strong>Gold-backed ontology</strong>. The disease-readiness catalog
+is one optional starting point, not a set of assigned challenges. The ontology
+is a way to explore domain entities and relationships; it does not cover every
+OMOP table. A notebook, a lakehouse-backed agent, or another useful result can be
+your demo; you do not have to repeat all four lab steps.</p>
 <p>An <strong>optional fictional FIT example</strong> in <code>AMC_OMOP_Lab_Reference</code> demonstrates
 denominators with a known answer: 2 potential gaps among 5 assessable people =
 <strong>40%</strong>. It is a separate teaching fixture, not the source for the core labs.</p>
@@ -263,8 +271,10 @@ synthetic and fictional examples.</p>
 <h3 id="01_intro--how-to-learn-progressively">How to learn progressively</h3>
 <p>Each lab has a goal, prerequisites, guided steps, a check, and a recovery path.
 Plan <strong>30–40 minutes per lab</strong>.
-Setup creates your lakehouse and shortcuts. Each lab builds one new item in
-your assigned workspace and reuses the earlier work. Ask in-product Copilot a
+Setup creates your lakehouse and shortcuts in your **assigned participant
+workspace** (<code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>). Labs 1-3 reuse
+one notebook; Lab 2 saves analytical tables, Lab 3 charts them, and Lab 4 adds
+a lakehouse-backed Data Agent. Ask in-product Fabric notebook Copilot a
 short question, review what it suggests, and check the result; copy/paste or
 manual steps are provided when Copilot is unavailable.
 Keep your notebook checks: later labs must reconcile to them. Review AI-generated
@@ -279,6 +289,7 @@ vocabulary files out of Git and external assistants.</p></aside>
 <h3 id="01_intro--learning-resources">Learning resources</h3>
 <ul>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview" rel="noreferrer">Microsoft Fabric overview</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses#per-user-or-individual-licenses" rel="noreferrer">Fabric Free and capacity licensing</a></p></li>
 <li><p><a href="09_architecture.html">Architecture</a>, <a href="11_omop_data_reference.html">OMOP data reference</a>,
 and <a href="12_cms_reference.html">CMS reference</a> explain the sample sources.</p></li>
 <li><p>Need help? Share your lesson, step, expected result, and last successful check

@@ -3,7 +3,7 @@
 [Learning resources and help](#learning-resources)
 
 Build confidence in four guided labs, then use the same skills to investigate
-a healthcare question with your team. You will create the Fabric items yourself,
+a question or useful tool of your choice with your team. You will create the Fabric items yourself,
 not only browse somebody else's solution.
 
 ## What you will build
@@ -11,13 +11,17 @@ not only browse somebody else's solution.
 | Stage | Fabric item you create | What you learn about the data |
 |---|---|---|
 | [Lab 1](03_lab1_omop_notebook.md) | A notebook over OMOP shortcuts in your own lakehouse | People, recorded visits, table grain, and aggregate checks |
-| [Lab 2](04_lab2_omop_semantic_model.md) | A semantic model with relationships, measures, and AI preparation | Why a denominator, an unknown, and a relationship change an answer |
-| [Lab 3](05_lab3_omop_report.md) | A report using that model | How to communicate evidence without combining incompatible populations |
-| [Lab 4](06_lab4_omop_data_agent.md) | A Data Agent using the governed model | How to scope, instruct, test, and challenge conversational answers |
-| [Open hack](07_open_hack_kickoff.md) | A small team solution using these skills | Which disease-track questions the recorded evidence can actually support |
+| [Lab 2](04_lab2_omop_analytical_tables.md) | Two checked analytical tables in your lakehouse | How grain, denominators, unknowns, and run metadata make results reusable |
+| [Lab 3](05_lab3_omop_notebook_charts.md) | Charts and an explanation in the same notebook | How to communicate evidence and reconcile a visual to saved results |
+| [Lab 4](06_lab4_omop_data_agent.md) | A Data Agent reading those lakehouse tables directly | How to scope, instruct, test, and challenge conversational answers |
+| [Open hack](07_open_hack_kickoff.md) | A result or tool you choose, using the Fabric capabilities you need | How to turn the available data into a useful, checked result |
 
-Lakehouses store data; notebooks explore and transform it; semantic models give
-it governed meaning; reports and agents provide different ways to use it.
+Lakehouses store data; notebooks explore, prepare, check, and visualize it;
+Data Agents provide a conversational way to use selected tables.
+Together, they support AI-assisted analysis grounded in checked data: investigate
+a question in a notebook, make the results reusable, and test conversational
+answers against the same evidence. [Setup](02_environment_check.md) explains
+your workshop account, capacity, data access, and AI-feature prerequisites.
 The deployed native Fabric App hosts the learning experience. App access is not
 permission to author lab items or read their source data.
 [Architecture](09_architecture.md) explains the complete solution when you need
@@ -40,9 +44,13 @@ cleaned data, and curated analytics. **OMOPLakehouse** is a separate standardize
 clinical teaching layer. Your lakehouse is a learner workspace over selected
 sources, not another Bronze/Silver/Gold stage.
 
-The Open Hack introduces the broader disease-readiness catalog and the shared
-**Gold-backed ontology**, a way to explore domain entities and relationships.
-It does not cover every OMOP table.
+The Open Hack is open-ended: choose your own question and tools. You can explore
+the OMOP events, synthetic Gold experience/access examples, separate public CMS
+references, or the shared **Gold-backed ontology**. The disease-readiness catalog
+is one optional starting point, not a set of assigned challenges. The ontology
+is a way to explore domain entities and relationships; it does not cover every
+OMOP table. A notebook, a lakehouse-backed agent, or another useful result can be
+your demo; you do not have to repeat all four lab steps.
 
 An **optional fictional FIT example** in `AMC_OMOP_Lab_Reference` demonstrates
 denominators with a known answer: 2 potential gaps among 5 assessable people =
@@ -69,8 +77,10 @@ synthetic and fictional examples.
 
 Each lab has a goal, prerequisites, guided steps, a check, and a recovery path.
 Plan **30–40 minutes per lab**.
-Setup creates your lakehouse and shortcuts. Each lab builds one new item in
-your assigned workspace and reuses the earlier work. Ask in-product Copilot a
+Setup creates your lakehouse and shortcuts in your **assigned participant
+workspace** (`fw-amc-fabric-lab-participant-<seat>`). Labs 1-3 reuse
+one notebook; Lab 2 saves analytical tables, Lab 3 charts them, and Lab 4 adds
+a lakehouse-backed Data Agent. Ask in-product Fabric notebook Copilot a
 short question, review what it suggests, and check the result; copy/paste or
 manual steps are provided when Copilot is unavailable.
 Keep your notebook checks: later labs must reconcile to them. Review AI-generated
@@ -90,6 +100,7 @@ Manual paths remain available when Copilot or a preview feature is unavailable.
 ## Learning resources
 
 - [Microsoft Fabric overview](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview)
+- [Fabric Free and capacity licensing](https://learn.microsoft.com/en-us/fabric/enterprise/licenses#per-user-or-individual-licenses)
 - [Architecture](09_architecture.md), [OMOP data reference](11_omop_data_reference.md),
   and [CMS reference](12_cms_reference.md) explain the sample sources.
 - Need help? Share your lesson, step, expected result, and last successful check

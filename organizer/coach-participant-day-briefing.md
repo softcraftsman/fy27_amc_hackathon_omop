@@ -10,9 +10,9 @@ release controls out of the participant teaching flow.
 
 The central message:
 
-> Build one trustworthy answer from a notebook through a semantic model, a
-> report, and a Data Agent. Then use that experience to build a bounded team
-> solution and explain both its evidence and its limitations.
+> Build one trustworthy answer through notebook exploration, checked lakehouse
+> summaries, notebook charts, and a lakehouse Data Agent. Then choose your own Open Hack
+> question and tools, and explain your result, evidence, and limitations.
 
 ## 1. What everyone needs to hear
 
@@ -31,12 +31,12 @@ Four guided labs lead into a team build and short demonstrations:
 
 | Stage | What participants build or do | Evidence of completion |
 |---|---|---|
-| Environment Check | Create a schema-enabled lakehouse and OMOP shortcuts in the assigned workspace | Can read shared data without copying it; Spark and model access checked separately |
+| Environment Check | Create a schema-enabled lakehouse and OMOP shortcuts in the assigned Fabric-capacity workspace | Free account with no Pro/PPU or trial; actual source reads checked separately from catalog visibility |
 | Lab 1: Notebook | Explore actual OMOP people and visits with Copilot | Explain the grain, counts, visits-per-person denominator, and limitations |
-| Lab 2: Semantic model | Build a model over the checked outputs and prepare it for AI use | Measures reconcile to the notebook; definitions and source meaning are clear |
-| Lab 3: Report | Build an understandable report | Visual totals reconcile; filters and labels behave as intended |
-| Lab 4: Data Agent | Build and challenge an agent over the model | Answers have evidence; unsupported claims and unavailable values are identified |
-| Open hack | Tour the Gold-backed ontology, select a supported challenge, and build a bounded solution | Working artifacts, reproducible evidence, and an honest limitations statement |
+| Lab 2: Analytical tables | Save `lab.population_summary` and `lab.visits_by_type` in the learner lakehouse | Values reconcile to source checks; independent grains and matching run metadata are clear |
+| Lab 3: Notebook charts | Visualize saved summaries and explain the result | Charts reconcile; unknowns, empty data, denominator and limitations are explicit |
+| Lab 4: Lakehouse Data Agent | Select the summary tables directly; test and improve instructions | Answers reconcile; unsupported questions are handled without inventing evidence |
+| Open hack | Choose any evidence-backed question or useful tool; optionally tour the Gold-backed ontology | A working result in the chosen tools, a reproducible check, and a limitation |
 | Team demonstrations | Explain the question, solution, checks, and next steps | Audience can distinguish demonstrated results from proposed extensions |
 
 Present the final clock-time agenda only after it is confirmed. The current
@@ -48,7 +48,11 @@ recovery time rather than treating either as a performance guarantee.
 
 ### HDAA26 setup slides: supplied infrastructure update
 
-Use these as the setup content for the day-of deck. The update reports
+The supplied infrastructure update below is historical context, not verification
+of the redesigned route. For current setup slides use **capacity-backed
+assigned participant workspace with Fabric Free**, and validate its capacity/source access
+separately. Present the labs as a connected notebook, lakehouse-table, chart,
+and Data Agent experience grounded in checked evidence. The earlier update reports
 readiness for instructor testing of **10 seats (91-100)**; remaining seats and
 event-day capacity are still pending. Credentials must be distributed
 privately: **no shared initial password belongs in the deck, notes, hub, or Git**.
@@ -56,10 +60,9 @@ privately: **no shared initial password belongs in the deck, notes, hub, or Git*
 | Setup slide | Participant-facing content | Coach notes / verification |
 |---|---|---|
 | Your account and seat | Account pattern `amc-fabric-lab-hdaa26-<seat>@establishedcorp.com`; privately supplied credential; mandatory password change at first sign-in | Match assigned seat 91-100. Allow license propagation; do not show credential notice on screen |
-| Your Fabric workspace | `fw-amc-fabric-lab-participant-<seat>`; test account is Admin of its own workspace; shared sources remain read-only | Demo workspaces `fw-amc-fabric-lab-demo-01` and `fw-amc-fabric-lab-demo-02` are instructor-only destinations. Recheck data access separately |
-| Your optional Codespace | EMU org `HDAA26-AMC-FabricHackOrg`; mirror `HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace`; instructor-supplied enterprise sign-in route | Accounts provision from Entra; verify repo access, working prebuild, Copilot and Fabric tenant selection for each test seat |
+| Your Fabric workspace | **`fw-amc-fabric-lab-participant-<seat>`**, matching the workshop account's seat number; shared sources remain read-only | Confirm assigned-workspace capacity and authoring access. My workspace is not the guided-lab destination; demo workspaces remain instructor-only |
 | Optional Foundry: access first | Shared project `mfproj-amc-fabric-lab-use2`; only proceed if instructor approves direct access | Account `mf-amc-fabric-lab-use2`, East US 2; supplied deployment `gpt-6.1-sol` / `2026-09-29` / Global Standard. Participants currently have resource-group Reader only |
-| Rehearsal check and help | Sign in/change password -> matching workspace -> hub/source checks -> optional Codespace/Copilot -> guided Fabric labs | Report missing or slow steps. Foundry testing is conditional on added access, not a core-lab prerequisite |
+| Rehearsal check and help | Sign in/change password -> matching workspace -> hub/source checks -> guided Fabric labs | Report missing or slow steps. Foundry testing is conditional on added access, not a core-lab prerequisite |
 
 **Capacity note for coaches:** `fcazuredayuse2f64` is reported currently F2,
 despite the name; scale-up for the event is planned, not verified. It is separate
@@ -73,21 +76,19 @@ account/project are reported. Keep this out of participant permission promises.
 Report access gaps rather than copying instructor credentials or granting
 participants elevated roles as a workaround.
 
-The supplied enterprise update supersedes the earlier public-repository /
-personal-GitHub route for HDAA26 seats. Confirm the actual enterprise sign-in URL
-before making a QR code; do not invent an EMU username or authentication URL.
-Lab instructions carry the same setup in **Environment Check** and
-**Foundry Stretch**.
+Lab instructions carry the same Fabric setup in **Environment Check** and
+the optional project-access guidance in **Foundry Stretch**.
 
 - Sign in to Microsoft Fabric with the workshop-authorized account and tenant.
-- Use the assigned participant/team workspace and item-naming prefix.
+- Use the workshop account's **assigned Fabric-capacity workspace** and the exact
+  item names in setup.
 - Find `amc-omop-learning-hub` through OneLake Catalog or the approved Fabric link.
 - Keep the hub and assigned workspace in separate browser tabs.
 - Start with Introduction and Environment Check.
 - Lessons are released by the facilitator. Select **Refresh lessons** when
   instructed; the hub does not poll or refresh automatically.
 - Shared sources and facilitator references stay read-only. Create and edit
-  learner artifacts only in the assigned workspace.
+  learner artifacts only in their assigned workspace.
 - Opening the hub does not itself grant source-data or authoring permissions.
 
 ### The platform in one picture
@@ -99,9 +100,9 @@ Shared preparation: Bronze -> source-separated Silver -> Gold / OMOP
                                                    |
 Approved OMOP tables -> Shortcuts in participant lakehouse
                               |                   |
-                       Notebook checks ------> Semantic model
+                       Notebook checks -> Saved analytical summaries
                                                    |
-                                          Report + Data Agent
+                                       Notebook charts + Data Agent
 
 Facilitator references: sample models/reports, ontology graph,
                        instructor Patient Journey and DICOM teaching sample
@@ -111,15 +112,16 @@ Explain the distinctions:
 
 - **Lakehouse / OneLake:** where files and tables are stored.
 - **Notebook:** where transformations, exploration, and checks are performed.
-- **Semantic model:** reusable relationships, measures, and business meaning.
-- **Report:** a visual explanation of the checked result.
-- **Data Agent:** a conversational interface whose answers still need evidence.
+- **Analytical tables:** small checked summaries with explicit grain and run metadata.
+- **Notebook charts:** a visual explanation of the saved result.
+- **Lakehouse Data Agent:** conversational access to selected summary tables,
+  with answers checked independently; it does not inherit reference-model DAX.
 - **Ontology graph:** a separate way to explore entity relationships, not a
   prerequisite for completing every core lab.
 
 Use the deployed names `HDAA-DataEngineering` for shared resources and
 `HDAA-Instructor` for instructor resources. Confirm assigned participant
-workspace names before putting them on slides.
+account, assigned workspace/seat, capacity and authoring access before the event.
 
 ### Data provenance and interpretation
 
@@ -141,8 +143,8 @@ when presenting a result.
 - Do not paste credentials, tokens, patient rows, DICOM headers/pixels, or
   data-bearing errors into external coding assistants, repositories, or slides.
 - Use aggregate checks and technical metadata for troubleshooting outside Fabric.
-- Treat generated code, DAX, and prose as proposals to inspect, not proof.
-- Prefer existing measures; inspect generated filters and denominator logic.
+- Treat generated code, SQL, and prose as proposals to inspect, not proof.
+- Reuse checked summary definitions; inspect queries, joins and denominator logic.
 - BLANK means unavailable when evidence or a denominator is missing. It is not
   automatically zero, and a blank denominator must not become a 0% rate.
 - Do not infer the latest publication by taking the maximum UUID/run identifier.
@@ -153,8 +155,10 @@ when presenting a result.
 Carry one question through all four labs: **How many people and visits are
 recorded, and how are visits distributed by type?** Check Total People,
 Recorded Visits, People with Visits, and Visits per Person against the notebook.
-The last measure divides visits by all people in the current person filter
-context; it is not a percentage, annual rate, or readmission metric.
+The last calculation divides visits by all source people, including those
+without visits; it is not a percentage, annual rate, or readmission metric.
+The population summary is one row, and visit-type counts are a separate grain;
+do not join them or multiply population totals across types.
 Counts come from the approved source rather than fixed lesson values.
 
 Use the fictional FIT fixture only as an **optional** known-answer example:
@@ -195,7 +199,7 @@ Give participants a named coach/help channel and a simple reporting format:
 **Title:** See How Domain Entities Connect
 
 **On-slide content:** Ontology = entities and relationships; graph = exploring
-those connections; semantic model = analytical measures and filter behavior.
+those connections; analytical tables = checked answers with explicit grains.
 Follow one Gold-backed relationship, identify its source, and suggest one
 question it could help answer.
 
@@ -205,62 +209,31 @@ relationship label, alongside the backing Gold tables.
 **Presenter notes:** Allow 5–10 minutes during kickoff. Rehearse one relationship
 path before the session. Use read-only exploration or a coach screen-share
 if participant access is unavailable. The shared ontology reads Gold, not
-the learner OMOP model; the Lab 4 agent does not automatically use this graph.
+the learner OMOP shortcuts; the Lab 4 agent does not automatically use this graph.
 Ontology authoring is an optional stretch, not a fifth required lab.
 
 **Learning hub reference:** Open Hack kickoff -> Meet the ontology; Architecture.
 
-### Open Hack slide: Launch your Codespace
-
-**Title:** Open Hack: Launch Your Team's Coding Environment
-
-**On-slide steps:**
-
-1. Sign in through the workshop's enterprise GitHub route.
-2. Open **HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace**.
-3. Select **Code -> Codespaces -> New with options**; use the coach-approved
-   branch and workshop devcontainer/machine size, then **Create codespace**.
-4. Wait for browser VS Code to open; run **Codespace: Verify environment** and
-   **Codespace: Verify required extensions** from **Tasks: Run Task**.
-5. Confirm Copilot works with a non-data prompt; sign Fabric Explorer and the
-   Fabric terminal tools into the workshop tenant and verify your assigned
-   `fw-amc-fabric-lab-participant-<seat>` workspace.
-
-**Footer:** Build only in your assigned workspace. Keep credentials and
-data-bearing rows/errors out of GitHub/Copilot. Stop your Codespace when done.
-
-**Visual:** Five-step launch strip with GitHub/Code menu, browser VS Code,
-verification tasks, Copilot, and Fabric workspace icons. Use a repository
-link/QR only after its access and approved branch are verified.
-
-**Presenter notes:** The EMU identity is provisioned from the workshop Entra
-account, but GitHub and Fabric still have separate sessions. The prebuild is
-reported working, not a guarantee of startup time or individual entitlement.
-Do not assume a personal GitHub account, buy services, or bypass enterprise
-settings. If a Codespace already exists, resume the intended one instead of
-creating duplicate environments. Ask a coach if the branch, devcontainer,
-machine size, usage policy, or sign-in route is unclear. Core Fabric labs remain
-usable without Codespaces; Foundry access is a separate approval.
-
-**Learning hub reference:** Environment Check -> Optional HDAA26 GitHub EMU /
-Codespaces check. Return to Open Hack challenges after setup.
-
-**Takeaway:** Your Codespace is a coding tool; the learning hub is the instruction
-source, and Fabric remains the approved environment for data-bearing work.
-
-- Choose a question supported by the candidate-readiness evidence.
-- Define the population, grain, required evidence, and success check first.
+- Let teams choose any question or useful tool supported by approved sources.
+- Offer ideas from OMOP, synthetic Gold experience/access examples, separate
+  public CMS measures, and the shared ontology; these are not assignments.
+- Recommend notebooks/charts, lakehouses/shortcuts, SQL, and lakehouse-backed
+  Data Agents as tools for analysis and AI-supported solutions. Confirm capacity, source access,
+  authoring location, and AI settings rather than treating Free as no prerequisites.
+- Let teams choose a question, suitable tools, and a demonstrable result;
+  keep disease tracks, formulas, and artifact counts open-ended.
+- Define the grain, relevant evidence, and a suitable success check first.
 - Keep scope small enough to demonstrate within the remaining build time.
 - Do not assume clinical eligibility, complete follow-up, laboratory coverage,
   or causal effects just because a candidate has a readiness label.
-- Use optional Foundry or Codespaces work only after the core path works and
+- Use optional Foundry work only after the core path works and
   access/cost approvals are clear.
 
 Recommended team demonstration sequence:
 
 1. The question and intended user.
 2. The data source and evidence type.
-3. The working notebook/model/report/agent path.
+3. The working result in whichever tools the team chose.
 4. A reproducible check and an AI failure or limitation encountered.
 5. What is demonstrated, what remains uncertain, and the next responsible step.
 
@@ -275,8 +248,8 @@ Keep these operational details out of participant lesson pages:
 - The supplied infrastructure update covers rehearsal seats **91–100**, ten
   accounts; remaining event seats are pending. Participant pages use the
   assigned seat number rather than restricting instructions to rehearsal seats.
-- PPU group assignment, automatic EMU provisioning, enabled Copilot/Codespaces,
-  and the working prebuild are reported configuration, not per-seat verification.
+- PPU group assignment and enabled Fabric Copilot are reported configuration,
+  not per-seat verification.
 - Participant capacity `fcazuredayuse2f64` is reported **F2** for light testing;
   event scale-up is planned. Confirm actual capacity, AI feature availability,
   and concurrency before the event; the shared preparation capacity is separate.
@@ -316,8 +289,9 @@ These checks remain assigned to coaches; do not present them as completed:
 
 | Check | Evidence to capture |
 |---|---|
-| Participant permissions | Hub access; source read without edit; shortcut creation; Spark and SQL/model reads under the intended identity |
-| End-to-end participant build | Notebook -> semantic model -> report -> agent under participant identity |
+| Participant permissions | Hub access; source read without edit; shortcut creation; Spark and agent SQL reads under the intended identity |
+| Free-only assigned-workspace route | Prior seat 101 checks in a personal workspace confirmed Free identity, lakehouse/notebook creation, Notebook Copilot and empty agent persistence, but source reads were denied. They do not validate the current assigned-workspace route. Rehearse all revised steps without Pro/PPU or trials; organizer/local builds are not proof |
+| End-to-end participant build | Notebook source checks -> two saved analytical summaries -> notebook charts -> direct lakehouse agent, including empty results and matching run IDs |
 | Instructor Patient Journey | Successful intended-identity run, sample access, and demonstration linkage |
 | Graph traversal | Representative entities and relationships display correctly after refresh |
 | Automated agent evaluation | Diagnose Cell 3; inspect existing SDK results before retrying; verify four outcomes |
@@ -354,12 +328,8 @@ definition readback. These do not replace non-admin rehearsal.
 
 ### Optional tools
 
-- Core labs require Fabric, not a Codespace or a separate GitHub Copilot license.
-- GitHub and Fabric sign-ins are separate.
-- Codespaces availability, billing, employer policies, and Copilot entitlement
-  require explicit confirmation.
-- Stop optional Codespaces when finished; handle saving/deletion through the
-  approved instructions.
+- Core labs use Fabric's browser tools and in-product Fabric Copilot, with
+  manual alternatives where Copilot is unavailable.
 - Foundry is a stretch, not a required dependency or an assumed deployment.
 
 ## 3. Suggested slide sequence
@@ -368,7 +338,7 @@ definition readback. These do not replace non-admin rehearsal.
 |---|---|
 | Everyone: opening | Welcome; outcomes; agenda; how the day works; safety and provenance |
 | Participants: setup | Account/tenant; workspace/source map; hub discovery and manual refresh; help route |
-| Everyone: teaching | Simple architecture; OMOP shortcuts; four-artifact people/visits path; checking Copilot |
+| Everyone: teaching | Simple architecture; OMOP shortcuts; four connected people/visits labs; checking Copilot |
 | Participants: lab transitions | Goal, input, expected output, reconciliation check, recovery path for each lab |
 | Everyone: afternoon | Gold-backed ontology tour; broader dataset discovery; challenge selection; team demo format |
 | Coaches only | Validation handoff; checkpoint/recovery playbook; release controls; operational escalation |
@@ -387,8 +357,8 @@ Do not put the complete item inventory or technical deployment steps on slides.
 | Slide | Main message and visible content | Suggested visual | Learning hub reference |
 |---|---|---|---|
 | 1. From sources to trustworthy evidence | Synthea synthetic inputs and public CMS follow separate paths through Bronze/Silver. Gold supports quality analytics; OMOP adds standardized clinical teaching structures and vocabulary. | Two source lanes branching into Gold and OMOP; label evidence types, not just product icons | Architecture: “Workshop architecture at a glance” and “Data flow and boundaries”; OMOP Data Reference: “Follow the source boundary” |
-| 2. What the built Fabric items do | Lakehouses store; notebooks prepare/check; pipelines coordinate; models define meaning; reports show; agents answer; ontology graphs connect. Preparation is organizer-owned, not a learner task. | Capability cards arranged as storage -> preparation -> meaning -> experiences; graph branches directly from Gold | Architecture: “Workshop architecture at a glance” |
-| 3. What you build, and what stays shared | Shared OMOP tables -> shortcuts in your lakehouse -> notebook checks and model -> report and agent. Shared resources stay read-only; your assigned workspace contains your own artifacts. | Two swimlanes: shared read-only evidence and learner-owned artifacts, with a reconciliation link | Environment Check; Labs 1-4; Architecture: “Core lab path” |
+| 2. What the built Fabric items do | Lakehouses store; notebooks prepare/check/chart; pipelines coordinate; agents answer; ontology graphs connect. Preparation is organizer-owned, not a learner task. | Capability cards arranged as storage -> preparation -> experiences; graph branches directly from Gold | Architecture: “Workshop architecture at a glance” |
+| 3. What you build, and what stays shared | Shared OMOP tables -> shortcuts in your lakehouse -> notebook checks -> saved summaries -> notebook charts and direct lakehouse agent. Shared sources stay read-only; your assigned Fabric-capacity workspace contains your artifacts. | Two swimlanes: shared read-only evidence and learner-owned artifacts, with a reconciliation link | Environment Check; Labs 1-4; Architecture: “Core lab path” |
 | 4. Supporting experiences are separate | The learning hub delivers released instructions; its SQL database stores release decisions. The instructor Patient Journey/DICOM sample and ontology graph are supporting demonstrations, not mandatory core-lab dependencies. | Three side-by-side panels: learning delivery, instructor demonstration, graph exploration | Architecture quick-reference table; OMOP Data Reference; CMS Reference for source interpretation |
 
 **Presenter notes:** Explain each arrow as a read, transformation, query, or
@@ -410,7 +380,7 @@ decisions as part of deck creation.
 - Confirmed tenant sign-in instructions and participant-facing hub link/QR.
 - Coach validation outcomes and the recovery checkpoints approved for the day.
 - Open-hack challenge choices, demo duration, and any evaluation/judging criteria.
-- Whether Codespaces and Foundry appear as optional appendices or are omitted.
+- Whether Foundry appears as an optional appendix or is omitted.
 - Approved logos/template, screenshot permissions, and distribution location.
 
 ## Source references

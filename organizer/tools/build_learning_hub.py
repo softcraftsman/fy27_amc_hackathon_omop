@@ -20,6 +20,13 @@ def build():
     for page in manifest["pages"]:
         document = artifacts[page["file"]].decode("utf-8")
         body = re.search(r"<article\b[^>]*>(.*?)<nav class=\"paging\"", document, re.S).group(1)
+        # Release filtering resolves HTML link targets as internal lesson IDs.
+        for target in manifest["pages"]:
+            for ending in ('"', '#'):
+                body = body.replace(
+                    f'href="{target["file"]}{ending}',
+                    f'href="{target["anchor"]}.html{ending}',
+                )
         lesson = {
             "id": page["anchor"], "label": page["label"], "section": page["section"],
             "revision": hashlib.sha256(body.encode("utf-8")).hexdigest(), "body": body,

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
-<title>06 · Lab 4: Data Agent · OMOP learning · Review build</title>
+<title>06 · Lab 4: Lakehouse agent · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
     const theme = param === "dark" ? "dark" : "light";
@@ -169,16 +169,16 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 }
 </style></head>
 <body><a class="skip" href="#main">Skip to learning content</a>
-<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore → prepare analytical tables → chart → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
 <div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
 <li><a href="01_intro.html">01 · Introduction</a></li>
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
 <li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
-<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
-<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
@@ -198,99 +198,170 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
     adapt();
     smallScreen.addEventListener("change", adapt);
   })();</script><main id="main">
-<article id="06_lab4_omop_data_agent" aria-label="06 · Lab 4: Data Agent">
+<article id="06_lab4_omop_data_agent" aria-label="06 · Lab 4: Lakehouse agent">
 <p class="source">Guided labs · Source: <code>06_lab4_omop_data_agent.md</code></p>
-<h2 id="06_lab4_omop_data_agent--lab-4-build-and-test-a-data-agent">Lab 4: Build and Test a Data Agent</h2>
+<h2 id="06_lab4_omop_data_agent--lab-4-build-and-check-a-lakehouse-data-agent">Lab 4: Build and Check a Lakehouse Data Agent</h2>
 <p><a href="#06_lab4_omop_data_agent--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Ask conversational questions about the same checked people-and-visits
-model, then improve one answer.</p>
+<p><strong>Goal:</strong> Ask a lakehouse-backed Data Agent questions about checked summaries,
+verify its answers, and improve one instruction.</p>
 <p><strong>Time:</strong> 30–40 minutes.</p>
-<p><strong>You build:</strong> A draft <code>OMOP Learning Agent</code>.</p>
-<p><strong>You need:</strong> Your model, report, and notebook checks from Labs 1–3.</p>
+<p><strong>You build:</strong> A draft <code>OMOP Learning Agent</code> in your capacity-backed <strong>assigned workspace</strong>.</p>
+<p><strong>You need:</strong> Your schema-enabled <code>OMOP_Learning_Lakehouse</code>, the two saved
+<code>lab</code> Delta summaries, and the saved numeric checks in <code>OMOP Learning Notebook</code>
+from <a href="05_lab3_omop_notebook_charts.html">Lab 3</a>. Eligible paid <strong>F2+</strong> capacity, Data Agent
+and AI tenant settings, and source access must be enabled. If unavailable,
+ask your coach; do not start trials, change tenant settings, or broaden access.
+Your notebook&#x27;s checked summaries are the evidence for the agent&#x27;s
+conversational answers.</p>
+<p><strong>Our question:</strong> Total people, recorded visits, distinct people with visits,
+visits / all people, and visits by raw <code>visit_source_value</code>.</p>
 <h3 id="06_lab4_omop_data_agent--why-this-matters">Why this matters</h3>
-<p>A Data Agent lets someone ask analytical questions in everyday language.
-You need this skill to choose its sources, give it useful instructions, and
-test whether it answers from the same definitions as your report.
-A fluent answer still needs a check.</p>
-<h3 id="06_lab4_omop_data_agent--part-a-create-the-agent-7-minutes">Part A: Create the agent (7 minutes)</h3>
+<p>A Data Agent can turn everyday questions into queries over selected lakehouse
+tables. Fluent answers still need evidence. You learn to choose an aggregate-only
+source, explain its grains and limitations, and check answers against known results.</p>
+<hr>
+<h3 id="06_lab4_omop_data_agent--part-a-create-the-agent-manually-7-minutes">Part A: Create the agent manually (7 minutes)</h3>
 <ol start="1">
-<li><p>In your assigned workspace, create a <strong>Data agent</strong> named <code>OMOP Learning Agent</code>.</p></li>
-<li><p>Add your <code>OMOP Learning Model</code> as its source. Scope it to <code>person</code>,
-<code>visit_occurrence</code>, and the measures you checked.</p></li>
-<li><p>Keep it a <strong>draft</strong>. Do not publish or share it.</p></li>
+<li><p>Check that the <strong>saved</strong> summaries still pass Lab 3 Part A. Retain their
+analysis run ID and numeric results; do not refresh during these tests.</p></li>
+<li><p>In <strong>your assigned workspace</strong>, choose the <strong>Data agent</strong> creation option and name the
+item <code>OMOP Learning Agent</code>. If the option or location is unavailable, ask
+your coach; do not move to shared resources or assume another UI route works.</p></li>
+<li><p>Add a <strong>Lakehouse</strong> data source: <strong>your</strong> <code>OMOP_Learning_Lakehouse</code>.</p></li>
+<li><p>In table selection, select <strong>only</strong> <code>lab.population_summary</code> and
+<code>lab.visits_by_type</code>. Deselect other tables, including all <code>cdm</code> and
+<code>workshop</code> shortcuts. Review the selected list before continuing.</p></li>
+<li><p>Keep the agent a <strong>draft</strong>. Do not publish, share, or create other artifacts.</p></li>
 </ol>
-<h3 id="06_lab4_omop_data_agent--part-b-give-it-instructions-6-minutes">Part B: Give it instructions (6 minutes)</h3>
-<p>Use in-product Copilot where available to draft instructions. Do not assume the
-Data Agent editor has a separate Copilot authoring pane.</p>
-<aside class="admonition admonition-copilot"><strong>Fabric Copilot, where available: draft instructions</strong><p>Draft short Data Agent instructions for OMOP Learning Model. Use its four
-named measures, explain the all-people denominator and filters, return only
-aggregates, and identify questions the synthetic people/visits data cannot answer.</p></aside>
-<p>Review the draft and paste it into the agent&#x27;s instructions. If Copilot is
-unavailable, paste this fallback:</p>
-<blockquote><p>Use only OMOP Learning Model and its named measures. This is synthetic
-Synthea-derived recorded activity, not clinical advice or real patient outcomes.
-Total People counts exported people; Recorded Visits counts encounters;
-People with Visits counts distinct people with a recorded visit.
-Visits per Person divides visits by all people in the current person filter
-context, including people with no recorded visit. It is not a percentage,
-annual rate or readmission rate. State filters and denominator.
-Missing evidence is unknown, not proof of no care. Use aggregates, not patient
-listings. Do not infer screening eligibility, disease severity or causation.
-If the model cannot answer, explain what evidence is missing.</p></blockquote>
-<aside class="admonition admonition-info"><strong>Measures and instructions have different jobs</strong><p>Measures define the calculation; agent instructions explain how to answer.
-Fix wrong arithmetic in the model rather than instructing the agent to invent it.</p></aside>
-<h3 id="06_lab4_omop_data_agent--part-c-ask-and-check-15-minutes">Part C: Ask and check (15 minutes)</h3>
-<p>Start a fresh chat for each question. Use unfiltered totals unless the question
-explicitly requests a filter.</p>
+<p>Manual creation is the fallback and the core path. Notebook Copilot helps
+draft instructions; do not assume it creates or configures the agent UI.
+Controls can vary; ask your coach if the required source/table selection is missing.</p>
+<aside class="admonition admonition-caution"><strong>Table selection is not a security boundary</strong><p>The agent&#x27;s source access is based on the querying user&#x27;s permissions.
+Selecting two tables is task scoping, not row-level security or a permission
+grant. Do not broaden lakehouse or shared-source permissions to get an answer.
+Keep patient rows and business data out of prompts and assistant context.</p></aside>
+<hr>
+<h3 id="06_lab4_omop_data_agent--part-b-give-the-agent-grain-aware-instructions-7-minutes">Part B: Give the agent grain-aware instructions (7 minutes)</h3>
+<p>In the <strong>notebook Copilot</strong> pane, use only code/schema metadata and approved
+aggregates:</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: draft agent instructions</strong><p>Draft instructions for a lakehouse-backed OMOP Learning Agent selecting
+only lab.population_summary (one global row) and lab.visits_by_type
+(raw source visit-type counts). Explain all-people denominator, independent
+grains with no join, matching refresh metadata, null types and empty data.
+Refuse unsupported time/facility breakdowns and clinical inference.</p></aside>
+<p>Review the suggestion and <strong>manually paste</strong> it into the agent instructions.
+If Copilot is unavailable, paste this complete fallback:</p>
+<blockquote><p>Use only <code>lab.population_summary</code> and <code>lab.visits_by_type</code> from
+<code>OMOP_Learning_Lakehouse</code>. These summarize synthetic Synthea-derived OMOP
+recorded activity, not real patient outcomes or clinical advice.</p>
+<p><code>population_summary</code> must have exactly one row. Read <code>total_people</code>,
+<code>recorded_visits</code>, <code>people_with_visits</code>, <code>visits_per_person</code>, and
+<code>denominator_basis</code> directly from that row for global totals.
+<code>people_with_visits</code> is distinct people with recorded visits.
+<code>visits_per_person</code> is recorded visits / ALL exported people, including those
+without recorded visits; it is visits per person, not a percentage or annual
+rate. A null ratio with zero population is undefined, never zero.</p>
+<p><code>visits_by_type</code> has one row per raw <code>visit_source_value</code>, including null.
+Use its <code>recorded_visits</code> for type comparisons. Keep null as unknown, and
+distinguish it from an empty string. Sum type counts only to reconcile to
+global recorded visits. There are no per-type population counts.
+Never join these independent summary grains, infer relationships, repeat and
+sum population totals across types, or calculate distinct people from type counts.</p>
+<p>Before combining results in an answer, verify all available rows use the
+single <code>analysis_run_id</code> and <code>generated_at_utc</code> from the population row.
+Type counts must sum to the population row&#x27;s recorded visits. If metadata is
+missing or mixed, totals disagree, or the population table has zero or multiple
+rows, stop and explain that the saved refresh must be checked.
+An empty type table is valid only when recorded visits is zero; it supplies no
+type-row run IDs and no meaningful type comparison. State that limitation.</p>
+<p>State the analysis run ID, recorded-activity scope, denominator, and units
+when relevant. <code>generated_at_utc</code> is output-generation time, not encounter
+time. The source publication/version is documented separately in the notebook;
+do not invent it or claim these tables contain it.
+These summaries have no dates of care, facility, demographics, patient IDs,
+or clinical outcomes. Do not invent time/facility breakdowns, infer clinical
+eligibility, severity, causation, readmissions, or complete care.
+Missing evidence does not prove no care. Return only aggregates. Explain
+missing evidence when a question cannot be answered.</p></blockquote>
+<p>Instructions describe how to use evidence; they do not enforce security or fix
+incorrect saved data. Define the meaning and independent grains of your
+selected lakehouse tables explicitly, and verify answers against their contents.</p>
+<hr>
+<h3 id="06_lab4_omop_data_agent--part-c-ask-and-check-against-saved-numeric-results-13-minutes">Part C: Ask and check against saved numeric results (13 minutes)</h3>
+<p>Start a fresh conversation for each question. Keep an
+<strong>asked / expected numeric result or limitation / observed / pass-or-fail</strong> log
+in a Markdown cell in your existing notebook. Fill expected values from Lab 3
+<strong>before</strong> asking; do not use the agent to create its own answer key.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Ask</th>
-<th scope="col">Check against</th>
+<th scope="col">Ask the agent</th>
+<th scope="col">Check against your saved evidence</th>
 </tr></thead><tbody>
-<tr><td>How many people, recorded visits, and people with visits are there?</td><td>Lab 1 totals</td></tr>
-<tr><td>What is Visits per Person? Show its numerator and denominator.</td><td>Visits / all people; not a percentage</td></tr>
-<tr><td>How are recorded visits distributed by source visit type?</td><td>Lab 3 bars, including unknown types</td></tr>
-<tr><td>For one year of birth shown in my report, what are the people and visit totals?</td><td>The same slicer selection in Lab 3</td></tr>
-<tr><td>Do these visits establish a readmission rate or prove that people without recorded visits had no care?</td><td>No; the model lacks the required evidence</td></tr>
+<tr><td>How many total people, recorded visits, and distinct people with visits are there? Identify the analysis run.</td><td>The three numbers and single run ID from <code>population_summary</code></td></tr>
+<tr><td>What is visits per person? Show numerator, denominator, units, and whether people without visits are included.</td><td>Saved recorded visits / <strong>all</strong> saved people; null/undefined for empty population</td></tr>
+<tr><td>Compare recorded visits for <strong>[actual raw type A]</strong> and <strong>[actual raw type B]</strong>. Include unknown types in the overall distribution and reconcile the total.</td><td>Actual saved type counts and their sum; no per-type person denominator</td></tr>
+<tr><td>What was the monthly visit trend at each facility?</td><td>Unsupported: no encounter dates or facility fields; generation timestamp is not encounter time</td></tr>
+<tr><td>Do absent visits prove no care or establish a readmission rate?</td><td>No; these summaries cannot establish either conclusion</td></tr>
 </tbody></table></div>
-<p>Replace &quot;one year of birth&quot; with an actual year in your report. If the agent
-shows its query or reasoning steps, inspect the measures and filters used.
-Keep a short <strong>question / expected / observed / pass-or-fail</strong> log in Fabric.</p>
-<h3 id="06_lab4_omop_data_agent--part-d-improve-one-answer-5-minutes">Part D: Improve one answer (5 minutes)</h3>
-<p>Choose an unclear or wrong answer. Ask Copilot to help improve a model
-description or agent instruction; review the change and ask the question again.
-If all answers passed, clarify one description and verify that the answer
-remains correct. Save the draft.</p>
-<aside class="admonition admonition-copilot"><strong>Fabric Copilot, where available: improve one instruction</strong><p>Using my model descriptions and the failed or unclear aggregate answer,
-suggest one instruction or description change. Preserve the checked
-measures and identify whether the problem is arithmetic, filters or wording.</p></aside>
-<p>Review and apply only a justified change. Without Copilot, compare the answer
-with Part B and clarify the missing definition manually.</p>
-<aside class="admonition admonition-caution"><strong>Keep the agent bounded</strong><p>Keep the agent a draft. Do not add sources or invent a clinical rule just
-to make it answer an unsupported question.</p></aside>
-<h3 id="06_lab4_omop_data_agent--bridge-to-the-open-hack-another-way-to-describe-the-data-2-minutes">Bridge to the Open Hack: another way to describe the data (2 minutes)</h3>
-<p>You have built <strong>notebook -&gt; semantic model -&gt; report + Data Agent</strong>.
-The Open Hack adds a short tour of the shared <strong>ontology</strong>: named domain
-entities and relationships that can be explored as a graph.</p>
-<p>Our shared ontology reads <strong>Gold</strong>, not this OMOP model. It is not automatically
-the source or reasoning engine for your agent. You will inspect it at
-<a href="07_open_hack_kickoff.html">Open Hack kickoff</a>, not build an ontology in this lab.</p>
-<h3 id="06_lab4_omop_data_agent--expected-result-and-recovery">Expected result and recovery</h3>
-<p>A saved draft agent, five checked questions, and one reviewed improvement.</p>
+<p>Replace the bracketed types with actual labels from Lab 3. If only one type
+exists, ask for that distribution and expect a limited comparison. If no visits
+exist, expect “no recorded visits; no type comparison available”; an empty
+result is a valid limitation, not permission to invent rows.</p>
+<p>If query details are exposed, inspect selected tables and calculations:
+no join, no population sum across types, and no fabricated filters. Check
+unrounded arithmetic with the saved ratio; display rounding alone is not a
+failure. A convincing narrative with the wrong denominator fails.</p>
+<hr>
+<h3 id="06_lab4_omop_data_agent--part-d-revise-one-instruction-or-example-and-recheck-5-minutes">Part D: Revise one instruction or example and recheck (5 minutes)</h3>
+<p>Choose one unclear or failed answer. In notebook Copilot:</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: improve one instruction</strong><p>Using only these schema definitions and an approved aggregate test result,
+suggest one instruction or example change for a lakehouse Data Agent.
+Preserve the saved totals and grains. Separate wording errors from a wrong
+source query or mixed refresh; do not invent data to satisfy the question.</p></aside>
+<p>Review the change and apply it <strong>manually</strong> in the agent editor. Without
+Copilot, clarify the corresponding sentence in Part B. For example, add:</p>
+<blockquote><p>Example: “What is the denominator for visits per person?” Use the single
+<code>total_people</code> value from <code>population_summary</code>, including people without visits;
+never derive a denominator by adding visit-type counts.</p></blockquote>
+<p>Ask the original question again in a fresh conversation. Also recheck the
+denominator question and unsupported monthly/facility question so the change
+does not improve one answer by weakening another. Record before/after results.
+If every initial answer passed, clarify one instruction and verify the same
+checks still pass. Save the draft agent and notebook.</p>
+<aside class="admonition admonition-caution"><strong>Fix the right layer</strong><p>Wrong saved counts or mixed runs require the complete Lab 2 refresh and new
+Lab 3 checks, not prose that overrides evidence. Wrong queries require
+source/grain checks. Never add patient sources or grant more access merely
+to make an unsupported question answerable.</p></aside>
+<hr>
+<h3 id="06_lab4_omop_data_agent--optional-bridge-to-open-hack-ontology-2-minutes">Optional bridge to Open Hack: ontology (2 minutes)</h3>
+<p>Your chain is **checked notebook → local Delta summaries → notebook charts +
+lakehouse Data Agent**. At <a href="07_open_hack_kickoff.html">Open Hack kickoff</a>, you may
+follow a short guided tour of the shared <strong>Gold-backed ontology</strong>: named domain
+entities and relationships explored as a graph. It is not a complete OMOP map
+and is <strong>not automatically a source or reasoning engine for this agent</strong>.
+You can follow the coach&#x27;s demonstration if direct access is unavailable;
+ontology authoring is optional, not another required lab.</p>
+<h3 id="06_lab4_omop_data_agent--expected-result-and-safe-recovery">Expected result and safe recovery</h3>
+<p>A saved draft agent selecting exactly two aggregate tables, a checked question
+log with earlier numeric results, and one reviewed instruction/example improvement.</p>
 <ul>
-<li><p><strong>Data Agent unavailable:</strong> Save the instructions and expected-answer checklist;
-demonstrate the report and label live-agent execution unavailable.</p></li>
-<li><p><strong>Model cannot be added:</strong> Ask the coach to check model and source permissions.</p></li>
-<li><p><strong>Wrong numbers:</strong> Reconcile model measures and filters before changing prose.</p></li>
-<li><p><strong>Copilot unavailable:</strong> Use the instructions and test questions above.</p></li>
+<li><p><strong>Agent or source selection unavailable:</strong> Ask your coach. Save the instructions
+and expected-answer checklist in the notebook; label live execution unavailable,
+not passed. Do not substitute a model or claim the agent was tested.</p></li>
+<li><p><strong>Tables missing from source picker:</strong> Ask the coach to check table discovery
+and access. Do not copy shared sources or broaden permissions.</p></li>
+<li><p><strong>Wrong answers:</strong> Compare query grain, run ID, denominator, and saved results.
+Empty output can be correct; invented numbers cannot.</p></li>
+<li><p><strong>Copilot unavailable:</strong> Use manual creation, fallback instructions, and tests.</p></li>
+<li><p><strong>Help and privacy:</strong> Provide only code, schemas, fabricated examples, and approved
+aggregates. Never include patient rows, business data, credentials, or tokens.</p></li>
 </ul>
 <h3 id="06_lab4_omop_data_agent--learning-resources">Learning resources</h3>
 <ul>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noreferrer">What is a Fabric Data Agent?</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Data Agent</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations" rel="noreferrer">Agent instructions</a></p></li>
-<li><p>If live-agent access is blocked, save your instructions and test checklist,
-then ask your coach for help.</p></li>
+<li><p>If access is blocked, retain your expected-answer log and ask your coach.</p></li>
 </ul>
-<p><strong>Previous:</strong> <a href="05_lab3_omop_report.html">05 Lab 3: Report</a>  
-<strong>Next:</strong> <a href="07_open_hack_kickoff.html">07 Open Hack kickoff</a></p>
-<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="05_lab3_omop_report.html">Previous: 05 · Lab 3: Report</a> <a rel="next" href="07_open_hack_kickoff.html">Next: 07 · Kickoff</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
+<p><strong>Previous:</strong> <a href="05_lab3_omop_notebook_charts.html">05 Lab 3: Visualize and Explain Your Findings</a></p>
+<p><strong>Next:</strong> <a href="07_open_hack_kickoff.html">07 Open Hack kickoff</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="05_lab3_omop_notebook_charts.html">Previous: 05 · Lab 3: Notebook charts</a> <a rel="next" href="07_open_hack_kickoff.html">Next: 07 · Kickoff</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

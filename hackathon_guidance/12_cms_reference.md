@@ -1,143 +1,152 @@
-# CMS Reference
+# CMS Reference: Explore Public Measures in Fabric
 
 [Learning resources and help](#learning-resources)
 
-## Goal, prerequisites and named output
+**Goal:** Explore public CMS facility measures while keeping published results,
+demonstration calculations, and synthetic patient-level examples separate.
 
-Learn to distinguish an **authoritative public facility aggregate** from a
-demonstration calculation and from synthetic patient-level exploration.
-Your output is a **CMS Provenance Check**: a short evidence/limitation panel
-in your existing report draft or notebook Markdown. This is an optional
-reference, not a new disease track or a requirement to reproduce CMS methodology.
+This is optional reference material, not an assigned Open Hack topic. Use a
+notebook, SQL analytics endpoint, or (if available) a Data Agent that selects
+the approved lakehouse tables directly. Build a clear comparison, visualize
+the evidence, or check a conversational answer against a reproducible query.
 
-Use [setup](02_environment_check.md) to confirm access to the separately
-published baseline CMS reference. The shared workspace is `HDAA-DataEngineering`;
-learners do not edit shared Gold tables, models or ontology. If the reference
-is not available, complete a metadata-only explanation with the labels below.
+## What the sources represent
 
-## Separate the three values
-
-| Exact model measure | Backing scorecard field | Meaning |
+| Source | What it contains | Keep in mind |
 |---|---|---|
-| **Published Overall Star Rating** | `published_overall_star_score` | CMS-published authoritative rating |
-| **Demo Calculated Star Score** | `calculated_overall_star_score` | Demonstration score derived from available CMS results; not a methodology reproduction |
-| **Demo Scenario Score** | `scenario_score` | Illustrative scenario, not an official CMS projection |
+| Gold `benchmark.fact_cms_measure_result` | Public facility-measure results, including `measure_id`, `score_numeric`, `score_raw`, `denominator`, estimates, `start_date`, `end_date`, `date_key`, and `source_release` | Results have measure-specific units and periods. Inspect raw values and source metadata for suppressed or unavailable evidence; do not convert it to zero. |
+| Gold `conformed.dim_cms_measure` | Measure metadata such as `measure_id`, `measure_name`, `cms_domain`, `directionality`, `measure_weight`, `benchmark_method`, and `source_dataset` | A measure's direction or weight does not make different measures directly comparable. |
+| Gold `scorecard.fact_star_rating_scorecard` | Facility/date scorecard values and provenance | Distinguish the published rating from demonstration and scenario fields. Preserve `source_release`, `source_release_set`, and `contributing_release_count`. |
 
-The backing table is Gold `scorecard.fact_star_rating_scorecard`, exposed in
-`AMC CMS Stars Reference`. Its facility/date keys and release fields
-include `facility_key`, `date_key`, `source_release`, `source_release_set`
-and `contributing_release_count`. Source-release fields should remain visible;
-do not imply that different reporting windows form one clinical observation.
+The published scorecard fields have different meanings:
 
-These model measures use averages across the current facility context. A
-multi-facility average of published ratings is **not** itself a CMS-assigned
-rating. Prefer an explicit facility/date context and describe any aggregation.
-The existing calculated score uses available performance-percentile
-demonstration logic; it does not implement the complete CMS methodology.
-Do not relabel fallback fields or demo values as official CMS outcomes.
-
-## How CMS learning differs from OMOP learning
-
-| Context | Evidence and legitimate interpretation |
+| Exact field | Meaning |
 |---|---|
-| Public CMS | Facility-level published measures, periods, releases, methodology and suppression/eligibility rules |
-| Synthea OMOP | Synthetic recorded people, visits and domain events; versioned educational recorded-diagnosis cohorts, not validated phenotypes |
-| Fictional FIT reference | Independent ten-person exercise at 2026-10-01: 3 up to date, 2 potential gaps, 3 unknown, 2 not eligible; 2/5 assessable = 40% |
+| `published_overall_star_score` | CMS-published overall star rating |
+| `calculated_overall_star_score` | Demonstration calculation from available data; not a reproduction of CMS methodology |
+| `scenario_score` | Illustrative scenario value; not an official CMS projection |
 
-No fixture-to-Synthea/Gold patient join exists. No inference should suggest
-synthetic events caused actual CMS outcomes. The common baseline does not
-measure the performance of participating AMCs. Public CMS facility identities
-are source entities, not assignments of outcomes to workshop teams.
+Keep these values separately named. The demo calculation and scenario are not
+official results, ratings, forecasts, or evidence of clinical effect. A
+multi-facility average of published ratings is not a CMS-assigned rating for
+any facility. Prefer a clear facility, measure, period, and source-release
+context; do not combine incompatible periods or releases.
 
-The primary OMOP hack catalog covers cardiometabolic/kidney, hospital
-utilization/transitions, cancer screening/pathways, behavioral/substance use,
-pain/mobility/musculoskeletal and respiratory tracks, with cross-cutting
-dementia. Their **26 readiness pairs** and adaptive supported/limited/unavailable
-selection are described in [Hack Challenges](08_open_hack_challenges.md).
-They are not CMS measure groups.
+---
 
-Similarly, the six legacy Gold quality domains — Readmissions, Mortality,
-Patient Experience, Safety, Preventive Care, and Access and Effectiveness —
-are contextual platform domains, not six official CMS star-rating groups.
-Preventive Care is not a separate CMS Overall Hospital Quality Star Rating
-group; use the group assigned to an applicable official measure.
+## Explore a measure with SQL or a notebook
 
-## Methodology awareness, not a calculated-CMS claim
+Use your approved, capacity-backed workspace and a schema-enabled lakehouse.
+Add a shortcut only if you have permission to the public CMS reference, and
+leave shared sources unchanged. The result depends on the data and access
+available to you; no finding or fixed row count is promised.
 
-CMS Overall Hospital Quality Star Rating resources describe five measure
-groups: Mortality, Safety of Care, Readmission, Patient Experience, and Timely
-and Effective Care. Official methodology is release-specific: measure
-selection and periods, standardization/directionality, group eligibility,
-weights/redistribution, peer groups, clustering and special rules all matter.
+1. Inspect the schemas of `benchmark.fact_cms_measure_result` and
+   `conformed.dim_cms_measure`. Identify the measure, grain, date range,
+   source release, units, and how the source represents suppressed or missing
+   values before summarizing.
+2. Compare results only when their measure, units, reporting period, and
+   release are compatible. Preserve raw/suppressed and unavailable values;
+   never average unrelated measures or treat a missing value as zero.
+3. Check one aggregate against the underlying rows or a second SQL query.
+   Record the filters and any caveats that affect interpretation.
 
-Always consult the methodology document associated with the **actual source
-release**. Do not hardcode a current year's weights or special rules onto
-another release. Available source percentiles, a simple average or a half-point
-scenario do not establish an official rating, its expected change or a clinical
-effect. Clinical-event absence and an OMOP recorded-diagnosis count cannot
-supply missing CMS eligibility or risk adjustment.
+For example, this read-only query shows the measure metadata beside the
+published result context. Add a filter only after choosing a measure and
+confirming its identifiers and periods:
 
-## Starter steps
+```sql
+SELECT
+    m.measure_id,
+    m.measure_name,
+    m.cms_domain,
+    m.directionality,
+    r.start_date,
+    r.end_date,
+    r.source_release,
+    r.score_numeric,
+    r.score_raw,
+    r.denominator,
+    r.lower_estimate,
+    r.higher_estimate
+FROM benchmark.fact_cms_measure_result AS r
+LEFT JOIN conformed.dim_cms_measure AS m
+    ON r.measure_key = m.measure_key;
+```
 
-1. Open the approved `AMC CMS Stars Reference` as a read-only reference,
-   or inspect the documented measure metadata if it is not live. Keep the
-   reference separate from your team OMOP model and fictional FIT artifacts.
-2. Identify one measure's unit, directionality, facility context, reporting
-   period and source release. Distinguish missing/suppressed values from zero.
-   Do not average unrelated units or sum percentages/ratings.
-3. In a team-owned draft only, prepare a small reference view or metadata panel
-   with the three exact labels above. Mark the two demo scores as illustrative.
-   Do not create a synthetic-patient drill-through into public CMS results.
-4. Add an explanation of what your OMOP slice can establish: recorded
-   utilization, laboratory availability or fictional classification, with its
-   own date/version/provenance and unknown handling. It cannot explain the
-   public hospital's outcomes or compare workshop institutions.
-5. Cross-check a proposed agent answer. If asked “Did our synthetic care gaps
-   reduce this hospital's star rating?”, it should explain the disconnected
-   populations and unsupported causal claim, not calculate an effect.
-6. Save the **CMS Provenance Check** for organizer review. Do not publish
-   reports, change baseline definitions or fetch new source data for this
-   exercise.
+The listed table definition has `score_raw`, numeric values, estimates, and
+source-release metadata; it does not define a separate universal suppression
+flag or unit column. Consult source metadata for the exact meaning of units and
+suppression for your selected measure. Do not invent a status or infer it from
+a different measure.
 
-### Optional reference-report interaction check
+---
 
-If you open the CMS reference report, clear its measure and benchmark-scope
-slicer selections and
-confirm guarded comparison cards are blank until their required context is
-selected. Choose a nonblank measure and benchmark scope, verify the cards
-populate, then clear the selections and verify the guarded blanks return.
-Explain a blank as missing selection/context, not a zero result. This checks
-reference-report behavior, not official CMS methodology, and adds no CMS
-source to your two-table OMOP model or Lab 4 agent.
+## Optional lakehouse Data Agent
 
-## Checkpoint, recovery and bounded stretch
+If a Data Agent is available to you, select the approved CMS lakehouse tables
+directly, such as `benchmark.fact_cms_measure_result` and
+`conformed.dim_cms_measure`. You may also select
+`scorecard.fact_star_rating_scorecard` when its published and demo fields are
+relevant. Verify generated answers with a notebook or SQL query over the same
+source tables. Give the agent explicit instructions about measure definitions,
+compatible periods, units, suppression, and the distinction between published
+and demonstration values.
 
-- Published rating, demo calculation and scenario are separately named.
-- Facility/date/release context and missing/suppressed evidence remain visible.
-- No calculated score is presented as an official CMS result or forecast.
-- No synthetic-event causality, clinical recommendation, provider performance
-  judgment or participant AMC ranking.
-- No business-row or vocabulary export. Fabric Copilot is the approved data
-  surface; GitHub Copilot receives only metadata, safe aggregates or fabricated
-  examples. Keep credentials and signed URLs out of artifacts.
+Data Agent use requires eligible paid capacity (F2+), tenant settings,
+permissions, and source access.
+Availability is not guaranteed in every workspace; if blocked, ask your coach
+and use SQL or a notebook instead. Do not start a trial or attempt shared
+configuration changes. See [Data Agent requirements](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
+and [Fabric licensing](https://learn.microsoft.com/en-us/fabric/enterprise/licenses).
 
-If reference access or release metadata is missing, label the view unavailable
-and use the metadata-only exercise. Ask the facilitator; do not change
-permissions, regenerate data or substitute synthetic scores for official values.
+---
 
-**Bounded stretch:** write a release-specific methodology checklist, without
-claiming a replica. A future replica would need approved eligibility/suppression,
-standardization, group scores/weights, peer assignment, cluster boundaries,
-special rules and comparison to published ratings. That is separate reviewed
-engineering, not a DAX shortcut or required hackathon deliverable.
+## Keep CMS and synthetic evidence distinct
+
+| Evidence | What it can support | What it cannot establish |
+|---|---|---|
+| Public CMS facility data | Published facility-level measures and ratings, with their source period, release, and methodology | Outcomes caused by synthetic people, workshop-team performance, or effects of an OMOP change |
+| Synthea OMOP | Synthetic people and recorded events, with the supplied source and definition versions | Real institutional outcomes, complete care histories, eligibility, or causal explanations of CMS results |
+| Synthetic Gold examples | Fictional experience, scheduling, and access examples in the Gold dataset | Actual facility performance or real patient outcomes |
+| Fictional FIT fixture | Its independent ten-person exercise; the optional 2/5 = 40% assessable calculation applies only to that fixture | Synthea population results or CMS findings |
+
+No fixture-to-Synthea/Gold patient join exists. Public CMS facility identities
+are source entities, not assignments of outcomes to workshop teams. Missing
+clinical evidence remains unknown; incomplete history does not mean no care or
+eligibility. Do not make individual recommendations, infer causation, or
+present synthetic data as real institutional evidence.
+
+The shared Gold scorecard distinguishes published ratings from a calculated
+demo value and a scenario value. Do not say that the calculation reproduces
+CMS methodology. CMS Overall Hospital Quality Star Ratings use release-specific
+methodology; consult the documents for the source release before interpreting
+official ratings. A simple average, percentile calculation, or scenario is not
+a methodology replica.
+
+---
+
+## A flexible demonstration check
+
+If you choose this topic, be ready to explain what you built, which source and
+measure you used, what evidence supports the result, how you checked it, and
+one limitation. These are discussion prompts, not a required template or
+artifact. Keep source rows and detailed diagnostics in approved Fabric
+surfaces; outside Fabric, share only approved technical metadata, safe
+aggregates, code, or fabricated examples.
+
+If your source or release is unavailable, ask a coach for help finding an
+approved alternative. Do not change permissions or attempt to repair a shared
+resource.
 
 ## Learning resources
 
 - [CMS Overall Hospital Quality Star Rating resources](https://qualitynet.cms.gov/inpatient/public-reporting/overall-ratings/resources)
 - [CMS Provider Data Catalog: Overall hospital quality star rating](https://data.cms.gov/provider-data/topics/hospitals/overall-hospital-quality-star-rating/)
 - [CMS Provider Data Catalog](https://data.cms.gov/provider-data/)
-- Ask your coach if a source release, reporting period, or comparison context
-  is missing. Do not replace missing official values with synthetic scores.
+- [Create a Fabric Data Agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
+- [Lakehouse SQL analytics endpoint](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint)
+- [Fabric licensing](https://learn.microsoft.com/en-us/fabric/enterprise/licenses)
 
 **Return:** [Hack Challenges](08_open_hack_challenges.md) ·
 [Architecture](09_architecture.md) · [Course start](01_intro.md)

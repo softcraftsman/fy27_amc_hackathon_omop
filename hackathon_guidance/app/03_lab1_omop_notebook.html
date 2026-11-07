@@ -169,16 +169,16 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 }
 </style></head>
 <body><a class="skip" href="#main">Skip to learning content</a>
-<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore → prepare analytical tables → chart → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
 <div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
 <li><a href="01_intro.html">01 · Introduction</a></li>
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
 <li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
-<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
-<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
@@ -202,143 +202,166 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <p class="source">Guided labs · Source: <code>03_lab1_omop_notebook.md</code></p>
 <h2 id="03_lab1_omop_notebook--lab-1-explore-omop-with-copilot-in-a-notebook">Lab 1: Explore OMOP with Copilot in a Notebook</h2>
 <p><a href="#03_lab1_omop_notebook--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Use Copilot to explore actual shared OMOP tables through your
-lakehouse&#x27;s shortcuts, then check a simple analytical answer.</p>
+<p><strong>Goal:</strong> Explore shared OMOP schemas and verify an aggregate answer without
+displaying patient rows or changing sources.</p>
 <p><strong>Time:</strong> 30–40 minutes.</p>
-<p><strong>You build:</strong> <code>OMOP Learning Notebook</code>. Labs 2–4 reuse its question and checks.</p>
-<p><strong>You need:</strong> Your schema-enabled <code>OMOP Learning Lakehouse</code> and the shortcuts
-from <a href="02_environment_check.html">Setup</a>.</p>
-<p><strong>Our question:</strong> How many people and visits are recorded, and how are visits
-distributed by type? This is synthetic recorded activity, not real outcomes
-or a measure of complete care.</p>
+<p><strong>You build:</strong> <code>OMOP Learning Notebook</code>, reused in Labs 2 and 3.</p>
+<p><strong>You need:</strong> Your schema-enabled <code>OMOP_Learning_Lakehouse</code> in your capacity-backed
+<strong>assigned participant workspace</strong>, with the shortcuts from <a href="02_environment_check.html">Setup</a>.
+The workshop requires eligible paid <strong>F2 or higher</strong> capacity, enabled AI tenant
+settings, and approved source access. If a prerequisite is missing, ask your
+coach; do not start a trial, change tenant settings, or repair shared resources.
+Use Fabric&#x27;s browser notebook and Copilot to explore the sources and establish
+checked results for your later visualizations and agent answers.</p>
+<p><strong>Our question across all four labs:</strong> How many people and recorded visits are
+there, how many distinct people have visits, what is visits / <strong>all people</strong>,
+and how are visits distributed by raw <code>visit_source_value</code>?</p>
 <h3 id="03_lab1_omop_notebook--why-this-matters">Why this matters</h3>
-<p>A notebook lets you explore an unfamiliar dataset and check an answer before
-you build a report or ask an agent. You will use this skill whenever you need
-to understand tables, test a join, or verify Copilot&#x27;s suggested calculation.
-Here, people and visits give you a small starting point for the broader OMOP data.</p>
+<p>A notebook lets you understand table grain, check keys, and test an answer
+before trusting a chart or an agent. Fabric notebook Copilot can draft code;
+you still review and run it, then check its evidence.</p>
+<hr>
 <h3 id="03_lab1_omop_notebook--part-a-attach-your-own-lakehouse-5-minutes">Part A: Attach your own lakehouse (5 minutes)</h3>
 <ol start="1">
-<li><p>In your assigned workspace, create a notebook named <code>OMOP Learning Notebook</code>.</p></li>
-<li><p>Add <strong>your</strong> <code>OMOP Learning Lakehouse</code> and set it as the <strong>default lakehouse</strong>
-before starting Spark. If a session is already running, stop it and restart
+<li><p>In <strong>your assigned participant workspace</strong>, create <code>OMOP Learning Notebook</code>
+if it does not exist.</p></li>
+<li><p>Attach <strong>your</strong> <code>OMOP_Learning_Lakehouse</code> and set it as the default lakehouse
+before starting Spark. If already running, stop the session and restart
 after changing the default.</p></li>
-<li><p>Expand <code>cdm.person</code>, <code>cdm.visit_occurrence</code>, and <code>cdm.condition_occurrence</code>.
-Notice <code>person_id</code> in each and <code>visit_occurrence_id</code> in the event tables.</p></li>
+<li><p>Confirm these read-only shortcuts lead to <code>OMOPLakehouse</code> in
+<code>HDAA-DataEngineering</code>:</p>
+<ul>
+<li><p><code>cdm.person</code></p></li>
+<li><p><code>cdm.visit_occurrence</code></p></li>
+<li><p><code>cdm.condition_occurrence</code></p></li>
+<li><p><code>workshop.candidate_readiness</code></p></li>
+</ul></li>
 </ol>
-<p>The shortcut points to shared data; the notebook belongs to you. We will read
-sources, not change them.</p>
-<h3 id="03_lab1_omop_notebook--part-b-ask-copilot-about-the-tables-8-minutes">Part B: Ask Copilot about the tables (8 minutes)</h3>
-<p>Open the notebook <strong>Copilot</strong> pane and ask:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: discover the tables</strong><p>Using cdm.person, cdm.visit_occurrence and cdm.condition_occurrence in my
-default lakehouse, show their schemas and row counts, not patient rows.
-Explain what one row represents and which keys connect the tables.
-Generate PySpark code that only reads these tables.</p></aside>
-<p>Review the code, insert it into a cell, and run it. If Copilot is unavailable,
-paste this into a Python cell:</p>
+<p>Shortcuts organize access; they do not grant permissions, freeze source versions,
+or inherently prevent writes. Treat all four as read-only. This lab writes no tables.</p>
+<hr>
+<h3 id="03_lab1_omop_notebook--part-b-discover-schemas-not-patient-rows-7-minutes">Part B: Discover schemas, not patient rows (7 minutes)</h3>
+<p>Open the <strong>notebook Copilot</strong> pane:</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: discover the tables</strong><p>Generate read-only PySpark to show schemas and row counts for cdm.person,
+cdm.visit_occurrence, cdm.condition_occurrence and workshop.candidate_readiness.
+Never display patient rows. Explain table grain and keys using only schema
+metadata. Do not write data.</p></aside>
+<p>Review the suggestion, insert it into a Python (PySpark) cell, and run it.
+If Copilot is unavailable, use this complete fallback:</p>
 <pre><code class="language-python">for table in [
     &quot;cdm.person&quot;,
     &quot;cdm.visit_occurrence&quot;,
     &quot;cdm.condition_occurrence&quot;,
+    &quot;workshop.candidate_readiness&quot;,
 ]:
-    df = spark.table(table)
-    df.printSchema()
-    print(table, df.count())</code></pre>
-<aside class="admonition admonition-info"><strong>One row does not always mean one person</strong><p>People and visits have different grains. One person can have many visits.
-A source condition event can map to multiple target rows. Its table&#x27;s row
-count is not automatically a count of independent diagnoses.
-Use the <a href="11_omop_data_reference.html">OMOP reference</a> for definitions.</p></aside>
-<h3 id="03_lab1_omop_notebook--part-c-answer-the-visits-question-12-minutes">Part C: Answer the visits question (12 minutes)</h3>
-<p>Ask Copilot:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: answer the visits question</strong><p>Generate read-only PySpark for cdm.person and cdm.visit_occurrence. Check
-non-null unique person and visit keys, and that every visit person_id exists
-in person. Report total people, recorded visits, distinct people with visits,
-and visits divided by ALL people. Show visit counts by visit_source_value,
-preserving unknown types. Display only aggregates. Do not infer clinical outcomes.</p></aside>
-<p>Review the suggested code before running it. It should read the two shortcut
-tables without writing data or displaying patient rows.</p>
-<aside class="admonition admonition-caution"><strong>Stop if a key check fails</strong><p>Ask your coach before proceeding. Do not repair or deduplicate shared tables.</p></aside>
-<p><strong>Copy/paste fallback:</strong> Run the following cells in order. Keep each check;
-if one fails, ask the coach before proceeding.</p>
-<pre><code class="language-python">people = spark.table(&quot;cdm.person&quot;)
-visits = spark.table(&quot;cdm.visit_occurrence&quot;)
-
-assert people.filter(&quot;person_id IS NULL&quot;).count() == 0, &quot;Missing person key&quot;
-assert people.groupBy(&quot;person_id&quot;).count().filter(&quot;count &gt; 1&quot;).count() == 0, &quot;Duplicate person key&quot;
-assert visits.filter(&quot;visit_occurrence_id IS NULL OR person_id IS NULL&quot;).count() == 0, &quot;Missing visit key&quot;
-assert visits.groupBy(&quot;visit_occurrence_id&quot;).count().filter(&quot;count &gt; 1&quot;).count() == 0, &quot;Duplicate visit key&quot;
-assert visits.join(people.select(&quot;person_id&quot;), &quot;person_id&quot;, &quot;left_anti&quot;).count() == 0, &quot;Unmatched visit person&quot;</code></pre>
+    source = spark.table(table)
+    source.printSchema()
+    print(table, &quot;rows:&quot;, source.count())</code></pre>
+<aside class="admonition admonition-info"><strong>Different grains answer different questions</strong><p>Person has one row per exported person; visit_occurrence has one row per
+recorded encounter. One person can have many visits. A condition event can
+map to multiple target rows, so a condition row count is not automatically
+independent diagnoses. The readiness register describes track/candidate
+pairs, not distinct populations; never add overlapping candidate counts.</p></aside>
+<hr>
+<h3 id="03_lab1_omop_notebook--part-c-check-and-calculate-15-minutes">Part C: Check and calculate (15 minutes)</h3>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: answer with checked aggregates</strong><p>Read cdm.person and cdm.visit_occurrence. Check unique nonnull person_id
+and visit_occurrence_id, nonnull visit person_id, and orphan visits.
+Calculate total people, recorded visits, distinct people with visits,
+visits divided by ALL people, and counts by raw visit_source_value including
+null. Empty population means a null ratio. Reconcile grouped counts.
+Output aggregates only, with no writes or clinical inference.</p></aside>
+<p>Review and run the code only if it preserves these checks. The fallback below
+also defines <code>check_sources</code>, which Lab 2 reuses. Run these two cells in order;
+keep the function cell in your notebook.</p>
+<h4 id="03_lab1_omop_notebook--cell-1--read-only-source-checks">Cell 1 — Read-only source checks</h4>
 <pre><code class="language-python">from pyspark.sql import functions as F
 
-total_people = people.count()
+def check_sources(people, visits):
+    assert people.filter(F.col(&quot;person_id&quot;).isNull()).count() == 0, &quot;Missing person key&quot;
+    assert people.groupBy(&quot;person_id&quot;).count().filter(&quot;count &gt; 1&quot;).count() == 0, &quot;Duplicate person key&quot;
+    assert visits.filter(
+        F.col(&quot;visit_occurrence_id&quot;).isNull() | F.col(&quot;person_id&quot;).isNull()
+    ).count() == 0, &quot;Missing visit key&quot;
+    assert visits.groupBy(&quot;visit_occurrence_id&quot;).count().filter(&quot;count &gt; 1&quot;).count() == 0, &quot;Duplicate visit key&quot;
+    assert visits.join(
+        people.select(&quot;person_id&quot;), &quot;person_id&quot;, &quot;left_anti&quot;
+    ).count() == 0, &quot;Unmatched visit person&quot;
+
+people = spark.table(&quot;cdm.person&quot;)
+visits = spark.table(&quot;cdm.visit_occurrence&quot;)
+check_sources(people, visits)
+print(&quot;Source key and orphan checks passed&quot;)</code></pre>
+<aside class="admonition admonition-caution"><strong>A failed check is a stop sign</strong><p>Ask your coach. Do not deduplicate, repair, or write through shared shortcuts.
+A source refresh can change counts; no population size is hardcoded here.</p></aside>
+<h4 id="03_lab1_omop_notebook--cell-2--aggregate-answer">Cell 2 — Aggregate answer</h4>
+<p>Run Cell 1 immediately before this cell. Keep all diagnostics aggregate-only.</p>
+<pre><code class="language-python">total_people = people.count()
 recorded_visits = visits.count()
 people_with_visits = visits.select(&quot;person_id&quot;).distinct().count()
 visits_per_person = recorded_visits / total_people if total_people else None
-
+by_type = visits.groupBy(&quot;visit_source_value&quot;).agg(
+    F.count(&quot;*&quot;).alias(&quot;recorded_visits&quot;)
+)
+grouped_total = by_type.agg(F.sum(&quot;recorded_visits&quot;)).first()[0] or 0
+assert grouped_total == recorded_visits, &quot;Visit-type counts do not reconcile&quot;
+assert 0 &lt;= people_with_visits &lt;= min(total_people, recorded_visits)
+assert by_type.count() &lt;= 100, &quot;Unexpected category count: ask your coach&quot;
 print({
     &quot;total_people&quot;: total_people,
     &quot;recorded_visits&quot;: recorded_visits,
     &quot;people_with_visits&quot;: people_with_visits,
     &quot;visits_per_person&quot;: visits_per_person,
+    &quot;denominator_basis&quot;: &quot;all rows in cdm.person, including people without visits&quot;,
 })
-
-display(
-    visits.groupBy(&quot;visit_source_value&quot;).agg(
-        F.count(&quot;*&quot;).alias(&quot;recorded_visits&quot;)
-    ).orderBy(&quot;visit_source_value&quot;)
-)</code></pre>
-<p>Compare the Copilot result with the fallback or your partner&#x27;s checked query.
-There is no fixed expected population count. The visit-type counts, including
-unknown types, must sum to total recorded visits. People with visits must not
-exceed total people.</p>
-<h3 id="03_lab1_omop_notebook--part-d-explain-your-answer-5-minutes">Part D: Explain your answer (5 minutes)</h3>
-<p>Add a <strong>Markdown cell</strong> after the checks. Record:</p>
+display(by_type.orderBy(F.col(&quot;visit_source_value&quot;).asc_nulls_last()).limit(100))</code></pre>
+<p>Compare the Copilot result with this fallback. Null visit types remain an
+unknown group; do not discard them or relabel them as a clinical category.
+An empty visits table produces zero visits and zero people with visits.
+An empty population produces a <strong>null</strong>, not zero, visits-per-person ratio.</p>
+<hr>
+<h3 id="03_lab1_omop_notebook--part-d-explain-and-save-8-minutes">Part D: Explain and save (8 minutes)</h3>
+<p>Add a <strong>Markdown cell</strong> headed <code>Source and checked answer</code>:</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Check</th>
-<th scope="col">Your value</th>
+<th scope="col">Record</th>
+<th scope="col">Your evidence</th>
 </tr></thead><tbody>
-<tr><td>Total people</td><td></td></tr>
-<tr><td>Recorded visits</td><td></td></tr>
-<tr><td>People with recorded visits</td><td></td></tr>
-<tr><td>Visits per person: visits / all people</td><td></td></tr>
-<tr><td>Visit-type counts sum to total visits</td><td></td></tr>
+<tr><td>Source</td><td><code>HDAA-DataEngineering</code> / <code>OMOPLakehouse</code>, accessed through local shortcuts</td></tr>
+<tr><td>Publication/run/version</td><td>Coach-supplied publication identifier and version; ask if unavailable</td></tr>
+<tr><td>Source kind</td><td>Synthetic Synthea-derived OMOP; confirm the supplied publication notes</td></tr>
+<tr><td>Checked totals</td><td>Total people, recorded visits, distinct people with visits</td></tr>
+<tr><td>Denominator and units</td><td>Recorded visits / all exported people; visits per person, not a percent</td></tr>
+<tr><td>Reconciliation</td><td>Sum of visit-type counts, including null, equals recorded visits</td></tr>
+<tr><td>Limitations</td><td>Recorded activity is not complete care or clinical outcomes</td></tr>
 </tbody></table></div>
-<p>Also record the source workspace/lakehouse and the coach-supplied publication
-run/version information. Explain that visits per person includes people with
-no recorded visits in the denominator. No recorded visit is not proof of no
-care, and this is not an annual rate or a readmission measure.</p>
-<p>Save the notebook. You do not need to copy source tables or write new tables
-for the core labs; the model will read the same approved shortcuts.</p>
-<h3 id="03_lab1_omop_notebook--explore-next-optional-5-minutes">Explore next (optional, 5 minutes)</h3>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: explore what is available</strong><p>Explain the columns of workshop.candidate_readiness. Show track, candidate,
-readiness and reason, and suggest one question the evidence can support.</p></aside>
-<p>Review the generated query before running it. If Copilot is unavailable, inspect
-the table&#x27;s column names and the <a href="11_omop_data_reference.html#11_omop_data_reference--candidate-readiness-register">readiness reference</a>.
-It has 26 <strong>track/candidate pairs</strong>,
-not 26 distinct patient populations. Save a question you might explore in the
-Open Hack. Do not add overlapping candidate person counts.</p>
-<p>The broader shared OMOP source also includes drugs, procedures, measurements,
-observations, and terminology. Add only coach-approved shortcuts when needed.
-The separate fictional FIT reference is optional: its 2/5 = 40% check teaches
-denominators but is never joined to these synthetic people.</p>
-<h3 id="03_lab1_omop_notebook--expected-result-and-recovery">Expected result and recovery</h3>
-<p>A saved notebook with aggregate checks, a clear denominator, and a description
-of how your shortcuts reach the shared dataset.</p>
+<p>People without recorded visits remain in the denominator. Missing evidence is
+not proof of no care. This is not an annual rate, readmission measure, or
+clinical assessment. Save the notebook; Lab 2 will create only small local summaries.</p>
+<h3 id="03_lab1_omop_notebook--explore-next-optional-outside-the-timebox">Explore next (optional, outside the timebox)</h3>
+<p>Use the readiness schema and <a href="11_omop_data_reference.html">OMOP reference</a> to choose
+a possible Open Hack question. Ask notebook Copilot to explain columns using
+metadata, not patient examples. A separate fictional FIT known-answer exercise
+is optional; never join its fixture people to OMOP or use it as the core answer.</p>
+<h3 id="03_lab1_omop_notebook--expected-result-and-safe-recovery">Expected result and safe recovery</h3>
+<p>A saved notebook with checked aggregates, source publication notes, and an
+all-people denominator.</p>
 <ul>
-<li><p><strong>Table not found:</strong> Check your default lakehouse, schema, shortcut names,
-and source permissions with the coach.</p></li>
-<li><p><strong>A key check fails:</strong> Stop; do not deduplicate or repair shared tables yourself.</p></li>
-<li><p><strong>Copilot unavailable:</strong> Use the cells above.</p></li>
-<li><p><strong>Code fails:</strong> Use approved Fabric Copilot for in-environment troubleshooting.
-Keep row-bearing errors out of GitHub Copilot; share only redacted technical
-details outside Fabric.</p></li>
+<li><p><strong>Table not found:</strong> Check default lakehouse, schemas, and shortcut names;
+ask your coach about source permissions.</p></li>
+<li><p><strong>Keys fail or numbers change:</strong> Stop and compare publication notes with your
+coach. Do not repair shared tables.</p></li>
+<li><p><strong>Copilot unavailable:</strong> Use the fallback cells; you need no separate assistant.</p></li>
+<li><p><strong>Troubleshooting:</strong> Keep patient rows and row-bearing errors inside approved
+Fabric surfaces. Never put credentials or tokens in prompts or screenshots.
+Outside Fabric, share only source code, schema metadata, fabricated examples,
+and approved aggregates, not business-row data.</p></li>
 </ul>
 <h3 id="03_lab1_omop_notebook--learning-resources">Learning resources</h3>
 <ul>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/how-to-use-notebook" rel="noreferrer">Author and run Fabric notebooks</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview" rel="noreferrer">Copilot in notebooks</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler" rel="noreferrer">Data Wrangler</a> is an optional way to inspect aggregate results.</p></li>
-<li><p>If you are blocked, share the lesson step and last successful check with your coach.</p></li>
+<li><p><a href="11_omop_data_reference.html">OMOP data reference</a></p></li>
+<li><p>If blocked, give your coach the step and last successful aggregate check.</p></li>
 </ul>
 <p><strong>Previous:</strong> <a href="02_environment_check.html">02 Setup</a></p>
-<p><strong>Next:</strong> <a href="04_lab2_omop_semantic_model.html">04 Lab 2: Semantic model</a></p>
-<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="02_environment_check.html">Previous: 02 · Environment check</a> <a rel="next" href="04_lab2_omop_semantic_model.html">Next: 04 · Lab 2: AI-ready model</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
+<p><strong>Next:</strong> <a href="04_lab2_omop_analytical_tables.html">04 Lab 2: Prepare Trustworthy Analytical Tables</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="02_environment_check.html">Previous: 02 · Environment check</a> <a rel="next" href="04_lab2_omop_analytical_tables.html">Next: 04 · Lab 2: Analytical tables</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

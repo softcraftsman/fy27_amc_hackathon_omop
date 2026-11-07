@@ -26,9 +26,9 @@ PAGES = (
     ("01_intro.md", "Start", "01 · Introduction"),
     ("02_environment_check.md", "Start", "02 · Environment check"),
     ("03_lab1_omop_notebook.md", "Guided labs", "03 · Lab 1: Notebook"),
-    ("04_lab2_omop_semantic_model.md", "Guided labs", "04 · Lab 2: AI-ready model"),
-    ("05_lab3_omop_report.md", "Guided labs", "05 · Lab 3: Report"),
-    ("06_lab4_omop_data_agent.md", "Guided labs", "06 · Lab 4: Data Agent"),
+    ("04_lab2_omop_analytical_tables.md", "Guided labs", "04 · Lab 2: Analytical tables"),
+    ("05_lab3_omop_notebook_charts.md", "Guided labs", "05 · Lab 3: Notebook charts"),
+    ("06_lab4_omop_data_agent.md", "Guided labs", "06 · Lab 4: Lakehouse agent"),
     ("07_open_hack_kickoff.md", "Open hack", "07 · Kickoff"),
     ("08_open_hack_challenges.md", "Open hack", "08 · Challenges"),
     ("09_architecture.md", "Open hack", "09 · Architecture"),
@@ -36,6 +36,11 @@ PAGES = (
     ("11_omop_data_reference.md", "Optional references", "11 · OMOP reference"),
     ("12_cms_reference.md", "Optional references", "12 · CMS reference"),
 )
+# Preserve protected-app bookmarks, fragments, and existing SQL release decisions.
+STABLE_LESSON_IDS = {
+    "04_lab2_omop_analytical_tables": "04_lab2_omop_semantic_model",
+    "05_lab3_omop_notebook_charts": "05_lab3_omop_report",
+}
 THEME_SCRIPT = """  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
     const theme = param === "dark" ? "dark" : "light";
@@ -218,11 +223,12 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 
 
 def page_id(filename: str) -> str:
-    return Path(filename).stem
+    stem = Path(filename).stem
+    return STABLE_LESSON_IDS.get(stem, stem)
 
 
 def page_file(filename: str) -> str:
-    return page_id(filename) + ".html"
+    return Path(filename).stem + ".html"
 
 
 def slug(text: str) -> str:
@@ -684,7 +690,7 @@ def document(title: str, navigation: str, content: str) -> bytes:
         f"<script>{THEME_SCRIPT}</script>\n<style>{CSS}</style></head>\n"
         '<body><a class="skip" href="#main">Skip to learning content</a>\n'
         '<header><h1>OMOP progressive learning hub</h1>'
-        '<p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p>'
+        '<p>Orient → explore → prepare analytical tables → chart → converse → hack.</p>'
         '<p class="status"><strong>Local review build · Not published to Fabric.</strong> '
         'All pages are accessible in this static review package. Role/release enforcement is not implemented. '
         'Workspace items and licensed services are not bundled.</p></header>\n'

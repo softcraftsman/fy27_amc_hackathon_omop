@@ -1,6 +1,6 @@
 # Facilitator Agenda: OMOP and Fabric
 
-An eight-hour workshop: four scaffolded build labs, then a bounded team hack.
+An eight-hour workshop: four scaffolded build labs, then an open-ended team hack.
 Timings are a rehearsal target, not a capacity/performance guarantee. Recover a
 blocked lab with a tested [checkpoint](solutions-delivery.md), not by bypassing
 source readiness, permissions, or provenance checks.
@@ -9,10 +9,10 @@ source readiness, permissions, or provenance checks.
 |---|---|---|
 | 0:00-0:30 | Introduction and team/source setup | 01-02 |
 | 0:30-1:20 | Lab 1: Build an OMOP notebook and checked analytical outputs | 03 |
-| 1:20-2:10 | Lab 2: Build a semantic model and prepare its AI properties | 04 |
+| 1:20-2:10 | Lab 2: Prepare and save trustworthy analytical tables | 04 |
 | 2:10-2:25 | Break | |
-| 2:25-3:05 | Lab 3: Build a report and reconcile it to the notebook | 05 |
-| 3:05-3:50 | Lab 4: Build and challenge a Data Agent | 06 |
+| 2:25-3:05 | Lab 3: Chart saved results in the notebook and explain limitations | 05 |
+| 3:05-3:50 | Lab 4: Build and challenge a lakehouse-backed Data Agent | 06 |
 | 3:50-4:25 | Lunch | |
 | 4:25-4:45 | Open hack kickoff and challenge selection | 07-08 |
 | 4:45-5:00 | Architecture reference and optional Foundry orientation | 09-10 |
@@ -27,19 +27,26 @@ needs context. Foundry is optional and must not consume the core recovery buffer
 
 - Deploy and validate the actual OMOP source in the approved environment.
   The local repository and App package do not establish workshop readiness.
-- Rehearse as a non-admin: source OneLake read, team default lakehouse,
-  SQL synchronization, semantic-model authoring, report creation, and Data Agent.
-- Verify the exact fixture: 10 people, 3/2/3/2 classifications, assessable 5,
-  and potential-gap proportion 40%. Record the publication run and source pins.
-- Review the 26 candidate entries, actual supported Synthea examples, evidence
-  limits, and fallbacks. Do not promise T2D or laboratory support before profiling.
-- Prepare schema-enabled team lakehouses/workspaces and unique item prefixes.
+- Rehearse with a genuine Free account, no Pro/PPU or trials, in its actual
+  assigned Fabric-capacity workspace: source OneLake read, default lakehouse,
+  Spark checks, local summary writes/readback, notebook charts, SQL
+  synchronization, and lakehouse Data Agent answers. Do not use shared
+  Power BI report viewing as a prerequisite or recovery path.
+- Record the publication run and source pins. Verify dynamic people/visit
+  totals and matching summary run IDs. If using the optional fictional FIT
+  exercise, separately check 10 people, 3/2/3/2 classifications, assessable 5,
+  and potential-gap proportion 40%.
+- Review the source map and optional idea examples, including the 26 diagnosis
+  readiness entries. Do not require a track or promise data support before profiling.
+- Confirm each assigned workspace's capacity, learner authoring permissions
+  and schema-enabled lakehouse. Match `fw-amc-fabric-lab-participant-<seat>`
+  to the account's seat; do not redirect participants to My workspace.
 - Test AI-feature availability and the documented manual routes. Verify current
   capacity, tenant, region, account, and licensing requirements.
 - Prepare all four checkpoints and test dependency access before release.
 - Review the App publishing plan, approved content location, audiences, and
   authoring links. Viewing the App does not grant data or editing permissions.
-- Rehearse the manual build paths; Codespaces and GitHub Copilot are optional.
+- Rehearse the Fabric browser build paths and manual alternatives to Fabric Copilot.
 - Prepare Foundry only if that stretch is selected and separately approved.
 
 ## Facilitate progressively

@@ -169,16 +169,16 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 }
 </style></head>
 <body><a class="skip" href="#main">Skip to learning content</a>
-<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore → prepare analytical tables → chart → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
 <div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
 <li><a href="01_intro.html">01 · Introduction</a></li>
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
 <li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
-<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
-<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
@@ -203,7 +203,7 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <h2 id="11_omop_data_reference--omop-data-reference">OMOP data reference</h2>
 <p><a href="#11_omop_data_reference--learning-resources">Learning resources and help</a></p>
 <p><strong>Goal:</strong> Choose the right evidence, grain, and provenance for an OMOP
-notebook, semantic model, report, or data agent.</p>
+notebook, analytical table, chart, or lakehouse-backed data agent.</p>
 <p><strong>Time:</strong> 10–15 minutes initially; return whenever you need a definition.</p>
 <p><strong>You build:</strong> A defensible evidence checklist, not another shared platform.</p>
 <p><strong>You need:</strong> <a href="02_environment_check.html">Environment check</a> for runtime
@@ -360,10 +360,9 @@ The optional frozen reference also contains an unchanged copy at
 recorded cases makes a candidate unavailable; tracks 2/3 are limited to
 documented recorded-diagnosis/utilization exploration even when cases exist.
 Other supported statuses still do not establish clinical adequacy.</p>
-<p>The register is <strong>disconnected</strong> in the FIT semantic model: its population,
-provenance, and grain differ. Do not create relationships on dates,
-classification, person, track, or candidate to the fixture. Hide/disable
-default summation of its overlapping population/people/event counts.</p>
+<p>The register and the fictional FIT fixture have different populations,
+provenance, and grains. Do not join them on dates, classification, person,
+track, or candidate. Do not sum overlapping population/people/event counts.</p>
 <h4 id="11_omop_data_reference--fixture-the-exact-controlled-fit-example"><code>fixture</code>: the exact controlled FIT example</h4>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Tables</th>
@@ -405,10 +404,9 @@ duplicates fail rather than being guessed away.</p>
 <tr><td>Potential-gap proportion</td><td>2 / 5 = <strong>40%</strong>, not 2 / 10</td></tr>
 <tr><td>Assessment provenance</td><td><code>fictional_fit_v1</code></td></tr>
 </tbody></table></div>
-<p>Lab 1 verifies this source definition, then normalizes only the team
-<code>lab.fact_fit_assessment.provenance</code> label to <code>fictional_fixture</code>, the Lab 2–4
-model contract. The source remains unchanged; the checkpoint retains
-<code>fictional_fit_v1</code> as the source definition version.</p>
+<p>This is an optional known-answer exercise, not a required Lab 1-4 output.
+If you explore it, retain <code>fictional_fit_v1</code> as the source definition version
+and keep the fixture separate from the core people/visits summaries.</p>
 <p>Boundary examples: DEMO-003&#x27;s test on the excluded lower boundary does not
 qualify; DEMO-004&#x27;s test the next day and DEMO-005&#x27;s test on assessment day
 qualify. DEMO-006 lacks full coverage, DEMO-007 has unknown eligibility, and
@@ -435,7 +433,8 @@ the FIT-only rule to Synthea or treat <code>unknown</code> as a negative result.
 checks required outputs, Delta versions, and commit <code>userMetadata</code> run lineage,
 including empty tables. It pins reads and rechecks the source before/after
 derivation and writes. This is more than checking that a table exists.
-Participants do not run it; they attach the prepared lab tables.</p>
+Participants do not run it; they read approved source shortcuts. Lab 2&#x27;s
+learner-owned summaries are separate outputs, not the organizer&#x27;s frozen fixture.</p>
 <h3 id="11_omop_data_reference--3-interpret-dates-units-and-counts-before-making-a-claim">3. Interpret dates, units, and counts before making a claim</h3>
 <ul>
 <li><p>Timestamps are normalized to UTC. Date-only inputs may be represented at
@@ -463,9 +462,9 @@ readmission metric. Cancer diagnosis does not establish screening intent.</p></l
 <th scope="col">Validation to preserve</th>
 </tr></thead><tbody>
 <tr><td><a href="03_lab1_omop_notebook.html">Lab 1 notebook</a></td><td>Read-only exploration of OMOP shortcuts</td><td>Unique/matching people and visit keys; aggregate counts; source publication recorded.</td></tr>
-<tr><td><a href="04_lab2_omop_semantic_model.html">Lab 2 semantic model</a></td><td>Two source tables, one relationship, four measures</td><td>People-to-visits filtering; visits / all people; reconciliation to notebook.</td></tr>
-<tr><td><a href="05_lab3_omop_report.html">Lab 3 report</a></td><td>People/visit cards, visit-type chart, person slicer</td><td>Filter behavior, unknown types, source/denominator notes; no clinical outcome claim.</td></tr>
-<tr><td><a href="06_lab4_omop_data_agent.html">Lab 4 data agent</a></td><td>Grounded explanations and refusal/unknown handling</td><td>Same definitions as notebook/model/report; no fabricated evidence or clinical action.</td></tr>
+<tr><td><a href="04_lab2_omop_analytical_tables.html">Lab 2 analytical tables</a></td><td>One population summary and a visit-type summary in the local <code>lab</code> schema</td><td>Visits / all people; unknown types retained; checked totals and matching analysis run IDs.</td></tr>
+<tr><td><a href="05_lab3_omop_notebook_charts.html">Lab 3 notebook charts</a></td><td>Visuals and explanation from saved summaries</td><td>Totals reconcile; empty data and unknowns are explicit; source/denominator notes remain visible.</td></tr>
+<tr><td><a href="06_lab4_omop_data_agent.html">Lab 4 lakehouse data agent</a></td><td>Grounded answers over the two summary tables</td><td>Same checked definitions; no joins between independent grains, fabricated evidence, or clinical action.</td></tr>
 </tbody></table></div>
 <h3 id="11_omop_data_reference--checks-and-checkpoint">Checks and checkpoint</h3>
 <p>Before handing off, can you state the source publication, population, grain,

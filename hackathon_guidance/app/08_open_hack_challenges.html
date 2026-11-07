@@ -169,16 +169,16 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 }
 </style></head>
 <body><a class="skip" href="#main">Skip to learning content</a>
-<header><h1>OMOP progressive learning hub</h1><p>Orient → explore in a notebook → prepare an AI-ready model → report → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
+<header><h1>OMOP progressive learning hub</h1><p>Orient → explore → prepare analytical tables → chart → converse → hack.</p><p class="status"><strong>Local review build · Not published to Fabric.</strong> All pages are accessible in this static review package. Role/release enforcement is not implemented. Workspace items and licensed services are not bundled.</p></header>
 <div class="layout"><details class="course-menu" id="course-menu" open><summary>Course menu <span class="menu-action menu-expand">— Expand</span><span class="menu-action menu-collapse">— Collapse</span></summary><nav class="course-nav" id="course-navigation" aria-label="Course navigation"><h2>Start</h2><ul>
 <li><a href="01_intro.html">01 · Introduction</a></li>
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
 <li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_semantic_model.html">04 · Lab 2: AI-ready model</a></li>
-<li><a href="05_lab3_omop_report.html">05 · Lab 3: Report</a></li>
-<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Data Agent</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
@@ -200,220 +200,142 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
   })();</script><main id="main">
 <article id="08_open_hack_challenges" aria-label="08 · Challenges">
 <p class="source">Open hack · Source: <code>08_open_hack_challenges.md</code></p>
-<h2 id="08_open_hack_challenges--hack-challenges">Hack Challenges</h2>
+<h2 id="08_open_hack_challenges--open-hack-your-ideas-your-tools">Open Hack: Your Ideas, Your Tools</h2>
 <p><a href="#08_open_hack_challenges--learning-resources">Learning resources and help</a></p>
-<h3 id="08_open_hack_challenges--goal-prerequisites-and-named-output">Goal, prerequisites and named output</h3>
-<p>Build a <strong>Challenge Demo Slice</strong> answering one recorded-evidence question, not
-an end-to-end healthcare platform. Begin with the
-<a href="07_open_hack_kickoff.html">kickoff</a>, four completed labs, your assigned workspace,
-and a question reviewed with your coach.
-The <a href="09_architecture.html">architecture</a> and
-<a href="11_omop_data_reference.html">OMOP reference</a> are available throughout.</p>
-<p>Your slice reuses or builds the notebook, AI-ready model, report and Data Agent.
-Start from the people/visits chain built in the labs. The isolated fictional
-FIT exercise is an optional reference, while supported Synthea exploration supplies aggregate readiness and
-recorded utilization/laboratory coverage. Never join the two populations.</p>
-<aside class="admonition admonition-info"><strong>Choose your approach</strong><p>The questions, formulas, and solution paths below are examples, not a fixed
-recipe. One possible formula is the one supplied in the workshop; you may
-use it, adapt it, or propose another calculation that answers your question.
-Explain your numerator, denominator, units, filters, and assumptions.
-Check the result in your notebook and use the same definition in your
-model, report, and agent. A different formula still needs supporting
-evidence; it does not make missing clinical facts available.</p></aside>
-<h3 id="08_open_hack_challenges--exact-readiness-catalog">Exact readiness catalog</h3>
-<p>The runtime register contains <strong>26 pairs</strong>: 25 across six tracks, plus dementia
-under track <code>0</code>. It does not contain a generic “other inpatient groups” row.
-Candidate identifiers below match <code>workshop.candidate_readiness</code>. Parentheses
-show educational <strong>SNOMED seed codes</strong>, not OMOP concept IDs or validated
-phenotypes. A code&#x27;s presence is not a case count.</p>
+<p><strong>Goal:</strong> Choose a question or useful tool that interests you, explore the
+available data, and build something you can demonstrate and check.</p>
+<p><strong>You build:</strong> Whatever best serves your idea. There is no assigned topic,
+disease track, formula, technology, or artifact count.</p>
+<h3 id="08_open_hack_challenges--start-anywhere">Start anywhere</h3>
+<p>Extend the labs, adapt an idea below, combine ideas, or propose something else.
+You might explore a pattern, explain a dataset, test data quality, visualize an
+answer, or build a conversational helper. You do not need a clinical metric.</p>
+<p>Begin with <a href="07_open_hack_kickoff.html">the kickoff</a>. Use your own learner items
+and approved shared sources. Ask your coach when you need access or help
+understanding a table; do not repair the shared platform.</p>
+<hr>
+<h3 id="08_open_hack_challenges--optional-ideas-from-the-available-data">Optional ideas from the available data</h3>
+<p>These are starting points, not required challenges or promised findings.
+Check the source schema, available rows, and permissions before committing to
+an idea. Explore the approved lakehouse tables, identify useful fields and
+relationships, and define the calculations your solution will use.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Track</th>
-<th scope="col">Exact candidates</th>
-<th scope="col">Bounded starter question and evidence</th>
-<th scope="col">Do not infer</th>
+<th scope="col">What you might explore</th>
+<th scope="col">Relevant source tables</th>
+<th scope="col">One possible result</th>
 </tr></thead><tbody>
-<tr><td>1 — Cardiometabolic and kidney health</td><td><code>hypertension</code> (<code>38341003</code>), <code>obesity</code> (<code>414916001</code>), <code>prediabetes</code> (<code>15777000</code>), <code>t2d</code> (<code>44054006</code>), <code>ckd</code> (<code>709044004</code>), <code>coronary_disease</code> (<code>53741008</code>), <code>heart_failure</code> (<code>84114007</code>)</td><td>For one supported recorded-diagnosis cohort, what visits are recorded by year/class? If supported, show HbA1c availability by original unit.</td><td>CKD stage, prediabetes thresholds, glycemic control, clinical risk or treatment effectiveness</td></tr>
-<tr><td>2 — Hospital utilization and transitions</td><td><code>heart_failure</code> (<code>84114007</code>), <code>copd</code> (<code>13645005</code>), <code>pneumonia</code> (<code>233604007</code>), <code>stroke</code> (<code>230690007</code>)</td><td>What recorded inpatient and other visits occur for a diagnosis cohort, with visible dates and class-mapping limitations?</td><td>A readmission rate, preventability, complete follow-up or a CMS measure</td></tr>
-<tr><td>3 — Cancer screening and diagnostic pathways</td><td><code>breast_cancer</code> (<code>254837009</code>), <code>colorectal_cancer</code> (<code>363406005</code>), <code>lung_cancer</code> (<code>254637007</code>), <code>prostate_cancer</code> (<code>399068003</code>)</td><td>Explain recorded cancer evidence separately from the fictional FIT classifications; inspect evidence availability before proposing a pathway.</td><td>That diagnosis, age or a test alone proves screening eligibility, intent, stage or a screening gap</td></tr>
-<tr><td>4 — Behavioral health and substance use</td><td><code>depression</code> (<code>35489007</code>), <code>anxiety</code> (<code>197480006</code>), <code>alcohol_use_disorder</code> (<code>7200002</code>), <code>opioid_use_disorder</code> (<code>75544000</code>)</td><td>What recorded diagnosis, visit and person-linked evidence is available, and what remains unknown?</td><td>Diagnostic certainty, remission, adherence, symptom severity or a treatment recommendation</td></tr>
-<tr><td>5 — Pain, mobility and musculoskeletal health</td><td><code>osteoarthritis</code> (<code>396275006</code>), <code>low_back_pain</code> (<code>279039007</code>), <code>chronic_pain</code> (<code>82423001</code>), <code>osteoporosis</code> (<code>64859006</code>)</td><td>Which recorded cohorts have visit and mapped medication/procedure evidence available?</td><td>Functional status, pain score, fracture risk, disability or treatment success</td></tr>
-<tr><td>6 — Respiratory health</td><td><code>asthma</code> (<code>195967001</code>), <code>copd</code> (<code>13645005</code>)</td><td>What recorded respiratory-cohort utilization and evidence coverage can the dataset support?</td><td>Severity, exacerbation, lung-function interpretation or avoidable admission</td></tr>
-<tr><td>0 — Cross-cutting aging/multimorbidity</td><td><code>dementia</code> (<code>52448006</code>)</td><td>How does recorded dementia membership overlap a selected cohort, using distinct people?</td><td>Dependence, cognitive score, caregiver burden or functional outcome</td></tr>
+<tr><td>Recorded utilization</td><td>OMOP <code>cdm.person</code>, <code>cdm.visit_occurrence</code></td><td>Notebook charts by time or visit type</td></tr>
+<tr><td>Evidence availability across measurements, drugs, and procedures</td><td>OMOP event tables and <code>workshop.candidate_evidence_inventory</code></td><td>A coverage explainer that distinguishes available evidence from missing evidence</td></tr>
+<tr><td>Overlap among recorded-condition cohorts</td><td>OMOP <code>workshop.cohort_membership</code>, <code>workshop.candidate_readiness</code>, <code>workshop.overall_cohort_totals</code></td><td>An overlap visualization using distinct people and explaining overlapping groups</td></tr>
+<tr><td>Terminology mapping and event targets</td><td>OMOP <code>workshop.terminology_map</code>, <code>workshop.event_target_crosswalk</code></td><td>A mapping-quality exploration; one source event can map to multiple targets</td></tr>
+<tr><td>Synthetic appointment access</td><td>Gold <code>quality.fact_access_effectiveness</code></td><td>Explore <code>days_to_appointment</code>, <code>no_show_flag</code>, or <code>referral_conversion_flag</code> without claiming causality</td></tr>
+<tr><td>Synthetic survey experience</td><td>Gold <code>quality.fact_hcahps</code></td><td>Compare fields such as <code>nurse_communication_score</code> and <code>care_transition_score</code></td></tr>
+<tr><td>Published facility measures</td><td>Gold <code>benchmark.fact_cms_measure_result</code>, <code>conformed.dim_cms_measure</code></td><td>A period- and release-aware comparison that preserves measure units and suppression</td></tr>
+<tr><td>Technical quality and publication evidence</td><td>OMOP <code>ops.output_inventory</code>, <code>ops.publication_state</code>, <code>ops.validation</code></td><td>A monitor of inventory, publication state, and validation status; technical readiness is not clinical approval</td></tr>
+<tr><td>Relationships among domain entities</td><td>Existing Gold-backed ontology and its backing Gold tables</td><td>An optional relationship walkthrough with source explanations</td></tr>
+<tr><td>A question answered conversationally</td><td>Approved OMOP or Gold lakehouse tables</td><td>A Data Agent with checked answers and clear limitations</td></tr>
 </tbody></table></div>
-<p>These are **recorded-diagnosis exploration sets, not validated clinical
-phenotypes**. The register may mark a candidate <code>supported</code>, <code>limited</code> or
-<code>unavailable</code>; those labels describe permitted educational use. Track 2/3
-candidates with recorded cases remain limited because follow-up or screening
-evidence is unproven. No universal per-disease minimum applies and no candidate
-is promised runnable merely because its vocabulary concepts exist.</p>
-<h4 id="08_open_hack_challenges--possible-starting-routes-and-missing-data-fallbacks">Possible starting routes and missing-data fallbacks</h4>
-<p>Every route produces a notebook explanation, a separate aggregate model view,
-a report limitation panel and a Data Agent answer using the same definitions.
-<strong>C&#x27;s coverage starter below</strong> is one option for a reviewed non-unavailable
-pair: it reads an existing aggregate rather than requiring a new clinical
-definition. You can choose a different evidence-backed approach with your coach.</p>
+<p>Gold access and experience rows are synthetic; they are not real institutional
+outcomes. Public CMS facility data are separate and are not caused by synthetic
+people or events. The fictional FIT example is independent: its optional
+2/5 = 40% assessable calculation describes only that fictional ten-person
+exercise, not the Synthea population.</p>
+<p>For recorded-diagnosis exploration, consult the
+<a href="11_omop_data_reference.html#11_omop_data_reference--candidate-readiness-register">OMOP readiness reference</a>.
+Its 26 pairs are an optional evidence catalog, not assigned challenges.
+Populations overlap: do not add group counts into a unique-person total.
+Likewise, do not treat one-to-many terminology or event-target mappings as
+independent source events.</p>
+<p>For CMS comparisons, keep the same measure, compatible units, reporting
+period, and source release in view. Preserve raw/suppressed or unavailable
+values rather than turning them into zero. Keep the published actual rating
+separate from demo-calculated and scenario values; a demo score is not a
+reproduction of CMS methodology. See the <a href="12_cms_reference.html">CMS reference</a>.</p>
+<hr>
+<h3 id="08_open_hack_challenges--choose-your-fabric-tools">Choose your Fabric tools</h3>
+<p>Start with the smallest set that helps. Build a notebook investigation, a
+reproducible SQL analysis, a conversational Data Agent, or a small automated
+analysis workflow. Combine tools when they make your result more useful.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Track</th>
-<th scope="col">First bounded output</th>
-<th scope="col">Evidence check</th>
-<th scope="col">Missing-data fallback</th>
+<th scope="col">Tool</th>
+<th scope="col">Useful for</th>
+<th scope="col">Before you start</th>
 </tr></thead><tbody>
-<tr><td>1</td><td>B: selected-cohort visits by year/class; C: HbA1c availability by original unit</td><td>Match the reviewed selection and distinct visit/person counts; retain unknown units</td><td>If HbA1c is absent, use visits only; if T2D is unavailable, review the proposed supported track-1 fallback</td></tr>
-<tr><td>2</td><td>C: recorded visit/evidence coverage for one reviewed limited diagnosis cohort</td><td>Show its limited status, available inpatient counts and missing follow-up</td><td>Show the register reason; choose another reviewed candidate or stop, never substitute a readmission rate</td></tr>
-<tr><td>3</td><td>C: recorded-cancer evidence coverage; A is an optional fictional exercise</td><td>Cancer counts do not establish screening eligibility</td><td>Show unavailable cancer evidence without claiming a real screening pathway</td></tr>
-<tr><td>4</td><td>C: person-linked evidence availability for one recorded behavioral-health cohort</td><td>Preserve domain/unit grain and distinguish exposure from adherence</td><td>Retain diagnosis/readiness evidence only when medication or symptom evidence is absent</td></tr>
-<tr><td>5</td><td>C: recorded medication/procedure availability for one musculoskeletal cohort</td><td>Show mapped domains; do not infer pain or functional improvement</td><td>Narrow to recorded-condition coverage when procedures or direct functional observations are absent</td></tr>
-<tr><td>6</td><td>C: respiratory evidence coverage; optionally D: COPD overlap across tracks 2/6</td><td>Check distinct people/events, not summed cross-track counts</td><td>Use the reviewed asthma/COPD alternative or register-only explanation; missing lung-function data stays unknown</td></tr>
-<tr><td>0</td><td>D: dementia intersection with one reviewed selected cohort</td><td>Reconcile distinct people and versioned membership</td><td>If either membership is unavailable, show its reason without inferring caregiver needs</td></tr>
+<tr><td><strong>Notebook + charts</strong></td><td>Explore, calculate, visualize, explain, and reproduce checks</td><td>Confirm capacity, source access, and the notebook&#x27;s default lakehouse</td></tr>
+<tr><td><strong>Schema-enabled lakehouse + shortcuts</strong></td><td>Organize approved sources and store your own derived Delta tables</td><td>Confirm schemas, source permissions, and ownership of your output tables</td></tr>
+<tr><td><strong>SQL analytics endpoint</strong></td><td>Read-only SQL exploration and aggregate verification over lakehouse tables</td><td>Confirm endpoint access and synchronization of the selected tables</td></tr>
+<tr><td><strong>Lakehouse-backed Data Agent</strong></td><td>Ask questions in plain language over selected lakehouse tables</td><td>Confirm eligible paid capacity (F2+), AI settings, permissions, and source access</td></tr>
+<tr><td><strong>Fabric Notebook Copilot</strong></td><td>Help draft notebook code and explain work in supported notebook surfaces</td><td>Confirm supported capacity and enabled AI settings; review suggestions before running</td></tr>
+<tr><td><strong>Fabric pipeline</strong></td><td>Automate approved refresh steps for your analytical work when available</td><td>Confirm pipeline availability, permissions, and supported connections</td></tr>
 </tbody></table></div>
-<h3 id="08_open_hack_challenges--choose-a-challenge">Choose a challenge</h3>
-<h4 id="08_open_hack_challenges--a-explain-evidence-and-uncertainty">A. Explain evidence and uncertainty</h4>
-<p><strong>Dependencies:</strong> the optional organizer-provided fictional FIT reference, actual
-aggregate readiness, and an organizer-approved selected Synthea exploration.</p>
-<p><strong>Output:</strong> use the separate <code>AMC_OMOP_Lab_Reference</code> tables:
-<code>lab.fact_fit_assessment</code>, <code>lab.dim_person</code>, <code>lab.dim_classification</code>, and
-disconnected <code>lab.candidate_readiness</code>. Build a separate model from the
-core people/visits model; add a
-notebook explanation, model measures, report and agent answers.</p>
-<p>The supplied fictional example has **3 up to date / 2 potential gaps /
-3 unknown / 2 not eligible<strong> at </strong>2026-10-01**. One possible measure is
-<strong>potential gaps / assessable people = 2 / 5 = 40%</strong>. This is the supplied
-measure&#x27;s reference result, not a required formula for every Open Hack solution.
-You could instead explore the unknown share or classification distribution;
-name the question and denominator explicitly rather than calling a different
-ratio the same measure. Eligibility, coverage, screening intent and completion
-are explicit fictional evidence; age alone is insufficient. Keep any view of
-actual candidate readiness and selected-cohort visit/lab coverage separate.</p>
-<p><strong>Evidence:</strong> agreement across all four artifacts, unknowns retained, no
-fixture-to-Synthea/Gold relationship, and no implication that the FIT-only
-rule applies to general Synthea patients.</p>
-<h4 id="08_open_hack_challenges--b-recorded-utilization-not-readmission">B. Recorded utilization, not readmission</h4>
-<p><strong>Dependencies:</strong> a completed run, reviewed cohort definition and candidate
-support for the selected recorded-utilization question.</p>
-<p><strong>Output:</strong> a notebook aggregation at calendar-year/recorded-visit-class grain,
-a separate team aggregate table and explicit model measures, a report and a
-Data Agent answer using the same definitions. For the selected track-1 cohort,
-reuse <code>workshop.selected_cohort_utilization</code> with <code>calendar_year</code>,
-<code>visit_source_value</code>, <code>people_with_recorded_visit</code> and <code>recorded_visits</code>.
-Other candidates require reviewed team derivation, not a relabeling of this
-selected-cohort output.</p>
-<p><strong>Evidence:</strong> reconciliation to distinct <code>visit_occurrence_id</code> and <code>person_id</code>
-within each group. People may appear in multiple year/class groups, so summing
-those counts does not yield unique people overall. Missing visit end dates may
-use a start-date convention; this does not prove a discharge or follow-up.</p>
-<p><strong>Bounded stretch:</strong> propose, but do not claim to implement, a subsequent-visit
-window. Only implement after review of index/discharge evidence, transfers,
-overlap, denominator, censoring, deaths, time boundaries and complete follow-up.
-It remains an educational rule, not a validated CMS readmission measure.</p>
-<h4 id="08_open_hack_challenges--c-evidence-coverage-before-clinical-conclusions">C. Evidence coverage before clinical conclusions</h4>
-<p><strong>Dependencies:</strong> <code>workshop.candidate_evidence_inventory</code>, a reviewed candidate
-and known source/domain/unit semantics.</p>
-<p><strong>Output:</strong> a notebook and team-owned aggregate, AI-ready model, coverage report
-and agent that explain availability by <code>source_table</code>, <code>domain_id</code>,
-<code>concept_id</code> and <code>unit_source_value</code>. The inventory exposes
-<code>people_with_recorded_evidence</code>, <code>recorded_source_events</code>, <code>first_evidence</code>
-and <code>last_evidence</code>. These are person-linked availability, not necessarily
-disease-specific evidence or complete history.</p>
-<p>For the selected cohort, <code>workshop.selected_cohort_lab_coverage</code> contains
-<code>unit_source_value</code>, <code>people_with_recorded_hba1c</code>, <code>recorded_hba1c_events</code>
-and <code>numeric_result_rows</code>. Numeric result rows are not unique people or a
-normal-result count. No automatic unit conversion or threshold is implied.</p>
-<p><strong>Evidence:</strong> distinguish missing measurements, unparsed values, unknown units,
-mapping limitations and missing eligibility. Medication exposure does not
-prove adherence. Empty coverage is not clinical absence.</p>
-<p><strong>Bounded stretch:</strong> one source-specific trend only when dates, units and a
-reviewed rule support it. Do not invent severity, screening pathways or payer,
-imaging, caregiver or functional-status facts from unimplemented sources.</p>
-<h5 id="08_open_hack_challenges--coverage-starter-in-the-existing-lab-1-notebook">Coverage starter in the existing Lab 1 notebook</h5>
+<p>Build in your assigned capacity-backed participant workspace using the
+features enabled for your workshop account. Optional features may have
+additional prerequisites. If an option is blocked, ask your coach and choose
+an available way to explore or demonstrate your idea. See
+<a href="02_environment_check.html">Setup</a> for the account and access requirements.</p>
+<p>For a Data Agent, select approved <strong>lakehouse tables directly</strong>. Describe the
+selected tables&#x27; grains, fields, and calculation rules in the agent&#x27;s
+instructions, and verify generated answers with a notebook or SQL query.
+This keeps conversational analysis grounded in evidence you can inspect. Read the
+<a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Data Agent requirements</a>
+and <a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses" rel="noreferrer">Fabric licensing</a>.</p>
+<hr>
+<h3 id="08_open_hack_challenges--a-simple-way-to-get-started">A simple way to get started</h3>
 <ol start="1">
-<li><p>Agree one exact track/candidate pair and a coverage question with your coach.</p></li>
-<li><p>Add a read-only shortcut to <code>workshop.candidate_evidence_inventory</code> in your
-own lakehouse, using the same shortcut process as Setup.</p></li>
-<li><p>Use Notebook Copilot to generate an aggregate-only query:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: inspect evidence coverage</strong><p>Ask me for the reviewed track and candidate. Filter
-workshop.candidate_readiness to that exact pair and show its readiness
-and limitations. If unavailable, stop. Otherwise show matching rows from
-workshop.candidate_evidence_inventory, preserving source_table, domain_id,
-concept_id, unit_source_value, definition_version and evidence_scope.
-Do not sum overlapping people/event counts or infer clinical outcomes.</p></aside></li>
+<li><p>Describe who your idea helps and what you want to learn or make easier.</p></li>
+<li><p>Inspect the relevant schemas and read-only aggregates. Confirm the grain,
+keys, dates, and evidence you actually have.</p></li>
+<li><p>Choose an available tool and build a small first version.</p></li>
+<li><p>Check a result using a reproducible calculation or another source-backed
+verification. Improve anything the check reveals.</p></li>
+<li><p>Demonstrate what works and explain one limitation or next step.</p></li>
 </ol>
-<ol start="4">
-<li><p>Review the code before running it. Without Copilot, open the two shortcut
-tables in the lakehouse table preview, filter each to the exact <code>track</code> and
-<code>candidate</code>, and compare their readiness, reason, and evidence fields.</p></li>
-<li><p>Record the source/version information and explain one limitation in notebook
-Markdown. Extend the model only after agreeing the output&#x27;s grain with your coach.</p></li>
-</ol>
-<aside class="admonition admonition-info"><strong>Empty coverage is not zero clinical need</strong><p>An empty inventory means no inventory rows. A person or source event may
-appear in several concept/unit groups; do not sum those counts into a total.
-Use the readiness register&#x27;s distinct candidate totals for denominators.</p></aside>
-<p>Keep the core lab artifacts. For this read-only starter, no new table is required.
-If you need to retain a derived output, ask your coach to review the write target
-in your own lakehouse first; never write to a shortcut or overwrite an existing
-table. Keep any fictional FIT model separate.</p>
-<h4 id="08_open_hack_challenges--d-overlap-aware-cohort-navigation">D. Overlap-aware cohort navigation</h4>
-<p><strong>Dependencies:</strong> reviewed versioned <code>workshop.cohort_membership</code> and
-<code>workshop.cohort_evidence</code>, plus approved aggregate derivation.</p>
-<p><strong>Output:</strong> a notebook union/intersection aggregate, a model with explicit
-distinct-count semantics, report and agent explaining one overlap, for example
-COPD in tracks 2/6 or dementia intersecting the selected cohort.</p>
-<p><strong>Evidence:</strong> membership grain is <code>(track, candidate, person_id)</code> with
-<code>index_date</code>, <code>recorded_condition_events</code>, <code>assessment_date</code> and
-<code>definition_version</code>. Count distinct people for a union and distinct
-<code>source_event_id</code> for overall source-event totals; never sum overlapping
-candidate counts. <code>workshop.overall_cohort_totals</code> provides <code>unique_people</code>
-and <code>unique_source_events</code> for reconciliation over the complete catalog.
-One source event can map to multiple standard concepts without becoming
-multiple independent events.</p>
-<p><strong>Bounded stretch:</strong> an evidence-driven ontology sketch in team-owned content,
-not an edit to the shared ontology or a claim that dementia proves care needs.</p>
-<h3 id="08_open_hack_challenges--numbered-starter-path-for-any-challenge">Numbered starter path for any challenge</h3>
-<ol start="1">
-<li><p>Record the source, assessment date, and version information supplied for
-your session. Ask your coach if the source is unavailable.</p></li>
-<li><p>Read every register pair, including unavailable candidates and reasons.
-Review <code>workshop.scenario_selection</code>; its proposed choice is not approval.</p></li>
-<li><p>Select one question, an evidence-backed calculation, and a fallback.
-The reviewed <code>workshop.selected_cohort</code> is one starting option; you can choose
-another supported candidate with your coach rather than assuming a disease
-label guarantees sufficient evidence.</p></li>
-<li><p>In your team notebook, define grain, keys, time window, denominator, unknown
-handling and provenance. Perform approved data work inside Fabric; keep
-business rows out of GitHub Copilot, Git and external AI.</p></li>
-<li><p>Reuse the four lab artifacts. Add only the small reviewed aggregate needed;
-preserve separate fixture, readiness and actual-cohort grains. Describe the
-model for AI, build the report, and test the agent against the same measures.</p></li>
-<li><p>Reconcile results, save drafts and prepare a small team demo.
-No publishing, deployment, source regeneration or shared-item modification.</p></li>
-</ol>
-<h3 id="08_open_hack_challenges--checkpoint-demo-evidence-and-recovery">Checkpoint: demo evidence and recovery</h3>
-<p>Show the question, four artifact links, source/run/definition provenance,
-aggregate reconciliation, one unknown/unsupported answer and one limitation.
-Explain why you chose the supplied example formula or an alternative and what
-your result measures. Changing a definition may change the result; verify the
-new definition rather than trying to reproduce an example&#x27;s number.
-The agent should answer about recorded evidence and its limits, not prescribe
-care or rank participating AMCs. Do not assert fixed real cohort counts.
-The exact fixed counts belong only to the fictional FIT reference.</p>
-<p>When a candidate lacks evidence, keep its register row and explain the reason.
-Use another supported <strong>organizer-reviewed</strong> candidate or narrow the question
-to coverage. If no shared-data cohort is supported, stop that part and flag
-the prerequisite; a fictional fixture is not a substitute for shared-data
-readiness. Use the approved fixture alone as a clearly labeled teaching
-fallback, without calling the full slice live-ready. Capacity/access failures
-go to the facilitator; do not provision resources or change permissions.</p>
-<p>The older Gold Readmissions, Mortality, Patient Experience, Safety, Preventive
-Care, and Access and Effectiveness domains are separate contextual resources.
-Deep extensions require their own source/rule review. Keep
-<a href="12_cms_reference.html">public CMS learning</a> separate; synthetic events neither
-cause published CMS outcomes nor establish participant AMC performance.</p>
-<p><strong>Next:</strong> <a href="09_architecture.html">Architecture</a></p>
+<p>You can revise your question or change tools as you learn. None of the example
+calculations is a required formula. If your idea uses a measure, define it
+clearly; if it does not, you do not need to invent a rate or denominator.</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: help shape my idea</strong><p>I will describe my question and the approved source tables I can access.
+Help me choose a small first version and a reproducible check. Inspect
+schemas before naming fields. Generate read-only exploration and aggregate
+results, preserve unknowns, and identify what the data cannot establish.
+Suggest a notebook analysis, a SQL-based check, a lakehouse-backed Data Agent,
+or an available automated workflow that fits my idea. Explain how each
+suggested tool helps answer the question.</p></aside>
+<p>Review code before running it. Without Copilot, use the schema and key-check
+patterns from <a href="03_lab1_omop_notebook.html">Lab 1</a>, then sketch your result in
+notebook Markdown or create an aggregate chart.</p>
+<hr>
+<h3 id="08_open_hack_challenges--keep-your-work-trustworthy">Keep your work trustworthy</h3>
+<ul>
+<li><p>Build only in your own approved learner items. Never write through a shortcut
+or edit shared sources. If you save a derived table, use your own lakehouse&#x27;s
+separate <code>lab</code> schema and a new name.</p></li>
+<li><p>Keep synthetic Synthea OMOP, synthetic Gold, the independent fictional FIT
+exercise, and public CMS evidence distinguishable. Do not invent patient
+crosswalks, causal comparisons, or institutional findings.</p></li>
+<li><p>Recorded events do not prove complete care, eligibility, disease severity,
+adherence, or treatment effectiveness. Missing evidence remains unknown.</p></li>
+<li><p>Cohort counts can overlap; one-to-many mappings are not independent events.
+Never treat incomplete history as no care or eligibility.</p></li>
+<li><p>Use Fabric Notebook Copilot and approved Fabric surfaces for data-bearing
+work. Keep source rows, detailed diagnostics, credentials, and private
+vocabulary files out of repositories, external assistants, and exported
+demonstrations. Keep data-bearing work in approved Fabric surfaces.</p></li>
+<li><p>Keep your own credentials. Discuss, pair, and screen-share through approved
+workshop channels; do not assume teammates can open another seat&#x27;s items.</p></li>
+</ul>
+<p>An honest explanation of unavailable evidence is useful. If your first idea
+needs data you do not have, narrow it, investigate the missing evidence, or
+choose another direction. Ask a coach for help; do not attempt shared repair.</p>
 <h3 id="08_open_hack_challenges--learning-resources">Learning resources</h3>
 <ul>
-<li><p><a href="07_open_hack_kickoff.html">Open Hack kickoff</a> gives the build and demo sequence.</p></li>
-<li><p><a href="11_omop_data_reference.html">OMOP data reference</a> explains table grains and fields.</p></li>
-<li><p><a href="12_cms_reference.html">CMS reference</a> explains the separate public benchmarks.</p></li>
-<li><p>If a question lacks evidence, ask your coach to narrow it or choose another
-supported candidate rather than inventing a clinical rule.</p></li>
+<li><p><a href="07_open_hack_kickoff.html">Open Hack kickoff</a></p></li>
+<li><p><a href="09_architecture.html">Architecture and source boundaries</a></p></li>
+<li><p><a href="11_omop_data_reference.html">OMOP data reference</a></p></li>
+<li><p><a href="12_cms_reference.html">CMS reference</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Fabric Data Agent</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint" rel="noreferrer">Lakehouse SQL analytics endpoint</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses" rel="noreferrer">Fabric licensing</a></p></li>
 </ul>
+<p><strong>Previous:</strong> <a href="07_open_hack_kickoff.html">07 Open Hack kickoff</a></p>
+<p><strong>Next:</strong> <a href="09_architecture.html">09 Architecture</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="07_open_hack_kickoff.html">Previous: 07 · Kickoff</a> <a rel="next" href="09_architecture.html">Next: 09 · Architecture</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

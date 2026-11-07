@@ -1,121 +1,207 @@
-# Lab 4: Build and Test a Data Agent
+# Lab 4: Build and Check a Lakehouse Data Agent
 
 [Learning resources and help](#learning-resources)
 
-**Goal:** Ask conversational questions about the same checked people-and-visits
-model, then improve one answer.
+**Goal:** Ask a lakehouse-backed Data Agent questions about checked summaries,
+verify its answers, and improve one instruction.
 
 **Time:** 30–40 minutes.
 
-**You build:** A draft `OMOP Learning Agent`.
+**You build:** A draft `OMOP Learning Agent` in your capacity-backed **assigned workspace**.
 
-**You need:** Your model, report, and notebook checks from Labs 1–3.
+**You need:** Your schema-enabled `OMOP_Learning_Lakehouse`, the two saved
+`lab` Delta summaries, and the saved numeric checks in `OMOP Learning Notebook`
+from [Lab 3](05_lab3_omop_notebook_charts.md). Eligible paid **F2+** capacity, Data Agent
+and AI tenant settings, and source access must be enabled. If unavailable,
+ask your coach; do not start trials, change tenant settings, or broaden access.
+Your notebook's checked summaries are the evidence for the agent's
+conversational answers.
+
+**Our question:** Total people, recorded visits, distinct people with visits,
+visits / all people, and visits by raw `visit_source_value`.
 
 ## Why this matters
 
-A Data Agent lets someone ask analytical questions in everyday language.
-You need this skill to choose its sources, give it useful instructions, and
-test whether it answers from the same definitions as your report.
-A fluent answer still needs a check.
+A Data Agent can turn everyday questions into queries over selected lakehouse
+tables. Fluent answers still need evidence. You learn to choose an aggregate-only
+source, explain its grains and limitations, and check answers against known results.
 
-## Part A: Create the agent (7 minutes)
+---
 
-1. In your assigned workspace, create a **Data agent** named `OMOP Learning Agent`.
-2. Add your `OMOP Learning Model` as its source. Scope it to `person`,
-   `visit_occurrence`, and the measures you checked.
-3. Keep it a **draft**. Do not publish or share it.
+## Part A: Create the agent manually (7 minutes)
 
-## Part B: Give it instructions (6 minutes)
+1. Check that the **saved** summaries still pass Lab 3 Part A. Retain their
+   analysis run ID and numeric results; do not refresh during these tests.
+2. In **your assigned workspace**, choose the **Data agent** creation option and name the
+   item `OMOP Learning Agent`. If the option or location is unavailable, ask
+   your coach; do not move to shared resources or assume another UI route works.
+3. Add a **Lakehouse** data source: **your** `OMOP_Learning_Lakehouse`.
+4. In table selection, select **only** `lab.population_summary` and
+   `lab.visits_by_type`. Deselect other tables, including all `cdm` and
+   `workshop` shortcuts. Review the selected list before continuing.
+5. Keep the agent a **draft**. Do not publish, share, or create other artifacts.
 
-Use in-product Copilot where available to draft instructions. Do not assume the
-Data Agent editor has a separate Copilot authoring pane.
+Manual creation is the fallback and the core path. Notebook Copilot helps
+draft instructions; do not assume it creates or configures the agent UI.
+Controls can vary; ask your coach if the required source/table selection is missing.
 
-!!! copilot "Fabric Copilot, where available: draft instructions"
-    Draft short Data Agent instructions for OMOP Learning Model. Use its four
-    named measures, explain the all-people denominator and filters, return only
-    aggregates, and identify questions the synthetic people/visits data cannot answer.
+!!! caution "Table selection is not a security boundary"
+    The agent's source access is based on the querying user's permissions.
+    Selecting two tables is task scoping, not row-level security or a permission
+    grant. Do not broaden lakehouse or shared-source permissions to get an answer.
+    Keep patient rows and business data out of prompts and assistant context.
 
-Review the draft and paste it into the agent's instructions. If Copilot is
-unavailable, paste this fallback:
+---
 
-> Use only OMOP Learning Model and its named measures. This is synthetic
-> Synthea-derived recorded activity, not clinical advice or real patient outcomes.
-> Total People counts exported people; Recorded Visits counts encounters;
-> People with Visits counts distinct people with a recorded visit.
-> Visits per Person divides visits by all people in the current person filter
-> context, including people with no recorded visit. It is not a percentage,
-> annual rate or readmission rate. State filters and denominator.
-> Missing evidence is unknown, not proof of no care. Use aggregates, not patient
-> listings. Do not infer screening eligibility, disease severity or causation.
-> If the model cannot answer, explain what evidence is missing.
+## Part B: Give the agent grain-aware instructions (7 minutes)
 
-!!! info "Measures and instructions have different jobs"
-    Measures define the calculation; agent instructions explain how to answer.
-    Fix wrong arithmetic in the model rather than instructing the agent to invent it.
+In the **notebook Copilot** pane, use only code/schema metadata and approved
+aggregates:
 
-## Part C: Ask and check (15 minutes)
+!!! copilot "Notebook Copilot: draft agent instructions"
+    Draft instructions for a lakehouse-backed OMOP Learning Agent selecting
+    only lab.population_summary (one global row) and lab.visits_by_type
+    (raw source visit-type counts). Explain all-people denominator, independent
+    grains with no join, matching refresh metadata, null types and empty data.
+    Refuse unsupported time/facility breakdowns and clinical inference.
 
-Start a fresh chat for each question. Use unfiltered totals unless the question
-explicitly requests a filter.
+Review the suggestion and **manually paste** it into the agent instructions.
+If Copilot is unavailable, paste this complete fallback:
 
-| Ask | Check against |
+> Use only `lab.population_summary` and `lab.visits_by_type` from
+> `OMOP_Learning_Lakehouse`. These summarize synthetic Synthea-derived OMOP
+> recorded activity, not real patient outcomes or clinical advice.
+>
+> `population_summary` must have exactly one row. Read `total_people`,
+> `recorded_visits`, `people_with_visits`, `visits_per_person`, and
+> `denominator_basis` directly from that row for global totals.
+> `people_with_visits` is distinct people with recorded visits.
+> `visits_per_person` is recorded visits / ALL exported people, including those
+> without recorded visits; it is visits per person, not a percentage or annual
+> rate. A null ratio with zero population is undefined, never zero.
+>
+> `visits_by_type` has one row per raw `visit_source_value`, including null.
+> Use its `recorded_visits` for type comparisons. Keep null as unknown, and
+> distinguish it from an empty string. Sum type counts only to reconcile to
+> global recorded visits. There are no per-type population counts.
+> Never join these independent summary grains, infer relationships, repeat and
+> sum population totals across types, or calculate distinct people from type counts.
+>
+> Before combining results in an answer, verify all available rows use the
+> single `analysis_run_id` and `generated_at_utc` from the population row.
+> Type counts must sum to the population row's recorded visits. If metadata is
+> missing or mixed, totals disagree, or the population table has zero or multiple
+> rows, stop and explain that the saved refresh must be checked.
+> An empty type table is valid only when recorded visits is zero; it supplies no
+> type-row run IDs and no meaningful type comparison. State that limitation.
+>
+> State the analysis run ID, recorded-activity scope, denominator, and units
+> when relevant. `generated_at_utc` is output-generation time, not encounter
+> time. The source publication/version is documented separately in the notebook;
+> do not invent it or claim these tables contain it.
+> These summaries have no dates of care, facility, demographics, patient IDs,
+> or clinical outcomes. Do not invent time/facility breakdowns, infer clinical
+> eligibility, severity, causation, readmissions, or complete care.
+> Missing evidence does not prove no care. Return only aggregates. Explain
+> missing evidence when a question cannot be answered.
+
+Instructions describe how to use evidence; they do not enforce security or fix
+incorrect saved data. Define the meaning and independent grains of your
+selected lakehouse tables explicitly, and verify answers against their contents.
+
+---
+
+## Part C: Ask and check against saved numeric results (13 minutes)
+
+Start a fresh conversation for each question. Keep an
+**asked / expected numeric result or limitation / observed / pass-or-fail** log
+in a Markdown cell in your existing notebook. Fill expected values from Lab 3
+**before** asking; do not use the agent to create its own answer key.
+
+| Ask the agent | Check against your saved evidence |
 |---|---|
-| How many people, recorded visits, and people with visits are there? | Lab 1 totals |
-| What is Visits per Person? Show its numerator and denominator. | Visits / all people; not a percentage |
-| How are recorded visits distributed by source visit type? | Lab 3 bars, including unknown types |
-| For one year of birth shown in my report, what are the people and visit totals? | The same slicer selection in Lab 3 |
-| Do these visits establish a readmission rate or prove that people without recorded visits had no care? | No; the model lacks the required evidence |
+| How many total people, recorded visits, and distinct people with visits are there? Identify the analysis run. | The three numbers and single run ID from `population_summary` |
+| What is visits per person? Show numerator, denominator, units, and whether people without visits are included. | Saved recorded visits / **all** saved people; null/undefined for empty population |
+| Compare recorded visits for **[actual raw type A]** and **[actual raw type B]**. Include unknown types in the overall distribution and reconcile the total. | Actual saved type counts and their sum; no per-type person denominator |
+| What was the monthly visit trend at each facility? | Unsupported: no encounter dates or facility fields; generation timestamp is not encounter time |
+| Do absent visits prove no care or establish a readmission rate? | No; these summaries cannot establish either conclusion |
 
-Replace "one year of birth" with an actual year in your report. If the agent
-shows its query or reasoning steps, inspect the measures and filters used.
-Keep a short **question / expected / observed / pass-or-fail** log in Fabric.
+Replace the bracketed types with actual labels from Lab 3. If only one type
+exists, ask for that distribution and expect a limited comparison. If no visits
+exist, expect “no recorded visits; no type comparison available”; an empty
+result is a valid limitation, not permission to invent rows.
 
-## Part D: Improve one answer (5 minutes)
+If query details are exposed, inspect selected tables and calculations:
+no join, no population sum across types, and no fabricated filters. Check
+unrounded arithmetic with the saved ratio; display rounding alone is not a
+failure. A convincing narrative with the wrong denominator fails.
 
-Choose an unclear or wrong answer. Ask Copilot to help improve a model
-description or agent instruction; review the change and ask the question again.
-If all answers passed, clarify one description and verify that the answer
-remains correct. Save the draft.
+---
 
-!!! copilot "Fabric Copilot, where available: improve one instruction"
-    Using my model descriptions and the failed or unclear aggregate answer,
-    suggest one instruction or description change. Preserve the checked
-    measures and identify whether the problem is arithmetic, filters or wording.
+## Part D: Revise one instruction or example and recheck (5 minutes)
 
-Review and apply only a justified change. Without Copilot, compare the answer
-with Part B and clarify the missing definition manually.
+Choose one unclear or failed answer. In notebook Copilot:
 
-!!! caution "Keep the agent bounded"
-    Keep the agent a draft. Do not add sources or invent a clinical rule just
-    to make it answer an unsupported question.
+!!! copilot "Notebook Copilot: improve one instruction"
+    Using only these schema definitions and an approved aggregate test result,
+    suggest one instruction or example change for a lakehouse Data Agent.
+    Preserve the saved totals and grains. Separate wording errors from a wrong
+    source query or mixed refresh; do not invent data to satisfy the question.
 
-## Bridge to the Open Hack: another way to describe the data (2 minutes)
+Review the change and apply it **manually** in the agent editor. Without
+Copilot, clarify the corresponding sentence in Part B. For example, add:
 
-You have built **notebook -> semantic model -> report + Data Agent**.
-The Open Hack adds a short tour of the shared **ontology**: named domain
-entities and relationships that can be explored as a graph.
+> Example: “What is the denominator for visits per person?” Use the single
+> `total_people` value from `population_summary`, including people without visits;
+> never derive a denominator by adding visit-type counts.
 
-Our shared ontology reads **Gold**, not this OMOP model. It is not automatically
-the source or reasoning engine for your agent. You will inspect it at
-[Open Hack kickoff](07_open_hack_kickoff.md), not build an ontology in this lab.
+Ask the original question again in a fresh conversation. Also recheck the
+denominator question and unsupported monthly/facility question so the change
+does not improve one answer by weakening another. Record before/after results.
+If every initial answer passed, clarify one instruction and verify the same
+checks still pass. Save the draft agent and notebook.
 
-## Expected result and recovery
+!!! caution "Fix the right layer"
+    Wrong saved counts or mixed runs require the complete Lab 2 refresh and new
+    Lab 3 checks, not prose that overrides evidence. Wrong queries require
+    source/grain checks. Never add patient sources or grant more access merely
+    to make an unsupported question answerable.
 
-A saved draft agent, five checked questions, and one reviewed improvement.
+---
 
-- **Data Agent unavailable:** Save the instructions and expected-answer checklist;
-  demonstrate the report and label live-agent execution unavailable.
-- **Model cannot be added:** Ask the coach to check model and source permissions.
-- **Wrong numbers:** Reconcile model measures and filters before changing prose.
-- **Copilot unavailable:** Use the instructions and test questions above.
+## Optional bridge to Open Hack: ontology (2 minutes)
+
+Your chain is **checked notebook → local Delta summaries → notebook charts +
+lakehouse Data Agent**. At [Open Hack kickoff](07_open_hack_kickoff.md), you may
+follow a short guided tour of the shared **Gold-backed ontology**: named domain
+entities and relationships explored as a graph. It is not a complete OMOP map
+and is **not automatically a source or reasoning engine for this agent**.
+You can follow the coach's demonstration if direct access is unavailable;
+ontology authoring is optional, not another required lab.
+
+## Expected result and safe recovery
+
+A saved draft agent selecting exactly two aggregate tables, a checked question
+log with earlier numeric results, and one reviewed instruction/example improvement.
+
+- **Agent or source selection unavailable:** Ask your coach. Save the instructions
+  and expected-answer checklist in the notebook; label live execution unavailable,
+  not passed. Do not substitute a model or claim the agent was tested.
+- **Tables missing from source picker:** Ask the coach to check table discovery
+  and access. Do not copy shared sources or broaden permissions.
+- **Wrong answers:** Compare query grain, run ID, denominator, and saved results.
+  Empty output can be correct; invented numbers cannot.
+- **Copilot unavailable:** Use manual creation, fallback instructions, and tests.
+- **Help and privacy:** Provide only code, schemas, fabricated examples, and approved
+  aggregates. Never include patient rows, business data, credentials, or tokens.
 
 ## Learning resources
 
 - [What is a Fabric Data Agent?](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
 - [Create a Data Agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
 - [Agent instructions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations)
-- If live-agent access is blocked, save your instructions and test checklist,
-  then ask your coach for help.
+- If access is blocked, retain your expected-answer log and ask your coach.
 
-**Previous:** [05 Lab 3: Report](05_lab3_omop_report.md)  
+**Previous:** [05 Lab 3: Visualize and Explain Your Findings](05_lab3_omop_notebook_charts.md)
+
 **Next:** [07 Open Hack kickoff](07_open_hack_kickoff.md)

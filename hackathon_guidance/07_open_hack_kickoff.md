@@ -1,161 +1,151 @@
-# Open Hack Kickoff
+# Open Hack: Choose What You Want to Build
 
 [Learning resources and help](#learning-resources)
 
-**Goal:** Use your four Fabric skills to answer one new question about the
-sample dataset. Keep the solution small and explain its limitations.
+**Goal:** Use the available data and Fabric skills to build something useful
+around a question or problem that interests your team.
 
-**You build:** A **Team Demo Slice**: notebook, semantic model, report, and
-Data Agent answering the same question. Reuse your lab work.
+**You build:** A working result of your choice. A notebook with charts, a
+data-quality exploration, or a lakehouse-backed Data Agent can be enough.
+There is no required topic, track, formula, technology, or number of artifacts.
 
-## 1. Start from what you have built
+## Why this matters
 
-Your participant lakehouse has read-only OMOP shortcuts. Your notebook checks
-the data; your model defines measures; your report and agent use those measures.
-Agree with the coach which assigned workspace will hold the team demo.
-Do not move to the shared workspace or change sharing as a workaround.
+Real projects do not arrive with every table, calculation, and tool already
+chosen. This is your chance to decide what is useful, explore the evidence,
+and explain why your solution fits the problem.
 
-If source access or a feature is blocked, ask your coach for help and
-label the gap. Do not rerun preparation notebooks or regenerate data.
+---
 
-## 2. Meet the ontology (5–10 minutes)
+## 1. Start with your own idea
 
-An **ontology** describes domain entities and their relationships. Its
-materialized **graph** lets you follow those relationships. A **semantic model**
-defines analytical relationships and measures for reports and agents.
-These are complementary tools, not interchangeable names for the same item.
+Talk with your team about something you want to understand or make easier.
+You can extend the guided labs or take a different direction. The
+[optional ideas](08_open_hack_challenges.md#optional-ideas-from-the-available-data)
+are inspiration, not assignments.
 
-With the coach:
+Capture a short starting statement, for example in notebook Markdown:
 
-1. Open the shared `AMC_Shared_Ontology` in **HDAA-DataEngineering**.
-2. Inspect one entity type: its name, properties, and backing Gold table.
-3. Open the graph exploration experience and follow one coach-verified
-   relationship to another entity. Explain what the relationship means.
-4. Ask: **What question could this connection help us explore, and which
-   source table or measure would we check before trusting an answer?**
+> We want to help ___ understand or do ___ using ___.
 
-!!! info "Ontology, graph, and model are different tools"
-    The ontology is **Gold-backed**, not a complete map of OMOP disease tracks.
-    Its graph is materialized separately from model/report refresh. Your Lab 4
-    agent still reads your semantic model; this tour does not connect it to the graph.
+You can change it as you learn. Ask a coach for help finding data or keeping
+the first version small; you do not need to choose a disease track.
 
-!!! caution "Explore the shared graph read-only"
-    Do not change shared bindings, refresh the shared graph, or change permissions.
+---
 
-If participant graph access is unavailable, follow the coach's screen-share
-and trace the backing tables in [Architecture](09_architecture.md).
-Building a learner-owned ontology is an optional stretch, not a fifth required lab.
+## 2. Explore the data you need
 
-## 3. Discover a question in the broader dataset
+Use the [data map and ideas](08_open_hack_challenges.md) to find promising
+sources. OMOP contains synthetic people and recorded events. Gold includes
+curated synthetic experience/access examples. Public CMS tables are separate
+facility-level references. You do not need to use all of them.
 
-Open your `workshop.candidate_readiness` shortcut. Ask **Fabric Copilot**:
+If you explore in a notebook, ask **Fabric Notebook Copilot**:
 
-!!! copilot "Notebook Copilot: choose an evidence-backed question"
-    Show track, candidate, readiness, reason, missing_evidence and permissible_demo
-    from workshop.candidate_readiness. Suggest one small recorded-evidence
-    question supported by these rows. Do not invent eligibility or clinical outcomes.
+!!! copilot "Notebook Copilot: explore my idea"
+    Help me explore the question I describe. Start by inspecting the schemas
+    of the approved tables attached to this notebook. Suggest useful fields,
+    explain what one row represents, and identify missing evidence. Generate
+    read-only exploration and aggregate checks, not patient listings.
+    Do not invent columns or assume that unrelated populations can be joined.
 
-Review the suggested query and the evidence it returns. If Copilot is unavailable,
-run this in your notebook:
+Review the suggested code before running it. Without Copilot, inspect the
+table schemas in your lakehouse and reuse the read-only counting and key-check
+patterns from [Lab 1](03_lab1_omop_notebook.md).
 
-```python
-display(
-    spark.table("workshop.candidate_readiness").select(
-        "track",
-        "candidate",
-        "readiness",
-        "reason",
-        "missing_evidence",
-        "permissible_demo",
-    ).orderBy("track", "candidate")
-)
-```
+Add only approved shortcuts you need to your own schema-enabled lakehouse.
+Preserve source schemas. If you choose a recorded-diagnosis question,
+`workshop.candidate_readiness` and the cohort/evidence tables can help you
+understand its support and limitations. They are not required for other ideas.
 
-There are **26 track/candidate pairs**, including cross-cutting dementia.
-People overlap across candidates; do not sum their counts into unique people.
-Readiness describes evidence available for teaching, not clinical eligibility.
+!!! caution "Keep the evidence honest"
+    Shared sources stay read-only. Missing evidence is unknown, not zero.
+    Do not join fictional people to OMOP/Gold or use synthetic events to explain
+    real CMS outcomes. Ask a coach about unfamiliar joins or source access.
 
-Choose one question with the coach. Examples:
+---
 
-- What visits are recorded for one supported diagnosis cohort?
-- Which recorded measurements or procedures are available for that cohort?
-- What evidence is missing, and what questions therefore cannot be answered?
-- For an approved Gold question, how do its entities and relationships help
-  explain the source? Keep public CMS and synthetic patient evidence separate.
+## 3. Your guided-lab path
 
-Use [Hack Challenges](08_open_hack_challenges.md) as a menu, not a list of
-requirements. Add only the OMOP/Gold shortcuts needed for your chosen question;
-preserve source schemas and use coach-reviewed joins and definitions.
-Do not guess disease membership from a free-text label.
+The guided labs give you a working starting point. Use a schema-enabled
+lakehouse with approved shortcuts in your capacity-backed **assigned workspace**.
+Build a connected analytical experience: explore a question in a notebook,
+prepare reusable evidence, visualize findings, and check conversational answers
+from a Data Agent.
 
-## 4. Build one small chain with Copilot
+| Lab | What you do |
+|---|---|
+| **Lab 1: Notebook exploration** | Explore approved OMOP sources, inspect schemas and grain, and check recorded people and visits. |
+| **Lab 2: Your Delta outputs** | In your lakehouse's `lab` schema, create learner-owned `lab.population_summary` and `lab.visits_by_type` Delta tables. |
+| **Lab 3: Charts and narrative** | In the same notebook, chart the checked outputs and explain what they show and do not establish. |
+| **Lab 4: Data Agent** | Create an agent that selects `lab.population_summary` and `lab.visits_by_type` directly from your lakehouse, then check its answers against those tables. |
 
-1. Write one sentence stating the question, population, source, and limitation.
-2. Ask Copilot for a read-only notebook exploration and an aggregate check.
-   For disease work, start with coach-approved `workshop` cohort/evidence
-   tables rather than inventing clinical rules.
-3. If a new analytical output is needed, write it only to your own lakehouse's
-   `lab` schema, never to a shortcut or shared table.
-4. Extend your model with only the necessary tables, relationships, and measures.
-5. Update the report and ask the agent the same question. Check all four agree.
+Use these skills to build useful analysis and AI-supported experiences with
+the tools enabled in your assigned workspace. Check the
+[setup prerequisites](02_environment_check.md) and ask a coach if an item is
+unavailable; do not start a trial or try to repair shared resources.
 
-No requirement to preserve the fictional FIT tables or its 40% measure.
-The separate FIT reference remains available as an optional known-answer exercise;
-never join its fictional people to OMOP or Gold.
+Use Fabric Notebook Copilot when available. Keep workshop data inside approved
+Fabric surfaces, not external assistants or coding environments.
 
-## 5. Demonstrate the result
+For Open Hack, choose only the tools and data your idea needs; use the
+[Fabric toolkit](08_open_hack_challenges.md#choose-your-fabric-tools) for
+options. A notebook investigation, a SQL-checked result, a conversational
+Data Agent, or an automated analytical workflow can each be a useful solution.
 
-Show the question, the four linked artifacts, one reconciled aggregate, and
-one limitation or unsupported question. Explain where the data lives and why
-your denominator is appropriate. If you used the ontology, show the relationship
-you explored and its backing source; do not claim an unbuilt agent integration.
+Keep your own sign-in and use only the workspace access supplied to you.
+Compare results and demonstrate through approved collaboration or screen-sharing
+rather than exchanging passwords or assuming access to another seat's items.
 
-Keep source rows and detailed diagnostics in approved Fabric surfaces.
-GitHub Copilot and Git receive only approved technical metadata, redacted
-aggregates, code, or fabricated examples. Use the optional Codespace only when
-access is confirmed; browser Fabric is sufficient for the core solution.
+---
 
-**Optional stretch:** an overlap-aware comparison, a learner-owned ontology
-sketch, or [Foundry](10_foundry_stretch.md). No clinical action, shared-platform
-changes, or new deployment is required.
+## Optional: Meet the shared ontology
 
+A **5-10-minute coach-led exploration** can introduce the shared ontology.
+An ontology describes domain entities and their relationships; a graph lets
+you explore those connections.
 
-## Optional: Launch your Open Hack Codespace
+1. Inspect an entity in `AMC_Shared_Ontology` in **HDAA-DataEngineering**.
+2. Identify its backing Gold table and follow one demonstrated relationship.
+3. Suggest a question that relationship might help explore, and name the
+   source table you would check before trusting an answer.
 
-Core Fabric labs do not require Codespaces. For the Open Hack, use the
-organization **HDAA26-AMC-FabricHackOrg** and its workshop mirror:
-[HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace](https://github.com/HDAA26-AMC-FabricHackOrg/fabric_workshop_codespace).
+The shared ontology is Gold-backed, not a complete OMOP map. This tour does
+not connect your Lab 4 agent to the graph, and an agent does not automatically
+gain access to the ontology's relationships. Explore read-only;
+do not change bindings, refresh the shared graph, or change permissions.
+If access is unavailable, follow the coach's screen-share. Ontology authoring
+is optional and only appropriate where it is already enabled.
 
-1. Use the instructor-supplied **enterprise GitHub sign-in route** with your
-   workshop account. GitHub may still require a separate session; do not create
-   a personal account or use the public upstream repository as a workaround.
-2. Open the organization mirror, launch a Codespace using the approved
-   configuration, and run **Codespace: Verify environment** and
-   **Codespace: Verify required extensions**.
-3. Open Copilot Chat and try the non-data prompt below.
-4. Sign Fabric Explorer and the terminal tooling into the designated workshop
-   tenant; confirm your matching participant workspace is visible.
-5. Report EMU sign-in, repository, prebuild, Copilot, or Fabric-tenant blockers.
-   Continue browser-only labs if blocked; do not purchase services or change
-   enterprise settings. Stop the Codespace when finished.
+---
 
-Keep credentials and data-bearing rows/errors out of Codespaces and GitHub
-Copilot. Shared source access remains a separate Fabric permission check.
+## 4. Build, check, and demonstrate
 
-!!! copilot "Copilot Chat: try a non-data question"
-    Explain what a OneLake shortcut does and how it differs from copying a table.
+Build the smallest version that makes your idea useful. If you calculate a
+metric, explain its definition, units, filters, and any denominator. If you
+build an agent, compare an answer with a reproducible source query and try a
+question its sources cannot answer. If you make a visualization, check that
+the labels match the data and calculation.
 
-For the optional assistant exercise, see [Foundry Stretch](10_foundry_stretch.md).
+For a flexible demo, be ready to say:
 
+- What you built and which source you used.
+- What evidence supports the result and how you checked it.
+- One limitation, unknown, or next step.
 
-**Previous:** [06 Lab 4: Data Agent](06_lab4_omop_data_agent.md)
+These are conversation prompts, not a required template or artifact count.
+You do not need four linked artifacts or a particular calculation. Keep source
+rows and detailed diagnostics in approved Fabric surfaces. Outside Fabric,
+share only approved technical metadata, redacted aggregates, code, or fabricated
+examples. Do not publish, deploy, or modify shared resources as part of the demo.
 
 ## Learning resources
 
-- [Architecture](09_architecture.md) explains the Gold-backed ontology and the
-  OMOP shortcuts used in the core labs.
-- [Challenge catalog](08_open_hack_challenges.md) and
-  [OMOP data reference](11_omop_data_reference.md) help you choose source tables.
-- Ask your coach to review your one-question scope before extending the solution.
+- [Open Hack ideas and tools](08_open_hack_challenges.md)
+- [Architecture](09_architecture.md)
+- [OMOP data reference](11_omop_data_reference.md)
+- [CMS reference](12_cms_reference.md)
 
-**Next:** [08 Hack Challenges](08_open_hack_challenges.md)
+**Previous:** [06 Lab 4: Data Agent](06_lab4_omop_data_agent.md)
+
+**Next:** [08 Open Hack ideas and tools](08_open_hack_challenges.md)

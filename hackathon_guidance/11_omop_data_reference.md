@@ -3,7 +3,7 @@
 [Learning resources and help](#learning-resources)
 
 **Goal:** Choose the right evidence, grain, and provenance for an OMOP
-notebook, semantic model, report, or data agent.
+notebook, analytical table, chart, or lakehouse-backed data agent.
 
 **Time:** 10–15 minutes initially; return whenever you need a definition.
 
@@ -167,10 +167,9 @@ recorded cases makes a candidate unavailable; tracks 2/3 are limited to
 documented recorded-diagnosis/utilization exploration even when cases exist.
 Other supported statuses still do not establish clinical adequacy.
 
-The register is **disconnected** in the FIT semantic model: its population,
-provenance, and grain differ. Do not create relationships on dates,
-classification, person, track, or candidate to the fixture. Hide/disable
-default summation of its overlapping population/people/event counts.
+The register and the fictional FIT fixture have different populations,
+provenance, and grains. Do not join them on dates, classification, person,
+track, or candidate. Do not sum overlapping population/people/event counts.
 
 ### `fixture`: the exact controlled FIT example
 
@@ -211,10 +210,9 @@ duplicates fail rather than being guessed away.
 | Potential-gap proportion | 2 / 5 = **40%**, not 2 / 10 |
 | Assessment provenance | `fictional_fit_v1` |
 
-Lab 1 verifies this source definition, then normalizes only the team
-`lab.fact_fit_assessment.provenance` label to `fictional_fixture`, the Lab 2–4
-model contract. The source remains unchanged; the checkpoint retains
-`fictional_fit_v1` as the source definition version.
+This is an optional known-answer exercise, not a required Lab 1-4 output.
+If you explore it, retain `fictional_fit_v1` as the source definition version
+and keep the fixture separate from the core people/visits summaries.
 
 Boundary examples: DEMO-003's test on the excluded lower boundary does not
 qualify; DEMO-004's test the next day and DEMO-005's test on assessment day
@@ -243,7 +241,8 @@ The organizer's publication gate (used to prepare the lab tables)
 checks required outputs, Delta versions, and commit `userMetadata` run lineage,
 including empty tables. It pins reads and rechecks the source before/after
 derivation and writes. This is more than checking that a table exists.
-Participants do not run it; they attach the prepared lab tables.
+Participants do not run it; they read approved source shortcuts. Lab 2's
+learner-owned summaries are separate outputs, not the organizer's frozen fixture.
 
 ## 3. Interpret dates, units, and counts before making a claim
 
@@ -270,9 +269,9 @@ Participants do not run it; they attach the prepared lab tables.
 | Stage | What learners construct | Validation to preserve |
 |---|---|---|
 | [Lab 1 notebook](03_lab1_omop_notebook.md) | Read-only exploration of OMOP shortcuts | Unique/matching people and visit keys; aggregate counts; source publication recorded. |
-| [Lab 2 semantic model](04_lab2_omop_semantic_model.md) | Two source tables, one relationship, four measures | People-to-visits filtering; visits / all people; reconciliation to notebook. |
-| [Lab 3 report](05_lab3_omop_report.md) | People/visit cards, visit-type chart, person slicer | Filter behavior, unknown types, source/denominator notes; no clinical outcome claim. |
-| [Lab 4 data agent](06_lab4_omop_data_agent.md) | Grounded explanations and refusal/unknown handling | Same definitions as notebook/model/report; no fabricated evidence or clinical action. |
+| [Lab 2 analytical tables](04_lab2_omop_analytical_tables.md) | One population summary and a visit-type summary in the local `lab` schema | Visits / all people; unknown types retained; checked totals and matching analysis run IDs. |
+| [Lab 3 notebook charts](05_lab3_omop_notebook_charts.md) | Visuals and explanation from saved summaries | Totals reconcile; empty data and unknowns are explicit; source/denominator notes remain visible. |
+| [Lab 4 lakehouse data agent](06_lab4_omop_data_agent.md) | Grounded answers over the two summary tables | Same checked definitions; no joins between independent grains, fabricated evidence, or clinical action. |
 
 ## Checks and checkpoint
 

@@ -1,7 +1,7 @@
 # OMOP Workshop Delivery Risks and Readiness
 
-The core workshop uses Fabric-native authoring. Codespaces, terminal assistants,
-and Foundry are optional, not dependencies for the four guided labs.
+The core workshop uses Fabric-native browser authoring. Foundry is optional,
+not a dependency for the four guided labs.
 
 ## Source readiness and reproducibility
 
@@ -18,10 +18,21 @@ and Foundry are optional, not dependencies for the four guided labs.
 - Separate shared-source read access, team authoring, solution sharing, Fabric App
   item access, and workshop roles. None of these substitutes for the others.
 - Verify current tenant, regional, licensing, and capacity requirements for
-  notebooks, semantic models, reports, Copilot, Data Agents, and native Fabric Apps.
+  lakehouses, notebooks, Copilot, lakehouse-backed Data Agents, and native Fabric Apps.
 - Test guest/learner accounts, not only workspace admins. An active F8 is not a
   measured concurrency envelope or a universal free-viewer/AI entitlement.
-- Rehearse SQL synchronization and model connection setup after Lab 1 writes.
+- Rehearse both Spark source reads and SQL synchronization of Lab 2's saved
+  summaries. Notebook success is not proof of the agent's SQL access.
+- Use a genuine Free account with no Pro/PPU or trial for the revised
+  assigned-workspace rehearsal. The workspace must have Fabric capacity and
+  appropriate non-Power-BI authoring access. Models/reports remain outside this
+  design; switching workspace does not remove their author-license requirements.
+  Existing reference models/reports
+  are not recovery dependencies.
+- Prior seat 101 validation in a personal workspace confirmed lakehouse/notebook creation,
+  Notebook Copilot, and empty Data Agent persistence, but source reads were
+  denied. It does not validate the current assigned-workspace route; the
+  revised end-to-end path is not yet verified.
 - Keep manual authoring and approved checkpoints available for AI/preview gaps.
 - Prevent name collisions with team-owned workspaces/lakehouses and prefixes.
 
@@ -30,8 +41,9 @@ and Foundry are optional, not dependencies for the four guided labs.
 - Keep unknown/excluded people out of the fictional assessable denominator.
 - Do not add overlapping candidate populations or interpret fixture identities
   as actual Synthea patients.
-- Model AI properties and Data Agent settings have different effects. Verify
-  the generated query and answer, not just a successful natural-language reply.
+- A lakehouse agent does not inherit reference-model DAX or relationships.
+  Verify generated queries and answers, not just a fluent reply. Its two
+  summary grains are independent; do not join them or multiply population totals.
 - Diagnosis availability does not establish screening eligibility, complete
   follow-up, severity, clinical effectiveness, or a validated phenotype.
 - Keep public CMS aggregates separate from synthetic/fictional outcomes.
@@ -53,7 +65,8 @@ and Foundry are optional, not dependencies for the four guided labs.
 - [ ] Source deployed; full non-admin rehearsal passed
 - [ ] Source pins and completed publication/run checks recorded
 - [ ] Exact fixture and actual candidate reference results verified
-- [ ] Team ownership, schemas, OneLake and model/report access tested
+- [ ] Assigned workspace/seat, capacity, authoring, schemas, OneLake reads and local writes tested
+- [ ] Summary run IDs, notebook charts, SQL synchronization and agent answers reconcile
 - [ ] AI features and manual alternatives tested
 - [ ] Four checkpoint artifacts and downstream access verified
 - [ ] Native Fabric App prerequisites, item access, workshop roles, licenses, and source permissions reviewed

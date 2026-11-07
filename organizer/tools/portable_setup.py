@@ -148,7 +148,7 @@ def build_plan(args):
               ROOT / "organizer" / "tools" / "stage_cms.py"]
     inputs += list((ROOT / "organizer" / "templates").rglob("*"))
     inputs += [ROOT / "hackathon_guidance" / name
-               for name in ("03_lab1_omop_notebook.md", "04_lab2_omop_semantic_model.md")]
+               for name in ("03_lab1_omop_notebook.md", "04_lab2_omop_analytical_tables.md")]
     source_hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
                      for path in inputs if path.is_file()}
     plan.update({

@@ -6,10 +6,12 @@
   "license": "MIT",
   "scripts": {
     "build:hackathon-deck": "node organizer/tools/build_hackathon_deck.js",
+    "build:hdaa26-deck": "node organizer/tools/build_hdaa26_deck.js",
+    "build:open-hack-deck": "node organizer/tools/build_hdaa26_deck.js --open-hack",
     "build:decks": "npm run build:hackathon-deck",
     "build:guidance": "python organizer/tools/build_guidance_app.py --render-diagrams --strict-links",
     "test:guidance-ui": "node organizer/tools/tests/test_guidance_ui.mjs",
-    "check": "node --check organizer/tools/build_hackathon_deck.js && node --check organizer/shared/theme.js"
+    "check": "node --check organizer/tools/build_hackathon_deck.js && node --check organizer/tools/build_hdaa26_deck.js && node --check organizer/shared/theme.js"
   },
   "dependencies": {
     "pptxgenjs": "^3.12.0"

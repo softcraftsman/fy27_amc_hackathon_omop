@@ -36,13 +36,16 @@ of live items. The learning-App build did not recheck the live workspace.
 | `organizer/tools/build_learning_hub.py` | Compiles reviewed lessons into backend-only content and copies the shared theme |
 | This guide | Reviewed capabilities, app navigation, permissions, and a gated manual publishing procedure |
 
-Each lab targets 30–35 minutes and follows the earlier workshop pattern: a blank
-item, short Copilot prompts, small fallback snippets, and a checkpoint. Participants
-attach the facilitator-prepared `AMC_OMOP_Lab_Reference` lakehouse read-only. The
-reviewed preparation scaffold (the eight Python cells run by notebook 08) lives in
-`organizer/omop-lab-reference-preparation.md`, not in the learner path. Rehearse
-access to that lakehouse, model creation from it, and timing with a participant
-account before the event; local tests do not establish timed completion.
+Each lab targets 30–40 minutes, with short Fabric notebook Copilot prompts,
+fallback snippets or manual steps, and a checkpoint. Participants create
+`OMOP_Learning_Lakehouse` with schemas and approved OMOP shortcuts in
+the assigned Fabric-capacity workspace. Labs 1-3 reuse one notebook for exploration,
+saved analytical summaries and charts; Lab 4 selects those summaries directly
+in a lakehouse Data Agent. No Power BI items or Pro/PPU are required.
+`AMC_OMOP_Lab_Reference` is an optional independent fictional example, not
+the core source or a replacement for live participant validation.
+Rehearse the full revised path under a genuine Free identity; local builds
+do not establish source access, agent answers, or timed completion.
 
 Open `hackathon_guidance/app/index.html` directly in a browser for review. No local server,
 external scripts, telemetry, runtime downloads, or data connections are required.
@@ -176,7 +179,7 @@ lesson files in that static bundle. Therefore:
 - Use verified Rayfin model policies and/or Functions for enforcement, never
   client-only filtering. Validate the installed SDK's custom role/identity mapping
   before choosing claim-based roles versus protected membership records.
-- Links to notebooks, models, reports, and Data Agents grant no authoring or source
+- Links to notebooks, lakehouses, and Data Agents grant no authoring or source
   permission. These remain separately built, validated, and shared lab artifacts.
 
 ## Proposed navigation
@@ -190,9 +193,9 @@ stable page IDs/routes without copying all lesson bodies into its static assets.
 | Start | 01 · Introduction | `01_intro.md` | `01_intro.html` |
 | Start | 02 · Environment check | `02_environment_check.md` | `02_environment_check.html` |
 | Guided labs | 03 · Lab 1: Notebook | `03_lab1_omop_notebook.md` | `03_lab1_omop_notebook.html` |
-| Guided labs | 04 · Lab 2: AI-ready model | `04_lab2_omop_semantic_model.md` | `04_lab2_omop_semantic_model.html` |
-| Guided labs | 05 · Lab 3: Report | `05_lab3_omop_report.md` | `05_lab3_omop_report.html` |
-| Guided labs | 06 · Lab 4: Data Agent | `06_lab4_omop_data_agent.md` | `06_lab4_omop_data_agent.html` |
+| Guided labs | 04 · Lab 2: Analytical tables | `04_lab2_omop_analytical_tables.md` | `04_lab2_omop_analytical_tables.html` |
+| Guided labs | 05 · Lab 3: Notebook charts | `05_lab3_omop_notebook_charts.md` | `05_lab3_omop_notebook_charts.html` |
+| Guided labs | 06 · Lab 4: Lakehouse agent | `06_lab4_omop_data_agent.md` | `06_lab4_omop_data_agent.html` |
 | Open hack | 07 · Kickoff | `07_open_hack_kickoff.md` | `07_open_hack_kickoff.html` |
 | Open hack | 08 · Challenges | `08_open_hack_challenges.md` | `08_open_hack_challenges.html` |
 | Open hack | 09 · Architecture | `09_architecture.md` | `09_architecture.html` |
@@ -203,8 +206,14 @@ stable page IDs/routes without copying all lesson bodies into its static assets.
 Suggested overview header:
 
 > **OMOP: build, verify, explain.** Start with the environment check, then carry
-> one verified result through a notebook, an AI-ready semantic model, a report,
-> and a Data Agent. Bring those skills into your team's open hack.
+> one checked result through notebook exploration, analytical lakehouse tables,
+> notebook charts, and a lakehouse Data Agent. Bring those skills into your team's open hack.
+
+Source and offline HTML filenames describe the current labs. The guidance builder
+maps Lab 2 and Lab 3 to the original internal lesson IDs
+`04_lab2_omop_semantic_model` and `05_lab3_omop_report`; protected-app bookmarks
+and SQL release decisions remain unchanged. The protected content build rewrites
+offline page links to those stable IDs before the normal release filtering.
 
 Progression remains facilitated through checkpoints. The static package exposes all
 lessons by design; separating files is preparation for a protected host, not access
@@ -348,14 +357,14 @@ These are documentation-based checks, **not claims about the target workspace**.
 | Fabric Apps workload | Tenant admin must enable the preview workload for the approved users/groups; confirm supported region, assigned active capacity, and current availability [1, 3]. Do not change tenant settings automatically. |
 | Historical **F8** | Confirm current capacity assignment, active state, region, license mode, and utilization. App hosting/backend/SQL child services consume capacity; an earlier F8 assignment is not a readiness or sizing result [1, 7]. |
 | Native app readers | Verify Fabric App entitlement and item Run and interact permissions. Do not apply Org app/Power BI audience licensing assumptions to the native app [1]. |
-| Power BI lab artifacts | Report/model authoring and consumption have their own licensing and permissions. Below F64, do not promise Free-only Power BI consumption; this is separate from the guidance app [7]. |
+| Free-only lab path | Lakehouse, notebook, analytical tables/charts and direct lakehouse Data Agent; no Power BI authoring or reference-report viewing dependency. Confirm the assigned workspace's active Fabric capacity, non-Power-BI authoring access and source permissions [7, 9]. |
 | Copilot | Paid F2+ or P1+ and supported region; check tenant settings, allowed groups, and relevant workspace/capacity arrangements. A trial capacity is not the paid-capacity prerequisite [8]. |
 | Data Agent | Paid F2+ or P1+ with Fabric enabled, applicable AI policy, and authorized data sources. App availability does not establish agent readiness [9]. |
 | Foundry stretch | Separate optional service, access, resource, and spend review; not provisioned or bundled by this hub. |
 
 Current F8, if confirmed paid and enabled, may meet the documented AI capacity floor;
-that does **not** prove sufficient headroom for concurrent notebooks, model refresh,
-report authoring, and AI traffic. Before any capacity recommendation, review current
+that does **not** prove sufficient headroom for concurrent notebooks, table writes,
+SQL queries, and AI traffic. Before any capacity recommendation, review current
 utilization/throttling and a regional cost estimate. Do not silently resize, start a
 trial, change tenant AI/data-residency policy, or enable cross-geo processing. If an AI
 gate is not approved, use the curriculum's manual path or defer the affected lab.
@@ -364,7 +373,8 @@ gate is not approved, use the curriculum's manual path or defer the affected lab
 
 Before any hosted copy or workspace item is shared:
 
-- Confirm the rewritten course teaches **FIT: 10 fictional people: 3 up to date,
+- The core course uses dynamic OMOP people/visit checks and two learner-owned
+  analytical summaries. Keep **optional FIT: 10 fictional people: 3 up to date,
   2 potential gaps, 3 unknown, 2 not eligible**. Only 5 are assessable:
   **2 / 5 = 40%**, not 2 / 10. Keep this clearly separate from the **read-only
   Synthea OMOP candidate register of 26 track/candidate pairs**. Its population,
@@ -377,7 +387,7 @@ Before any hosted copy or workspace item is shared:
 - Publish instructions/definitions only. Exclude patient/business rows, notebook
   execution outputs, secrets, connection strings, Athena files, and licensed vocabulary
   exports. Even an instructional code fence must be reviewed before sharing.
-- Teams build their own semantic models, reports, and Data Agents. They are **not**
+- Learners build their own lakehouse, notebook, summaries/charts, and Data Agent. They are **not**
   automatically present because local course pages or engineering items exist.
   Existing baseline models/ontology are context, not deployed OMOP-course deliverables.
 - Review every `manifest.json` reference. This build reads only the twelve explicit

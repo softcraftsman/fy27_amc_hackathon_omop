@@ -46,6 +46,9 @@ try {
   };
   await page.goto(origin);
   await page.waitForFunction(() => document.querySelectorAll(".lesson-card").length === 2);
+  assert.match(await page.$eval(".hero", element => element.innerText), /lakehouse Data Agent/);
+  assert.match(await page.$eval(".hero", element => element.innerText), /assigned Fabric-capacity workspace/);
+  assert.match(await page.$eval(".hero .lead", element => element.innerText), /AI-supported analysis/);
   const initialRequests = catalogRequests;
   await page.evaluate(() => {
     window.dispatchEvent(new Event("focus"));
@@ -91,7 +94,7 @@ try {
   }), true, "Errors retain red styling");
   await page.goto(origin + "/?lesson=03_lab1_omop_notebook");
   await page.waitForFunction(() => document.querySelector("article")?.innerText.includes("Explore OMOP with Copilot"));
-  assert.match(await page.$eval("article", element => element.innerText), /30–40 minutes/);
+  assert.match(await page.$eval("article", element => element.innerText), /30[–-]40 minutes/);
   assert.doesNotMatch(await page.$eval("article", element => element.innerText), /def publication_snapshot|source_tables_uri/);
   assert.match(await page.$eval("article", element => element.innerText), /Why this matters/);
   for (const theme of ["light", "dark"]) {
@@ -139,11 +142,19 @@ try {
 
   const navigation = await browser.newPage();
   const lessons = JSON.parse(await readFile("rayfin/functions/src/lessons.json", "utf8"));
+  const lessonIds = new Set(lessons.map(lesson => lesson.id));
   for (const lesson of lessons) {
     assert.doesNotMatch(lesson.body, /!!! copilot/, `${lesson.id} renders nested Copilot callouts`);
     assert.match(lesson.body, /Learning resources and help/, `${lesson.id} links to help at the top`);
     assert.match(lesson.body, /id="[^"]+--learning-resources"/, `${lesson.id} includes learning resources`);
+    for (const [, target] of lesson.body.matchAll(/href="([0-9]{2}_[^"#]+)\.html(?:#[^"]*)?"/g)) {
+      assert.ok(lessonIds.has(target), `${lesson.id} links to a stable release ID: ${target}`);
+    }
   }
+  assert.match(lessons.find(lesson => lesson.id === "04_lab2_omop_semantic_model").body,
+    /04_lab2_omop_analytical_tables\.md/);
+  assert.match(lessons.find(lesson => lesson.id === "05_lab3_omop_report").body,
+    /05_lab3_omop_notebook_charts\.md/);
   await navigation.setRequestInterception(true);
   navigation.on("request", request => {
     if (request.url().endsWith("/api/workshop") && request.postData()?.includes('"catalog"')) {

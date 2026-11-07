@@ -10,9 +10,10 @@ fictional screening evidence with recorded Synthea diagnoses.
 
 **You build:** A Fabric notebook named `Lab 1 - OMOP evidence`, with Markdown
 navigation, a read-only publication gate, two distinct evidence explorations,
-and four Delta tables in your team's lakehouse. These become the inputs to
-your [semantic model with AI properties](04_lab2_omop_semantic_model.md),
-[report](05_lab3_omop_report.md), and [data agent](06_lab4_omop_data_agent.md).
+and four Delta tables in your team's lakehouse. This optional reference scaffold
+is separate from the core [analytical-table lab](../hackathon_guidance/04_lab2_omop_analytical_tables.md),
+[notebook-chart lab](../hackathon_guidance/05_lab3_omop_notebook_charts.md),
+and [lakehouse agent lab](../hackathon_guidance/06_lab4_omop_data_agent.md).
 
 **You need**
 
@@ -805,6 +806,6 @@ four team tables read back identically, and your Lab 2 checkpoint is filled.
 :::
 
 **Previous:** [02 Environment check](02_environment_check.md)  
-**Next:** [04 Lab 2: OMOP semantic model](04_lab2_omop_semantic_model.md)  
+**Next:** [04 Lab 2: Analytical tables](../hackathon_guidance/04_lab2_omop_analytical_tables.md)
 **Reference anytime:** [11 OMOP data reference](11_omop_data_reference.md) ·
 [12 CMS reference](12_cms_reference.md) · [Workshop introduction](01_intro.md)

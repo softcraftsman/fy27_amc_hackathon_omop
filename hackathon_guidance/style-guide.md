@@ -24,14 +24,21 @@ solution, not implementing a complete healthcare platform.
 
 - Keep it simple. Include only what learners need for the current task.
 - Use in-product Fabric Copilot as the primary learning tool.
+- Use Fabric's browser tools throughout; do not introduce separate coding
+  environments or assistant subscriptions.
 - Provide copy/paste code or explicit manual steps when Copilot is unavailable.
-- Have participants build and connect at least four pieces: **notebook,
-  semantic model, report, and Data Agent**.
+- In the guided labs, connect four skills: **notebook exploration, reusable
+  analytical tables, notebook visualization, and a lakehouse-backed Data Agent**.
+  Reuse one notebook across Labs 1-3 to connect analysis, visual evidence, and
+  checked answers for the Data Agent.
 - Explain what each piece does, why it is useful, and how it relates to the others.
 - Reuse one understandable question across the four labs so each lab builds
   on the previous work.
 - Prepare learners to explore the broader datasets during the Open Hack,
   rather than limiting their understanding to a small isolated fixture.
+- Make the Open Hack open-ended. Do not prescribe a topic, disease track,
+  formula, technology, or number of artifacts. Offer optional ideas based on
+  the available data and tools supported by the workshop account and capacity.
 
 ## Communication
 
@@ -44,6 +51,9 @@ data schemas, terminology, or navigation.
 - Introduce the task and its purpose before the technical details.
 - Give exact item, schema, table, and field names when a step needs them.
 - Distinguish what participants must do from what they may explore optionally.
+- Encourage notebook analysis, Data Agents, and other supported Fabric solutions
+  by explaining what participants can accomplish. Keep licensing prerequisites
+  in Setup rather than repeating which products are not required.
 - Keep detailed schemas, implementation internals, and extended explanations
   in linked reference pages rather than the required lab path.
 - Avoid repeated cautions, administrative caveats, and lengthy prerequisites
@@ -103,8 +113,8 @@ For each substantial task:
 
 Do not assume Copilot automatically creates every artifact or exposes the same
 commands in every Fabric experience. Identify the surface being used:
-notebook Copilot, report Copilot, or another explicitly available feature.
+notebook Copilot or another explicitly available feature.
 When the interface requires manual creation, state that action directly.
-Participants should inspect generated code, DAX, relationships, and explanations,
+Participants should inspect generated code, queries, joins, and explanations,
 not treat fluent output as proof.
 

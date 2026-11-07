@@ -1,49 +1,53 @@
 # Delivering OMOP Lab Checkpoints
 
-Prepare and rehearse these reference items before the workshop. A recovery
-instruction is not evidence that a solution item already exists.
+Prepare and rehearse the revised checkpoints before the workshop. A recovery
+instruction is not evidence that an item exists or that a learner can use it.
+No checkpoint may introduce a Power BI model/report or Pro/PPU dependency.
 
 ## Required reference chain
 
-| Lab | Reference item | Required evidence |
+| Lab | Reference | Required evidence |
 |---|---|---|
-| 1 | `OMOP Lab 1 - Reference` notebook and solution lakehouse | Published-source gate; the four `lab` tables; fixture 10, 3/2/3/2, assessable 5, gap proportion 40%; actual 26-row candidate register |
-| 2 | `OMOP Learning Model - Reference` | Correct fixture relationships, disconnected candidate reference, measures, AI preparation/manual fallback, filter-context tests |
-| 3 | `OMOP Learning Report - Reference` | Fixture and candidate evidence visibly separated; numbers reconcile to notebook/model |
-| 4 | `OMOP Learning Agent - Reference` | Approved sources/configuration, answer checks, and unsupported/ambiguous-question handling |
+| 1 | Notebook source-check cells | Approved OMOP shortcuts; non-null unique keys; orphan checks; dynamic people/visit totals; visit types including unknowns |
+| 2 | Learner-owned analytical summaries | `lab.population_summary` has one row; `lab.visits_by_type` has one row per raw visit type; matching run IDs/timestamps; saved values reconcile to the source checks |
+| 3 | Notebook charts and explanation | Saved summaries reconcile; labels, denominator, unknowns, empty results, source and limitations are explained |
+| 4 | Lakehouse-backed Data Agent | Only the intended summary tables selected; checked answers; unsupported/ambiguous-question handling; one improvement and recheck |
 
-Fixture people must never be linked to Synthea/Gold people. Candidate counts may
-overlap and are not additive. Do not replace missing real cohort support with
-fictional evidence.
+Labs 1-3 reuse the same notebook. Lab 4 does not inherit measures or
+relationships from the existing reference models. Population and visit-type
+summaries are independent grains, not join partners.
 
-## Release using real permissions
+The fictional FIT fixture remains an independent optional exercise. It is not
+a replacement for the source-backed people/visits checkpoints.
 
-1. Use an organizer-controlled solutions workspace and schema-enabled solution
-   lakehouse. Keep its writes separate from shared OMOP and Gold.
-2. Build the items in dependency order and record the completed source run.
-3. Use approved item sharing and stage-specific security groups where supported.
-   Do not grant workspace-wide Viewer access while claiming that only one
-   checkpoint is visible.
-4. Test with a learner account: item visibility, source-data access, semantic-model
-   Read/Build requirements for the intended activity, and team authoring rights.
-5. Release the relevant item when a lab checkpoint is reached. Viewing a solution
-   is not permission to modify it.
-6. Let a learner use a reference model/report in place only when downstream
-   permissions support that path. Otherwise provide a tested team-owned copy or
-   facilitator-assisted rebuild; do not assume every item type copies reliably.
+## Recovery using real permissions
 
-Lab 3 and Lab 4 depend on the semantic model, not on publication of the final Org
-app. App audience access and model/source permissions must be tested separately.
+1. Keep organizer reference writes separate from shared OMOP/Gold. Use
+   schema-enabled storage and record the source publication used.
+2. Prepare reviewed code cells and instructions that a learner can execute in
+   their assigned Fabric-capacity workspace. Do not distribute source rows.
+3. Rehearse with a genuine Fabric Free identity without Pro/PPU or a trial.
+   Test source reads, learner-owned writes, saved readback, SQL synchronization,
+   and direct lakehouse agent answers separately.
+4. If sharing an organizer reference, grant only the reviewed access and test
+   it as the learner. Visibility does not grant source data access, edit rights,
+   or the ability to copy an item. Never use organizer credentials.
+5. Release only the relevant checkpoint. Use the existing SQL lesson-release
+   controls separately; navigation visibility is not data security.
+
+The learning hub is a native Fabric App, not a Power BI Org app. Opening it does
+not authorize linked source data or learner item creation.
 
 ## If a checkpoint is unavailable
 
-Pause the dependent exercise, use the lab's deterministic manual/reference
-questions, and record the blocker. Do not guess missing counts, silently change
-the population, or direct learners to run/reset the shared platform builders.
+Pause dependent execution and capture the blocker. Learners can review code or
+prepare agent instructions, but those are not successful source reads or a
+completed working agent. Do not guess missing counts, silently change the
+population, activate a trial, or rerun/reset the shared platform.
 
 ## Privacy and publication
 
-Release source code, descriptions, approved screenshots, and aggregate checks,
-not patient extracts or licensed Athena files. A public download, unlisted URL,
-client-side page code, or saved browser progress is not a confidentiality control.
-Publishing guidance or checkpoints outside the tenant requires separate review.
+Release reviewed code, descriptions, approved screenshots, and safe aggregate
+checks, not patient extracts, credentials, or licensed Athena files. Aggregates
+still need any applicable disclosure review. Publishing guidance or checkpoints
+outside the tenant requires separate approval.

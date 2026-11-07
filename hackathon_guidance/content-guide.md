@@ -1,13 +1,15 @@
 
 ## Data access and learner ownership
 
-- Participants create a **schema-enabled lakehouse in their own assigned workspace**.
+- Participants create **`OMOP_Learning_Lakehouse` with schemas enabled in their
+  capacity-backed assigned workspace** (`fw-amc-fabric-lab-participant-<seat>`),
+  using the supplied Fabric Free account and workshop capacity.
 - Use **OneLake shortcuts** to approved tables in the primary OMOP or Gold
   lakehouses rather than making unnecessary source copies.
 - Explain that shortcuts organize access to data stored elsewhere; they do
   not grant permissions, freeze source versions, or inherently prevent writes.
 - Shared tables and reference artifacts remain read-only. Learner-created
-  artifacts and any derived tables belong in the assigned workspace.
+  artifacts and any derived tables belong in their assigned workspace.
 - Make the difference between shared sources, local shortcuts, and local
   derived outputs clear. Never direct a learner to write through a shortcut.
 - Explain Bronze as raw inputs, Silver as cleaned/typed data, and Gold as
@@ -23,18 +25,60 @@ The current question is:
 |---|---|
 | Setup | Create the learner lakehouse and approved OMOP shortcuts |
 | Lab 1: Notebook | Explore people and visits; check keys, grain, and aggregate counts |
-| Lab 2: Semantic model | Connect people to visits and define reusable, described measures |
-| Lab 3: Report | Visualize the checked measures and understand filter behavior |
-| Lab 4: Data Agent | Ask questions over the same model, verify answers, and improve one answer |
-| Open Hack | Explore broader evidence and extend the same solution-building pattern |
+| Lab 2: Analytical tables | Save checked population and visit-type summaries as learner-owned Delta tables |
+| Lab 3: Notebook visualization | Chart the saved results and explain denominators, unknowns, and limitations |
+| Lab 4: Lakehouse Data Agent | Query the summary tables directly, verify answers, and improve one answer |
+| Open Hack | Choose your own question and tools; build and check a useful result |
 
 Use `cdm.person` and `cdm.visit_occurrence` for the core analytical chain.
 Introduce `cdm.condition_occurrence` and `workshop.candidate_readiness` to help
 learners discover the broader dataset.
 
+Labs 1-3 reuse `OMOP Learning Notebook`. Lab 2 writes only
+`lab.population_summary` (one population row) and `lab.visits_by_type`
+(one row per raw visit type, including null), sharing an `analysis_run_id`
+and `generated_at_utc`. Lab 3 reads those saved outputs, not hidden notebook
+variables. Lab 4 selects those lakehouse tables directly for conversational analysis.
+Independent summary grains must not be joined or have population totals
+summed across visit types. Source publication metadata stays with the notebook.
+
+Frame the path around useful analysis: notebooks explore and visualize evidence,
+lakehouse tables make checked results reusable, and Data Agents support
+conversational questions grounded in that evidence. Keep essential licensing
+and account prerequisites in Setup rather than repeating product exclusions.
+Feature support and data permissions remain separate prerequisites. Lesson filenames
+must describe their current content. Keep internal lesson IDs stable so
+protected-app bookmarks and SQL release decisions survive filename changes.
+
 The fictional FIT fixture is **optional**, not the backbone of the four labs
 or a replacement for learning the shared datasets. If used, keep it separate
 from synthetic OMOP/Gold people and label its known-answer purpose clearly.
+
+## Open Hack
+
+- Let teams choose any question or useful tool supported by approved workshop
+  data. Do not assign a disease track, calculation, artifact count, or solution
+  architecture.
+- Present possible ideas separately from instructions. Teams may adapt an idea,
+  combine ideas, or propose something else.
+- Use the OMOP tables, Gold model source tables, public CMS references, and
+  shared ontology as a discovery map, not mandatory ingredients.
+- Explain synthetic Gold experience/access examples separately from public CMS
+  measures. Existing model definitions do not guarantee live data availability.
+- Recommend notebooks with charts, schema-enabled lakehouses and shortcuts,
+  SQL queries, lakehouse-backed Data Agents, and available pipelines as a
+  toolkit for analysis, AI-supported questions, and reproducible workflows.
+- Help teams select tools supported by the supplied account, assigned capacity,
+  permissions, and settings. Explain each tool's contribution to the solution
+  rather than listing products they can omit.
+- Keep artifact-location and Copilot support claims tied to participant
+  validation. Feature licensing is not proof of access in the assigned workspace.
+- Ask for a working result, a reproducible check, and an explanation of what
+  the data can and cannot establish. Do not mandate a rate or denominator when
+  the chosen question does not use one.
+- Teamwork does not require shared credentials or unapproved access to another
+  seat's workspace. Use existing collaboration permissions or approved
+  screen-sharing; do not instruct learners to grant access themselves.
 
 ## Ontology introduction
 
@@ -42,10 +86,10 @@ End Lab 4 with a short bridge, then introduce the ontology through a
 **5-10-minute guided exploration at Open Hack kickoff**.
 
 - Explain ontology as domain entities and relationships, graph as relationship
-  exploration, and semantic model as analytical relationships and measures.
+  exploration, and analytical tables as checked results with explicit grains.
 - Inspect an entity, its backing table, and one demonstrated relationship.
 - Connect the relationship to a possible question and explain how to verify
-  an analytical answer using its source tables or model.
+  an   analytical answer using its source tables and notebook/SQL checks.
 - State that the existing shared ontology is **Gold-backed**, not a complete
   representation of OMOP or every disease track.
 - Do not imply that the Lab 4 Data Agent automatically uses the ontology or graph.
@@ -71,7 +115,7 @@ course to every page.
 - Keep public CMS facility aggregates separate from synthetic patient-level
   conclusions and fictional examples.
 - Keep source rows and detailed diagnostics in approved Fabric surfaces.
-  GitHub Copilot and Git receive only approved technical metadata, redacted
+  External assistants and repositories receive only approved technical metadata, redacted
   aggregates, code, or fabricated examples.
 - Never include credentials, tokens, private vocabulary files, or patient
   extracts in instructions, screenshots, repositories, or external assistants.
@@ -112,7 +156,10 @@ After edits to this guide are approved:
 - Is every required instruction aimed at a participant?
 - Does the page teach a Fabric capability while exploring the sample dataset?
 - Is the next action obvious, with an appropriate Copilot prompt and fallback?
-- Does the lab reuse earlier work and contribute to the four-piece solution?
+- Does the guided lab reuse earlier work and contribute to the checked
+  notebook, analytical-table, visualization, and lakehouse-agent path?
+- Can an Open Hack team choose its own question and demonstrate useful,
+  reproducible analysis with tools available to its workshop account?
 - Can the participant check the answer without assuming a fixed synthetic count?
 - Are optional material and coach-only operations outside the core path?
 - Are shared-source boundaries, data interpretation, and privacy preserved?

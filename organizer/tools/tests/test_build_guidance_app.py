@@ -75,7 +75,7 @@ class GuidanceAppTests(unittest.TestCase):
     def test_exact_navigation_and_prev_next_and_valid_fragments(self):
         expected = [
             "01_intro.md", "02_environment_check.md", "03_lab1_omop_notebook.md",
-            "04_lab2_omop_semantic_model.md", "05_lab3_omop_report.md",
+            "04_lab2_omop_analytical_tables.md", "05_lab3_omop_notebook_charts.md",
             "06_lab4_omop_data_agent.md", "07_open_hack_kickoff.md",
             "08_open_hack_challenges.md", "09_architecture.md", "10_foundry_stretch.md",
             "11_omop_data_reference.md", "12_cms_reference.md",
@@ -97,6 +97,29 @@ class GuidanceAppTests(unittest.TestCase):
         self.assertEqual([], manifest["references"])
         self.assertIn('href="#main"', document)
         self.assertIn('lang="en"', document)
+
+    def test_renamed_lesson_files_preserve_release_ids_and_fragments(self):
+        self.write(
+            "# Introduction\n\n"
+            "[Tables](04_lab2_omop_analytical_tables.md#checkpoint)\n\n"
+            "[Charts](05_lab3_omop_notebook_charts.md#checkpoint)\n"
+        )
+        artifacts = app.build(self.source)
+        introduction = self.lesson(artifacts)
+        for filename, lesson_id in (
+            ("04_lab2_omop_analytical_tables", "04_lab2_omop_semantic_model"),
+            ("05_lab3_omop_notebook_charts", "05_lab3_omop_report"),
+        ):
+            with self.subTest(filename=filename):
+                self.assertNotIn(lesson_id + ".html", artifacts)
+                self.assertIn(
+                    f'href="{filename}.html#{lesson_id}--checkpoint"', introduction,
+                )
+                self.assertIn(
+                    f'id="{lesson_id}--checkpoint"',
+                    artifacts[filename + ".html"].decode(),
+                )
+        self.assert_packaged_links(artifacts)
 
     def test_escaped_code_html_tables_admonitions_and_nested_lists(self):
         self.write("""# <Unsafe title>

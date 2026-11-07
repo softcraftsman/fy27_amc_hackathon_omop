@@ -64,6 +64,21 @@ try {
     }
   }
 
+  await page.goto(pathToFileURL(path.join(root, "hackathon_guidance", "app",
+    "04_lab2_omop_analytical_tables.html")).href);
+  assert.ok(await page.$$eval("article .admonition-copilot", nodes =>
+    nodes.length >= 3 && nodes.every(node => !node.closest("details"))),
+  "Lab 2's staged Copilot prompts stay on the main path");
+  assert.equal(await page.$$eval("article details.course-reference", nodes =>
+    nodes.length === 3 && nodes.every(node => !node.open)), true,
+  "All three Lab 2 reference cells are collapsed initially");
+  assert.equal(await page.$$eval("article pre", nodes =>
+    nodes.length === 3 && nodes.every(node => node.closest("details.course-reference"))), true,
+  "Lab 2 code belongs only to optional fallbacks");
+  await page.click("article details.course-reference > summary");
+  assert.equal(await page.$eval("article details.course-reference", node => node.open), true);
+
+  await page.goto(url);
   await page.setJavaScriptEnabled(false);
   await page.reload();
   assert.equal(await page.$eval("#course-menu", node => node.open), true);
