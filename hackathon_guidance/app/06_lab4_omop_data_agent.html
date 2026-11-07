@@ -175,14 +175,14 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
-<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
-<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Spark SQL</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Dataflow Gen2</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Copilot charts</a></li>
 <li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
-<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Ideas and tools</a></li>
 <li><a href="09_architecture.html">09 · Architecture</a></li>
 </ul>
 <h2>Stretch</h2><ul>
@@ -202,17 +202,21 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <p class="source">Guided labs · Source: <code>06_lab4_omop_data_agent.md</code></p>
 <h2 id="06_lab4_omop_data_agent--lab-4-build-and-check-a-lakehouse-data-agent">Lab 4: Build and Check a Lakehouse Data Agent</h2>
 <p><a href="#06_lab4_omop_data_agent--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Ask a lakehouse-backed Data Agent questions about checked summaries,
-verify its answers, and improve one instruction.</p>
+<p><strong>Goal:</strong> Build a Data Agent over your checked summaries, prove its answers
+against saved evidence, and improve one instruction without changing the answer key.</p>
 <p><strong>Time:</strong> 30–40 minutes.</p>
 <p><strong>You build:</strong> A draft <code>OMOP Learning Agent</code> in your capacity-backed <strong>assigned workspace</strong>.</p>
 <p><strong>You need:</strong> Your schema-enabled <code>OMOP_Learning_Lakehouse</code>, the two saved
-<code>lab</code> Delta summaries, and the saved numeric checks in <code>OMOP Learning Notebook</code>
-from <a href="05_lab3_omop_notebook_charts.html">Lab 3</a>. Eligible paid <strong>F2+</strong> capacity, Data Agent
+<code>lab.population_summary</code> and <code>lab.visits_by_type</code> saved by
+<a href="04_lab2_omop_analytical_tables.html">Lab 2</a>, and the <strong>Lab 3 — Checked findings</strong>
+Markdown cell in your existing <code>OMOP Learning Notebook</code> from
+<a href="05_lab3_omop_notebook_charts.html">Lab 3</a>. Keep its totals, ratio, raw type counts,
+analysis run ID, and UTC generation timestamp. Source version may be
+<strong>not supplied</strong>. Eligible paid <strong>F2+</strong> capacity, Data Agent
 and AI tenant settings, and source access must be enabled. If unavailable,
 ask your coach; do not start trials, change tenant settings, or broaden access.
 Your notebook&#x27;s checked summaries are the evidence for the agent&#x27;s
-conversational answers.</p>
+conversational answers. No Python variables from earlier labs are required.</p>
 <p><strong>Our question:</strong> Total people, recorded visits, distinct people with visits,
 visits / all people, and visits by raw <code>visit_source_value</code>.</p>
 <h3 id="06_lab4_omop_data_agent--why-this-matters">Why this matters</h3>
@@ -222,8 +226,11 @@ source, explain its grains and limitations, and check answers against known resu
 <hr>
 <h3 id="06_lab4_omop_data_agent--part-a-create-the-agent-manually-7-minutes">Part A: Create the agent manually (7 minutes)</h3>
 <ol start="1">
-<li><p>Check that the <strong>saved</strong> summaries still pass Lab 3 Part A. Retain their
-analysis run ID and numeric results; do not refresh during these tests.</p></li>
+<li><p>Open your existing notebook with <code>OMOP_Learning_Lakehouse</code> as default.
+Rerun <strong>Lab 3 Part A</strong>, compare its results with your Lab 2 notes, and use
+<strong>Lab 3 — Checked findings</strong> as the answer key. Continue only if the saved
+summaries still match. Keep the answer key unchanged and do not refresh
+the dataflow during these tests.</p></li>
 <li><p>In <strong>your assigned workspace</strong>, choose the <strong>Data agent</strong> creation option and name the
 item <code>OMOP Learning Agent</code>. If the option or location is unavailable, ask
 your coach; do not move to shared resources or assume another UI route works.</p></li>
@@ -235,7 +242,9 @@ your coach; do not move to shared resources or assume another UI route works.</p
 </ol>
 <p>Manual creation is the fallback and the core path. Notebook Copilot helps
 draft instructions; do not assume it creates or configures the agent UI.
-Controls can vary; ask your coach if the required source/table selection is missing.</p>
+Controls can vary; ask your coach if the required source/table selection is missing.
+The agent queries the saved lakehouse tables, not your notebook variables,
+charts, or Markdown notes.</p>
 <aside class="admonition admonition-caution"><strong>Table selection is not a security boundary</strong><p>The agent&#x27;s source access is based on the querying user&#x27;s permissions.
 Selecting two tables is task scoping, not row-level security or a permission
 grant. Do not broaden lakehouse or shared-source permissions to get an answer.
@@ -247,7 +256,10 @@ aggregates:</p>
 <aside class="admonition admonition-copilot"><strong>Notebook Copilot: draft agent instructions</strong><p>Draft instructions for a lakehouse-backed OMOP Learning Agent selecting
 only lab.population_summary (one global row) and lab.visits_by_type
 (raw source visit-type counts). Explain all-people denominator, independent
-grains with no join, matching refresh metadata, null types and empty data.
+grains with no join, matching analysis_run_id and generated_at_utc, null
+versus empty source values, and empty data. Read global totals from the
+single population row; never derive people counts from type counts.
+Source version is not a column in either summary; do not invent it.
 Refuse unsupported time/facility breakdowns and clinical inference.</p></aside>
 <p>Review the suggestion and <strong>manually paste</strong> it into the agent instructions.
 If Copilot is unavailable, paste this complete fallback:</p>
@@ -272,12 +284,17 @@ single <code>analysis_run_id</code> and <code>generated_at_utc</code> from the p
 Type counts must sum to the population row&#x27;s recorded visits. If metadata is
 missing or mixed, totals disagree, or the population table has zero or multiple
 rows, stop and explain that the saved refresh must be checked.
+Global counts must be nonnegative, and people with visits cannot exceed
+total people or recorded visits. Type counts must be positive, with exactly
+one row per raw source value; stop if these checks fail.
 An empty type table is valid only when recorded visits is zero; it supplies no
 type-row run IDs and no meaningful type comparison. State that limitation.</p>
 <p>State the analysis run ID, recorded-activity scope, denominator, and units
 when relevant. <code>generated_at_utc</code> is output-generation time, not encounter
-time. The source publication/version is documented separately in the notebook;
-do not invent it or claim these tables contain it.
+time. Source publication/version notes are kept separately in the notebook
+and may say &quot;not supplied&quot;. The notebook is not an agent data source.
+If asked for a source version, explain that it is not available in these
+summary tables; do not invent it or equate it with the analysis run ID.
 These summaries have no dates of care, facility, demographics, patient IDs,
 or clinical outcomes. Do not invent time/facility breakdowns, infer clinical
 eligibility, severity, causation, readmissions, or complete care.
@@ -290,13 +307,14 @@ selected lakehouse tables explicitly, and verify answers against their contents.
 <h3 id="06_lab4_omop_data_agent--part-c-ask-and-check-against-saved-numeric-results-13-minutes">Part C: Ask and check against saved numeric results (13 minutes)</h3>
 <p>Start a fresh conversation for each question. Keep an
 <strong>asked / expected numeric result or limitation / observed / pass-or-fail</strong> log
-in a Markdown cell in your existing notebook. Fill expected values from Lab 3
-<strong>before</strong> asking; do not use the agent to create its own answer key.</p>
+in a Markdown cell headed <strong>Lab 4 — Agent checks</strong> in your existing notebook.
+Fill expected values from <strong>Lab 3 — Checked findings</strong> <strong>before</strong> asking;
+do not use the agent to create its own answer key.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Ask the agent</th>
 <th scope="col">Check against your saved evidence</th>
 </tr></thead><tbody>
-<tr><td>How many total people, recorded visits, and distinct people with visits are there? Identify the analysis run.</td><td>The three numbers and single run ID from <code>population_summary</code></td></tr>
+<tr><td>How many total people, recorded visits, and distinct people with visits are there? Identify the analysis run and generation timestamp.</td><td>The three numbers, single run ID, and UTC timestamp saved in Lab 3</td></tr>
 <tr><td>What is visits per person? Show numerator, denominator, units, and whether people without visits are included.</td><td>Saved recorded visits / <strong>all</strong> saved people; null/undefined for empty population</td></tr>
 <tr><td>Compare recorded visits for <strong>[actual raw type A]</strong> and <strong>[actual raw type B]</strong>. Include unknown types in the overall distribution and reconcile the total.</td><td>Actual saved type counts and their sum; no per-type person denominator</td></tr>
 <tr><td>What was the monthly visit trend at each facility?</td><td>Unsupported: no encounter dates or facility fields; generation timestamp is not encounter time</td></tr>
@@ -309,14 +327,18 @@ result is a valid limitation, not permission to invent rows.</p>
 <p>If query details are exposed, inspect selected tables and calculations:
 no join, no population sum across types, and no fabricated filters. Check
 unrounded arithmetic with the saved ratio; display rounding alone is not a
-failure. A convincing narrative with the wrong denominator fails.</p>
+failure. A convincing narrative with the wrong denominator fails.
+The lakehouse-backed agent generates <strong>T-SQL</strong> for the SQL analytics endpoint.
+Your notebook checks use <strong>Spark SQL</strong>; do not paste <code>%%sql</code> cell magic into
+agent example queries.</p>
 <hr>
 <h3 id="06_lab4_omop_data_agent--part-d-revise-one-instruction-or-example-and-recheck-5-minutes">Part D: Revise one instruction or example and recheck (5 minutes)</h3>
 <p>Choose one unclear or failed answer. In notebook Copilot:</p>
 <aside class="admonition admonition-copilot"><strong>Notebook Copilot: improve one instruction</strong><p>Using only these schema definitions and an approved aggregate test result,
 suggest one instruction or example change for a lakehouse Data Agent.
 Preserve the saved totals and grains. Separate wording errors from a wrong
-source query or mixed refresh; do not invent data to satisfy the question.</p></aside>
+source query or mixed refresh; do not invent data to satisfy the question
+or change the Lab 3 answer key.</p></aside>
 <p>Review the change and apply it <strong>manually</strong> in the agent editor. Without
 Copilot, clarify the corresponding sentence in Part B. For example, add:</p>
 <blockquote><p>Example: “What is the denominator for visits per person?” Use the single
@@ -324,7 +346,8 @@ Copilot, clarify the corresponding sentence in Part B. For example, add:</p>
 never derive a denominator by adding visit-type counts.</p></blockquote>
 <p>Ask the original question again in a fresh conversation. Also recheck the
 denominator question and unsupported monthly/facility question so the change
-does not improve one answer by weakening another. Record before/after results.
+does not improve one answer by weakening another. Record before/after results
+in <strong>Lab 4 — Agent checks</strong>, against the same saved numeric answer key.
 If every initial answer passed, clarify one instruction and verify the same
 checks still pass. Save the draft agent and notebook.</p>
 <aside class="admonition admonition-caution"><strong>Fix the right layer</strong><p>Wrong saved counts or mixed runs require the complete Lab 2 refresh and new
@@ -332,14 +355,23 @@ Lab 3 checks, not prose that overrides evidence. Wrong queries require
 source/grain checks. Never add patient sources or grant more access merely
 to make an unsupported question answerable.</p></aside>
 <hr>
-<h3 id="06_lab4_omop_data_agent--optional-bridge-to-open-hack-ontology-2-minutes">Optional bridge to Open Hack: ontology (2 minutes)</h3>
-<p>Your chain is **checked notebook → local Delta summaries → notebook charts +
-lakehouse Data Agent**. At <a href="07_open_hack_kickoff.html">Open Hack kickoff</a>, you may
-follow a short guided tour of the shared <strong>Gold-backed ontology</strong>: named domain
-entities and relationships explored as a graph. It is not a complete OMOP map
-and is <strong>not automatically a source or reasoning engine for this agent</strong>.
-You can follow the coach&#x27;s demonstration if direct access is unavailable;
-ontology authoring is optional, not another required lab.</p>
+<h3 id="06_lab4_omop_data_agent--bridge-to-open-hack-what-an-ontology-adds-2-minutes">Bridge to Open Hack: what an ontology adds (2 minutes)</h3>
+<p><strong>The tables provide evidence. An ontology provides shared business meaning:</strong>
+named entities, properties, relationships, definitions, and mappings to
+underlying data.</p>
+<p>Fabric supports adding an ontology as <strong>Data Agent context</strong>, in preview.
+The agent uses that context to interpret a business-language question, select
+a relevant underlying source, and generate SQL, KQL, or DAX for that source.
+The ontology provides meaning; the underlying source executes the query.
+It does not replace source access, validated data, or answer checking.</p>
+<p>The existing <code>AMC_Shared_Ontology</code> is <strong>Gold-backed</strong>, not mapped to your two
+OMOP summary tables. Adding it would not automatically enrich this lab&#x27;s
+answers. Keep your lab agent scoped to its two summaries.</p>
+<p>At <a href="07_open_hack_kickoff.html">Open Hack kickoff</a>, an organizer-led demonstration
+can show <strong>Organization → Facility → Measure Result</strong>, then trace a business
+question through those entities, their backing tables, and the generated query
+in a separate demo agent. Follow the coach&#x27;s demonstration; adding or authoring
+an ontology is not required to complete Lab 4.</p>
 <h3 id="06_lab4_omop_data_agent--expected-result-and-safe-recovery">Expected result and safe recovery</h3>
 <p>A saved draft agent selecting exactly two aggregate tables, a checked question
 log with earlier numeric results, and one reviewed instruction/example improvement.</p>
@@ -360,8 +392,9 @@ aggregates. Never include patient rows, business data, credentials, or tokens.</
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noreferrer">What is a Fabric Data Agent?</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Data Agent</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configurations" rel="noreferrer">Agent instructions</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources" rel="noreferrer">Use ontology as Data Agent context (preview)</a></p></li>
 <li><p>If access is blocked, retain your expected-answer log and ask your coach.</p></li>
 </ul>
 <p><strong>Previous:</strong> <a href="05_lab3_omop_notebook_charts.html">05 Lab 3: Visualize and Explain Your Findings</a></p>
 <p><strong>Next:</strong> <a href="07_open_hack_kickoff.html">07 Open Hack kickoff</a></p>
-<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="05_lab3_omop_notebook_charts.html">Previous: 05 · Lab 3: Notebook charts</a> <a rel="next" href="07_open_hack_kickoff.html">Next: 07 · Kickoff</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="05_lab3_omop_notebook_charts.html">Previous: 05 · Lab 3: Copilot charts</a> <a rel="next" href="07_open_hack_kickoff.html">Next: 07 · Kickoff</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

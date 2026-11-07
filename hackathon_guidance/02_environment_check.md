@@ -11,7 +11,7 @@ your **assigned participant workspace**, with four OneLake shortcuts.
 
 ## Why this matters
 
-Your lakehouse organizes approved sources without copying them. The notebook,
+Your lakehouse organizes approved sources without copying them. The notebook, dataflow,
 analytical tables, charts, and Data Agent you build will belong to you; shared
 OMOP and Gold sources remain read-only.
 
@@ -32,6 +32,7 @@ Use the account and seat number supplied privately to you.
 | Workshop sign-in | `amc-fabric-lab-hdaa26-<seat>@establishedcorp.com`, with your assigned seat number |
 | Authoring location | **`fw-amc-fabric-lab-participant-<seat>`**, matching your assigned account's seat number |
 | Authoring permission | Contributor or equivalent permission to create and edit your lakehouse, notebook, and Data Agent; shared sources stay read-only |
+| Dataflow Gen2 refresh | Member or higher access to your assigned workspace and access to the dataflow's connections; ask your coach to confirm these before Lab 2 |
 | First sign-in | Obtain the initial credential privately and change it when prompted |
 | Instructions | Open the learning hub separately and keep both tabs available |
 
@@ -42,7 +43,7 @@ number. Confirm the account and workspace seat numbers match. Do not use
 **My workspace**, an instructor demo workspace, or the shared source workspace
 for the guided labs.
 
-Find **Lakehouse**, **Notebook**, and **Fabric data agent** under **New item**.
+Find **Lakehouse**, **Notebook**, **Dataflow Gen2**, and **Fabric data agent** under **New item**.
 These are your starting tools for preparing data, exploring results, and
 building a conversational analysis experience. If authoring is unavailable,
 ask your coach to confirm your
@@ -82,8 +83,9 @@ Catalog visibility alone does not establish that you can read its tables.
    **Tables -> workshop** location.
 5. If an identity choice is shown, use your own identity/passthrough access,
    not delegated organizer credentials.
-6. Confirm the shortcut indicators and table schemas. Lab 1 checks actual Spark
-   reads; seeing an item or shortcut is not a successful data-read check.
+6. Confirm the shortcut indicators and table schemas. Lab 1 uses Spark SQL
+   to check actual reads of person and visit_occurrence; seeing an item or
+   shortcut is not a successful data-read check.
 
 | Shortcut | What one row represents | Used for |
 |---|---|---|
@@ -101,16 +103,33 @@ Gold tables may be added later for a coach-approved Open Hack idea. Keep their
 schema and provenance distinct from OMOP. Use approved lakehouse sources to
 extend your notebook analysis or ground a Data Agent in additional evidence.
 
+Ask your coach for the approved OMOP source publication identifier and version.
+Keep the supplied values in your notebook notes when you create it in Lab 1.
+If they were not supplied, record **not supplied**, not a guessed value.
+This is separate from the analysis refresh ID created in Lab 2.
+Missing version notes do not mean the data is unavailable; if the source
+tables cannot be read, stop and ask your coach.
+
 ---
 
-## 4. Check notebook and agent readiness
+## 4. Check Copilot, dataflow, and agent readiness
 
 Use **Fabric notebook Copilot** for in-environment code assistance where
-available. Every notebook task also has supplied code or manual steps.
+available. Lab 1 uses Spark SQL; Lab 3 uses Spark SQL for reads and checks,
+with Python assertions and charts. Both reuse `OMOP Learning Notebook`.
+Every notebook task also has supplied code or manual steps.
+
+The workshop requires eligible paid **F2 or higher** capacity and enabled AI
+tenant settings for Copilot. Ask your coach to confirm notebook Copilot and
+Dataflow Gen2 Copilot are available with your workshop account.
+In Lab 2, you create `OMOP Learning Dataflow` to prepare two local summary
+tables. Confirm the workspace and connection permissions listed above before
+starting its refresh; do not change access yourself.
+
 Data Agent creation and configuration use the Fabric interface; notebook
 Copilot does not create that item for you.
 
-Lab 4 requires an eligible paid capacity, enabled Fabric AI settings, and
+Lab 4 requires eligible paid F2+ capacity, enabled Fabric AI settings, and
 access to your lakehouse data. If Data Agent is unavailable, ask your coach;
 you can prepare its instructions and expected answers in your notebook, but
 that does not count as a completed agent lab.
@@ -134,6 +153,8 @@ Continue to Lab 1 to verify actual reads and record checked aggregates.
 | Source appears in the catalog but its folders/tables are denied | Report the failed source-read step; do not copy data or request an unrelated permission as a substitute |
 | Notebook cannot see a table | Check its default lakehouse, schema, shortcut names, and source access |
 | Copilot is unavailable | Use the lesson's supplied code |
+| Dataflow connection or refresh is denied | Ask your coach to confirm connection access and Member-or-higher workspace access; do not change permissions yourself |
+| Source publication/version was not supplied | Record **not supplied** and ask your coach; never invent a version |
 | Agent is unavailable or cannot query saved tables | Ask your coach to check feature eligibility, source access, and SQL synchronization |
 
 ## Learning resources
@@ -141,10 +162,11 @@ Continue to Lab 1 to verify actual reads and record checked aggregates.
 - [Fabric Free and capacity licensing](https://learn.microsoft.com/en-us/fabric/enterprise/licenses#per-user-or-individual-licenses)
 - [Lakehouse schemas](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas)
 - [OneLake shortcuts](https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts)
+- [Dataflow Gen2 refresh prerequisites](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-refresh)
 - [Data Agent prerequisites](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent#prerequisites)
-- [Lab 1](03_lab1_omop_notebook.md) checks source access through Spark.
+- [Lab 1](03_lab1_omop_notebook.md) checks source access through Spark SQL.
   Share the step and a redacted technical description with your coach if blocked.
 
 **Previous:** [01 Introduction](01_intro.md)
 
-**Next:** [03 Lab 1: Explore OMOP in a notebook](03_lab1_omop_notebook.md)
+**Next:** [03 Lab 1: Explore OMOP with Copilot and Spark SQL](03_lab1_omop_notebook.md)

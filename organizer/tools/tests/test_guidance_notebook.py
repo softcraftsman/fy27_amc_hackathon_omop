@@ -1,6 +1,5 @@
 """Execute the published learner cells with local fictional inputs, never Fabric."""
 
-import ast
 import os
 import re
 import shutil
@@ -150,54 +149,6 @@ class GuidanceGateTests(unittest.TestCase):
             for number, source in enumerate(cells, 1):
                 with self.subTest(page=name, cell=number):
                     compile(source, f"{page}:cell-{number}", "exec")
-
-    def learner_guard_context(self, changes=None):
-        page = ROOT / "hackathon_guidance" / "04_lab2_omop_analytical_tables.md"
-        source = re.findall(
-            r"^```python\r?\n(.*?)^```", page.read_text(encoding="utf-8"),
-            re.MULTILINE | re.DOTALL,
-        )[0]
-        guard = next(
-            node for node in ast.parse(source).body
-            if isinstance(node, ast.FunctionDef) and node.name == "check_lab_target"
-        )
-        runtime = {
-            "defaultLakehouseName": "OMOP_Learning_Lakehouse",
-            "currentWorkspaceId": "fictional-assigned-workspace",
-            "defaultLakehouseWorkspaceId": "fictional-assigned-workspace",
-            "currentWorkspaceName": "fw-amc-fabric-lab-participant-101",
-            **(changes or {}),
-        }
-        context = {
-            "re": re,
-            "notebookutils": SimpleNamespace(runtime=SimpleNamespace(context=runtime)),
-            "spark": Mock(),
-        }
-        module = ast.fix_missing_locations(ast.Module(body=[guard], type_ignores=[]))
-        exec(compile(module, str(page), "exec"), context)
-        return context
-
-    def test_learner_guard_requires_assigned_workspace_and_local_lakehouse(self):
-        self.learner_guard_context()["check_lab_target"]()
-        for changes in (
-            {"currentWorkspaceName": "My workspace"},
-            {"currentWorkspaceName": "HDAA-DataEngineering"},
-            {"currentWorkspaceName": "fw-amc-fabric-lab-demo-01"},
-            {"currentWorkspaceName": "fw-amc-fabric-lab-participant-101-copy"},
-            {"defaultLakehouseName": "OMOPLakehouse"},
-            {"defaultLakehouseWorkspaceId": "fictional-other-workspace"},
-            {"currentWorkspaceId": ""},
-        ):
-            with self.subTest(changes=changes):
-                with self.assertRaises(AssertionError):
-                    self.learner_guard_context(changes)["check_lab_target"]()
-
-    def test_learner_write_checks_workspace_before_spark_writes(self):
-        context = self.learner_guard_context({"currentWorkspaceName": "My workspace"})
-        with self.assertRaisesRegex(AssertionError, "assigned participant workspace"):
-            exec(lesson_cells("04_lab2_omop_analytical_tables.md")[1], context)
-        context["spark"].assert_not_called()
-        self.assertEqual(context["spark"].mock_calls, [])
 
     def test_every_published_python_cell_compiles(self):
         self.assertGreater(len(CELLS), 5)
@@ -417,32 +368,56 @@ class GuidanceSparkTests(unittest.TestCase):
                 visits, "visit_occurrence_id long,person_id long,visit_source_value string"
             ),
         }
-        context = {
-            "spark": SimpleNamespace(table=lambda name: tables[name]),
-            "display": Mock(), "print": Mock(),
-        }
         page = ROOT / "hackathon_guidance" / "03_lab1_omop_notebook.md"
         cells = re.findall(
-            r"^```python\r?\n(.*?)^```", page.read_text(encoding="utf-8"),
+            r"^```sql\r?\n%%sql\r?\n(.*?)^```", page.read_text(encoding="utf-8"),
             re.MULTILINE | re.DOTALL,
         )
-        for source in cells[1:]:
-            exec(compile(source, str(page), "exec"), context)
+        self.assertEqual(len(cells), 6)
+        for name, frame in tables.items():
+            view = name.replace(".", "_")
+            frame.createOrReplaceTempView(view)
+            self.addCleanup(self.spark.catalog.dropTempView, view)
+
+        def execute(source):
+            for name in tables:
+                for prefix in ("FROM ", "JOIN ", "DESCRIBE TABLE "):
+                    source = source.replace(prefix + name, prefix + name.replace(".", "_"))
+            return self.spark.sql(source)
+
+        for source in cells[:2]:
+            execute(source).collect()
+        # Model the participant's explicit stop checks before running later cells.
+        for check in execute(cells[2]).collect():
+            if check.status != "PASS" or check.failures != 0:
+                raise AssertionError(check.check_name)
+        summary = execute(cells[3]).first()
+        reconciliation = execute(cells[4]).first()
+        if reconciliation.reconciliation != "PASS":
+            raise AssertionError("Visit-type reconciliation failed")
+        by_type = execute(cells[5])
+        context = {
+            **summary.asDict(),
+            "by_type": by_type,
+            "spark": SimpleNamespace(table=lambda name: tables[name]),
+            "display": Mock(), "print": Mock(), "F": F,
+        }
+        context["display"](by_type)
         return context
 
     def test_visit_lesson_uses_all_people_and_preserves_unknown_visit_types(self):
         context = self.run_visit_lesson(
             [(1, 1980), (2, 1990), (3, 2000)],
-            [(10, 1, "outpatient"), (11, 1, "outpatient"), (12, 2, None)],
+            [(10, 1, "outpatient"), (11, 1, "outpatient"), (12, 2, None), (13, 2, "")],
         )
         self.assertEqual(context["total_people"], 3)
         self.assertEqual(context["people_with_visits"], 2)
-        self.assertEqual(context["recorded_visits"], 3)
-        self.assertEqual(context["visits_per_person"], 1.0)
+        self.assertEqual(context["recorded_visits"], 4)
+        self.assertAlmostEqual(context["visits_per_person"], 4 / 3)
         grouped = context["display"].call_args.args[0].collect()
         self.assertEqual(
             {row["visit_source_value"]: row["recorded_visits"] for row in grouped},
-            {None: 1, "outpatient": 2},
+            {None: 1, "": 1, "outpatient": 2},
         )
 
     def test_visit_lesson_handles_empty_population_and_no_recorded_visits(self):
@@ -458,7 +433,8 @@ class GuidanceSparkTests(unittest.TestCase):
             ([(1, 1980), (1, 1990)], [(10, 1, "outpatient")], "Duplicate person key"),
             ([(None, 1980)], [], "Missing person key"),
             ([(1, 1980)], [(10, 1, None), (10, 1, None)], "Duplicate visit key"),
-            ([(1, 1980)], [(10, None, None)], "Missing visit key"),
+            ([(1, 1980)], [(None, 1, None)], "Missing visit key"),
+            ([(1, 1980)], [(10, None, None)], "Missing visit person key"),
             ([(1, 1980)], [(10, 2, None)], "Unmatched visit person"),
         ]
         for people, visits, message in cases:
@@ -466,61 +442,114 @@ class GuidanceSparkTests(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, message):
                     self.run_visit_lesson(people, visits)
 
+    def test_visit_lesson_checks_category_bound_before_display(self):
+        visits = [(number, 1, f"type-{number}") for number in range(101)]
+        context = self.run_visit_lesson([(1, 1980)], visits[:100])
+        self.assertEqual(context["by_type"].count(), 100)
+        with self.assertRaisesRegex(AssertionError, "Visit-type reconciliation failed"):
+            self.run_visit_lesson([(1, 1980)], visits)
+
     def run_summary_lesson(self, people, visits):
         context = self.run_visit_lesson(people, visits)
         source_spark = context["spark"]
-        saved, writes = {}, []
-        owner = self
-
-        class MemoryWriter:
-            def __init__(self, frame):
-                self.frame = frame
-
-            def format(self, value):
-                owner.assertEqual(value, "delta")
-                return self
-
-            def mode(self, value):
-                owner.assertEqual(value, "overwrite")
-                return self
-
-            def saveAsTable(self, target):
-                owner.assertIn(target, {"lab.population_summary", "lab.visits_by_type"})
-                writes.append(target)
-                # Preserve JVM timestamp instants instead of reinterpreting
-                # Python's timezone-naive readback in the SQL session timezone.
-                saved[target] = self.frame.localCheckpoint(eager=True)
-
-        runtime = {
-            "defaultLakehouseName": "OMOP_Learning_Lakehouse",
-            "currentWorkspaceId": "fictional-assigned-workspace",
-            "defaultLakehouseWorkspaceId": "fictional-assigned-workspace",
-            "currentWorkspaceName": "fw-amc-fabric-lab-participant-101",
+        metadata_cell, = lesson_cells("04_lab2_omop_analytical_tables.md")
+        exec(metadata_cell, context)
+        run_id, timestamp = context["analysis_run_id"], context["generated_at_utc"]
+        # Fictional Dataflow destination outputs; this does not execute Power Query.
+        saved = {
+            "lab.population_summary": self.frame(
+                [(
+                    len(people), len(visits), len({row[1] for row in visits}),
+                    len(visits) / len(people) if people else None,
+                    "all rows in cdm.person, including people without visits",
+                    run_id, timestamp,
+                )],
+                "total_people long,recorded_visits long,people_with_visits long,"
+                "visits_per_person double,denominator_basis string,"
+                "analysis_run_id string,generated_at_utc timestamp",
+            ),
+            "lab.visits_by_type": context["by_type"]
+                .withColumn("analysis_run_id", F.lit(run_id))
+                .withColumn("generated_at_utc", F.lit(timestamp)),
         }
-        sql = Mock(side_effect=lambda statement: (
-            SimpleNamespace(first=lambda: SimpleNamespace(format="delta"))
-            if statement.startswith("DESCRIBE DETAIL") else None
-        ))
         context.update(
             spark=SimpleNamespace(
                 table=lambda name: saved[name] if name.startswith("lab.")
                 else source_spark.table(name),
-                createDataFrame=self.frame,
-                conf=self.spark.conf,
-                sql=sql,
-                catalog=SimpleNamespace(
-                    tableExists=lambda name: name in saved,
-                    getTable=lambda name: SimpleNamespace(tableType="MANAGED"),
-                ),
             ),
-            notebookutils=SimpleNamespace(runtime=SimpleNamespace(context=runtime)),
         )
-        with patch.object(type(source_spark.table("cdm.person")), "write",
-                          new=property(lambda frame: MemoryWriter(frame))):
-            for source in lesson_cells("04_lab2_omop_analytical_tables.md"):
-                exec(source, context)
-        self.assertEqual(writes, ["lab.population_summary", "lab.visits_by_type"])
-        return context, saved, writes
+        self.run_dataflow_readback(context, saved)
+        return context, saved, []
+
+    def run_dataflow_readback(self, context, saved):
+        page = ROOT / "hackathon_guidance" / "04_lab2_omop_analytical_tables.md"
+        cells = re.findall(
+            r"^```sql\r?\n%%sql\r?\n(.*?)^```", page.read_text(encoding="utf-8"),
+            re.MULTILINE | re.DOTALL,
+        )
+        self.assertEqual(len(cells), 3)
+        bindings = {}
+        for name in ("cdm.person", "cdm.visit_occurrence", *saved):
+            view = name.replace(".", "_")
+            frame = saved[name] if name in saved else context["spark"].table(name)
+            frame.createOrReplaceTempView(view)
+            self.addCleanup(self.spark.catalog.dropTempView, view)
+            bindings[name] = view
+
+        def execute(source):
+            for name, view in bindings.items():
+                for prefix in ("FROM ", "JOIN "):
+                    source = source.replace(prefix + name, prefix + view)
+            source = source.replace("PASTE_RUN_ID", context["analysis_run_id"])
+            source = source.replace(
+                "PASTE_UTC_TIMESTAMP", context["generated_at_utc"].isoformat()
+            )
+            return self.spark.sql(source)
+
+        # Metadata substitutes model the two pasted literals, not Python cell state.
+        with patch.object(type(context["spark"].table("cdm.person")), "write",
+                          new=property(lambda frame: self.fail("Lab 2 notebook must not write"))):
+            population = execute(cells[0]).first()
+            if population.population_check != "PASS":
+                raise AssertionError("Population summary check failed")
+            for check in execute(cells[1]).collect():
+                if check.status != "PASS" or check.failures != 0:
+                    raise AssertionError(check.check_name)
+            return execute(cells[2]).collect()
+
+    def test_dataflow_sql_readback_matches_sources_without_lab1_python_state(self):
+        cases = [
+            ([(1, 1980), (2, 1990), (3, 2000)],
+             [(10, 1, None), (11, 1, ""), (12, 2, "outpatient"), (13, 2, "outpatient")]),
+            ([], []),
+            ([(1, 1980)], []),
+        ]
+        for people, visits in cases:
+            with self.subTest(people=len(people), visits=len(visits)):
+                context, saved, _ = self.run_summary_lesson(people, visits)
+                restarted = {name: context[name] for name in (
+                    "spark", "analysis_run_id", "generated_at_utc",
+                )}
+                rows = self.run_dataflow_readback(restarted, saved)
+                self.assertEqual(sum(row.recorded_visits for row in rows), len(visits))
+                if visits:
+                    self.assertEqual(
+                        {row.visit_source_value: row.recorded_visits for row in rows},
+                        {None: 1, "": 1, "outpatient": 2},
+                    )
+
+    def chart_spark(self, saved):
+        for name, frame in saved.items():
+            view = name.replace(".", "_")
+            frame.createOrReplaceTempView(view)
+            self.addCleanup(self.spark.catalog.dropTempView, view)
+
+        def execute(source):
+            for name in saved:
+                source = source.replace("FROM " + name, "FROM " + name.replace(".", "_"))
+            return self.spark.sql(source)
+
+        return SimpleNamespace(sql=execute)
 
     def run_chart_lesson(self, saved):
         import matplotlib
@@ -528,7 +557,7 @@ class GuidanceSparkTests(unittest.TestCase):
         import matplotlib.pyplot as plt
 
         context = {
-            "spark": SimpleNamespace(table=lambda name: saved[name]),
+            "spark": self.chart_spark(saved),
             "print": Mock(),
         }
         with patch.object(plt, "show"):
@@ -581,31 +610,76 @@ class GuidanceSparkTests(unittest.TestCase):
                     self.assertEqual(
                         sum(bar.get_height() for bar in chart["axes"][1].patches), 4
                     )
+                    self.assertEqual(
+                        [bar.get_height() for bar in chart["axes"][0].patches], [3, 2]
+                    )
+                    self.assertIn("1.3333 recorded visits per person", chart["ratio_text"])
                 else:
                     self.assertEqual(chart["type_rows"], [])
                     self.assertIn("No recorded visits", chart["axes"][1].texts[0].get_text())
                     if not people:
                         self.assertIn("undefined", chart["axes"][0].texts[0].get_text())
 
-    def test_summary_write_rejects_wrong_default_and_external_target(self):
-        context, _, writes = self.run_summary_lesson(
-            [(1, 1980)], [(10, 1, "outpatient")]
+    def test_dataflow_readback_rejects_stale_metadata_and_missing_raw_categories(self):
+        context, saved, _ = self.run_summary_lesson(
+            [(1, 1980)], [(10, 1, None), (11, 1, "")]
         )
-        write_cell = lesson_cells("04_lab2_omop_analytical_tables.md")[1]
-        writes.clear()
-        context["spark"].sql.reset_mock()
-        runtime = context["notebookutils"].runtime.context
-        runtime["defaultLakehouseName"] = "OMOPLakehouse"
-        with self.assertRaisesRegex(AssertionError, "Wrong default lakehouse"):
-            exec(write_cell, context)
-        context["spark"].sql.assert_not_called()
-        self.assertEqual(writes, [])
+        original = dict(saved)
+        for failure in (
+            "stale_run", "missing_time", "merged_unknowns", "wrong_people",
+            "missing_population", "duplicate_population", "wrong_ratio", "duplicate_type",
+        ):
+            with self.subTest(failure=failure):
+                saved.clear()
+                saved.update(original)
+                if failure == "stale_run":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
+                        "analysis_run_id", F.lit("old-run")
+                    )
+                elif failure == "missing_time":
+                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
+                        "generated_at_utc", F.lit(None).cast("timestamp")
+                    )
+                elif failure == "merged_unknowns":
+                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
+                        "visit_source_value", F.lit("")
+                    )
+                elif failure == "wrong_people":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
+                        "people_with_visits", F.lit(0).cast("long")
+                    )
+                elif failure == "missing_population":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].limit(0)
+                elif failure == "duplicate_population":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].unionByName(
+                        saved["lab.population_summary"]
+                    )
+                elif failure == "wrong_ratio":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
+                        "visits_per_person", F.lit(0.0)
+                    )
+                else:
+                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].unionByName(
+                        saved["lab.visits_by_type"]
+                    )
+                with self.assertRaises(AssertionError):
+                    self.run_dataflow_readback(context, saved)
 
-        runtime["defaultLakehouseName"] = "OMOP_Learning_Lakehouse"
-        context["spark"].catalog.getTable = lambda name: SimpleNamespace(tableType="EXTERNAL")
-        with self.assertRaisesRegex(AssertionError, "Not a local managed table"):
-            exec(write_cell, context)
-        self.assertEqual(writes, [])
+    def test_dataflow_sql_readback_rejects_stale_metadata_without_type_rows(self):
+        context, saved, _ = self.run_summary_lesson([], [])
+        for failure in ("run", "time"):
+            with self.subTest(failure=failure):
+                changed = dict(saved)
+                changed["lab.population_summary"] = (
+                    saved["lab.population_summary"].withColumn(
+                        "analysis_run_id", F.lit("stale-run")
+                    ) if failure == "run"
+                    else saved["lab.population_summary"].withColumn(
+                        "generated_at_utc", F.lit(None).cast("timestamp")
+                    )
+                )
+                with self.assertRaisesRegex(AssertionError, "Population summary check failed"):
+                    self.run_dataflow_readback(context, changed)
 
     def test_chart_input_checks_reject_mixed_runs_duplicates_and_wrong_totals(self):
         _, saved, _ = self.run_summary_lesson(
@@ -613,7 +687,11 @@ class GuidanceSparkTests(unittest.TestCase):
         )
         original = dict(saved)
         check_cell = lesson_cells("05_lab3_omop_notebook_charts.md")[0]
-        for failure in ("mixed_run", "duplicate_type", "wrong_total", "wrong_ratio"):
+        for failure in (
+            "mixed_run", "duplicate_type", "wrong_total", "wrong_ratio",
+            "missing_population", "duplicate_population", "missing_time",
+            "mixed_time", "missing_run", "null_count", "zero_count",
+        ):
             with self.subTest(failure=failure):
                 saved = dict(original)
                 if failure == "mixed_run":
@@ -628,16 +706,58 @@ class GuidanceSparkTests(unittest.TestCase):
                     saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
                         "recorded_visits", F.col("recorded_visits") + 1
                     )
-                else:
+                elif failure == "wrong_ratio":
                     saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
                         "visits_per_person", F.lit(0.0)
                     )
+                elif failure == "missing_population":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].limit(0)
+                elif failure == "duplicate_population":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].unionByName(
+                        saved["lab.population_summary"]
+                    )
+                elif failure in {"missing_time", "mixed_time"}:
+                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
+                        "generated_at_utc", (
+                            F.lit(None).cast("timestamp") if failure == "missing_time"
+                            else F.lit("2000-01-01").cast("timestamp")
+                        )
+                    )
+                elif failure == "missing_run":
+                    saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
+                        "analysis_run_id", F.lit("")
+                    )
+                else:
+                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
+                        "recorded_visits", (
+                            F.lit(None).cast("long") if failure == "null_count"
+                            else F.lit(0).cast("long")
+                        )
+                    )
                 context = {
-                    "spark": SimpleNamespace(table=lambda name: saved[name]),
+                    "spark": self.chart_spark(saved),
                     "print": Mock(),
                 }
                 with self.assertRaises(AssertionError):
                     exec(check_cell, context)
+
+    def test_chart_checks_category_limit_before_collecting_type_rows(self):
+        _, saved, _ = self.run_summary_lesson(
+            [(1, 1980)], [(number, 1, f"type-{number}") for number in range(100)]
+        )
+        extra = saved["lab.visits_by_type"].limit(1).withColumn(
+            "visit_source_value", F.lit("extra-type")
+        )
+        saved["lab.visits_by_type"] = saved["lab.visits_by_type"].unionByName(extra)
+        saved["lab.population_summary"] = (
+            saved["lab.population_summary"]
+            .withColumn("recorded_visits", F.lit(101).cast("long"))
+            .withColumn("visits_per_person", F.lit(101.0))
+        )
+        context = {"spark": self.chart_spark(saved), "print": Mock()}
+        with self.assertRaisesRegex(AssertionError, "Too many categories"):
+            exec(lesson_cells("05_lab3_omop_notebook_charts.md")[0], context)
+        self.assertNotIn("type_rows", context)
 
     def tearDown(self):
         self.spark.catalog.clearCache()

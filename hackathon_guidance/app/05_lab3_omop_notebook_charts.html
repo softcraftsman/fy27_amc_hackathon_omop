@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
-<title>05 · Lab 3: Notebook charts · OMOP learning · Review build</title>
+<title>05 · Lab 3: Copilot charts · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
     const theme = param === "dark" ? "dark" : "light";
@@ -175,14 +175,14 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
-<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
-<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Spark SQL</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Dataflow Gen2</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Copilot charts</a></li>
 <li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
-<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Ideas and tools</a></li>
 <li><a href="09_architecture.html">09 · Architecture</a></li>
 </ul>
 <h2>Stretch</h2><ul>
@@ -198,20 +198,23 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
     adapt();
     smallScreen.addEventListener("change", adapt);
   })();</script><main id="main">
-<article id="05_lab3_omop_report" aria-label="05 · Lab 3: Notebook charts">
+<article id="05_lab3_omop_report" aria-label="05 · Lab 3: Copilot charts">
 <p class="source">Guided labs · Source: <code>05_lab3_omop_notebook_charts.md</code></p>
 <h2 id="05_lab3_omop_report--lab-3-visualize-and-explain-your-findings">Lab 3: Visualize and Explain Your Findings</h2>
 <p><a href="#05_lab3_omop_report--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Read your saved Delta summaries, draw clear notebook charts, and
-explain what the evidence does and does not establish.</p>
+<p><strong>Goal:</strong> Use Copilot to check your saved summaries, create two readable
+charts, and explain the findings without overstating the evidence.</p>
 <p><strong>Time:</strong> 30–40 minutes.</p>
 <p><strong>You build:</strong> Checked charts and a narrative in the same <code>OMOP Learning Notebook</code>.
 Use the notebook to communicate your findings visually and establish evidence
 you can use to check AI-generated answers in Lab 4.</p>
 <p><strong>You need:</strong> <code>lab.population_summary</code> and <code>lab.visits_by_type</code> saved in your
 schema-enabled <code>OMOP_Learning_Lakehouse</code> in your capacity-backed <strong>assigned workspace</strong>
-from <a href="04_lab2_omop_analytical_tables.html">Lab 2</a>. Keep your saved numeric checks and
-coach-supplied source publication/version notes. Eligible paid F2+ capacity,
+from <a href="04_lab2_omop_analytical_tables.html">Lab 2</a>, and <code>OMOP Learning Notebook</code>
+created in <a href="03_lab1_omop_notebook.html">Lab 1</a>. Keep your Lab 2 checked results,
+run ID, UTC timestamp, and any source publication/version notes.
+If no source version was supplied, keep <strong>not supplied</strong> in your notes.
+Eligible paid F2+ capacity,
 AI settings, and source access remain prerequisites; ask your coach if blocked.</p>
 <p><strong>Our question:</strong> Total people, recorded visits, distinct people with visits,
 visits / all people, and visits by raw <code>visit_source_value</code>.</p>
@@ -224,20 +227,34 @@ a plausible-looking picture.</p>
 <h3 id="05_lab3_omop_report--part-a-read-and-verify-saved-evidence-10-minutes">Part A: Read and verify saved evidence (10 minutes)</h3>
 <p>Reopen your existing notebook with your lakehouse as default. Add a Markdown
 heading <code>Lab 3 — Visualize saved summaries</code>. This lab can run in a fresh Spark
-session: it reads Delta tables, not Lab 2&#x27;s transient DataFrames.</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: check chart inputs</strong><p>Read lab.population_summary and lab.visits_by_type from my default lakehouse.
-Verify one population row, matching analysis_run_id and generated_at_utc
-across both grains, and visit-type counts summing to recorded_visits.
-Keep null visit types. Empty visits are valid; empty population has a null
-ratio. Do not join the tables, read patient rows, or write data.</p></aside>
+session: it reads the Delta tables saved by Lab 2&#x27;s dataflow.
+Use Python notebook cells below: <code>spark.sql</code> runs Spark SQL for the reads
+and grouped checks; Python stops failed checks and draws the charts.
+No Python variables from Labs 1 or 2 are required.</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: check chart inputs</strong><p>Use Spark SQL through spark.sql in Python notebook cells to read only
+lab.population_summary and lab.visits_by_type from my default lakehouse.
+Do not depend on Python variables from earlier labs. Verify exactly one
+population row, nonnegative counts, people_with_visits not exceeding
+total_people or recorded_visits, and visits_per_person using all people.
+Check the denominator text and nonempty analysis_run_id and generated_at_utc.
+Verify matching refresh metadata, positive type counts, one row per raw
+visit_source_value, and type counts summing to recorded_visits. Keep null
+and empty source values separate. Empty visits are valid; empty population
+has a null ratio. Stop failed checks with Python assertions. Define p as
+the checked population row and type_rows as the checked type rows, sorted
+by count descending. Check the 100-group limit before collecting type rows.
+Do not join the summary grains, read patient tables, or write data.</p></aside>
 <p>Review, insert, and run the suggested cells, or run this complete fallback:</p>
 <pre><code class="language-python">from math import isclose
-from pyspark.sql import functions as F
 
-population = spark.table(&quot;lab.population_summary&quot;)
-types = spark.table(&quot;lab.visits_by_type&quot;)
-assert population.count() == 1, &quot;Expected exactly one population summary row&quot;
-p = population.first()
+population_rows = spark.sql(&quot;&quot;&quot;
+    SELECT total_people, recorded_visits, people_with_visits, visits_per_person,
+           denominator_basis, analysis_run_id, generated_at_utc
+    FROM lab.population_summary
+    LIMIT 2
+&quot;&quot;&quot;).collect()
+assert len(population_rows) == 1, &quot;Expected exactly one population summary row&quot;
+p = population_rows[0]
 assert p.analysis_run_id and p.generated_at_utc is not None
 assert p.denominator_basis == &quot;all rows in cdm.person, including people without visits&quot;
 assert all(
@@ -256,38 +273,54 @@ if p.total_people:
 else:
     assert p.recorded_visits == 0 and p.visits_per_person is None
 
-assert types.filter(
-    F.col(&quot;analysis_run_id&quot;).isNull()
-    | (F.col(&quot;analysis_run_id&quot;) != p.analysis_run_id)
-    | F.col(&quot;generated_at_utc&quot;).isNull()
-    | (F.col(&quot;generated_at_utc&quot;) != p.generated_at_utc)
-).count() == 0, &quot;Mixed or missing refresh metadata&quot;
-assert types.filter(
-    F.col(&quot;recorded_visits&quot;).isNull() | (F.col(&quot;recorded_visits&quot;) &lt;= 0)
-).count() == 0
-assert types.groupBy(&quot;visit_source_value&quot;).count().filter(&quot;count &gt; 1&quot;).count() == 0
-assert (types.agg(F.sum(&quot;recorded_visits&quot;)).first()[0] or 0) == p.recorded_visits
-type_count = types.count()
-assert type_count &lt;= 100, &quot;Too many categories: ask your coach before collecting&quot;
-type_rows = types.orderBy(
-    F.col(&quot;recorded_visits&quot;).desc(),
-    F.col(&quot;visit_source_value&quot;).asc_nulls_last(),
-).limit(100).collect()
+type_checks = spark.sql(&quot;&quot;&quot;
+    SELECT
+        COUNT(*) AS type_count,
+        COALESCE(SUM(recorded_visits), 0) AS grouped_visits,
+        COALESCE(SUM(CASE WHEN recorded_visits IS NULL OR recorded_visits &lt;= 0
+                         THEN 1 ELSE 0 END), 0) AS invalid_counts,
+        COALESCE(SUM(CASE
+            WHEN NOT (analysis_run_id &lt;=&gt; (SELECT analysis_run_id FROM lab.population_summary))
+              OR NOT (generated_at_utc &lt;=&gt; (SELECT generated_at_utc FROM lab.population_summary))
+            THEN 1 ELSE 0 END), 0) AS invalid_metadata,
+        (SELECT COUNT(*) FROM (
+            SELECT visit_source_value
+            FROM lab.visits_by_type
+            GROUP BY visit_source_value
+        ) AS raw_types) AS distinct_type_count
+    FROM lab.visits_by_type
+&quot;&quot;&quot;).first()
+assert type_checks.invalid_metadata == 0, &quot;Mixed or missing refresh metadata&quot;
+assert type_checks.invalid_counts == 0, &quot;Missing or nonpositive visit-type count&quot;
+assert type_checks.type_count == type_checks.distinct_type_count, &quot;Duplicate raw visit type&quot;
+assert type_checks.grouped_visits == p.recorded_visits, &quot;Visit counts do not reconcile&quot;
+assert type_checks.type_count &lt;= 100, &quot;Too many categories: ask your coach before collecting&quot;
+type_rows = spark.sql(&quot;&quot;&quot;
+    SELECT visit_source_value, recorded_visits
+    FROM lab.visits_by_type
+    ORDER BY recorded_visits DESC, visit_source_value ASC NULLS LAST
+    LIMIT 100
+&quot;&quot;&quot;).collect()
 print(p.asDict())
 print(&quot;Saved refresh verified:&quot;, p.analysis_run_id, p.generated_at_utc, &quot;UTC&quot;)</code></pre>
-<p>Only one summary row and at most 100 aggregate type rows reach the notebook
-driver. Compare the printed results and run ID with your Lab 2 Markdown notes.
+<p>Only bounded summary rows reach the notebook driver; type rows are collected
+only after the checks pass. Compare every printed population value, the run ID,
+UTC timestamp, and the raw type counts with your Lab 2 Markdown notes.
+If anything differs, stop and ask your coach before drawing charts.
 If the type table is empty, there are no type-row run IDs to compare: accept it
 only when the population summary records zero visits. Do not fabricate an
 unknown category with zero visits.</p>
 <hr>
 <h3 id="05_lab3_omop_report--part-b-make-two-readable-charts-10-minutes">Part B: Make two readable charts (10 minutes)</h3>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: visualize checked aggregates</strong><p>Use only the verified saved summaries to draw matplotlib charts: total
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: visualize checked aggregates</strong><p>Use only p and type_rows verified in Part A to draw Python matplotlib charts: total
 people versus distinct people with recorded visits, and recorded visits
 by raw visit_source_value. Collect only bounded aggregates, never patient
-rows. Include clear titles, axis units, unknown handling, source and run
+rows. Do not reread patient tables or depend on variables from earlier labs.
+Include clear titles, axis units, separate labels for null and empty source
+values, source and run
 labels. If there are no visits, show a no-recorded-visits message instead
-of invented bars. Do not turn a null ratio into a zero rate.</p></aside>
+of invented bars. Do not turn a null ratio into a zero rate. Use recorded
+source values as labels, not inferred clinical categories.</p></aside>
 <p>Review and run the suggestion or use this fallback <strong>after Part A</strong>:</p>
 <pre><code class="language-python">import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
@@ -359,12 +392,14 @@ before changing the bounded chart; do not silently drop categories.</p>
 sentences about synthetic recorded visits. Name the all-people denominator,
 preserve unknown source types, and say what cannot be inferred. Do not
 invent dates, facilities, clinical meaning, or a source publication version.</p></aside>
-<p>Supply only approved aggregates, code, or schemas to Copilot, never patient
+<p>Supply the checked population totals and a few checked raw type counts from
+Part A. Supply only approved aggregates, code, or schemas to Copilot, never patient
 rows or business data. Check every number in the suggestion against Part A.
 Without Copilot, add a Markdown cell using this manual template, replacing
 bracketed fields with the saved evidence:</p>
-<blockquote><p>In the coach-supplied publication <strong>[source version]</strong>, the synthetic OMOP
-summaries contain <strong>[total_people]</strong> people, <strong>[recorded_visits]</strong> recorded
+<blockquote><p>The checked synthetic OMOP summaries, with source version
+<strong>[source version, or not supplied]</strong>, contain <strong>[total_people]</strong> people,
+<strong>[recorded_visits]</strong> recorded
 visits, and <strong>[people_with_visits]</strong> distinct people with recorded visits.
 Visits per person is <strong>[ratio, or undefined for an empty population]</strong>,
 using all <strong>[total_people]</strong> people, including those without recorded visits.
@@ -374,13 +409,17 @@ outcomes, an annual rate, or readmissions.</p></blockquote>
 <p>For an empty type table, write “no recorded visits; no visit-type comparison is
 available” rather than ranking absent categories. If types exist, compare two
 actual labels and their counts; with only one label, say comparison is limited.
-Record the analysis run ID and UTC generation time beside the source version.</p>
+Record the analysis run ID and UTC generation time beside the source version.
+Check each sentence against Part A and the Lab 2 notes. Delete any claim about
+events, dates, or outcomes that these summaries do not contain.</p>
 <hr>
 <h3 id="05_lab3_omop_report--part-d-check-save-and-reopen-5-minutes">Part D: Check, save, and reopen (5 minutes)</h3>
 <ol start="1">
 <li><p>Confirm chart type counts sum to recorded visits, including the null group.</p></li>
 <li><p>Confirm people with visits never exceeds all people; the ratio uses all people.</p></li>
-<li><p>Verify units, readable labels, and the source/version and run notes.</p></li>
+<li><p>Verify units, readable labels, and the source/version and run notes.
+Save a Markdown cell headed <strong>Lab 3 — Checked findings</strong> with the totals,
+ratio, raw type counts, refresh metadata, and your checked explanation.</p></li>
 <li><p>Save and reopen the same notebook. Keep the saved numeric results for Lab 4.
 To regenerate charts after a session restart, run Parts A and B in order.</p></li>
 </ol>
@@ -401,6 +440,6 @@ enable trials, or expose row-bearing errors to assistants.</p></li>
 <li><p><a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.bar.html" rel="noreferrer">Matplotlib bar charts</a></p></li>
 <li><p>Ask your coach if saved evidence no longer matches your source notes.</p></li>
 </ul>
-<p><strong>Previous:</strong> <a href="04_lab2_omop_analytical_tables.html">04 Lab 2: Prepare Trustworthy Analytical Tables</a></p>
+<p><strong>Previous:</strong> <a href="04_lab2_omop_analytical_tables.html">04 Lab 2: Prepare analytical tables with Dataflow Gen2</a></p>
 <p><strong>Next:</strong> <a href="06_lab4_omop_data_agent.html">06 Lab 4: Build and Check a Lakehouse Data Agent</a></p>
-<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="04_lab2_omop_analytical_tables.html">Previous: 04 · Lab 2: Analytical tables</a> <a rel="next" href="06_lab4_omop_data_agent.html">Next: 06 · Lab 4: Lakehouse agent</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="04_lab2_omop_analytical_tables.html">Previous: 04 · Lab 2: Dataflow Gen2</a> <a rel="next" href="06_lab4_omop_data_agent.html">Next: 06 · Lab 4: Lakehouse agent</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

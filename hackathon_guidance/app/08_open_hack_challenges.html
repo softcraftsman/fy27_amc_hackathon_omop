@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
-<title>08 · Challenges · OMOP learning · Review build</title>
+<title>08 · Ideas and tools · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
     const theme = param === "dark" ? "dark" : "light";
@@ -175,14 +175,14 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
-<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
-<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Spark SQL</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Dataflow Gen2</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Copilot charts</a></li>
 <li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
-<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Ideas and tools</a></li>
 <li><a href="09_architecture.html">09 · Architecture</a></li>
 </ul>
 <h2>Stretch</h2><ul>
@@ -198,142 +198,97 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
     adapt();
     smallScreen.addEventListener("change", adapt);
   })();</script><main id="main">
-<article id="08_open_hack_challenges" aria-label="08 · Challenges">
+<article id="08_open_hack_challenges" aria-label="08 · Ideas and tools">
 <p class="source">Open hack · Source: <code>08_open_hack_challenges.md</code></p>
-<h2 id="08_open_hack_challenges--open-hack-your-ideas-your-tools">Open Hack: Your Ideas, Your Tools</h2>
+<h2 id="08_open_hack_challenges--open-hack-optional-ideas-and-tools">Open Hack: Optional Ideas and Tools</h2>
 <p><a href="#08_open_hack_challenges--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Choose a question or useful tool that interests you, explore the
-available data, and build something you can demonstrate and check.</p>
-<p><strong>You build:</strong> Whatever best serves your idea. There is no assigned topic,
-disease track, formula, technology, or artifact count.</p>
-<h3 id="08_open_hack_challenges--start-anywhere">Start anywhere</h3>
-<p>Extend the labs, adapt an idea below, combine ideas, or propose something else.
-You might explore a pattern, explain a dataset, test data quality, visualize an
-answer, or build a conversational helper. You do not need a clinical metric.</p>
-<p>Begin with <a href="07_open_hack_kickoff.html">the kickoff</a>. Use your own learner items
-and approved shared sources. Ask your coach when you need access or help
-understanding a table; do not repair the shared platform.</p>
-<hr>
-<h3 id="08_open_hack_challenges--optional-ideas-from-the-available-data">Optional ideas from the available data</h3>
-<p>These are starting points, not required challenges or promised findings.
-Check the source schema, available rows, and permissions before committing to
-an idea. Explore the approved lakehouse tables, identify useful fields and
-relationships, and define the calculations your solution will use.</p>
+<p>Use these prompts if they help you get started. Bring your own idea, adapt an
+example, or combine a few. There is no assigned challenge, disease track,
+required calculation, technology, or artifact count.</p>
+<h3 id="08_open_hack_challenges--optional-ideas">Optional ideas</h3>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">What you might explore</th>
-<th scope="col">Relevant source tables</th>
-<th scope="col">One possible result</th>
+<th scope="col">If you are curious about…</th>
+<th scope="col">You could…</th>
+<th scope="col">Keep in mind…</th>
 </tr></thead><tbody>
-<tr><td>Recorded utilization</td><td>OMOP <code>cdm.person</code>, <code>cdm.visit_occurrence</code></td><td>Notebook charts by time or visit type</td></tr>
-<tr><td>Evidence availability across measurements, drugs, and procedures</td><td>OMOP event tables and <code>workshop.candidate_evidence_inventory</code></td><td>A coverage explainer that distinguishes available evidence from missing evidence</td></tr>
-<tr><td>Overlap among recorded-condition cohorts</td><td>OMOP <code>workshop.cohort_membership</code>, <code>workshop.candidate_readiness</code>, <code>workshop.overall_cohort_totals</code></td><td>An overlap visualization using distinct people and explaining overlapping groups</td></tr>
-<tr><td>Terminology mapping and event targets</td><td>OMOP <code>workshop.terminology_map</code>, <code>workshop.event_target_crosswalk</code></td><td>A mapping-quality exploration; one source event can map to multiple targets</td></tr>
-<tr><td>Synthetic appointment access</td><td>Gold <code>quality.fact_access_effectiveness</code></td><td>Explore <code>days_to_appointment</code>, <code>no_show_flag</code>, or <code>referral_conversion_flag</code> without claiming causality</td></tr>
-<tr><td>Synthetic survey experience</td><td>Gold <code>quality.fact_hcahps</code></td><td>Compare fields such as <code>nurse_communication_score</code> and <code>care_transition_score</code></td></tr>
-<tr><td>Published facility measures</td><td>Gold <code>benchmark.fact_cms_measure_result</code>, <code>conformed.dim_cms_measure</code></td><td>A period- and release-aware comparison that preserves measure units and suppression</td></tr>
-<tr><td>Technical quality and publication evidence</td><td>OMOP <code>ops.output_inventory</code>, <code>ops.publication_state</code>, <code>ops.validation</code></td><td>A monitor of inventory, publication state, and validation status; technical readiness is not clinical approval</td></tr>
-<tr><td>Relationships among domain entities</td><td>Existing Gold-backed ontology and its backing Gold tables</td><td>An optional relationship walkthrough with source explanations</td></tr>
-<tr><td>A question answered conversationally</td><td>Approved OMOP or Gold lakehouse tables</td><td>A Data Agent with checked answers and clear limitations</td></tr>
+<tr><td>The OMOP source</td><td>Explore <code>cdm.person</code>, <code>cdm.visit_occurrence</code>, or the optional <code>cdm.condition_occurrence</code> shortcut in your assigned lakehouse.</td><td>Check schemas and row grain first. Recorded events are not proof of complete care or clinical outcomes.</td></tr>
+<tr><td>The guided summaries</td><td>Use <code>lab.population_summary</code> and <code>lab.visits_by_type</code> to make a chart, answer a new question, or test a draft Data Agent.</td><td>These are independent grains: one population summary row and rows grouped by raw visit type. Do not join the grains or add population totals across types.</td></tr>
+<tr><td>Evidence cataloged for discovery</td><td>Inspect the optional <code>workshop.candidate_readiness</code> shortcut.</td><td>A row represents a track/candidate pair; groups can overlap. It is not a required disease challenge or a unique-person count.</td></tr>
+<tr><td>Synthetic Gold-backed examples</td><td>If your coach confirms an approved source and access, explore declared examples such as <code>fact_access_effectiveness</code> or <code>fact_hcahps</code>.</td><td>These are synthetic examples, not real institutional outcomes. Describe the grain and check what the fields support before comparing results.</td></tr>
+<tr><td>Facility-level measures</td><td>If an approved source is available, explore <code>fact_cms_measure_result</code> or its related ontology context.</td><td>Keep measure, units, reporting period, and source release together. Preserve unavailable or suppressed values; synthetic activity does not explain published CMS results.</td></tr>
+<tr><td>Business terms and relationships</td><td>Use the optional ontology-context preview described in the <a href="07_open_hack_kickoff.html">kickoff</a>.</td><td>The ontology supplies meaning and bindings; its selected underlying source executes the query. The shared ontology is not mapped to the local OMOP summary tables.</td></tr>
 </tbody></table></div>
-<p>Gold access and experience rows are synthetic; they are not real institutional
-outcomes. Public CMS facility data are separate and are not caused by synthetic
-people or events. The fictional FIT example is independent: its optional
-2/5 = 40% assessable calculation describes only that fictional ten-person
-exercise, not the Synthea population.</p>
-<p>For recorded-diagnosis exploration, consult the
-<a href="11_omop_data_reference.html#11_omop_data_reference--candidate-readiness-register">OMOP readiness reference</a>.
-Its 26 pairs are an optional evidence catalog, not assigned challenges.
-Populations overlap: do not add group counts into a unique-person total.
-Likewise, do not treat one-to-many terminology or event-target mappings as
-independent source events.</p>
-<p>For CMS comparisons, keep the same measure, compatible units, reporting
-period, and source release in view. Preserve raw/suppressed or unavailable
-values rather than turning them into zero. Keep the published actual rating
-separate from demo-calculated and scenario values; a demo score is not a
-reproduction of CMS methodology. See the <a href="12_cms_reference.html">CMS reference</a>.</p>
-<hr>
-<h3 id="08_open_hack_challenges--choose-your-fabric-tools">Choose your Fabric tools</h3>
-<p>Start with the smallest set that helps. Build a notebook investigation, a
-reproducible SQL analysis, a conversational Data Agent, or a small automated
-analysis workflow. Combine tools when they make your result more useful.</p>
+<p>These are possibilities, not claims that each source is available in every
+learner workspace. Check the current schema, source access, and coach guidance
+before choosing an idea. A source publication/version comes from your coach:
+record it if supplied, otherwise write <strong>not supplied</strong>. An analysis run ID
+labels your own summary refresh, not the source version. Missing version
+metadata alone does not mean the data is unavailable.</p>
+<p>The shared ontology&#x27;s declared Gold-backed examples include the entity path
+<strong>Organization → Facility → Measure Result</strong>. In the planned optional demo,
+you can see how an aggregate question leads through ontology bindings, a
+selected source, a source-native query, and an independently checked answer.
+This is not a participant requirement or a connection from the Lab 4 agent to
+the ontology. If the demo is unavailable, the coach may explain the metadata
+without running it; treat that as <strong>not run</strong>. Graph/GQL is a separate source
+and is not automatically queried by adding ontology context.</p>
+<h3 id="08_open_hack_challenges--choose-a-fabric-tool">Choose a Fabric tool</h3>
+<p>Use the smallest set of tools that helps you build and check your idea.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Tool</th>
-<th scope="col">Useful for</th>
-<th scope="col">Before you start</th>
+<th scope="col">A useful role</th>
 </tr></thead><tbody>
-<tr><td><strong>Notebook + charts</strong></td><td>Explore, calculate, visualize, explain, and reproduce checks</td><td>Confirm capacity, source access, and the notebook&#x27;s default lakehouse</td></tr>
-<tr><td><strong>Schema-enabled lakehouse + shortcuts</strong></td><td>Organize approved sources and store your own derived Delta tables</td><td>Confirm schemas, source permissions, and ownership of your output tables</td></tr>
-<tr><td><strong>SQL analytics endpoint</strong></td><td>Read-only SQL exploration and aggregate verification over lakehouse tables</td><td>Confirm endpoint access and synchronization of the selected tables</td></tr>
-<tr><td><strong>Lakehouse-backed Data Agent</strong></td><td>Ask questions in plain language over selected lakehouse tables</td><td>Confirm eligible paid capacity (F2+), AI settings, permissions, and source access</td></tr>
-<tr><td><strong>Fabric Notebook Copilot</strong></td><td>Help draft notebook code and explain work in supported notebook surfaces</td><td>Confirm supported capacity and enabled AI settings; review suggestions before running</td></tr>
-<tr><td><strong>Fabric pipeline</strong></td><td>Automate approved refresh steps for your analytical work when available</td><td>Confirm pipeline availability, permissions, and supported connections</td></tr>
+<tr><td><strong>Notebook + Spark SQL</strong></td><td>Inspect approved schemas, explore and check read-only aggregates.</td></tr>
+<tr><td><strong>Fabric Notebook Copilot</strong></td><td>Draft notebook code and explanations in supported Fabric surfaces; review its suggestions and verify the results.</td></tr>
+<tr><td><strong>Dataflow Gen2</strong></td><td>Prepare reusable output tables when a refreshable summary will help.</td></tr>
+<tr><td><strong>Python charts</strong></td><td>Communicate checked aggregates with clear labels and limits.</td></tr>
+<tr><td><strong>Lakehouse-backed Data Agent</strong></td><td>Ask questions over selected tables and compare answers with an independently checked result.</td></tr>
+<tr><td><strong>Ontology context in a Data Agent (preview)</strong></td><td>Optionally see how governed business meaning can help select an underlying source; this is separate from the direct-table setup in Lab 4.</td></tr>
 </tbody></table></div>
-<p>Build in your assigned capacity-backed participant workspace using the
-features enabled for your workshop account. Optional features may have
-additional prerequisites. If an option is blocked, ask your coach and choose
-an available way to explore or demonstrate your idea. See
-<a href="02_environment_check.html">Setup</a> for the account and access requirements.</p>
-<p>For a Data Agent, select approved <strong>lakehouse tables directly</strong>. Describe the
-selected tables&#x27; grains, fields, and calculation rules in the agent&#x27;s
-instructions, and verify generated answers with a notebook or SQL query.
-This keeps conversational analysis grounded in evidence you can inspect. Read the
-<a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Data Agent requirements</a>
-and <a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses" rel="noreferrer">Fabric licensing</a>.</p>
-<hr>
-<h3 id="08_open_hack_challenges--a-simple-way-to-get-started">A simple way to get started</h3>
+<p>Feature availability can depend on capacity, tenant settings, permissions, and
+source access. See <a href="02_environment_check.html">Setup</a> and ask your coach if an
+option is unavailable. Do not start a trial, broaden permissions, or change
+shared resources to make an idea work.</p>
+<h3 id="08_open_hack_challenges--a-simple-way-to-start">A simple way to start</h3>
 <ol start="1">
-<li><p>Describe who your idea helps and what you want to learn or make easier.</p></li>
-<li><p>Inspect the relevant schemas and read-only aggregates. Confirm the grain,
-keys, dates, and evidence you actually have.</p></li>
-<li><p>Choose an available tool and build a small first version.</p></li>
-<li><p>Check a result using a reproducible calculation or another source-backed
-verification. Improve anything the check reveals.</p></li>
-<li><p>Demonstrate what works and explain one limitation or next step.</p></li>
+<li><p>Say who your idea helps and what you want to learn or make easier.</p></li>
+<li><p>Inspect the schemas and identify what a row represents and what evidence is
+missing.</p></li>
+<li><p>Build a small result with an available tool.</p></li>
+<li><p>Check it against a reproducible calculation or an independent source.</p></li>
+<li><p>Explain what you learned, what remains unknown, and one next step.</p></li>
 </ol>
-<p>You can revise your question or change tools as you learn. None of the example
-calculations is a required formula. If your idea uses a measure, define it
-clearly; if it does not, you do not need to invent a rate or denominator.</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: help shape my idea</strong><p>I will describe my question and the approved source tables I can access.
-Help me choose a small first version and a reproducible check. Inspect
-schemas before naming fields. Generate read-only exploration and aggregate
-results, preserve unknowns, and identify what the data cannot establish.
-Suggest a notebook analysis, a SQL-based check, a lakehouse-backed Data Agent,
-or an available automated workflow that fits my idea. Explain how each
-suggested tool helps answer the question.</p></aside>
-<p>Review code before running it. Without Copilot, use the schema and key-check
-patterns from <a href="03_lab1_omop_notebook.html">Lab 1</a>, then sketch your result in
-notebook Markdown or create an aggregate chart.</p>
-<hr>
+<p>For the guided OMOP summaries, use the saved output tables and refresh
+metadata; do not depend on Python variables from a prior lab session. In Lab 3,
+<code>spark.sql</code> reads and assertions check the saved tables before charting. Keep
+raw source values, nulls, and empty values distinct where they matter.</p>
 <h3 id="08_open_hack_challenges--keep-your-work-trustworthy">Keep your work trustworthy</h3>
 <ul>
-<li><p>Build only in your own approved learner items. Never write through a shortcut
-or edit shared sources. If you save a derived table, use your own lakehouse&#x27;s
-separate <code>lab</code> schema and a new name.</p></li>
-<li><p>Keep synthetic Synthea OMOP, synthetic Gold, the independent fictional FIT
-exercise, and public CMS evidence distinguishable. Do not invent patient
-crosswalks, causal comparisons, or institutional findings.</p></li>
-<li><p>Recorded events do not prove complete care, eligibility, disease severity,
-adherence, or treatment effectiveness. Missing evidence remains unknown.</p></li>
-<li><p>Cohort counts can overlap; one-to-many mappings are not independent events.
-Never treat incomplete history as no care or eligibility.</p></li>
-<li><p>Use Fabric Notebook Copilot and approved Fabric surfaces for data-bearing
-work. Keep source rows, detailed diagnostics, credentials, and private
-vocabulary files out of repositories, external assistants, and exported
-demonstrations. Keep data-bearing work in approved Fabric surfaces.</p></li>
-<li><p>Keep your own credentials. Discuss, pair, and screen-share through approved
-workshop channels; do not assume teammates can open another seat&#x27;s items.</p></li>
+<li><p>Build only in your assigned workspace. Keep shared sources read-only and use
+your own output tables.</p></li>
+<li><p>Keep synthetic OMOP, synthetic Gold examples, fictional teaching fixtures,
+and public CMS evidence distinct. Do not invent crosswalks or causal links.</p></li>
+<li><p>Missing evidence is unknown, not zero. State limitations instead of filling
+gaps with assumptions.</p></li>
+<li><p>Keep patient/business rows and detailed diagnostics in approved Fabric
+surfaces. With GitHub Copilot, use only code, schemas, fictional examples,
+and approved or redacted aggregates; never query live rows or share source
+rows.</p></li>
+<li><p>Use approved workshop collaboration and keep your credentials private.</p></li>
 </ul>
-<p>An honest explanation of unavailable evidence is useful. If your first idea
-needs data you do not have, narrow it, investigate the missing evidence, or
-choose another direction. Ask a coach for help; do not attempt shared repair.</p>
+<p>An honest explanation of unavailable evidence is a useful result. If your
+first idea needs data you do not have, narrow it, investigate what is missing,
+or choose another direction.</p>
 <h3 id="08_open_hack_challenges--learning-resources">Learning resources</h3>
 <ul>
 <li><p><a href="07_open_hack_kickoff.html">Open Hack kickoff</a></p></li>
-<li><p><a href="09_architecture.html">Architecture and source boundaries</a></p></li>
-<li><p><a href="11_omop_data_reference.html">OMOP data reference</a></p></li>
-<li><p><a href="12_cms_reference.html">CMS reference</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Fabric Data Agent</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint" rel="noreferrer">Lakehouse SQL analytics endpoint</a></p></li>
+<li><p><a href="01_intro.html">Introduction and data boundaries</a></p></li>
+<li><p><a href="02_environment_check.html">Setup and access</a></p></li>
+<li><p><a href="03_lab1_omop_notebook.html">Lab 1: Explore OMOP with Spark SQL</a></p></li>
+<li><p><a href="04_lab2_omop_analytical_tables.html">Lab 2: Prepare analytical tables</a></p></li>
+<li><p><a href="05_lab3_omop_notebook_charts.html">Lab 3: Check summaries and visualize</a></p></li>
+<li><p><a href="06_lab4_omop_data_agent.html">Lab 4: Build and check a Data Agent</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources" rel="noreferrer">Use ontology as context in a Fabric Data Agent</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses" rel="noreferrer">Fabric licensing</a></p></li>
 </ul>
 <p><strong>Previous:</strong> <a href="07_open_hack_kickoff.html">07 Open Hack kickoff</a></p>

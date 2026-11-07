@@ -175,14 +175,14 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
-<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
-<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Spark SQL</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Dataflow Gen2</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Copilot charts</a></li>
 <li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
-<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Ideas and tools</a></li>
 <li><a href="09_architecture.html">09 · Architecture</a></li>
 </ul>
 <h2>Stretch</h2><ul>
@@ -202,136 +202,181 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <p class="source">Optional references · Source: <code>12_cms_reference.md</code></p>
 <h2 id="12_cms_reference--cms-reference-explore-public-measures-in-fabric">CMS Reference: Explore Public Measures in Fabric</h2>
 <p><a href="#12_cms_reference--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Explore public CMS facility measures while keeping published results,
-demonstration calculations, and synthetic patient-level examples separate.</p>
-<p>This is optional reference material, not an assigned Open Hack topic. Use a
-notebook, SQL analytics endpoint, or (if available) a Data Agent that selects
-the approved lakehouse tables directly. Build a clear comparison, visualize
-the evidence, or check a conversational answer against a reproducible query.</p>
+<p>CMS is an <strong>optional organizer-approved Open Hack source</strong>, not the source
+for Labs 1–4. Those labs use synthetic OMOP and your two local summaries.
+This reference describes repository ingestion and transformation contracts;
+it does <strong>not</strong> verify live source access, the deployed release, current row
+counts, or a successful refresh. Ask your coach which published sources
+and release are approved before choosing a CMS question.</p>
 <h3 id="12_cms_reference--what-the-sources-represent">What the sources represent</h3>
+<p>The repository ingests six official <strong>CMS Provider Data Catalog</strong>
+hospital datasets. These are real public **facility-level published
+aggregates**, not synthetic people or patient-level records.</p>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Source</th>
-<th scope="col">What it contains</th>
-<th scope="col">Keep in mind</th>
+<th scope="col">Dataset key / CMS catalog ID</th>
+<th scope="col">Fields the ingestion contract requires for analysis</th>
 </tr></thead><tbody>
-<tr><td>Gold <code>benchmark.fact_cms_measure_result</code></td><td>Public facility-measure results, including <code>measure_id</code>, <code>score_numeric</code>, <code>score_raw</code>, <code>denominator</code>, estimates, <code>start_date</code>, <code>end_date</code>, <code>date_key</code>, and <code>source_release</code></td><td>Results have measure-specific units and periods. Inspect raw values and source metadata for suppressed or unavailable evidence; do not convert it to zero.</td></tr>
-<tr><td>Gold <code>conformed.dim_cms_measure</code></td><td>Measure metadata such as <code>measure_id</code>, <code>measure_name</code>, <code>cms_domain</code>, <code>directionality</code>, <code>measure_weight</code>, <code>benchmark_method</code>, and <code>source_dataset</code></td><td>A measure&#x27;s direction or weight does not make different measures directly comparable.</td></tr>
-<tr><td>Gold <code>scorecard.fact_star_rating_scorecard</code></td><td>Facility/date scorecard values and provenance</td><td>Distinguish the published rating from demonstration and scenario fields. Preserve <code>source_release</code>, <code>source_release_set</code>, and <code>contributing_release_count</code>.</td></tr>
+<tr><td><code>hospital_general_information</code> / <code>xubh-q36u</code></td><td>Facility identity, hospital type/ownership, <code>Hospital overall rating</code>, rating footnote</td></tr>
+<tr><td><code>hcahps_hospital</code> / <code>dgck-syfz</code></td><td>HCAHPS measure/question, linear mean, answer percent, patient survey star rating, percent/star footnotes, completed surveys, start/end dates</td></tr>
+<tr><td><code>complications_deaths_hospital</code> / <code>ynj2-r877</code></td><td>Measure ID/name, score, denominator, national comparison, lower/higher estimates, footnote, start/end dates</td></tr>
+<tr><td><code>unplanned_hospital_visits</code> / <code>632h-zaca</code></td><td>Measure ID/name, score, denominator, national comparison, lower/higher estimates, footnote, start/end dates</td></tr>
+<tr><td><code>healthcare_associated_infections</code> / <code>77hc-ibv8</code></td><td>Measure ID/name, score, national comparison, footnote, start/end dates</td></tr>
+<tr><td><code>timely_effective_care</code> / <code>yv7e-xc69</code></td><td>Measure ID/name, score, sample, footnote, start/end dates</td></tr>
 </tbody></table></div>
-<p>The published scorecard fields have different meanings:</p>
+<p>Every input requires <code>Facility ID</code>, <code>Facility Name</code>, and <code>State</code>.
+Catalog IDs describe the configured inventory, not a pinned publication.
+Ingestion resolves CMS metadata/distributions or reads a reviewed immutable
+staged package. Required-column, release-pin, and integrity checks are
+declared in code; neither route makes a missing/suppressed score zero.</p>
+<h4 id="12_cms_reference--table-and-provenance-map">Table and provenance map</h4>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Exact field</th>
-<th scope="col">Meaning</th>
+<th scope="col">Location / grain</th>
+<th scope="col">Useful columns and interpretation</th>
 </tr></thead><tbody>
-<tr><td><code>published_overall_star_score</code></td><td>CMS-published overall star rating</td></tr>
-<tr><td><code>calculated_overall_star_score</code></td><td>Demonstration calculation from available data; not a reproduction of CMS methodology</td></tr>
-<tr><td><code>scenario_score</code></td><td>Illustrative scenario value; not an official CMS projection</td></tr>
+<tr><td>Bronze CMS manifest: one ingested dataset entry</td><td><code>dataset_key</code>, <code>dataset_id</code>, <code>title</code>, <code>released</code>, <code>modified</code>, <code>download_url</code>, <code>data_dictionary_url</code>, <code>sha256</code>, <code>ingestion_mode</code>, <code>staged_package</code>; source and file lineage</td></tr>
+<tr><td>Silver <code>cms.&lt;dataset_key&gt;</code>: normalized source rows</td><td>Snake-case versions of input fields; <code>source_system</code>, <code>source_dataset</code>, <code>source_release</code>, <code>is_synthetic</code>, <code>generation_version</code>, <code>loaded_at</code></td></tr>
+<tr><td>Silver <code>cms.measure_results</code>: facility/measure/period/source result</td><td><code>facility_id</code>, <code>facility_name</code>, <code>state</code>, <code>measure_id</code>, <code>measure_name</code>, <code>cms_domain</code>, <code>score_raw</code>, <code>score_numeric</code>, <code>denominator</code>, <code>compared_to_national</code>, <code>lower_estimate</code>, <code>higher_estimate</code>, <code>footnote</code>, <code>start_date</code>, <code>end_date</code>, source/provenance fields</td></tr>
+<tr><td>Silver <code>reference.cms_measure_catalog</code>: measure/domain definition</td><td><code>measure_id</code>, <code>measure_name</code>, <code>cms_domain</code>, <code>source_dataset</code>, <code>source_release</code>, <code>directionality</code>, <code>measure_weight</code>, <code>benchmark_method</code>, provenance</td></tr>
+<tr><td>Gold <code>benchmark.fact_cms_measure_result</code>: published result with technical keys</td><td><code>measure_result_key</code>, <code>measure_key</code>, nullable <code>facility_key</code>, <code>cms_provider_id</code>, <code>measure_id</code>, <code>cms_domain</code>, score/denominator/estimate/date fields, <code>source_release</code>, <code>source_dataset_detail</code>, provenance</td></tr>
+<tr><td>Gold <code>benchmark.fact_cms_benchmark</code>: measure/domain/period/release/scope/geography distribution</td><td><code>measure_id</code>, <code>cms_domain</code>, <code>benchmark_scope</code>, <code>benchmark_geography</code>, <code>start_date</code>, <code>end_date</code>, <code>source_release</code>, <code>facility_count</code>, <code>average_value</code>, <code>p25_value</code>, <code>median_value</code>, <code>p75_value</code>, <code>benchmark_target</code></td></tr>
+<tr><td>Gold <code>scorecard.fact_star_rating_scorecard</code>: facility-level blended teaching scorecard</td><td><code>published_overall_star_score</code>, <code>calculated_overall_star_score</code>, <code>overall_star_score</code>, <code>overall_star_score_source</code>, <code>scenario_score</code>, <code>source_release</code>, <code>source_release_set</code>, <code>contributing_release_count</code>, <code>available_group_count</code></td></tr>
 </tbody></table></div>
-<p>Keep these values separately named. The demo calculation and scenario are not
-official results, ratings, forecasts, or evidence of clinical effect. A
-multi-facility average of published ratings is not a CMS-assigned rating for
-any facility. Prefer a clear facility, measure, period, and source-release
-context; do not combine incompatible periods or releases.</p>
-<hr>
+<p>CMS source/result transforms declare <code>source_system = CMS Provider Data Catalog</code>
+and <code>is_synthetic = false</code>. Distribution benchmarks are <strong>CMS-derived</strong>, not
+CMS-published national statistics. The scorecard is <strong>CMS + Derived scenario</strong>:
+it mixes published values and demo calculations and must not be labeled
+an official CMS star-rating calculation.</p>
+<h4 id="12_cms_reference--scores-units-missingness-and-dates">Scores, units, missingness, and dates</h4>
+<ul>
+<li><p>The common result table casts a cleaned score string to numeric; it has
+<strong>no universal unit column</strong>. <code>score_numeric</code> is not automatically a
+percentage. Identify the measure&#x27;s unit and specification using its
+approved CMS data dictionary before comparing, charting, or calculating.</p></li>
+<li><p>HCAHPS combines linear mean, answer percent, then patient survey star rating
+using <code>coalesce</code> in that order. These are different score kinds, not
+interchangeable units. The selection occurs on strings before numeric
+conversion; a present nonnumeric first value can still yield a null numeric
+score. Check the normalized source fields and dictionary, not just the
+generic numeric field.</p></li>
+<li><p>The generic <code>denominator</code> comes from completed surveys for HCAHPS,
+<code>Denominator</code> for complications/unplanned visits, or <code>Sample</code> for
+timely/effective care. It is null for general information and HAI in this
+common transform. It is <strong>not all OMOP people</strong> and is not a universal
+rate denominator.</p></li>
+<li><p>Silver trims strings and normalizes empty/“Not Available”/“Not Applicable”/
+“N/A”/null tokens to null. <code>score_raw</code> is therefore a <strong>normalized</strong> value,
+not a byte-for-byte original. Consult original approved source metadata
+and footnotes for suppression or unavailable results; never impute zero.
+This differs from the core OMOP labs, which preserve raw null and empty
+<code>visit_source_value</code> groups separately.</p></li>
+<li><p><code>source_release</code> is publication metadata, while <code>start_date</code>/<code>end_date</code>
+normally describe the reported measure period. For the transformed hospital
+overall rating, <code>end_date</code> is assigned from its release and <code>start_date</code> is
+null: do not call that an encounter window.</p></li>
+<li><p><code>loaded_at</code> is ingestion/transform time. Core-lab <code>generated_at_utc</code> is
+learner output-generation time. Neither is a date of care.</p></li>
+<li><p>Domain and <code>directionality</code> are repository classifications, not a substitute
+for the CMS specification. The current catalog transform has explicit
+lower/not-directional cases and defaults other measures to higher-is-better;
+independently confirm direction before calling a result better or worse.</p></li>
+</ul>
 <h3 id="12_cms_reference--explore-a-measure-with-sql-or-a-notebook">Explore a measure with SQL or a notebook</h3>
-<p>Use your approved, capacity-backed workspace and a schema-enabled lakehouse.
-Add a shortcut only if you have permission to the public CMS reference, and
-leave shared sources unchanged. The result depends on the data and access
-available to you; no finding or fixed row count is promised.</p>
+<p>Choose a bounded question such as **“For one approved measure, period, and
+release, how many facility results have a numeric score, and how many do not?”**
+This is a completeness question, not a patient outcome or national patient rate.
+Use only a coach-approved source in an approved Fabric surface; this page
+does not instruct you to add shortcuts or create additional items.</p>
 <ol start="1">
-<li><p>Inspect the schemas of <code>benchmark.fact_cms_measure_result</code> and
-<code>conformed.dim_cms_measure</code>. Identify the measure, grain, date range,
-source release, units, and how the source represents suppressed or missing
-values before summarizing.</p></li>
-<li><p>Compare results only when their measure, units, reporting period, and
-release are compatible. Preserve raw/suppressed and unavailable values;
-never average unrelated measures or treat a missing value as zero.</p></li>
-<li><p>Check one aggregate against the underlying rows or a second SQL query.
-Record the filters and any caveats that affect interpretation.</p></li>
+<li><p>Describe the approved table schema before querying. In Spark, for example,
+<code>DESCRIBE TABLE cms.measure_results</code> is valid only when that is the approved
+table in your current lakehouse. Do not assume it exists in your learner
+lakehouse.</p></li>
+<li><p>Confirm the measure ID, dataset, release, dates, score kind/unit, footnotes,
+and source provenance with your coach. If publication/version was not
+supplied, record <strong>not supplied</strong>; do not guess or switch to fictional data.</p></li>
+<li><p>Check result grain using facility ID, measure ID, period, and source dataset.
+Compare only the same measure/unit/period/release. Do not count result rows
+across multiple measures as unique facilities.</p></li>
+<li><p>Compute only bounded approved aggregates. Include missing-score counts
+and retained-source counts; exclusion of nonnumeric values changes coverage.
+Keep data-bearing diagnostics and detailed results inside Fabric.</p></li>
+<li><p>Save the checked expected result and limitations in notebook Markdown
+before asking an agent. No counts are hardcoded in this reference.</p></li>
 </ol>
-<p>For example, this read-only query shows the measure metadata beside the
-published result context. Add a filter only after choosing a measure and
-confirming its identifiers and periods:</p>
-<pre><code class="language-sql">SELECT
-    m.measure_id,
-    m.measure_name,
-    m.cms_domain,
-    m.directionality,
-    r.start_date,
-    r.end_date,
-    r.source_release,
-    r.score_numeric,
-    r.score_raw,
-    r.denominator,
-    r.lower_estimate,
-    r.higher_estimate
-FROM benchmark.fact_cms_measure_result AS r
-LEFT JOIN conformed.dim_cms_measure AS m
-    ON r.measure_key = m.measure_key;</code></pre>
-<p>The listed table definition has <code>score_raw</code>, numeric values, estimates, and
-source-release metadata; it does not define a separate universal suppression
-flag or unit column. Consult source metadata for the exact meaning of units and
-suppression for your selected measure. Do not invent a status or infer it from
-a different measure.</p>
-<hr>
+<p>For Gold distributions, <code>facility_count</code> is the count of retained numeric
+result rows in the group, not a patient count or survey-response denominator.
+The code computes unweighted facility-row means and approximate quartiles
+for national and configured-state scopes. These do not reproduce a
+patient-weighted CMS national rate. <code>benchmark_target</code> uses p25 for
+lower-is-better and p75 for higher-is-better, otherwise null; it is a
+repository demo target, not a CMS recommendation.</p>
 <h3 id="12_cms_reference--optional-lakehouse-data-agent">Optional lakehouse Data Agent</h3>
-<p>If a Data Agent is available to you, select the approved CMS lakehouse tables
-directly, such as <code>benchmark.fact_cms_measure_result</code> and
-<code>conformed.dim_cms_measure</code>. You may also select
-<code>scorecard.fact_star_rating_scorecard</code> when its published and demo fields are
-relevant. Verify generated answers with a notebook or SQL query over the same
-source tables. Give the agent explicit instructions about measure definitions,
-compatible periods, units, suppression, and the distinction between published
-and demonstration values.</p>
-<p>Data Agent use requires eligible paid capacity (F2+), tenant settings,
-permissions, and source access.
-Availability is not guaranteed in every workspace; if blocked, ask your coach
-and use SQL or a notebook instead. Do not start a trial or attempt shared
-configuration changes. See <a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Data Agent requirements</a>
-and <a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses" rel="noreferrer">Fabric licensing</a>.</p>
-<hr>
+<p>The core <a href="06_lab4_omop_data_agent.html">Lab 4 agent</a> must remain scoped to
+<code>lab.population_summary</code> and <code>lab.visits_by_type</code>; do not add CMS to it to
+answer an unsupported facility question.</p>
+<p>For a separate organizer-approved Open Hack route, use the approved CMS
+table selection and permissions. Explain table grains, release/period,
+score units, suppression, and calculated-versus-published provenance in
+instructions. A lakehouse-backed agent uses the SQL analytics endpoint;
+Spark notebook checks do not establish its SQL synchronization or access.
+Verify answers against independently checked aggregates. If execution or
+source access is unavailable, label it <strong>not tested</strong>, never passed.</p>
+<p>Useful checks include:</p>
+<ul>
+<li><p>“What measure, period, release, and unit support this comparison?”</p></li>
+<li><p>“How many results lack numeric scores, and how does that affect coverage?”</p></li>
+<li><p>“Is this benchmark CMS-published or calculated from facility results?”</p></li>
+<li><p>“Does this prove that synthetic patients caused the facility result?”
+Expected boundary: <strong>no</strong>.</p></li>
+</ul>
 <h3 id="12_cms_reference--keep-cms-and-synthetic-evidence-distinct">Keep CMS and synthetic evidence distinct</h3>
-<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Evidence</th>
-<th scope="col">What it can support</th>
-<th scope="col">What it cannot establish</th>
-</tr></thead><tbody>
-<tr><td>Public CMS facility data</td><td>Published facility-level measures and ratings, with their source period, release, and methodology</td><td>Outcomes caused by synthetic people, workshop-team performance, or effects of an OMOP change</td></tr>
-<tr><td>Synthea OMOP</td><td>Synthetic people and recorded events, with the supplied source and definition versions</td><td>Real institutional outcomes, complete care histories, eligibility, or causal explanations of CMS results</td></tr>
-<tr><td>Synthetic Gold examples</td><td>Fictional experience, scheduling, and access examples in the Gold dataset</td><td>Actual facility performance or real patient outcomes</td></tr>
-<tr><td>Fictional FIT fixture</td><td>Its independent ten-person exercise; the optional 2/5 = 40% assessable calculation applies only to that fixture</td><td>Synthea population results or CMS findings</td></tr>
-</tbody></table></div>
-<p>No fixture-to-Synthea/Gold patient join exists. Public CMS facility identities
-are source entities, not assignments of outcomes to workshop teams. Missing
-clinical evidence remains unknown; incomplete history does not mean no care or
-eligibility. Do not make individual recommendations, infer causation, or
-present synthetic data as real institutional evidence.</p>
-<p>The shared Gold scorecard distinguishes published ratings from a calculated
-demo value and a scenario value. Do not say that the calculation reproduces
-CMS methodology. CMS Overall Hospital Quality Star Ratings use release-specific
-methodology; consult the documents for the source release before interpreting
-official ratings. A simple average, percentile calculation, or scenario is not
-a methodology replica.</p>
-<hr>
+<p>The repository&#x27;s facility crosswalk supports technical reference linkage.
+Gold public results can retain <code>cms_provider_id</code> while <code>facility_key</code> is
+null when there is no synthetic facility match. A match does not connect
+real patients to synthetic people, establish equivalent populations, or
+validate causal analysis.</p>
+<p>Synthetic Gold facts such as <code>quality.fact_readmission</code>,
+<code>quality.fact_hcahps</code>, or access examples are teaching outputs, not
+the CMS source datasets. Fictional FIT assessments are a third, separate
+population. Never join fixture people to Synthea/Gold people, blend synthetic
+event counts into public denominators, or claim synthetic events caused
+published CMS performance.</p>
+<p>In the scorecard, distinguish <code>overall_star_score_source</code> values
+<strong>CMS published</strong> and <strong>Demo calculated</strong>. The blend prefers the published
+score when present. <code>scenario_score</code> adds a capped teaching adjustment; it
+is not a forecast, an intervention effect, or an official rating.
+<code>source_release_set</code> and <code>contributing_release_count</code> expose potentially
+mixed dataset releases; a single maximum release is not proof that all
+contributing measures share a publication or reporting period.</p>
 <h3 id="12_cms_reference--a-flexible-demonstration-check">A flexible demonstration check</h3>
-<p>If you choose this topic, be ready to explain what you built, which source and
-measure you used, what evidence supports the result, how you checked it, and
-one limitation. These are discussion prompts, not a required template or
-artifact. Keep source rows and detailed diagnostics in approved Fabric
-surfaces; outside Fabric, share only approved technical metadata, safe
-aggregates, code, or fabricated examples.</p>
-<p>If your source or release is unavailable, ask a coach for help finding an
-approved alternative. Do not change permissions or attempt to repair a shared
-resource.</p>
+<p>Before a CMS demo, confirm:</p>
+<ul>
+<li><p>The coach approved the source/access and supplied release notes, or your
+notes explicitly say <strong>not supplied</strong>.</p></li>
+<li><p>Your question uses a verified measure, unit, period, result grain, and
+appropriate coverage/denominator, with missing/suppressed results explained.</p></li>
+<li><p>The numeric answer is independently checked; an agent did not invent its
+own answer key.</p></li>
+<li><p>Public results, derived facility distributions, synthetic Gold facts, and
+fictional FIT evidence are labeled separately.</p></li>
+<li><p>The explanation avoids clinical advice, patient identity linkage,
+unsupported rates, and causal claims.</p></li>
+</ul>
+<p>Do not change source resources, permissions, capacity, or shared tables to
+recover a failed read. Ask your coach. Source rows, private vocabulary,
+credentials, and row-bearing diagnostics stay out of Git and external assistants.</p>
 <h3 id="12_cms_reference--learning-resources">Learning resources</h3>
 <ul>
-<li><p><a href="https://qualitynet.cms.gov/inpatient/public-reporting/overall-ratings/resources" rel="noreferrer">CMS Overall Hospital Quality Star Rating resources</a></p></li>
-<li><p><a href="https://data.cms.gov/provider-data/topics/hospitals/overall-hospital-quality-star-rating/" rel="noreferrer">CMS Provider Data Catalog: Overall hospital quality star rating</a></p></li>
 <li><p><a href="https://data.cms.gov/provider-data/" rel="noreferrer">CMS Provider Data Catalog</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" rel="noreferrer">Create a Fabric Data Agent</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint" rel="noreferrer">Lakehouse SQL analytics endpoint</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses" rel="noreferrer">Fabric licensing</a></p></li>
+<li><p><a href="11_omop_data_reference.html">OMOP data reference</a></p></li>
+<li><p><a href="07_open_hack_kickoff.html">Open Hack kickoff</a> and <a href="09_architecture.html">Architecture</a></p></li>
+<li><p>Repository evidence: <code>fabric_workspace\03 - Ingest CMS Data to Bronze.Notebook\notebook-content.py</code>
+(<code>CMS_DATASETS</code>, <code>REQUIRED_COLUMNS</code>, manifest);
+<code>04 - Build Source-Separated Silver.Notebook\notebook-content.py</code>
+(<code>clean_strings</code>, <code>common_result</code>, source-specific projections, catalog);
+<code>05 - Build Gold Dimensional Model.Notebook\notebook-content.py</code>
+(CMS result, distribution benchmark, and scorecard transforms).
+<code>organizer\tools\stage_cms.py</code> declares reviewed-package integrity checks.</p></li>
 </ul>
-<p><strong>Return:</strong> <a href="08_open_hack_challenges.html">Hack Challenges</a> ·
-<a href="09_architecture.html">Architecture</a> · <a href="01_intro.html">Course start</a></p>
+<p><strong>Previous reference:</strong> <a href="11_omop_data_reference.html">11 OMOP data reference</a></p>
 <nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="11_omop_data_reference.html">Previous: 11 · OMOP reference</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

@@ -1,5 +1,10 @@
 
-## Data access and learner ownership
+## Authority and data access
+
+The current numbered pages **01–06** define the core-lab contract.
+Derive supporting pages from those instructions, not from older supporting
+pages. Verify optional source facts against current schema/binding declarations
+and feature claims against current authoritative documentation.
 
 - Participants create **`OMOP_Learning_Lakehouse` with schemas enabled in their
   capacity-backed assigned workspace** (`fw-amc-fabric-lab-participant-<seat>`),
@@ -19,30 +24,38 @@
 ### Current core-lab example
 
 The current question is:
-**How many people and visits are recorded, and how are visits distributed by type?**
+**How many people and recorded visits are there, how many distinct people have
+visits, what is visits / all people, and how are visits distributed by source type?**
 
 | Stage | Core task |
 |---|---|
 | Setup | Create the learner lakehouse and approved OMOP shortcuts |
-| Lab 1: Notebook | Explore people and visits; check keys, grain, and aggregate counts |
-| Lab 2: Analytical tables | Save checked population and visit-type summaries as learner-owned Delta tables |
-| Lab 3: Notebook visualization | Chart the saved results and explain denominators, unknowns, and limitations |
-| Lab 4: Lakehouse Data Agent | Query the summary tables directly, verify answers, and improve one answer |
+| Lab 1: Copilot-assisted Spark SQL | Explore schemas; check keys; calculate and reconcile people/visit aggregates |
+| Lab 2: Dataflow Gen2 | Use Copilot and Power Query to save population and visit-type summaries as learner-owned Delta tables |
+| Lab 3: Copilot-assisted charts and explanation | Read/check saved summaries with Spark SQL and Python assertions, draw Python charts, and verify the narrative |
+| Lab 4: Lakehouse Data Agent | Query only the two summaries, verify answers against Lab 3's saved evidence, and improve one instruction without changing the answer key |
 | Open Hack | Choose your own question and tools; build and check a useful result |
 
 Use `cdm.person` and `cdm.visit_occurrence` for the core analytical chain.
-Introduce `cdm.condition_occurrence` and `workshop.candidate_readiness` to help
-learners discover the broader dataset.
+The Setup shortcuts `cdm.condition_occurrence` and `workshop.candidate_readiness`
+are available for broader, optional exploration, not required Lab 1 calculations.
 
-Labs 1-3 reuse `OMOP Learning Notebook`. Lab 2 writes only
+Labs 1-3 reuse `OMOP Learning Notebook` for exploration, verification, and charts.
+Lab 2 creates `OMOP Learning Dataflow` (Dataflow Gen2), which saves only
 `lab.population_summary` (one population row) and `lab.visits_by_type`
-(one row per raw visit type, including null), sharing an `analysis_run_id`
+(one row per raw visit type, keeping null and empty strings distinct), sharing an `analysis_run_id`
 and `generated_at_utc`. Lab 3 reads those saved outputs, not hidden notebook
 variables. Lab 4 selects those lakehouse tables directly for conversational analysis.
 Independent summary grains must not be joined or have population totals
-summed across visit types. Source publication metadata stays with the notebook.
+summed across visit types. Keep checked results and refresh values in notebook
+Markdown; no cross-lab Python memory is a prerequisite. Lab 4 uses
+**Lab 3 — Checked findings** as its independent answer key, not the agent's
+own generated answers. Source publication/version comes from the coach or is
+recorded as **not supplied**. It is not the learner refresh ID; missing version
+notes are not missing source data and do not justify switching to a fixture.
 
-Frame the path around useful analysis: notebooks explore and visualize evidence,
+Frame the path around useful analysis: Spark SQL explores and checks evidence,
+Dataflow Gen2 prepares summaries, Python charts communicate results,
 lakehouse tables make checked results reusable, and Data Agents support
 conversational questions grounded in that evidence. Keep essential licensing
 and account prerequisites in Setup rather than repeating product exclusions.
@@ -85,15 +98,23 @@ from synthetic OMOP/Gold people and label its known-answer purpose clearly.
 End Lab 4 with a short bridge, then introduce the ontology through a
 **5-10-minute guided exploration at Open Hack kickoff**.
 
-- Explain ontology as domain entities and relationships, graph as relationship
-  exploration, and analytical tables as checked results with explicit grains.
-- Inspect an entity, its backing table, and one demonstrated relationship.
-- Connect the relationship to a possible question and explain how to verify
-  an   analytical answer using its source tables and notebook/SQL checks.
+- Explain ontology as governed entity/relationship/definition/mapping context,
+  and analytical tables as checked evidence with explicit grains.
+- Use a separate organizer demo Data Agent with the existing
+  `AMC_Shared_Ontology`. Show **Organization → Facility → Measure Result**,
+  the backing sources, an aggregate business question, and a generated query.
+- Explain that ontology context integration is in preview; its underlying
+  source executes SQL, KQL, or DAX with the requesting user's permissions.
+  A Graph/GQL source is a separate capability, not automatic ontology execution.
+- Independently check the demo answer and identify the selected source.
+  Confirm preview/runtime availability, bindings, and permissions in rehearsal.
 - State that the existing shared ontology is **Gold-backed**, not a complete
   representation of OMOP or every disease track.
 - Do not imply that the Lab 4 Data Agent automatically uses the ontology or graph.
-- Offer following the coach's demonstration if direct graph access is unavailable.
+- The initial ontology-context preview does not support individual entity
+  selection. Do not describe it as an aggregate-only security boundary.
+- If live execution is unavailable, use the metadata explanation and label
+  execution **not run**. Do not claim the demonstration has been rehearsed.
 - Keep ontology authoring an optional Open Hack extension, not a fifth required lab.
 
 

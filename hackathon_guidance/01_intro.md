@@ -10,13 +10,15 @@ not only browse somebody else's solution.
 
 | Stage | Fabric item you create | What you learn about the data |
 |---|---|---|
-| [Lab 1](03_lab1_omop_notebook.md) | A notebook over OMOP shortcuts in your own lakehouse | People, recorded visits, table grain, and aggregate checks |
-| [Lab 2](04_lab2_omop_analytical_tables.md) | Two checked analytical tables in your lakehouse | How grain, denominators, unknowns, and run metadata make results reusable |
-| [Lab 3](05_lab3_omop_notebook_charts.md) | Charts and an explanation in the same notebook | How to communicate evidence and reconcile a visual to saved results |
+| [Lab 1](03_lab1_omop_notebook.md) | A notebook using Copilot-assisted Spark SQL over your OMOP shortcuts | Explore schemas, check keys, and calculate and reconcile people/visit aggregates |
+| [Lab 2](04_lab2_omop_analytical_tables.md) | A Dataflow Gen2 saving two analytical tables in your lakehouse | How to prepare reusable evidence with Copilot and Power Query |
+| [Lab 3](05_lab3_omop_notebook_charts.md) | Copilot-assisted charts and a checked explanation in the same notebook | Verify the saved summaries with Spark SQL, draw Python charts, and explain the evidence |
 | [Lab 4](06_lab4_omop_data_agent.md) | A Data Agent reading those lakehouse tables directly | How to scope, instruct, test, and challenge conversational answers |
 | [Open hack](07_open_hack_kickoff.md) | A result or tool you choose, using the Fabric capabilities you need | How to turn the available data into a useful, checked result |
 
-Lakehouses store data; notebooks explore, prepare, check, and visualize it;
+Lakehouses store data; Spark SQL explores and checks it; Dataflow Gen2 prepares
+reusable summaries; Python charts communicate the checked results.
+Copilot helps draft queries, transformations, charts, and explanations.
 Data Agents provide a conversational way to use selected tables.
 Together, they support AI-assisted analysis grounded in checked data: investigate
 a question in a notebook, make the results reusable, and test conversational
@@ -34,7 +36,8 @@ not a prerequisite for the labs.
 conditions, drugs, procedures, measurements, and observations. In your own
 schema-enabled lakehouse, OneLake shortcuts point to approved shared tables
 without copying their data. Start with one simple question:
-**How many people and visits are recorded, and how are visits distributed by type?**
+**How many people and recorded visits are there, how many distinct people have
+visits, what is visits / all people, and how are visits distributed by source type?**
 Carry that question through all four labs, using Copilot first and the supplied
 copy/paste steps when needed. Counts come from the approved source, not a fixed
 answer printed in the lesson.
@@ -76,16 +79,25 @@ synthetic and fictional examples.
 ## How to learn progressively
 
 Each lab has a goal, prerequisites, guided steps, a check, and a recovery path.
-Plan **30–40 minutes per lab**.
+Plan **30–40 minutes per lab**, plus dataflow refresh time in Lab 2.
 Setup creates your lakehouse and shortcuts in your **assigned participant
 workspace** (`fw-amc-fabric-lab-participant-<seat>`). Labs 1-3 reuse
-one notebook; Lab 2 saves analytical tables, Lab 3 charts them, and Lab 4 adds
-a lakehouse-backed Data Agent. Ask in-product Fabric notebook Copilot a
+`OMOP Learning Notebook` for Spark SQL exploration, saved-summary verification,
+and Python charts. Lab 2 creates `OMOP Learning Dataflow` to save analytical
+tables, and Lab 4 adds a lakehouse-backed Data Agent.
+Ask in-product Fabric Copilot a
 short question, review what it suggests, and check the result; copy/paste or
 manual steps are provided when Copilot is unavailable.
 Keep your notebook checks: later labs must reconcile to them. Review AI-generated
 code and verify an answer before changing a description or trusting a chart.
 Manual paths remain available when Copilot or a preview feature is unavailable.
+
+Keep the checked totals, raw visit-type counts, and refresh labels in notebook
+Markdown so later labs do not depend on an earlier Python session.
+Ask your coach for the approved source publication/version. Record it if
+supplied; otherwise write **not supplied**. A learner-generated analysis run
+ID identifies your summary refresh, not the shared source publication.
+If the source data itself is unavailable, stop and ask your coach.
 
 !!! info "Follow the course at your own checkpoint"
     Select **Refresh lessons** when instructed to see newly available pages.

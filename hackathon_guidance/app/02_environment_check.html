@@ -175,14 +175,14 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
-<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
-<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Spark SQL</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Dataflow Gen2</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Copilot charts</a></li>
 <li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
-<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Ideas and tools</a></li>
 <li><a href="09_architecture.html">09 · Architecture</a></li>
 </ul>
 <h2>Stretch</h2><ul>
@@ -207,7 +207,7 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <p><strong>You will prepare:</strong> A schema-enabled <code>OMOP_Learning_Lakehouse</code> in
 your <strong>assigned participant workspace</strong>, with four OneLake shortcuts.</p>
 <h3 id="02_environment_check--why-this-matters">Why this matters</h3>
-<p>Your lakehouse organizes approved sources without copying them. The notebook,
+<p>Your lakehouse organizes approved sources without copying them. The notebook, dataflow,
 analytical tables, charts, and Data Agent you build will belong to you; shared
 OMOP and Gold sources remain read-only.</p>
 <p>The workshop uses <strong>Fabric Free plus Fabric capacity</strong>.
@@ -225,6 +225,7 @@ activate a trial or change licenses, capacity, or tenant settings.</p>
 <tr><td>Workshop sign-in</td><td><code>amc-fabric-lab-hdaa26-&lt;seat&gt;@establishedcorp.com</code>, with your assigned seat number</td></tr>
 <tr><td>Authoring location</td><td>**<code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>**, matching your assigned account&#x27;s seat number</td></tr>
 <tr><td>Authoring permission</td><td>Contributor or equivalent permission to create and edit your lakehouse, notebook, and Data Agent; shared sources stay read-only</td></tr>
+<tr><td>Dataflow Gen2 refresh</td><td>Member or higher access to your assigned workspace and access to the dataflow&#x27;s connections; ask your coach to confirm these before Lab 2</td></tr>
 <tr><td>First sign-in</td><td>Obtain the initial credential privately and change it when prompted</td></tr>
 <tr><td>Instructions</td><td>Open the learning hub separately and keep both tabs available</td></tr>
 </tbody></table></div>
@@ -234,7 +235,7 @@ home tenant. Open <strong>Workspaces</strong> and select
 number. Confirm the account and workspace seat numbers match. Do not use
 <strong>My workspace</strong>, an instructor demo workspace, or the shared source workspace
 for the guided labs.</p>
-<p>Find <strong>Lakehouse</strong>, <strong>Notebook</strong>, and <strong>Fabric data agent</strong> under <strong>New item</strong>.
+<p>Find <strong>Lakehouse</strong>, <strong>Notebook</strong>, <strong>Dataflow Gen2</strong>, and <strong>Fabric data agent</strong> under <strong>New item</strong>.
 These are your starting tools for preparing data, exploring results, and
 building a conversational analysis experience. If authoring is unavailable,
 ask your coach to confirm your
@@ -268,8 +269,9 @@ Repeat for each table if your screen selects only one.</p></li>
 <strong>Tables -&gt; workshop</strong> location.</p></li>
 <li><p>If an identity choice is shown, use your own identity/passthrough access,
 not delegated organizer credentials.</p></li>
-<li><p>Confirm the shortcut indicators and table schemas. Lab 1 checks actual Spark
-reads; seeing an item or shortcut is not a successful data-read check.</p></li>
+<li><p>Confirm the shortcut indicators and table schemas. Lab 1 uses Spark SQL
+to check actual reads of person and visit_occurrence; seeing an item or
+shortcut is not a successful data-read check.</p></li>
 </ol>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
 <th scope="col">Shortcut</th>
@@ -287,13 +289,27 @@ files, or change sharing to work around a failed read.</p></aside>
 <p>Gold tables may be added later for a coach-approved Open Hack idea. Keep their
 schema and provenance distinct from OMOP. Use approved lakehouse sources to
 extend your notebook analysis or ground a Data Agent in additional evidence.</p>
+<p>Ask your coach for the approved OMOP source publication identifier and version.
+Keep the supplied values in your notebook notes when you create it in Lab 1.
+If they were not supplied, record <strong>not supplied</strong>, not a guessed value.
+This is separate from the analysis refresh ID created in Lab 2.
+Missing version notes do not mean the data is unavailable; if the source
+tables cannot be read, stop and ask your coach.</p>
 <hr>
-<h3 id="02_environment_check--4-check-notebook-and-agent-readiness">4. Check notebook and agent readiness</h3>
+<h3 id="02_environment_check--4-check-copilot-dataflow-and-agent-readiness">4. Check Copilot, dataflow, and agent readiness</h3>
 <p>Use <strong>Fabric notebook Copilot</strong> for in-environment code assistance where
-available. Every notebook task also has supplied code or manual steps.
-Data Agent creation and configuration use the Fabric interface; notebook
+available. Lab 1 uses Spark SQL; Lab 3 uses Spark SQL for reads and checks,
+with Python assertions and charts. Both reuse <code>OMOP Learning Notebook</code>.
+Every notebook task also has supplied code or manual steps.</p>
+<p>The workshop requires eligible paid <strong>F2 or higher</strong> capacity and enabled AI
+tenant settings for Copilot. Ask your coach to confirm notebook Copilot and
+Dataflow Gen2 Copilot are available with your workshop account.
+In Lab 2, you create <code>OMOP Learning Dataflow</code> to prepare two local summary
+tables. Confirm the workspace and connection permissions listed above before
+starting its refresh; do not change access yourself.</p>
+<p>Data Agent creation and configuration use the Fabric interface; notebook
 Copilot does not create that item for you.</p>
-<p>Lab 4 requires an eligible paid capacity, enabled Fabric AI settings, and
+<p>Lab 4 requires eligible paid F2+ capacity, enabled Fabric AI settings, and
 access to your lakehouse data. If Data Agent is unavailable, ask your coach;
 you can prepare its instructions and expected answers in your notebook, but
 that does not count as a completed agent lab.</p>
@@ -314,6 +330,8 @@ Continue to Lab 1 to verify actual reads and record checked aggregates.</p>
 <tr><td>Source appears in the catalog but its folders/tables are denied</td><td>Report the failed source-read step; do not copy data or request an unrelated permission as a substitute</td></tr>
 <tr><td>Notebook cannot see a table</td><td>Check its default lakehouse, schema, shortcut names, and source access</td></tr>
 <tr><td>Copilot is unavailable</td><td>Use the lesson&#x27;s supplied code</td></tr>
+<tr><td>Dataflow connection or refresh is denied</td><td>Ask your coach to confirm connection access and Member-or-higher workspace access; do not change permissions yourself</td></tr>
+<tr><td>Source publication/version was not supplied</td><td>Record <strong>not supplied</strong> and ask your coach; never invent a version</td></tr>
 <tr><td>Agent is unavailable or cannot query saved tables</td><td>Ask your coach to check feature eligibility, source access, and SQL synchronization</td></tr>
 </tbody></table></div>
 <h3 id="02_environment_check--learning-resources">Learning resources</h3>
@@ -321,10 +339,11 @@ Continue to Lab 1 to verify actual reads and record checked aggregates.</p>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/enterprise/licenses#per-user-or-individual-licenses" rel="noreferrer">Fabric Free and capacity licensing</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas" rel="noreferrer">Lakehouse schemas</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts" rel="noreferrer">OneLake shortcuts</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-refresh" rel="noreferrer">Dataflow Gen2 refresh prerequisites</a></p></li>
 <li><p><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent#prerequisites" rel="noreferrer">Data Agent prerequisites</a></p></li>
-<li><p><a href="03_lab1_omop_notebook.html">Lab 1</a> checks source access through Spark.
+<li><p><a href="03_lab1_omop_notebook.html">Lab 1</a> checks source access through Spark SQL.
 Share the step and a redacted technical description with your coach if blocked.</p></li>
 </ul>
 <p><strong>Previous:</strong> <a href="01_intro.html">01 Introduction</a></p>
-<p><strong>Next:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Explore OMOP in a notebook</a></p>
-<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="01_intro.html">Previous: 01 · Introduction</a> <a rel="next" href="03_lab1_omop_notebook.html">Next: 03 · Lab 1: Notebook</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
+<p><strong>Next:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Explore OMOP with Copilot and Spark SQL</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="01_intro.html">Previous: 01 · Introduction</a> <a rel="next" href="03_lab1_omop_notebook.html">Next: 03 · Lab 1: Spark SQL</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>

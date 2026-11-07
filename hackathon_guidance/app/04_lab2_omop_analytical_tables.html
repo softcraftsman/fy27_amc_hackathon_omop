@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-VtLd7tPRinZKAIQOojfmpokjgVi6XIUyBJoZ8KZa700=&#x27; &#x27;sha256-DKqGZKRgrIbEYpq60tM7Oj+p8c3j8PMNyxxaz1Xyf94=&#x27;; style-src &#x27;unsafe-inline&#x27;; connect-src &#x27;none&#x27;; img-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
-<title>04 · Lab 2: Analytical tables · OMOP learning · Review build</title>
+<title>04 · Lab 2: Dataflow Gen2 · OMOP learning · Review build</title>
 <script>  (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
     const theme = param === "dark" ? "dark" : "light";
@@ -175,14 +175,14 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
 <li><a href="02_environment_check.html">02 · Environment check</a></li>
 </ul>
 <h2>Guided labs</h2><ul>
-<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Notebook</a></li>
-<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Analytical tables</a></li>
-<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Notebook charts</a></li>
+<li><a href="03_lab1_omop_notebook.html">03 · Lab 1: Spark SQL</a></li>
+<li><a href="04_lab2_omop_analytical_tables.html">04 · Lab 2: Dataflow Gen2</a></li>
+<li><a href="05_lab3_omop_notebook_charts.html">05 · Lab 3: Copilot charts</a></li>
 <li><a href="06_lab4_omop_data_agent.html">06 · Lab 4: Lakehouse agent</a></li>
 </ul>
 <h2>Open hack</h2><ul>
 <li><a href="07_open_hack_kickoff.html">07 · Kickoff</a></li>
-<li><a href="08_open_hack_challenges.html">08 · Challenges</a></li>
+<li><a href="08_open_hack_challenges.html">08 · Ideas and tools</a></li>
 <li><a href="09_architecture.html">09 · Architecture</a></li>
 </ul>
 <h2>Stretch</h2><ul>
@@ -198,303 +198,337 @@ blockquote, .admonition { margin: 1rem 0; padding: .75rem 1rem;
     adapt();
     smallScreen.addEventListener("change", adapt);
   })();</script><main id="main">
-<article id="04_lab2_omop_semantic_model" aria-label="04 · Lab 2: Analytical tables">
+<article id="04_lab2_omop_semantic_model" aria-label="04 · Lab 2: Dataflow Gen2">
 <p class="source">Guided labs · Source: <code>04_lab2_omop_analytical_tables.md</code></p>
-<h2 id="04_lab2_omop_semantic_model--lab-2-prepare-trustworthy-analytical-tables">Lab 2: Prepare Trustworthy Analytical Tables</h2>
+<h2 id="04_lab2_omop_semantic_model--lab-2-prepare-analytical-tables-with-dataflow-gen2">Lab 2: Prepare Analytical Tables with Dataflow Gen2</h2>
 <p><a href="#04_lab2_omop_semantic_model--learning-resources">Learning resources and help</a></p>
-<p><strong>Goal:</strong> Save two checked aggregate Delta tables for reproducible charts and
-a lakehouse-backed Data Agent.</p>
-<p><strong>Time:</strong> 30–40 minutes.</p>
-<p><strong>You build:</strong> <code>lab.population_summary</code> and <code>lab.visits_by_type</code> in your own
-<code>OMOP_Learning_Lakehouse</code>, in your capacity-backed <strong>assigned participant workspace</strong>.</p>
-<p><strong>You need:</strong> Reopen <code>OMOP Learning Notebook</code> from
-<a href="03_lab1_omop_notebook.html">Lab 1</a>, with your schema-enabled lakehouse still
-default. Extend this notebook with reusable analytical tables that will support
-your charts and Data Agent answers.
-Eligible paid F2+ capacity, AI tenant settings, and source access must already
-be available. Ask your coach if blocked; do not change licensing or start a trial.</p>
-<p><strong>Our question:</strong> Total people, recorded visits, distinct people with visits,
-visits / all people, and visits by raw <code>visit_source_value</code>.</p>
+<p><strong>Goal:</strong> Use Dataflow Gen2 and Copilot to save two summaries in your lakehouse.</p>
+<p><strong>Time:</strong> About 40 minutes, plus refresh time.</p>
+<p><strong>You build:</strong> <code>OMOP Learning Dataflow</code>, saving <code>lab.population_summary</code> and
+<code>lab.visits_by_type</code> in your existing <code>OMOP_Learning_Lakehouse</code>.</p>
+<p><strong>You need:</strong> Your assigned participant workspace, the lakehouse and shortcuts
+from <a href="02_environment_check.html">Setup</a>, and the checked results in
+<code>OMOP Learning Notebook</code> from <a href="03_lab1_omop_notebook.html">Lab 1</a>.
+Use your workshop sign-in. The documented refresh prerequisites require
+<strong>Member or higher</strong> access to your assigned workspace and access to the
+dataflow&#x27;s connections. Ask your coach to confirm these before starting;
+do not change permissions yourself.
+Copilot requires eligible paid F2+ capacity and enabled tenant settings.</p>
 <h3 id="04_lab2_omop_semantic_model--why-this-matters">Why this matters</h3>
-<p>Saving small, well-described summaries makes an answer reusable without exposing
-patient rows. You learn to separate read-only shared sources from learner-owned
-outputs, check table grain, and detect summaries from different refreshes.</p>
-<p><strong>How you work:</strong> Use notebook Copilot to plan, prepare, write, and verify in
-separate steps. Review each suggestion before inserting and running it.
-The collapsed reference cells are optional fallbacks, not the main exercise.</p>
+<p>Dataflow Gen2 prepares data using Power Query. Copilot helps create the
+transformations; you check the saved summaries against your Lab 1 results.
+These tables will supply the charts and Data Agent in the next labs.</p>
 <hr>
-<h3 id="04_lab2_omop_semantic_model--part-a-name-the-outputs-and-their-meaning-6-minutes">Part A: Name the outputs and their meaning (6 minutes)</h3>
-<p>In the same notebook, add a Markdown heading <code>Lab 2 — Checked analytical tables</code>.
-Keep Lab 1&#x27;s coach-supplied publication/version notes beside it. The analysis
-run ID below identifies <strong>your refresh</strong>, not the source publication.</p>
-<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
-<th scope="col">Table</th>
-<th scope="col">Grain and columns</th>
-</tr></thead><tbody>
-<tr><td><code>lab.population_summary</code></td><td>Exactly one row: <code>total_people</code> (long), <code>recorded_visits</code> (long), <code>people_with_visits</code> (long), <code>visits_per_person</code> (nullable double), <code>denominator_basis</code> (string), <code>analysis_run_id</code> (string), <code>generated_at_utc</code> (timestamp)</td></tr>
-<tr><td><code>lab.visits_by_type</code></td><td>One row per <strong>raw</strong> <code>visit_source_value</code> (including null): <code>visit_source_value</code> (source type), <code>recorded_visits</code> (long), <code>analysis_run_id</code> (string), <code>generated_at_utc</code> (timestamp)</td></tr>
-</tbody></table></div>
-<p>These are independent grains, not related tables to join. The first table is
-the only source of population totals. The second partitions visits, not people.</p>
-<aside class="admonition admonition-caution"><strong>Only two exact local targets may be overwritten</strong><p>In your lakehouse explorer, confirm <code>lab</code> is a learner-owned local schema,
-not a shortcut. If either target exists, confirm it is your own local Delta
-table. This refresh intentionally replaces ONLY <code>lab.population_summary</code>
-and <code>lab.visits_by_type</code>. Never change the target names to <code>cdm</code>, <code>workshop</code>,
-a shared lakehouse, or a shortcut path. Ask your coach if ownership is unclear.</p></aside>
-<hr>
-<h3 id="04_lab2_omop_semantic_model--part-b-ask-copilot-to-plan-the-refresh-5-minutes">Part B: Ask Copilot to plan the refresh (5 minutes)</h3>
-<p>Open the <strong>notebook Copilot</strong> pane. Include Part A&#x27;s two-row column contract
-with this prompt, and keep the same Copilot conversation for the following
-steps. Start with a plan, not an all-in-one script:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: plan a checked refresh</strong><p>Plan three separate PySpark cells in my existing notebook: prepare checked
-summaries without writing; save only two local Delta tables; then read back
-and verify them. Sources are cdm.person and cdm.visit_occurrence.
-Outputs are lab.population_summary and lab.visits_by_type in my default
-OMOP_Learning_Lakehouse. Use the Part A column contract. Explain why these
-summaries have independent grains, why visits / all people includes people
-without visits, and why the two writes are not atomic.
-Give the plan only. Do not generate or run code yet.</p></aside>
-<p><strong>Review checkpoint:</strong> Explain in your own words why joining the two summaries
-could repeat the population total. Confirm that the plan keeps source tables
-read-only and separates preparation from writes. If not, ask Copilot to revise
-the plan before continuing.</p>
-<p>Use your reviewed Copilot cells throughout Parts C–E. If Copilot is unavailable
-or you need the reference path, expand the optional fallback in each part and
-use <strong>all three reference cells in order</strong>. Start again at Part C when switching
-paths; do not mix reference cells with differently named Copilot variables or
-run both versions of a write.</p>
-<hr>
-<h3 id="04_lab2_omop_semantic_model--part-c-materialize-and-check-before-writing-12-minutes">Part C: Materialize and check before writing (12 minutes)</h3>
-<p>First run <strong>Lab 1 Cell 1</strong> to define <code>check_sources</code> and its import.
-Fabric provides <code>spark</code>, <code>display</code>, and <code>notebookutils</code> in this notebook.
-Ask Copilot for the preparation cell only:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: prepare and reconcile, without writes</strong><p>Generate only the preparation cell from our plan, using the Part A column
-names and types. Define check_lab_target using notebookutils.runtime.context:
-defaultLakehouseName must equal OMOP_Learning_Lakehouse; currentWorkspaceId
-must be nonempty and equal defaultLakehouseWorkspaceId; currentWorkspaceName
-must fully match fw-amc-fabric-lab-participant-[0-9]+. Call it before reads.
-Read and cache the person keys and visit keys, person_id and visit_source_value.
-Reuse check_sources before and after materializing both summaries.
-Build population_summary and visits_by_type DataFrames, not tables yet.
-Keep null and empty visit_source_value as separate raw categories.
-Count distinct visit person_id values for people_with_visits. Calculate
-visits_per_person as recorded_visits / all person rows; null if no people.
-Set denominator_basis to &quot;all rows in cdm.person, including people without visits&quot;.
-Create one new analysis_run_id and generated_at_utc shared by both summaries
-per refresh, with Spark&#x27;s session timezone set to UTC.
-Assert one population row and reconcile visit-type counts to recorded visits.
-Display only that population row and at most 100 visit-type aggregates;
-stop if there are more than 100 types. Do not write or display source rows.</p></aside>
-<p><strong>Review checkpoint:</strong> Inspect the suggestion before running it:</p>
-<ul>
-<li><p>The target guard runs before preparation. Confirm your account&#x27;s seat also
-matches the workspace; a name-pattern check cannot verify your seat.</p></li>
-<li><p><code>check_sources</code> rejects missing or duplicate keys and orphan visits.</p></li>
-<li><p>There are no table writes, patient previews, or patient-row collections.</p></li>
-<li><p>Both summaries share one run ID and timestamp, retain unknown visit types,
-and reconcile to the same people/visit counts you checked in Lab 1.</p></li>
-</ul>
-<p>Ask Copilot to correct any mismatch. When the checks are present, insert the
-suggestion into a new Python (PySpark) cell and run it. Compare the aggregates
-to Lab 1 and explain any difference before continuing; stop and ask your coach
-if the source publication has changed. Empty visits means zero recorded visits
-and no type rows. An empty population means a null ratio, not a zero rate.</p>
-<p>Run preparation anew for <strong>every refresh</strong>, followed by Parts D and E. Do not
-reuse old summary variables or refresh concurrently. Materializing cached
-summaries is not a cross-table publication transaction; keep the source-version
-notes from Lab 1.</p>
-<details class="course-reference"><summary>Optional fallback C: prepare checked summaries</summary><p>Use this cell instead of Copilot&#x27;s preparation cell, then use fallback D and E.</p>
+<h3 id="04_lab2_omop_semantic_model--part-a-prepare-your-refresh-5-minutes">Part A: Prepare your refresh (5 minutes)</h3>
+<ol start="1">
+<li><p>Open your existing <code>OMOP Learning Notebook</code> with <code>OMOP_Learning_Lakehouse</code>
+as the default lakehouse. Run **all four Spark SQL fallback cells in
+Lab 1 Part C**, in order. Continue only when all six key checks and the
+reconciliation show <strong>PASS</strong>. Save the checked totals and raw visit-type
+counts in your notebook&#x27;s Markdown notes.</p></li>
+<li><p>Add a <strong>Python</strong> cell to label this refresh:</p></li>
+</ol>
 <pre><code class="language-python">from datetime import datetime, timezone
-import re
 from uuid import uuid4
-from pyspark.sql import functions as F
 
-def check_lab_target():
-    context = notebookutils.runtime.context
-    assert context[&quot;defaultLakehouseName&quot;] == &quot;OMOP_Learning_Lakehouse&quot;, (
-        &quot;Wrong default lakehouse: attach your own OMOP_Learning_Lakehouse&quot;
-    )
-    assert context[&quot;currentWorkspaceId&quot;], &quot;Missing notebook workspace identity&quot;
-    assert context[&quot;defaultLakehouseWorkspaceId&quot;] == context[&quot;currentWorkspaceId&quot;], (
-        &quot;Default lakehouse must belong to the same assigned workspace as this notebook&quot;
-    )
-    assert re.fullmatch(
-        r&quot;fw-amc-fabric-lab-participant-[0-9]+&quot;, context[&quot;currentWorkspaceName&quot;]
-    ), (
-        &quot;Open this notebook in your assigned participant workspace, not a personal, shared, or demo workspace&quot;
-    )
-
-check_lab_target()
-spark.conf.set(&quot;spark.sql.session.timeZone&quot;, &quot;UTC&quot;)
 analysis_run_id = str(uuid4())
-generated_at_utc = datetime.now(timezone.utc)
-denominator_basis = &quot;all rows in cdm.person, including people without visits&quot;
-
-people_snapshot = spark.table(&quot;cdm.person&quot;).select(&quot;person_id&quot;).cache()
-visits_snapshot = spark.table(&quot;cdm.visit_occurrence&quot;).select(
-    &quot;visit_occurrence_id&quot;,
-    &quot;person_id&quot;,
-    &quot;visit_source_value&quot;,
-).cache()
-people_snapshot.count()
-visits_snapshot.count()
-check_sources(people_snapshot, visits_snapshot)
-
-total_people = people_snapshot.count()
-recorded_visits = visits_snapshot.count()
-people_with_visits = visits_snapshot.select(&quot;person_id&quot;).distinct().count()
-visits_per_person = recorded_visits / total_people if total_people else None
-population_summary = spark.createDataFrame(
-    [(
-        total_people,
-        recorded_visits,
-        people_with_visits,
-        visits_per_person,
-        denominator_basis,
-        analysis_run_id,
-        generated_at_utc,
-    )],
-    &quot;&quot;&quot;total_people long, recorded_visits long, people_with_visits long,
-       visits_per_person double, denominator_basis string,
-       analysis_run_id string, generated_at_utc timestamp&quot;&quot;&quot;,
-).cache()
-visits_by_type = (
-    visits_snapshot.groupBy(&quot;visit_source_value&quot;)
-    .agg(F.count(&quot;*&quot;).alias(&quot;recorded_visits&quot;))
-    .withColumn(&quot;analysis_run_id&quot;, F.lit(analysis_run_id))
-    .withColumn(&quot;generated_at_utc&quot;, F.lit(generated_at_utc).cast(&quot;timestamp&quot;))
-).cache()
-
-assert population_summary.count() == 1
-type_count = visits_by_type.count()
-assert type_count &lt;= 100, &quot;Unexpected category count: ask your coach&quot;
-summary = population_summary.first()
-assert summary.total_people == total_people
-assert summary.recorded_visits == recorded_visits
-assert 0 &lt;= summary.people_with_visits &lt;= min(total_people, recorded_visits)
-assert (visits_by_type.agg(F.sum(&quot;recorded_visits&quot;)).first()[0] or 0) == recorded_visits
-assert summary.visits_per_person == visits_per_person
-check_sources(people_snapshot, visits_snapshot)
-print(&quot;Materialized summaries and repeated source checks passed&quot;, analysis_run_id)
-display(population_summary)
-display(visits_by_type.orderBy(F.col(&quot;visit_source_value&quot;).asc_nulls_last()).limit(100))</code></pre></details>
+generated_at_utc = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+print(&quot;AnalysisRunId:&quot;, analysis_run_id)
+print(&quot;GeneratedAtUtc:&quot;, generated_at_utc.isoformat())</code></pre>
+<ol start="3">
+<li><p>Record both printed values in a Markdown cell. Keep your checked Lab 1
+totals and raw visit-type counts available.</p></li>
+<li><p>In your lakehouse&#x27;s <strong>Tables</strong> explorer, create the **<code>lab</code>** schema if it
+does not exist. It must be your own local schema, not a shortcut.</p></li>
+</ol>
+<p>Keep any coach-supplied source publication/version notes from Lab 1.
+If none were supplied, record <strong>not supplied</strong>; do not invent a version.
+The new ID labels your analysis refresh; it is not the source publication ID.</p>
 <hr>
-<h3 id="04_lab2_omop_semantic_model--part-d-write-only-your-two-named-delta-tables-5-minutes">Part D: Write only your two named Delta tables (5 minutes)</h3>
-<p>Continue only after confirming local ownership in Part A and passing Part C.
-Return to notebook Copilot:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: write only the two approved targets</strong><p>Generate a separate write cell using the materialized DataFrames from Part C.
-Call check_lab_target first, before any schema or table operation.
-Create schema lab only if needed. Before either write, check both existing
-targets: spark.catalog.getTable must report MANAGED and DESCRIBE DETAIL
-must report delta. Stop on any failed check.
-Save population_summary as lab.population_summary and visits_by_type as
-lab.visits_by_type using Delta overwrite, with the exact literal target names.
-Do not recompute the summaries, run the cell, or perform any other writes.</p></aside>
-<p><strong>Review checkpoint:</strong> Locate the two exact target names in the generated code.
-Confirm the guard is first and both existing-table checks precede either write.
-These checks do not prove ownership: keep your Part A ownership check.
-Reject broad schema/path writes, source writes, drops, or automatic retries.
-Ask Copilot to revise anything unsafe. Only then insert the separate cell and
-run it once.</p>
-<details class="course-reference"><summary>Optional fallback D: write the two local Delta tables</summary><p>Use only after fallback C has passed for this refresh.</p>
-<pre><code class="language-python">check_lab_target()
-spark.sql(&quot;CREATE SCHEMA IF NOT EXISTS lab&quot;)
-for target in [
-    &quot;lab.population_summary&quot;,
-    &quot;lab.visits_by_type&quot;,
-]:
-    if spark.catalog.tableExists(target):
-        assert spark.catalog.getTable(target).tableType == &quot;MANAGED&quot;, &quot;Not a local managed table&quot;
-        detail = spark.sql(f&quot;DESCRIBE DETAIL {target}&quot;).first()
-        assert detail.format == &quot;delta&quot;, &quot;Not a Delta output&quot;
-
-population_summary.write.format(&quot;delta&quot;).mode(&quot;overwrite&quot;).saveAsTable(
-    &quot;lab.population_summary&quot;
-)
-visits_by_type.write.format(&quot;delta&quot;).mode(&quot;overwrite&quot;).saveAsTable(
-    &quot;lab.visits_by_type&quot;
-)
-print(&quot;Replaced only lab.population_summary and lab.visits_by_type&quot;)</code></pre></details>
-<p>These are two separate writes, not an atomic pair. If interrupted, stop charts
-and agent questions until you rerun <strong>all of Parts C–E</strong> successfully with a
-new run ID. Never retry just one write with stale variables.</p>
+<h3 id="04_lab2_omop_semantic_model--part-b-create-the-dataflow-and-connect-7-minutes">Part B: Create the dataflow and connect (7 minutes)</h3>
+<ol start="1">
+<li><p>In **<code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>**, select
+<strong>New item -&gt; Dataflow Gen2</strong>. Name it **<code>OMOP Learning Dataflow</code>**.</p></li>
+<li><p>Select <strong>Get data</strong>, search for <strong>Lakehouse</strong>, and choose that connector.
+Use your workshop organizational account. In the connection&#x27;s
+<strong>Advanced options</strong>, enable <strong>Navigate using full hierarchy</strong>.</p></li>
+<li><p>Browse to <strong>your assigned workspace -&gt; OMOP_Learning_Lakehouse -&gt; cdm</strong>.
+Select <strong>person</strong> and <strong>visit_occurrence</strong>, then <strong>Create</strong>.
+If either shortcut cannot be read, stop and ask your coach.</p></li>
+<li><p>Rename the queries **<code>PersonSource</code><strong> and </strong><code>VisitsSource</code>**.
+Use <strong>Choose columns</strong> to keep:</p></li>
+</ol>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Query</th>
+<th scope="col">Columns to keep</th>
+</tr></thead><tbody>
+<tr><td><code>PersonSource</code></td><td><code>person_id</code></td></tr>
+<tr><td><code>VisitsSource</code></td><td><code>visit_occurrence_id</code>, <code>person_id</code>, <code>visit_source_value</code></td></tr>
+</tbody></table></div>
+<ol start="5">
+<li><p>Do not filter rows, remove duplicates, or replace null or empty source values.
+Leave these source queries without data destinations. If <strong>Enable staging</strong>
+is selected on either query&#x27;s context menu, deselect it.</p></li>
+<li><p>Under <strong>Home -&gt; Manage parameters -&gt; New parameter</strong>, create two
+<strong>Text</strong>, <strong>Required</strong> parameters. Use <strong>Any value</strong> and paste the
+corresponding values printed in Part A:</p></li>
+</ol>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Parameter name</th>
+<th scope="col">Current value</th>
+</tr></thead><tbody>
+<tr><td><code>AnalysisRunId</code></td><td>The printed analysis run ID</td></tr>
+<tr><td><code>GeneratedAtUtc</code></td><td>The printed UTC timestamp, in <code>YYYY-MM-DDTHH:MM:SS</code> format</td></tr>
+</tbody></table></div>
+<p>Keep source previews and any diagnostics inside Fabric. Do not copy source
+rows, credentials, or screenshots containing them into external assistants.</p>
 <hr>
-<h3 id="04_lab2_omop_semantic_model--part-e-read-back-reconcile-and-save-7-minutes">Part E: Read back, reconcile, and save (7 minutes)</h3>
-<p>Return to notebook Copilot immediately after Part D. A successful write message
-is not proof that the saved results are correct.</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: verify the saved refresh</strong><p>Generate a separate readback cell, with no writes. Read lab.population_summary
-and lab.visits_by_type from storage, not just the cached DataFrames.
-Assert exactly one population row; compare every population field with this
-refresh&#x27;s prepared values, including the null-safe ratio, denominator_basis,
-analysis_run_id and UTC timestamp. Check type-row count, reject null or
-mismatched run metadata, and compare the saved types with the prepared
-visits_by_type in both directions, preserving null and empty types.
-Reconcile type counts to recorded_visits; an empty type table sums to zero.
-Display only the verified population aggregate and then unpersist the cached
-sources and summaries. Do not repair a mismatch or run the cell for me.</p></aside>
-<p><strong>Review checkpoint:</strong> Confirm the cell reads both saved tables and compares
-them with <strong>this refresh</strong>, not hardcoded answers or a newly generated run ID.
-If correct, insert and run it. If a check fails, stop; do not chart or query the
-agent until a complete new preparation/write/readback succeeds.</p>
-<details class="course-reference"><summary>Optional fallback E: read back and verify the refresh</summary><p>Run immediately after fallback D. This uses the variables from fallback C.</p>
-<pre><code class="language-python">saved_population = spark.table(&quot;lab.population_summary&quot;)
-saved_types = spark.table(&quot;lab.visits_by_type&quot;)
-assert saved_population.count() == 1
-saved = saved_population.first()
-assert saved.analysis_run_id == analysis_run_id
-assert saved.generated_at_utc == summary.generated_at_utc
-assert saved.total_people == total_people
-assert saved.recorded_visits == recorded_visits
-assert saved.people_with_visits == people_with_visits
-assert saved.visits_per_person == visits_per_person
-assert saved.denominator_basis == denominator_basis
-assert saved_types.count() == type_count
-assert saved_types.filter(
-    F.col(&quot;analysis_run_id&quot;).isNull()
-    | (F.col(&quot;analysis_run_id&quot;) != saved.analysis_run_id)
-    | F.col(&quot;generated_at_utc&quot;).isNull()
-    | (F.col(&quot;generated_at_utc&quot;) != saved.generated_at_utc)
-).count() == 0, &quot;Mixed refreshes&quot;
-assert (saved_types.agg(F.sum(&quot;recorded_visits&quot;)).first()[0] or 0) == saved.recorded_visits
-assert saved_types.exceptAll(visits_by_type).count() == 0
-assert visits_by_type.exceptAll(saved_types).count() == 0
-print(&quot;Saved refresh verified:&quot;, saved.analysis_run_id)
-display(saved_population)
-
-for cached in [
-    people_snapshot,
-    visits_snapshot,
-    population_summary,
-    visits_by_type,
-]:
-    cached.unpersist()</code></pre></details>
-<p>Record the run ID, UTC timestamp, checked numbers, and raw visit-type totals in
-a notebook Markdown cell. Retain the source publication/version separately.
-Labs 3 and 4 compare against these saved numeric results, not a fixed fixture.
-Finish with two sentences in your own words: what the saved tables establish,
-and why visits per person is not the percentage of people who had a visit.</p>
-<h3 id="04_lab2_omop_semantic_model--expected-result-and-safe-recovery">Expected result and safe recovery</h3>
-<p>Two local Delta summaries with matching refresh metadata and reconciled counts.
-The raw <code>visit_source_value</code>, including null, is preserved.</p>
-<ul>
-<li><p><strong>A check fails:</strong> Stop before writing; ask your coach. Never repair shared data.</p></li>
-<li><p><strong>Write fails:</strong> Confirm the default lakehouse and local <code>lab</code> ownership with
-your coach. Do not broaden source permissions or enable a trial.</p></li>
-<li><p><strong>Mixed run IDs or interrupted write:</strong> Rerun Parts C–E together; do not use
-the outputs until all checks pass.</p></li>
-<li><p><strong>Copilot unavailable:</strong> Expand fallbacks C, D, and E and run those reference
-cells in order, starting with a fresh Part C. Do not mix the two paths.</p></li>
-<li><p><strong>Need help with a suggestion:</strong> Use the approved notebook Copilot surface.
-Keep business rows out of external assistant context; share only code, schemas,
-fabricated examples, or approved aggregates.</p></li>
-</ul>
+<h3 id="04_lab2_omop_semantic_model--part-c-prepare-the-two-summaries-with-copilot-15-minutes">Part C: Prepare the two summaries with Copilot (15 minutes)</h3>
+<h4 id="04_lab2_omop_semantic_model--1-population-summary">1. Population summary</h4>
+<p>Right-click <strong>PersonSource -&gt; Reference</strong> and name the new query
+**<code>population_summary</code><strong>. Select it, then open </strong>Home -&gt; Copilot**.</p>
+<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: create the population summary</strong><p>Replace this query&#x27;s output with exactly one summary row. Use PersonSource
+and VisitsSource, with no join or row filters. total_people is the row
+count of PersonSource; recorded_visits is the row count of VisitsSource;
+people_with_visits counts distinct person_id in VisitsSource.
+visits_per_person is recorded_visits / total_people, or null when
+total_people is zero. denominator_basis is the text &quot;all rows in cdm.person,
+including people without visits&quot;. analysis_run_id uses the Text parameter
+AnalysisRunId. generated_at_utc parses the Text parameter GeneratedAtUtc
+as Date/Time using format yyyy-MM-dd&#x27;T&#x27;HH:mm:ss and culture en-US.
+Use Whole Number for the three counts, Decimal Number for the nullable
+ratio, Text for denominator_basis and analysis_run_id, and Date/Time for
+generated_at_utc. Do not return person-level rows.</p></aside>
+<p>Review <strong>Applied steps</strong> and the output. Confirm one row, the exact column
+names below, and the all-people denominator.</p>
+<details class="course-reference"><summary>&quot;Optional fallback: population_summary Power Query&quot;</summary><p>With <code>population_summary</code> selected, open <strong>Advanced editor</strong> and replace its
+contents with:</p>
+<pre><code class="language-powerquery">let
+    TotalPeople = Table.RowCount(PersonSource),
+    RecordedVisits = Table.RowCount(VisitsSource),
+    PeopleWithVisits = Table.RowCount(
+        Table.Distinct(Table.SelectColumns(VisitsSource, {&quot;person_id&quot;}))
+    ),
+    Ratio = if TotalPeople = 0 then null else RecordedVisits / TotalPeople,
+    Timestamp = DateTime.FromText(
+        GeneratedAtUtc, [Format = &quot;yyyy-MM-dd&#x27;T&#x27;HH:mm:ss&quot;, Culture = &quot;en-US&quot;]
+    ),
+    Result = #table(
+        type table [
+            total_people = Int64.Type,
+            recorded_visits = Int64.Type,
+            people_with_visits = Int64.Type,
+            visits_per_person = nullable number,
+            denominator_basis = text,
+            analysis_run_id = text,
+            generated_at_utc = datetime
+        ],
+        {{
+            TotalPeople, RecordedVisits, PeopleWithVisits, Ratio,
+            &quot;all rows in cdm.person, including people without visits&quot;,
+            AnalysisRunId, Timestamp
+        }}
+    )
+in
+    Result</code></pre></details>
+<h4 id="04_lab2_omop_semantic_model--2-visits-by-type">2. Visits by type</h4>
+<p>Right-click <strong>VisitsSource -&gt; Reference</strong> and name the new query
+**<code>visits_by_type</code>**. Select it before sending this prompt:</p>
+<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: count visits by raw type</strong><p>Group VisitsSource by the unchanged visit_source_value column and count
+all rows in each group as recorded_visits, typed as Whole Number.
+Keep null and empty string as separate groups; do not trim, replace,
+filter, or invent categories. Add analysis_run_id from the Text parameter
+AnalysisRunId and generated_at_utc as Date/Time parsed from the Text
+parameter GeneratedAtUtc using format yyyy-MM-dd&#x27;T&#x27;HH:mm:ss and culture
+en-US. Return only visit_source_value, recorded_visits, analysis_run_id
+and generated_at_utc. If there are no visits, return an empty typed table.</p></aside>
+<p>Review the applied steps. The output has one row per raw type, not one row
+per person. Do not join the two summary queries.</p>
+<details class="course-reference"><summary>&quot;Optional fallback: visits_by_type Power Query&quot;</summary><p>With <code>visits_by_type</code> selected, open <strong>Advanced editor</strong> and replace its
+contents with:</p>
+<pre><code class="language-powerquery">let
+    Grouped = Table.Group(
+        VisitsSource, {&quot;visit_source_value&quot;},
+        {{&quot;recorded_visits&quot;, each Table.RowCount(_), Int64.Type}}
+    ),
+    WithRun = Table.AddColumn(
+        Grouped, &quot;analysis_run_id&quot;, each AnalysisRunId, type text
+    ),
+    WithTime = Table.AddColumn(
+        WithRun, &quot;generated_at_utc&quot;,
+        each DateTime.FromText(
+            GeneratedAtUtc, [Format = &quot;yyyy-MM-dd&#x27;T&#x27;HH:mm:ss&quot;, Culture = &quot;en-US&quot;]
+        ),
+        type datetime
+    )
+in
+    WithTime</code></pre></details>
+<hr>
+<h3 id="04_lab2_omop_semantic_model--part-d-set-destinations-and-run-5-minutes-plus-refresh">Part D: Set destinations and run (5 minutes, plus refresh)</h3>
+<p>For <strong>each summary query</strong>, select <strong>Add data destination -&gt; Lakehouse</strong>:</p>
+<ol start="1">
+<li><p>Use your workshop account and enable <strong>Navigate using full hierarchy</strong>.
+Leave <strong>Synchronize SQL Analytics Endpoint metadata</strong> enabled.</p></li>
+<li><p>Select <strong>Tables</strong> in **your assigned workspace -&gt; OMOP_Learning_Lakehouse
+-&gt; lab<strong>. Use a </strong>New table** on the first run; use the matching
+<strong>Existing table</strong> if you already created it in your own lakehouse:</p></li>
+</ol>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">Query</th>
+<th scope="col">Destination</th>
+</tr></thead><tbody>
+<tr><td><code>population_summary</code></td><td><code>lab.population_summary</code></td></tr>
+<tr><td><code>visits_by_type</code></td><td><code>lab.visits_by_type</code></td></tr>
+</tbody></table></div>
+<ol start="3">
+<li><p>Turn off <strong>Use automatic settings</strong>. Choose <strong>Replace</strong> and <strong>Fixed schema</strong>.
+Check that every output column maps to the same-named destination column.
+Counts are Whole Number, the ratio is Decimal Number, and
+<code>generated_at_utc</code> is Date/Time.</p></li>
+<li><p>Check that <strong>only the two summary queries</strong> have data destinations.
+Never target <code>cdm</code>, a shortcut, or the shared source lakehouse.</p></li>
+<li><p>Select <strong>Save and run</strong>. In the workspace, open the dataflow&#x27;s
+<strong>Recent runs</strong> and wait for the run to complete successfully.
+Do not continue after a failed or cancelled run.</p></li>
+</ol>
+<p>The two table replacements are not one atomic update. After an interrupted
+or failed refresh, ask your coach before using either table.</p>
+<hr>
+<h3 id="04_lab2_omop_semantic_model--part-e-check-the-saved-results-8-minutes">Part E: Check the saved results (8 minutes)</h3>
+<p>Return to <strong>your existing Lab 1 notebook</strong> with the same default lakehouse.
+These read-only Spark SQL cells recalculate the source aggregates; they do
+not need Python variables from Lab 1.</p>
+<h4 id="04_lab2_omop_semantic_model--1-check-the-population-summary">1. Check the population summary</h4>
+<p>In this cell, replace <code>PASTE_RUN_ID</code> and <code>PASTE_UTC_TIMESTAMP</code> with the two
+values printed in Part A and used in your dataflow parameters.</p>
+<pre><code class="language-sql">%%sql
+WITH expected AS (
+    SELECT
+        (SELECT COUNT(*) FROM cdm.person) AS total_people,
+        (SELECT COUNT(*) FROM cdm.visit_occurrence) AS recorded_visits,
+        (SELECT COUNT(DISTINCT person_id) FROM cdm.visit_occurrence) AS people_with_visits,
+        &#x27;PASTE_RUN_ID&#x27; AS analysis_run_id,
+        CAST(&#x27;PASTE_UTC_TIMESTAMP&#x27; AS TIMESTAMP) AS generated_at_utc
+),
+matching_rows AS (
+    SELECT COUNT(*) AS matching_population_rows
+    FROM lab.population_summary AS p
+    CROSS JOIN expected AS e
+    WHERE p.total_people = e.total_people
+      AND p.recorded_visits = e.recorded_visits
+      AND p.people_with_visits = e.people_with_visits
+      AND (
+          (e.total_people = 0 AND p.visits_per_person IS NULL)
+          OR (e.total_people &gt; 0 AND p.visits_per_person IS NOT NULL
+              AND ABS(p.visits_per_person - CAST(e.recorded_visits AS DOUBLE) / e.total_people)
+                  &lt;= 1e-9 * ABS(CAST(e.recorded_visits AS DOUBLE) / e.total_people))
+      )
+      AND p.denominator_basis = &#x27;all rows in cdm.person, including people without visits&#x27;
+      AND p.analysis_run_id = e.analysis_run_id
+      AND p.generated_at_utc = e.generated_at_utc
+)
+SELECT
+    e.total_people,
+    e.recorded_visits,
+    e.people_with_visits,
+    CASE WHEN e.total_people = 0 THEN CAST(NULL AS DOUBLE)
+         ELSE CAST(e.recorded_visits AS DOUBLE) / e.total_people
+    END AS visits_per_person,
+    e.analysis_run_id,
+    e.generated_at_utc,
+    CASE
+        WHEN (SELECT COUNT(*) FROM lab.population_summary) = 1
+             AND m.matching_population_rows = 1 THEN &#x27;PASS&#x27;
+        ELSE &#x27;STOP&#x27;
+    END AS population_check
+FROM expected AS e
+CROSS JOIN matching_rows AS m;</code></pre>
+<p>Continue only if <code>population_check</code> shows <strong>PASS</strong> and the totals match your
+saved Lab 1 notes. If the source totals changed, stop and ask your coach before
+accepting a new answer.</p>
+<h4 id="04_lab2_omop_semantic_model--2-check-the-visit-type-summary">2. Check the visit-type summary</h4>
+<pre><code class="language-sql">%%sql
+WITH source_counts AS (
+    SELECT visit_source_value, COUNT(*) AS recorded_visits
+    FROM cdm.visit_occurrence
+    GROUP BY visit_source_value
+),
+missing_counts AS (
+    SELECT visit_source_value, recorded_visits FROM source_counts
+    EXCEPT ALL
+    SELECT visit_source_value, recorded_visits FROM lab.visits_by_type
+),
+unexpected_counts AS (
+    SELECT visit_source_value, recorded_visits FROM lab.visits_by_type
+    EXCEPT ALL
+    SELECT visit_source_value, recorded_visits FROM source_counts
+),
+checks AS (
+    SELECT &#x27;Missing or changed type counts&#x27; AS check_name, COUNT(*) AS failures
+    FROM missing_counts
+    UNION ALL
+    SELECT &#x27;Unexpected or duplicate type counts&#x27;, COUNT(*) FROM unexpected_counts
+    UNION ALL
+    SELECT &#x27;Mixed or missing refresh metadata&#x27;, COUNT(*)
+    FROM lab.visits_by_type AS t
+    CROSS JOIN lab.population_summary AS p
+    WHERE NOT (t.analysis_run_id &lt;=&gt; p.analysis_run_id)
+       OR NOT (t.generated_at_utc &lt;=&gt; p.generated_at_utc)
+    UNION ALL
+    SELECT &#x27;Visit-count reconciliation&#x27;,
+        CASE WHEN COALESCE((SELECT SUM(recorded_visits) FROM lab.visits_by_type), 0)
+                       = (SELECT COUNT(*) FROM cdm.visit_occurrence)
+             THEN 0 ELSE 1 END
+    UNION ALL
+    SELECT &#x27;Category limit&#x27;,
+        CASE WHEN (SELECT COUNT(*) FROM lab.visits_by_type) &lt;= 100
+             THEN 0 ELSE 1 END
+)
+SELECT
+    check_name,
+    failures,
+    CASE WHEN failures = 0 THEN &#x27;PASS&#x27; ELSE &#x27;STOP&#x27; END AS status
+FROM checks
+ORDER BY check_name;</code></pre>
+<p>All five checks must show <strong>0 failures</strong> and <strong>PASS</strong>.
+<code>EXCEPT ALL</code> compares both directions without merging null and empty source
+values or hiding duplicate groups. An empty type table is valid when there
+are no recorded visits.</p>
+<h4 id="04_lab2_omop_semantic_model--3-review-and-save-the-checked-results">3. Review and save the checked results</h4>
+<p>Only after both checks pass, run:</p>
+<pre><code class="language-sql">%%sql
+SELECT visit_source_value, recorded_visits
+FROM lab.visits_by_type
+ORDER BY visit_source_value ASC NULLS LAST
+LIMIT 100;</code></pre>
+<p>Compare every raw type and count with your saved Lab 1 notes.
+Save the notebook. Add a Markdown cell headed <strong>Lab 2 — Dataflow results</strong> with
+the run ID, UTC timestamp, checked counts, ratio, and the Lab 1 source version
+(or <strong>not supplied</strong>).
+Proceed only when the saved summaries match.</p>
+<h3 id="04_lab2_omop_semantic_model--expected-result-and-recovery">Expected result and recovery</h3>
+<p>Your dataflow has saved two checked summaries in your existing lakehouse.
+No shared source tables were changed.</p>
+<div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
+<th scope="col">If this happens</th>
+<th scope="col">What to do</th>
+</tr></thead><tbody>
+<tr><td>Copilot unavailable or incorrect</td><td>Use the two Power Query fallbacks in Part C</td></tr>
+<tr><td>Source connection or <code>lab</code> destination unavailable</td><td>Check full-hierarchy navigation and your account; ask your coach without changing permissions</td></tr>
+<tr><td>Refresh fails, or saved results differ</td><td>Stop. With your coach, repeat Part A with new metadata, update both parameters, and rerun the complete dataflow</td></tr>
+<tr><td>Notebook session restarted</td><td>Reattach the same default lakehouse and rerun Part E with the saved Part A metadata; no Lab 1 Python variables are required</td></tr>
+<tr><td>Refresh metadata was lost</td><td>Repeat Part A with new metadata, update both parameters, and rerun the dataflow before checking</td></tr>
+</tbody></table></div>
 <h3 id="04_lab2_omop_semantic_model--learning-resources">Learning resources</h3>
 <ul>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas" rel="noreferrer">Lakehouse schemas</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-and-delta-tables" rel="noreferrer">Delta tables in a lakehouse</a></p></li>
-<li><p><a href="https://learn.microsoft.com/en-us/fabric/get-started/copilot-notebooks-overview" rel="noreferrer">Copilot in notebooks</a></p></li>
-<li><p>Ask your coach about missing capacity, source access, or ownership.</p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/connector-lakehouse" rel="noreferrer">Connect Dataflow Gen2 to a lakehouse</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/copilot-fabric-data-factory-get-started#get-started-with-copilot-for-dataflow-gen2" rel="noreferrer">Copilot in Dataflow Gen2</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/power-query/power-query-query-parameters" rel="noreferrer">Power Query parameters</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-data-destinations-and-managed-settings" rel="noreferrer">Lakehouse destinations, schemas, and update settings</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-cicd-and-git-integration#create-a-dataflow-gen2-with-cicd-and-git-integration" rel="noreferrer">Save and run a Dataflow Gen2</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-monitor" rel="noreferrer">Refresh monitoring</a></p></li>
+<li><p><a href="https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-refresh" rel="noreferrer">Refresh permissions and cancellation behavior</a></p></li>
 </ul>
-<p><strong>Previous:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Explore OMOP with Copilot in a Notebook</a></p>
-<p><strong>Next:</strong> <a href="05_lab3_omop_notebook_charts.html">05 Lab 3: Visualize and Explain Your Findings</a></p>
-<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="03_lab1_omop_notebook.html">Previous: 03 · Lab 1: Notebook</a> <a rel="next" href="05_lab3_omop_notebook_charts.html">Next: 05 · Lab 3: Notebook charts</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
+<p><strong>Previous:</strong> <a href="03_lab1_omop_notebook.html">03 Lab 1: Explore OMOP in a notebook</a></p>
+<p><strong>Next:</strong> <a href="05_lab3_omop_notebook_charts.html">05 Lab 3: Visualize and explain</a></p>
+<nav class="paging" aria-label="Previous and next pages"><a rel="prev" href="03_lab1_omop_notebook.html">Previous: 03 · Lab 1: Spark SQL</a> <a rel="next" href="05_lab3_omop_notebook_charts.html">Next: 05 · Lab 3: Copilot charts</a> <a href="index.html">Course index</a></nav></article></main></div><footer>Authoritative sources: numbered Markdown pages in <code>hackathon_guidance</code>. Rebuild after edits; use the manifest to verify provenance. No telemetry, external runtime resources, data connection, or publication is included. External links open only when you choose them.</footer></body></html>
