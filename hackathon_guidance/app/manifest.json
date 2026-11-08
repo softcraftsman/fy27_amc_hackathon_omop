@@ -4,21 +4,21 @@
   "artifact": "index.html",
   "artifact_sha256": "0f8c15064e1e70280a9e4c4d91537b2853eb9846d6072962705ebc3e058bd810",
   "artifacts": {
-    "01_intro.html": "f7086824315608d7465a9bb226fcf0f35b2b7e303019a4415c1d996a17c4b07c",
-    "02_environment_check.html": "af7d201bdecf6c3327bbfd14e2aa9a0e8d4ce1b1f9e8e22d086aa90197ba1352",
-    "03_lab1_omop_notebook.html": "d010c4a7243756988217a24e294f870f5844d96dc749e259165f0537581fea20",
-    "04_lab2_omop_analytical_tables.html": "417a3dbc256560065aabc23ffbf47510988b4b1563823a0c2ba7fa53539ee29f",
-    "05_lab3_omop_notebook_charts.html": "f990b55df5b2d424ccf14a2d420e21b02d2b5f40f356ad1a9bb5cc7c3def52b3",
+    "01_intro.html": "c1dac8732eeb2d6d106cffe64f157a296813a73d1d96c92c85d42d734435a41a",
+    "02_environment_check.html": "3cd1db834c6ff390266fbec75e0503495219bc1e544c4c99f9fdc28d31d7c8b6",
+    "03_lab1_omop_notebook.html": "fecd5697bb564ab7da31d9732ca652d78e619cf7f005b8f828f4be01d7cfe782",
+    "04_lab2_omop_analytical_tables.html": "c774e01baa42f933b3ccfde9a2529a0fe7255e58db84470afbe2172cde63e090",
+    "05_lab3_omop_notebook_charts.html": "a2a59830a337abb9ff8bd5edd94655f06aaa3f70cb59eb27097ecaa882f8d897",
     "06_lab4_omop_data_agent.html": "9296670eac1b1d52dbd8d381562f95271940a6b8257d66228043a7ef68aba770",
-    "07_open_hack_kickoff.html": "7d4796979e121472b11d561a248ed4f19fb977e40972c83c121a4b4d4c312105",
+    "07_open_hack_kickoff.html": "8e63bc532e49bd2ec652546443c4fab4946fb947aefdca7df8859575a25b73a2",
     "08_open_hack_challenges.html": "c9c310c86b41d52093d4bded0e7540f607211c1d5aad7b5611532048f3728191",
     "09_architecture.html": "e58922be51731a5baeb2e81ba95e8c0021e383e2e40a958bce0161bb896f9c6d",
     "10_foundry_stretch.html": "98df6201fb7935299b8a19d7faf91097fdf7ae291a32dded48c13161c48e185f",
-    "11_omop_data_reference.html": "93805bc8a0c5e35744026c1ced133284a385deed4c306e8455e56e995ff28715",
-    "12_cms_reference.html": "9606c70bdf64b921c056e73078d433462c1082206e9a07da9bac587c6b96eecd",
+    "11_omop_data_reference.html": "946868fb827b3ca482be9e8b807d28a63cf9b448ad88d6d90880b17e9afdd76e",
+    "12_cms_reference.html": "0c70ae99ca56fe67adc966d7b40fb511e9106fef7b2acc277f350441bd94b61a",
     "index.html": "0f8c15064e1e70280a9e4c4d91537b2853eb9846d6072962705ebc3e058bd810"
   },
-  "generator_sha256": "cac3597116a61267050d321abb7730ad564f9fcdc22b3ac009f8acd5c8e32616",
+  "generator_sha256": "f7848d93c2804820390edc5d51b4b8ff5e08e590defb9d0c044997eca581da19",
   "pages": [
     {
       "source": "01_intro.md",
@@ -27,7 +27,7 @@
       "file": "01_intro.html",
       "anchor": "01_intro",
       "source_sha256": "c8afbddf7abcff74e008f0528f2749022ac5710f4659fff8f48f814c67fdacd3",
-      "artifact_sha256": "f7086824315608d7465a9bb226fcf0f35b2b7e303019a4415c1d996a17c4b07c"
+      "artifact_sha256": "c1dac8732eeb2d6d106cffe64f157a296813a73d1d96c92c85d42d734435a41a"
     },
     {
       "source": "02_environment_check.md",
@@ -36,7 +36,7 @@
       "file": "02_environment_check.html",
       "anchor": "02_environment_check",
       "source_sha256": "12643fb702eb5ce1b6c46efdb3d99fbbdbb48cf4c7335942b8aaee059f25f4c2",
-      "artifact_sha256": "af7d201bdecf6c3327bbfd14e2aa9a0e8d4ce1b1f9e8e22d086aa90197ba1352"
+      "artifact_sha256": "3cd1db834c6ff390266fbec75e0503495219bc1e544c4c99f9fdc28d31d7c8b6"
     },
     {
       "source": "03_lab1_omop_notebook.md",
@@ -45,7 +45,7 @@
       "file": "03_lab1_omop_notebook.html",
       "anchor": "03_lab1_omop_notebook",
       "source_sha256": "d41299d29e4093e6d2d72b37eb8c835470056e298ccc25ec73d5f9d009d45b5f",
-      "artifact_sha256": "d010c4a7243756988217a24e294f870f5844d96dc749e259165f0537581fea20"
+      "artifact_sha256": "fecd5697bb564ab7da31d9732ca652d78e619cf7f005b8f828f4be01d7cfe782"
     },
     {
       "source": "04_lab2_omop_analytical_tables.md",
@@ -54,7 +54,7 @@
       "file": "04_lab2_omop_analytical_tables.html",
       "anchor": "04_lab2_omop_semantic_model",
       "source_sha256": "c7b3ccb3e585030311c7e666b7f89de2f8cfc0246860cebd3057cce944cdf84b",
-      "artifact_sha256": "417a3dbc256560065aabc23ffbf47510988b4b1563823a0c2ba7fa53539ee29f"
+      "artifact_sha256": "c774e01baa42f933b3ccfde9a2529a0fe7255e58db84470afbe2172cde63e090"
     },
     {
       "source": "05_lab3_omop_notebook_charts.md",
@@ -63,7 +63,7 @@
       "file": "05_lab3_omop_notebook_charts.html",
       "anchor": "05_lab3_omop_report",
       "source_sha256": "ae58fb5aa10f235ec1c0cc1febb58bec5424046e36946fa7dc38aaedb6cb4992",
-      "artifact_sha256": "f990b55df5b2d424ccf14a2d420e21b02d2b5f40f356ad1a9bb5cc7c3def52b3"
+      "artifact_sha256": "a2a59830a337abb9ff8bd5edd94655f06aaa3f70cb59eb27097ecaa882f8d897"
     },
     {
       "source": "06_lab4_omop_data_agent.md",
@@ -81,7 +81,7 @@
       "file": "07_open_hack_kickoff.html",
       "anchor": "07_open_hack_kickoff",
       "source_sha256": "fdbb7d9d1941257d764ff0b767ed6e1cac74de5994683e944d0139504b1dcc6e",
-      "artifact_sha256": "7d4796979e121472b11d561a248ed4f19fb977e40972c83c121a4b4d4c312105"
+      "artifact_sha256": "8e63bc532e49bd2ec652546443c4fab4946fb947aefdca7df8859575a25b73a2"
     },
     {
       "source": "08_open_hack_challenges.md",
@@ -117,7 +117,7 @@
       "file": "11_omop_data_reference.html",
       "anchor": "11_omop_data_reference",
       "source_sha256": "d7c5d89734cd8281979ac07b8a437dad9bc00979c627b05b85c3d2901c57594a",
-      "artifact_sha256": "93805bc8a0c5e35744026c1ced133284a385deed4c306e8455e56e995ff28715"
+      "artifact_sha256": "946868fb827b3ca482be9e8b807d28a63cf9b448ad88d6d90880b17e9afdd76e"
     },
     {
       "source": "12_cms_reference.md",
@@ -126,7 +126,7 @@
       "file": "12_cms_reference.html",
       "anchor": "12_cms_reference",
       "source_sha256": "43175ca17cea2fa0e446d39bd2f85f4dcff6796b8acf43c64f8766bceb3993e9",
-      "artifact_sha256": "9606c70bdf64b921c056e73078d433462c1082206e9a07da9bac587c6b96eecd"
+      "artifact_sha256": "0c70ae99ca56fe67adc966d7b40fb511e9106fef7b2acc277f350441bd94b61a"
     }
   ],
   "references": [],

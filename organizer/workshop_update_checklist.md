@@ -75,12 +75,20 @@
 - [x] Regenerate and validate offline and protected learning-hub content:
   course links, diagram rendering, responsive navigation, release isolation,
   static-content separation, and frontend/Functions builds.
-- [ ] Regenerate the coach lab PDF after the participant guidance is approved.
-- [ ] Update workshop/Open Hack deck demonstrations and speaker notes; render
-  and visually review the changed slides.
+- [x] Regenerate the coach lab PDF: all current introduction/setup and four-lab
+  instructions, 14 complete code blocks, internal links, and page boundaries
+  verified in the 33-page organizer copy.
+- [x] Update workshop/Open Hack deck demonstrations and speaker notes; render
+  and visually review the changed slides. The 31-slide workshop and 12-slide
+  Open Hack decks and matching PDFs include the current lab handoffs and
+  separate ontology-context segment.
 - [ ] Rehearse the complete route with participant and coach accounts,
   including fallback paths and concurrent refresh timing.
-- [ ] Publish the approved guidance and verify lesson content in the live hub.
+- [x] Publish the approved guidance to the existing HDAA-Instructor native
+  Fabric App; static content and all twelve server-only lessons deployed.
+  Existing authentication and lesson-release settings were preserved.
+- [ ] Verify lesson content in an authenticated live-hub session.
+  Deferred by request; deployment success and local tests are not this check.
 
 ## Later changes
 

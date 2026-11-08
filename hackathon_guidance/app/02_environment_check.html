@@ -223,7 +223,7 @@ activate a trial or change licenses, capacity, or tenant settings.</p>
 <th scope="col">What to use</th>
 </tr></thead><tbody>
 <tr><td>Workshop sign-in</td><td><code>amc-fabric-lab-hdaa26-&lt;seat&gt;@establishedcorp.com</code>, with your assigned seat number</td></tr>
-<tr><td>Authoring location</td><td>**<code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>**, matching your assigned account&#x27;s seat number</td></tr>
+<tr><td>Authoring location</td><td><strong><code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code></strong>, matching your assigned account&#x27;s seat number</td></tr>
 <tr><td>Authoring permission</td><td>Contributor or equivalent permission to create and edit your lakehouse, notebook, and Data Agent; shared sources stay read-only</td></tr>
 <tr><td>Dataflow Gen2 refresh</td><td>Member or higher access to your assigned workspace and access to the dataflow&#x27;s connections; ask your coach to confirm these before Lab 2</td></tr>
 <tr><td>First sign-in</td><td>Obtain the initial credential privately and change it when prompted</td></tr>
@@ -231,7 +231,7 @@ activate a trial or change licenses, capacity, or tenant settings.</p>
 </tbody></table></div>
 <p>Use a separate browser profile/private window to avoid your usual account or
 home tenant. Open <strong>Workspaces</strong> and select
-**<code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>**, replacing <code>&lt;seat&gt;</code> with your assigned
+<strong><code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code></strong>, replacing <code>&lt;seat&gt;</code> with your assigned
 number. Confirm the account and workspace seat numbers match. Do not use
 <strong>My workspace</strong>, an instructor demo workspace, or the shared source workspace
 for the guided labs.</p>
@@ -249,23 +249,23 @@ the analytical work you build during the workshop.</p></aside>
 <h3 id="02_environment_check--2-create-your-schema-enabled-lakehouse">2. Create your schema-enabled lakehouse</h3>
 <ol start="1">
 <li><p>In <strong>your assigned participant workspace</strong>, choose <strong>New item -&gt; Lakehouse</strong>.</p></li>
-<li><p>Name it **<code>OMOP_Learning_Lakehouse</code><strong> and ensure </strong>Lakehouse schemas** is enabled.</p></li>
-<li><p>Under <strong>Tables</strong>, create schemas named **<code>cdm</code><strong> and </strong><code>workshop</code>**.
-Lab 2 later creates a separate **<code>lab</code>** schema for your own outputs.</p></li>
+<li><p>Name it <strong><code>OMOP_Learning_Lakehouse</code></strong> and ensure <strong>Lakehouse schemas</strong> is enabled.</p></li>
+<li><p>Under <strong>Tables</strong>, create schemas named <strong><code>cdm</code></strong> and <strong><code>workshop</code></strong>.
+Lab 2 later creates a separate <strong><code>lab</code></strong> schema for your own outputs.</p></li>
 </ol>
-<p>The shared source is **<code>OMOPLakehouse</code><strong> in </strong><code>HDAA-DataEngineering</code>**.
+<p>The shared source is <strong><code>OMOPLakehouse</code></strong> in <strong><code>HDAA-DataEngineering</code></strong>.
 Confirm that you can locate it using your workshop identity before proceeding.
 Catalog visibility alone does not establish that you can read its tables.</p>
 <hr>
 <h3 id="02_environment_check--3-add-approved-read-only-source-shortcuts">3. Add approved read-only source shortcuts</h3>
 <ol start="1">
-<li><p>In your lakehouse&#x27;s **<code>cdm</code>** schema, select
+<li><p>In your lakehouse&#x27;s <strong><code>cdm</code></strong> schema, select
 <strong>New shortcut -&gt; Microsoft OneLake</strong>.</p></li>
 <li><p>Browse to <strong>HDAA-DataEngineering -&gt; OMOPLakehouse -&gt; Tables -&gt; cdm</strong>.
 Select <strong>person</strong> and <strong>visit_occurrence</strong>, keeping their source table names.
 Repeat for each table if your screen selects only one.</p></li>
 <li><p>Add <strong>condition_occurrence</strong> to <code>cdm</code> for dataset discovery.</p></li>
-<li><p>In your **<code>workshop</code><strong> schema, add </strong>candidate_readiness** from the source
+<li><p>In your <strong><code>workshop</code></strong> schema, add <strong>candidate_readiness</strong> from the source
 <strong>Tables -&gt; workshop</strong> location.</p></li>
 <li><p>If an identity choice is shown, use your own identity/passthrough access,
 not delegated organizer credentials.</p></li>

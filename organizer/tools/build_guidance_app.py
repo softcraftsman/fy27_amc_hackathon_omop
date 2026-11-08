@@ -289,21 +289,30 @@ class Renderer:
     def inline(self, text: str, source: str) -> str:
         # Tokenize before escaping so code and link labels cannot inject markup.
         tokens = re.compile(r"(`+)(.+?)\1|!?\[([^\]\n]+)\]\(([^)\s]+)(?: \"[^\"]*\")?\)")
-        result, offset = [], 0
+        marker = "\x00"
+        while marker in text:
+            marker += "\x00"
+        result, protected, offset = [], [], 0
         for match in tokens.finditer(text):
-            result.append(self.emphasis(html.escape(text[offset:match.start()])))
+            result.append(html.escape(text[offset:match.start()]))
             if match.group(1):
-                result.append("<code>" + html.escape(match.group(2)) + "</code>")
+                protected.append("<code>" + html.escape(match.group(2)) + "</code>")
             else:
                 label = self.inline(match.group(3), source)
-                result.append(self.link(label, match.group(4), source))
+                protected.append(self.link(label, match.group(4), source))
+            result.append(f"{marker}{len(protected) - 1}{marker}")
             offset = match.end()
-        result.append(self.emphasis(html.escape(text[offset:])))
-        return "".join(result)
+        result.append(html.escape(text[offset:]))
+        emphasized = self.emphasis("".join(result))
+        return re.sub(
+            re.escape(marker) + r"(\d+)" + re.escape(marker),
+            lambda match: protected[int(match.group(1))],
+            emphasized,
+        )
 
     @staticmethod
     def emphasis(text: str) -> str:
-        text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+        text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text, flags=re.S)
         return re.sub(r"(?<!\w)\*([^*\n]+)\*(?!\w)", r"<em>\1</em>", text)
 
     @staticmethod

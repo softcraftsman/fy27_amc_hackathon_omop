@@ -21,6 +21,7 @@ const icons = {
   lakehouse: "lakehouse_64_item.svg", notebook: "notebook_64_item.svg",
   model: "semantic_model_64_item.svg", report: "report_64_item.svg",
   agent: "data_agent_64_item.svg", pipeline: "pipeline_64_item.svg",
+  dataflow: "dataflow_gen2_64_item.svg",
   variables: "variable_library_64_item.svg", graph: "graph_model_instance_64_item.svg",
   app: "apps_64_item.svg",
 };
@@ -133,7 +134,7 @@ function aiFoundation() {
   const s = slide("Useful AI starts with evidence you can check.", "Why this workshop focuses on AI", "01_intro");
   const stages = [
     ["notebook", "Understand", "Inspect grain and keys.\nReproduce the calculation.", C.blue, C.blueLt],
-    ["lakehouse", "Prepare", "Save focused summaries.\nKeep definitions and run metadata.", C.teal, C.tealLt],
+    ["dataflow", "Prepare", "Power Query summaries.\nClear definitions.\nMatching refresh metadata.", C.teal, C.tealLt],
     ["agent", "Converse", "Ask everyday questions.\nCheck answers against evidence.", C.purple, C.purpleLt],
   ];
   stages.forEach(([key, title, body, color, fill], i) => {
@@ -144,7 +145,7 @@ function aiFoundation() {
     text(s, body, x + 0.28, 4.25, 3.2, 1.05, 18, C.ink);
   });
   statement(s, "Our focus: make data understandable, reusable, and useful for checked AI-supported answers.");
-  note(s, "Explain the rationale before the product details: a conversational answer is only useful if its sources, definitions and checks are clear. Notebooks provide inspectable exploration and calculations. Lakehouse summaries give a focused, reusable source. A Data Agent generates read-only queries and presents answers that the learner can compare with the notebook. This is analytical Q&A, not model training, autonomous source repair, or causal inference. Source selection and instructions are not security boundaries; actual user permissions still apply. In Open Hack, teams may build an analysis or quality tool without an agent when that best serves their idea.",
+  note(s, "Explain the rationale before product details: a conversational answer needs clear sources, definitions and checks. Lab 1 uses Notebook Copilot and inspectable Spark SQL. Dataflow Gen2 prepares and refreshes the two local Power Query summaries; independent notebook SQL readback checks them. Lab 3 checks and charts saved tables and saves human-readable Checked findings. A Data Agent generates read-only source queries that learners compare against that unchanged answer key, not notebook memory. This is analytical Q&A, not model training, source repair or causal inference. Source selection/instructions are not security boundaries; user permissions still apply. Open Hack teams may choose an analysis or quality tool without an agent when that best serves their idea.",
     ["AI needs useful evidence, not just a chat interface.", "The notebook check makes an answer testable."], "01_intro");
 }
 
@@ -213,8 +214,8 @@ async function build() {
       ["model", "Semantic models", "Measures + relationships", false],
       ["report", "Power BI reports", "Interactive visual analytics", false],
       ["agent", "Data Agents", "Ask questions over data", true],
-      ["graph", "Ontology + graph", "Describe and explore links", true],
-      ["pipeline", "Data integration", "Schedule and orchestrate", false],
+      ["graph", "Graph sources", "A separate traversal path", false],
+      ["dataflow", "Dataflow Gen2", "Prepare with Power Query", true],
       ["variables", "Also in Fabric", "Warehouse, real-time, ML", false],
     ];
     cells.forEach(([key, title, body, active], i) => {
@@ -225,26 +226,27 @@ async function build() {
       text(s, body, x + 0.18, y + 1.34, 2.38, 0.29, 13, C.gray);
     });
     statement(s, "Blue: today's focus. Gray: broader capabilities to choose when they fit your solution.");
-    note(s, "Separate product education from the solution architecture on the following slides. OneLake is the storage foundation; lakehouses are one way to organize and use its data. Fabric also includes warehouses, real-time intelligence, mirroring, machine learning and event-driven capabilities; this is a representative landscape, not an exhaustive catalog. Integration is prepared by organizers, not a required learner build.",
+    note(s, "Separate product education from the solution architecture on the following slides. OneLake is the storage foundation; lakehouses organize data. Learners create Dataflow Gen2 in Lab 2; organizers own shared preparation pipelines. Fabric also includes warehouses, real-time intelligence, mirroring, machine learning and event-driven capabilities; this is a representative landscape, not an exhaustive catalog. Ontology context is introduced separately at kickoff. A Graph/GQL source is a separate traversal capability, not the execution path of ontology context.",
       ["Choose capabilities for the question.", "Today's core is a small part of Fabric."], "09_architecture");
   }
   {
     const s = slide("Each item has one clear job.", "The core building blocks", "09_architecture");
     node(s, 0.6, 2.25, 2.6, 3.2, "Lakehouse", "Tables and files\n\nWhere data is accessed.", "lakehouse", C.teal);
     const list = [
-      ["notebook", "Notebook", "Code + checks", C.blue],
+      ["notebook", "Notebook", "Spark SQL exploration + checks", C.blue],
+      ["dataflow", "Dataflow Gen2", "Power Query preparation + refresh", C.teal],
       ["lakehouse", "Summary tables", "Reusable analytical evidence", C.teal],
       ["notebook", "Notebook charts", "Visual explanation + checks", C.green],
       ["agent", "Data Agent", "Conversational questions", C.purple],
     ];
     list.forEach(([key, title, body, color], i) => {
-      const y = 1.94 + i * 1.01;
-      image(s, key, 4.0, y, 0.65);
+      const y = 1.94 + i * 0.8;
+      image(s, key, 4.0, y, 0.55);
       text(s, title, 4.95, y + 0.02, 3.2, 0.35, 22, color, { bold: true });
       text(s, body, 8.3, y + 0.05, 4.1, 0.4, 18, C.gray);
     });
-    statement(s, "The notebook prepares and charts the summaries. The Data Agent queries their saved evidence.");
-    note(s, "Distinguish responsibilities: the lakehouse organizes approved shortcuts and learner-owned Delta summaries; one notebook explores, prepares, checks and charts; the Data Agent queries the selected saved summaries through its lakehouse source. Summary definitions, grain and run metadata make the result reproducible. The agent does not inherit measures or relationships from an unrelated model.",
+    statement(s, "Dataflow prepares the summaries. The notebook checks and charts them. The agent queries them.");
+    note(s, "Distinguish responsibilities: the lakehouse organizes approved shortcuts and learner-owned Delta summaries. One notebook explores sources in Spark SQL and later checks and charts saved evidence. OMOP Learning Dataflow uses Power Query to prepare and refresh exactly two local summaries. The Data Agent queries those saved tables through the lakehouse SQL analytics endpoint; it does not read notebook memory, charts or Markdown. Summary definitions, independent grains and matching run metadata make the result reproducible.",
       ["Data, calculations, visual explanation and conversation have different jobs."], "09_architecture");
   }
 
@@ -271,22 +273,25 @@ async function build() {
   }
   {
     const s = slide("Trace the evidence from source to AI answer.", "Your solution architecture", "09_architecture");
-    node(s, 0.6, 2.03, 3.3, 1.55, "Shared OMOP", "People + recorded visits", "lakehouse", C.teal);
-    node(s, 4.95, 2.03, 3.3, 1.55, "Your lakehouse", "Approved read-only shortcuts", "lakehouse", C.teal);
-    node(s, 9.3, 2.03, 3.43, 1.55, "One notebook", "Explore + prepare + check", "notebook", C.blue);
+    node(s, 0.6, 2.03, 2.6, 1.55, "Shared OMOP", "People + visits", "lakehouse", C.teal);
+    node(s, 3.7, 2.03, 2.6, 1.55, "Your lakehouse", "Read-only shortcuts", "lakehouse", C.teal);
+    node(s, 6.8, 2.03, 2.5, 1.55, "Notebook", "Spark SQL checks", "notebook", C.blue);
+    node(s, 9.8, 2.03, 2.93, 1.55, "Dataflow Gen2", "Power Query preparation", "dataflow", C.teal);
+    text(s, "checked reference", 8.6, 1.7, 1.9, 0.28, 11, C.blue, { align: "center" });
     node(s, 9.3, 4.63, 3.43, 1.55, "Saved summaries", "Local lab Delta tables", "lakehouse", C.teal);
     node(s, 4.95, 4.63, 3.3, 1.55, "Notebook charts", "Read + explain saved results", "notebook", C.green);
     node(s, 0.6, 4.63, 3.3, 1.55, "Data Agent", "Query selected summaries", "agent", C.purple);
-    arrow(s, 3.93, 2.8, 4.92, 2.8, "shortcut");
-    arrow(s, 8.28, 2.8, 9.27, 2.8, "read");
-    arrow(s, 11.01, 3.61, 11.01, 4.6, "", C.blue);
-    text(s, "write + verify", 9.42, 3.98, 1.5, 0.32, 12, C.blue);
+    arrow(s, 3.23, 2.8, 3.67, 2.8);
+    arrow(s, 6.33, 2.8, 6.77, 2.8);
+    arrow(s, 9.33, 2.8, 9.77, 2.8, "", C.blue, true);
+    arrow(s, 11.26, 3.61, 11.26, 4.6, "", C.teal);
+    text(s, "refresh + readback", 9.42, 3.98, 2.9, 0.32, 12, C.teal);
     arrow(s, 9.27, 5.4, 8.28, 5.4, "read", C.green);
     arrow(s, 11.01, 6.21, 11.01, 6.55, "", C.purple, false, false);
     arrow(s, 11.01, 6.55, 2.25, 6.55, "", C.purple, false, false);
     arrow(s, 2.25, 6.55, 2.25, 6.21, "", C.purple);
     text(s, "Lakehouse SQL query path to the same saved evidence", 3.7, 6.67, 6.9, 0.26, 12, C.purple, { align: "center" });
-    note(s, "Show this end-to-end architecture before any demos. Top row: shared OMOP supplies approved shortcuts in OMOP_Learning_Lakehouse; OMOP Learning Notebook reads them and validates keys and aggregates. Right downward arrow: the notebook writes and verifies exactly lab.population_summary and lab.visits_by_type in its own lakehouse. Bottom row: the same notebook reads saved summaries for charts. The purple routed path means the Data Agent queries the saved tables directly through the lakehouse SQL route; it does not read chart pixels or notebook memory. Both tables share run metadata but have independent grains and must not be joined. SQL synchronization and data permissions are separate from Spark success. The learning hub is an independent instruction app. Arrows depict logical data access, not credentials being passed between items.",
+    note(s, "Show this end-to-end architecture before demos. Shared OMOP supplies approved cdm shortcuts in OMOP_Learning_Lakehouse. OMOP Learning Notebook checks sources with Spark SQL. The dashed notebook-to-Dataflow arrow is the checked-reference handoff, not a transfer of Python variables: Dataflow independently reads the same person/visit shortcuts through the Lakehouse connector. OMOP Learning Dataflow prepares and refreshes exactly lab.population_summary and lab.visits_by_type in the local lab schema; the notebook independently reads them back with SQL. Bottom row: Lab 3 reads saved summaries for checked charts. The purple route means the Data Agent queries the same saved tables through the SQL analytics endpoint, not notebook memory, chart pixels or Markdown. The human Lab 3 Checked findings note is the answer key, not an agent data source. Tables share refresh metadata but have independent grains and must not be joined. Spark success does not establish SQL synchronization or participant access. Arrows show logical data/evidence access, never credential transfer.",
       ["Charts and conversation use the same saved evidence.", "The notebook gives you an independent answer check."], "09_architecture");
   }
   {
@@ -311,7 +316,7 @@ async function build() {
   {
     const s = slide("What the prepared Fabric items are for.", "Built-item map", "09_architecture");
     const groups = [
-      ["pipeline", "Prepare", "Variable Library + pipeline\nPreparation notebooks\nBronze / Silver / Gold / OMOP", C.blue, C.blueLt],
+      ["pipeline", "Prepare sources", "Variable Library + pipeline\nPreparation notebooks\nBronze / Silver / Gold / OMOP", C.blue, C.blueLt],
       ["model", "Examples", "Optional reference assets\nModels, reports, agents + FIT\nCompare definitions + answers", C.teal, C.tealLt],
       ["graph", "Explore", "Gold ontology + graph\nJourney / imaging example\nSeparate evidence paths", C.purple, C.purpleLt],
     ];
@@ -322,7 +327,7 @@ async function build() {
       text(s, title, x + 0.28, 3.26, 3.2, 0.5, 26, color, { bold: true });
       text(s, body, x + 0.28, 4.02, 3.2, 1.28, 17, C.ink);
     });
-    statement(s, "Your notebook, saved summaries, charts and agent turn prepared sources into checked analysis.");
+    statement(s, "Your notebook, Dataflow, saved summaries and agent turn prepared sources into checked analysis.");
     note(s, "Name AMC-OMOP Variable Library and AMC - Run Data Steps as organizer configuration and orchestration. Three reference models and matching sample reports provide comparison; Shared and Lab reference agents have designated model scopes. AMC_OMOP_Lab_Reference is optional and frozen, not the core source. AMC_Imaging_Sample plus notebook 09 supports the instructor Patient Journey; demonstration linkage is not verified clinical linkage. The hub is a native Fabric App, not a Power BI report or Org app. See the architecture page's full inventory rather than listing every preparation notebook on screen.",
       ["Prepared items have different jobs.", "References are not replacements for learner work."], "09_architecture");
   }
@@ -388,7 +393,7 @@ async function build() {
     });
     text(s, "* Requires Fabric access, active capacity and permissions. Ask your coach if blocked.", 0.6, 6.0, 12.13, 0.35, 15, C.gray);
     pill(s, "Account access, source permissions and Copilot availability are separate checks.", 0.6, 6.5, 12.13, C.blueLt, C.blue);
-    note(s, "Before delivery, verify Fabric Free activation, assigned participant workspace capacity, learner authoring permissions, source reads and the notebook Copilot and Data Agent surfaces under the actual participant identity. Match account and workspace seat numbers. No trial, tenant change or shared permission repair is part of the learner path. The current Lab 4 intentionally queries the two lakehouse summary tables directly. Feature availability and source access are separate checks. Never share credentials or redirect participants to a personal workspace as a workaround.",
+    note(s, "Before delivery, verify Fabric Free activation, assigned workspace capacity, source reads, Notebook Copilot and Data Agent surfaces under the actual participant identity. Lab 2 refresh requires Member-or-higher workspace access plus access to its connections. Copilot requires eligible paid F2+ capacity and enabled AI settings; F2 is a feature minimum, not a concurrency recommendation. Match account/workspace seat numbers. No trial, tenant change or shared permission repair is a learner step. Lab 4 queries the two summary tables directly. Never share credentials or redirect learners to a personal workspace as a workaround.",
       ["Check identity, source access and feature availability separately.", "Use the Fabric browser tools available to you."], "02_environment_check", [
         "https://learn.microsoft.com/en-us/fabric/enterprise/licenses",
         "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-enable-fabric",
@@ -435,19 +440,19 @@ async function build() {
     browser(s, 0.6, 1.95, 6.1, 3.85, "OMOP Learning Notebook  /  workflow sketch");
     image(s, "notebook", 0.9, 2.6, 0.66);
     text(s, "Inspect schemas", 1.9, 2.64, 4.35, 0.45, 23, C.blue, { bold: true });
-    text(s, "spark.table(\"cdm.person\").printSchema()\nspark.table(\"cdm.visit_occurrence\").printSchema()", 0.94, 3.45, 5.35, 0.85, 13, C.green, { fontFace: F.code });
+    text(s, "%%sql\nDESCRIBE TABLE cdm.person;", 0.94, 3.35, 5.35, 1.1, 17, C.green, { fontFace: F.code });
     rect(s, 0.94, 4.68, 5.35, 0.64, C.greenLt);
     text(s, "Keys -> links -> aggregate counts", 1.1, 4.78, 5.03, 0.4, 17, C.green, { bold: true });
     steps(s, ["Explore people and visit schemas.", "Check keys and person-to-visit links.", "Record aggregate counts to reconcile."], 7.3, 2.17, 5.4, 1.1);
     statement(s, "You build: OMOP Learning Notebook. Check: explain the grain and reproduce the aggregates.");
-    note(s, "DEMO PLAN (show the live notebook, not this schematic):\n1. Create OMOP Learning Notebook in the assigned participant workspace and attach schema-enabled OMOP_Learning_Lakehouse as default.\n2. Open Lab 1 and use notebook Copilot to generate schema, key and aggregate checks over cdm.person and cdm.visit_occurrence; no source-row display.\n3. Inspect the PySpark before inserting and running. Explain raw visit_source_value categories without inventing clinical labels.\n4. Check nulls, duplicate person_id and visit_occurrence_id, and orphan visit person IDs. If a check fails, ask a coach; do not repair shared sources.\n5. Record total people, recorded visits, distinct people with visits, visits / all people, and raw visit-type distribution including null and empty types.\n6. Retain Lab 1 Cell 1's check_sources function for Lab 2. Use the complete documented fallback if Copilot is unavailable. These checks are the independent evidence register for later charts and agent answers.",
+    note(s, "DEMO PLAN (show the live notebook, not this schematic):\n1. Create OMOP Learning Notebook in the assigned participant workspace; attach schema-enabled OMOP_Learning_Lakehouse as default. Use only cdm.person and cdm.visit_occurrence.\n2. Follow Lab 1's three Notebook Copilot prompts for Spark SQL: explore schemas, calculate/check aggregates, and explain the evidence. Inspect SQL before applying it. Part B has two complete %%sql DESCRIBE fallbacks; Part C has four complete SQL fallback cells.\n3. Run all four Part C cells in order. Require PASS for six key checks: null/duplicate person key, null/duplicate visit key, null visit person key and unmatched visit person. Require reconciliation and the 100-category check to pass; stop for coach help on failure, without repairing sources.\n4. Save total people, recorded visits, distinct people with visits, visits / all people and raw visit-type counts in Markdown. Preserve null and empty types separately. An empty population has a null ratio; people without visits remain in the denominator.\n5. Ask the coach for the source publication/version and record it or not supplied. Lab 1 creates no Python variables/functions; Lab 2 reruns its four Part C SQL cells and uses saved notes. No source rows are displayed or exported.",
       ["The notebook creates reproducible checks.", "Counts come from your source, not a slide."], "03_lab1_omop_notebook");
   }
   {
-    const s = slide("Lab 2  /  Prepare evidence the agent can reuse.", "Analytical tables demonstration", "04_lab2_omop_semantic_model");
+    const s = slide("Lab 2  /  Prepare reusable evidence with Dataflow.", "Dataflow Gen2 demonstration", "04_lab2_omop_semantic_model");
     node(s, 0.6, 1.95, 5.85, 2.3, "Population summary", "lab.population_summary\nOne row: people, visits, ratio and denominator", "lakehouse", C.teal, C.tealLt);
     node(s, 6.85, 1.95, 5.88, 2.3, "Visits by type", "lab.visits_by_type\nOne row per raw type, including unknowns", "lakehouse", C.blue, C.blueLt);
-    const flow = [["Plan", C.blue], ["Prepare", C.teal], ["Write", C.green], ["Verify", C.purple]];
+    const flow = [["Label refresh", C.blue], ["Power Query", C.teal], ["Save and run", C.green], ["SQL readback", C.purple]];
     flow.forEach(([label, color], i) => {
       const x = 0.6 + i * 3.13;
       rect(s, x, 4.8, 2.74, 0.75, color);
@@ -455,7 +460,7 @@ async function build() {
       if (i < 3) arrow(s, x + 2.77, 5.17, x + 3.09, 5.17);
     });
     statement(s, "Two independent grains. Shared run ID identifies the refresh. Saved counts reconcile.");
-    note(s, "DEMO PLAN:\n1. Reopen the same notebook with OMOP_Learning_Lakehouse default; run Lab 1 Cell 1 to retain check_sources. Confirm account/workspace seat and local lab ownership.\n2. Use Part B's notebook Copilot prompt for a plan only. Explain why population and type summaries must not be joined.\n3. Use Part C's preparation-only prompt. Review exact column contracts, check_lab_target before reads, key/orphan checks, raw null/empty visit types, a null ratio for empty population, shared UUID/timestamp and materialized reconciliation before running.\n4. Use Part D's write-only prompt. Review check_lab_target first, both existing-target MANAGED/Delta checks before either write and only the two literal lab targets. Run once after ownership and preparation checks pass.\n5. Use Part E's readback-only prompt. Read storage, compare values and both-direction type rows with this refresh, verify matching run metadata and grouped visit counts, then unpersist caches.\n6. Save the aggregate register and source publication/version notes. Separate writes are not atomic: interrupted or mixed refresh means rerun preparation/write/readback as a complete new refresh. Use all three collapsed reference cells in order if taking the fallback; do not mix differently named Copilot variables. No source writes, trials or shared repairs.",
+    note(s, "DEMO PLAN:\n1. Confirm participant Member-or-higher workspace access and connection access. Reopen the notebook, run all four Lab 1 Part C SQL cells, require PASS and save checked totals/raw types. Generate one UUID and UTC timestamp with Lab 2's Python metadata cell; save both printed values in Markdown. This labels a summary refresh, not the source publication.\n2. Create OMOP Learning Dataflow in the assigned workspace. Use the Lakehouse connector with Navigate using full hierarchy; select the two cdm shortcuts in OMOP_Learning_Lakehouse. Keep PersonSource(person_id) and VisitsSource(visit_occurrence_id, person_id, visit_source_value) without destinations or staging. Do not filter/deduplicate source rows.\n3. Add required Text parameters AnalysisRunId and GeneratedAtUtc from the saved values. In Dataflow Copilot, use each of Part C's two selected-query prompts: population_summary and visits_by_type. Review exact columns/types, one global row, independent grains, all-people denominator and distinct null/empty categories. The two collapsed Power Query fallbacks are complete alternatives in Advanced editor, not notebook cells.\n4. Set only the summary query destinations to the two local lab tables: Replace, Fixed schema and SQL metadata synchronization. Use Save and run; wait for a successful Recent runs entry. Source/helper queries have no destinations.\n5. Paste saved run/timestamp literals into Part E and run its three independent SQL readback cells. Check structure, fresh source aggregates, exact bidirectional type comparison, matching metadata and reconciliation; compare against saved Lab 1 notes. No earlier Python variables/functions are needed.\n6. Separate replacements are not atomic. Failed/interrupted/mixed refresh requires a new label, full successful refresh and readback before proceeding. Retain source version notes or not supplied. Do not modify shared sources or permissions.",
       ["Focused summaries make evidence reusable for AI.", "A write message is not proof: read back and reconcile."], "04_lab2_omop_semantic_model");
   }
   {
@@ -472,9 +477,9 @@ async function build() {
     });
     rect(s, 5.28, 3.98, 1.98, 1.43, C.blueLt);
     text(s, "Run ID\nDenominator\nLimitations", 5.45, 4.18, 1.64, 1.0, 15, C.navy, { align: "center" });
-    steps(s, ["Read and verify saved summaries.", "Chart counts and raw visit types.", "Explain the denominator and unknowns."], 8.2, 2.22, 4.5, 1.12, C.green);
+    steps(s, ["Check saved evidence with SQL.", "Draw two Python charts.", "Save your checked explanation."], 8.2, 2.22, 4.5, 1.12, C.green);
     statement(s, "Your notebook combines reproducible calculations, charts, and the explanation an AI answer needs.");
-    note(s, "DEMO PLAN:\n1. Reuse OMOP Learning Notebook. Read the saved lab summaries in Lab 3 Part A; do not depend on hidden prior DataFrames. Check one population row, valid counts, run metadata, denominator and type reconciliation.\n2. Use the documented notebook Copilot prompts and inspect generated chart code. Fall back to the supplied Matplotlib cells when needed.\n3. Chart the saved counts and raw visit types. Null and empty strings remain distinct in the data; give both clear display labels. The slide's schematic bars have no numeric values and are not workshop findings.\n4. Explain empty results and a null ratio for empty population. Recorded visits / all people is not the percentage of people with visits or a clinical outcome.\n5. Record source publication/version, analysis run ID, denominator and limitations beside the charts. These are human-inspectable evidence for Lab 4, not inputs passed to the agent as chart images.",
+    note(s, "DEMO PLAN:\n1. Reopen OMOP Learning Notebook. Use Part A's Notebook Copilot prompt and independent Python fallback: spark.sql reads only lab.population_summary and lab.visits_by_type; Python assertions stop bad counts, ratio, denominator, metadata, duplicate/raw groups and reconciliation. Check the 100-group limit before collecting types. This cell defines its own p and type_rows; no Lab 1/2 Python state is required.\n2. Use Part B's Copilot prompt to draw two matplotlib charts from the checked saved data: all people versus distinct people with visits, and visits by raw source type. Use its complete Python fallback if needed. Unknown null and empty strings get distinct labels. The slide is schematic, not measured workshop data.\n3. Explain empty population, no visits and the null/zero ratio distinction. Visits / all people is not a percentage or clinical outcome.\n4. Use Part C's Copilot prompt to draft an explanation, then verify every statement against the checked outputs. Save a Markdown cell headed Lab 3 — Checked findings with counts, ratio, raw types, denominator, units, run ID, UTC time, supplied source version or not supplied, and limitations.\n5. Lab 4 uses that unchanged note as its human answer key. The agent cannot read the note, notebook variables or charts.",
       ["Visual explanation helps people challenge an AI answer.", "Charts reconcile to saved evidence, not memory."], "05_lab3_omop_report");
   }
   {
@@ -485,9 +490,9 @@ async function build() {
     text(s, "How many visits are recorded?", 2.16, 2.77, 4.85, 0.5, 20, C.blue, { bold: true });
     rect(s, 0.94, 3.9, 6.28, 1.44, C.white, C.line);
     text(s, "Compare with the saved visit count.\nInspect the query and explanation.\nCheck scope, denominator and run ID.", 1.16, 4.12, 5.84, 0.98, 18, C.ink);
-    steps(s, ["Select the two lakehouse summaries.", "Compare answers with notebook checks.", "Improve one instruction and recheck."], 8.2, 2.22, 4.5, 1.12, C.purple);
+    steps(s, ["Select the two lakehouse summaries.", "Test against Lab 3's saved answer key.", "Improve one instruction and retest."], 8.2, 2.22, 4.5, 1.12, C.purple);
     statement(s, "Everyday questions become read-only queries over evidence you have already checked.");
-    note(s, "DEMO PLAN:\n1. Confirm saved summaries pass Lab 3 Part A and the lakehouse SQL endpoint can query synchronized lab tables as the participant. Do not refresh during evaluation.\n2. Create draft OMOP Learning Agent in the assigned workspace. Add OMOP_Learning_Lakehouse as a Lakehouse source; select only lab.population_summary and lab.visits_by_type, deselecting cdm/workshop shortcuts.\n3. Use notebook Copilot to draft instructions when available, then manually review/apply them in the agent UI. Define independent grains, all-people denominator, units, unknowns and matching run metadata.\n4. Use Lab 4's expected/observed log to compare the checked questions with saved notebook values. Expand query steps where available. Test an unsupported date/facility/clinical question: these summaries lack those dimensions and outcomes.\n5. Revise one instruction and rerun the affected question plus the relevant earlier checks. Record observed behavior rather than assume prompt text guarantees accuracy or security.\n6. Keep the agent unpublished as a draft. The ontology tour is separate; it does not connect this agent to a graph. AI instructions do not fix incorrect saved evidence.",
+    note(s, "DEMO PLAN:\n1. Rerun Lab 3 Part A, compare with Lab 2 notes and retain Lab 3 — Checked findings as the unchanged answer key. Verify synchronized lab tables through the SQL analytics endpoint under the participant identity. Do not refresh the Dataflow during evaluation.\n2. Manually create draft OMOP Learning Agent in the assigned workspace. Add OMOP_Learning_Lakehouse; select only lab.population_summary and lab.visits_by_type, deselecting cdm/workshop shortcuts. Notebook Copilot drafts instructions, not the agent UI.\n3. Review/apply Lab 4's instruction prompt or complete fallback. Define independent grains, no join, all-people denominator, null/empty/empty-data semantics, metadata and count checks. Source version is not in these tables: the agent must not invent it or equate it with analysis_run_id.\n4. Save Lab 4 — Agent checks with asked/expected/observed/pass-or-fail entries. Compare counts, ratio, raw types and refresh metadata with the saved answer key. Inspect generated source-native T-SQL where available; notebook %%sql Spark SQL is not endpoint T-SQL. Test unsupported time/facility/clinical questions.\n5. Improve one instruction without changing data or expected answers; start fresh conversations and rerun affected and regression questions. Record actual behavior, not promised accuracy.\n6. Keep the participant agent draft. The separate organizer ontology-context demonstration uses Gold, not these local summaries; ontology context is not a Graph/GQL execution source. Instructions and table selection are task scoping, not security enforcement.",
       ["Conversational access is useful when the evidence is clear.", "Evaluate and improve the answer, not just the prompt."], "06_lab4_omop_data_agent");
   }
   {
@@ -524,11 +529,11 @@ async function build() {
     aiFoundation();
   }
   {
-    const s = slide("Entities, relationships and analysis add context.", "Meet the ontology", "07_open_hack_kickoff");
+    const s = slide("Ontology context connects business terms to evidence.", "Meet the ontology", "07_open_hack_kickoff");
     const groups = [
-      [null, "Ontology", "What kinds of entities exist?\nHow are they related?", C.purple, C.purpleLt],
-      ["graph", "Graph", "Which connections can I follow?\nWhat does a path mean?", C.teal, C.tealLt],
-      ["notebook", "Analysis", "What can I calculate and check?\nWhat evidence is missing?", C.blue, C.blueLt],
+      [null, "Ontology context", "Entities, relationships,\ndefinitions and bindings.", C.purple, C.purpleLt],
+      ["agent", "Data Agent", "Interpret the question.\nChoose a relevant source.", C.teal, C.tealLt],
+      ["notebook", "Source check", "Inspect the native query.\nVerify its aggregate answer.", C.blue, C.blueLt],
     ];
     groups.forEach(([key, title, body, color, fill], i) => {
       const x = 0.6 + i * 4.18;
@@ -536,27 +541,38 @@ async function build() {
       if (key) {
         image(s, key, x + 0.28, 2.28, 0.8);
       } else {
-        pill(s, "Person", x + 0.28, 2.48, 1.1, C.white, color);
-        pill(s, "Event", x + 2.18, 2.48, 1.1, C.white, color);
+        pill(s, "Entity", x + 0.28, 2.48, 1.1, C.white, color);
+        pill(s, "Source", x + 2.18, 2.48, 1.1, C.white, color);
         arrow(s, x + 1.42, 2.68, x + 2.12, 2.68, "", color);
       }
       text(s, title, x + 0.28, 3.5, 3.2, 0.6, 26, color, { bold: true });
       text(s, body, x + 0.28, 4.47, 3.2, 0.92, 18, C.ink);
     });
     statement(s, "Domain context helps shape a question. Source-backed analysis checks the answer.");
-    note(s, "Use this bridge before the optional ontology tour. Ontology defines entities and relationships; a materialized graph supports traversal; notebook/SQL analysis checks an analytical answer using the backing data. The shared ontology binds directly to Gold and is not a complete OMOP map. This tour does not connect the Lab 4 lakehouse agent to a graph. Rehearse one actual relationship and use coach screen-sharing if participant graph access is unavailable. Ontology authoring is optional, not a fifth required lab.",
+    note(s, "Use this key-points slide before the optional organizer demonstration. Ontology context gives a Data Agent governed entity/property/relationship definitions, synonyms, mappings and bindings to interpret business terms and choose sources. The underlying source executes SQL/KQL/DAX with requesting-user permissions; the ontology is not the execution endpoint. Graph/GQL is a separate source capability, not the automatic execution path of ontology context. Integration is preview; confirm availability and preview runtime before delivery. This is a separate Gold-backed organizer agent, not the participants' two-summary agent. No participant ontology authoring is required.",
       ["Context gives relationships meaning.", "The backing data determines what an answer can claim."], "07_open_hack_kickoff");
   }
   {
-    const s = slide("Follow one relationship back to its source.", "Optional ontology example", "07_open_hack_kickoff");
-    node(s, 0.6, 2.35, 4.5, 2.45, "Patient", "Gold: conformed.dim_patient\nSynthetic domain entity", "graph", C.purple, C.purpleLt);
-    node(s, 8.23, 2.35, 4.5, 2.45, "ReadmissionEvent", "Gold: quality.fact_readmission\nIllustrative quality event", "graph", C.teal, C.tealLt);
-    arrow(s, 5.13, 3.57, 8.2, 3.57, "", C.purple);
-    text(s, "Patient experienced\nReadmission Event", 5.35, 2.48, 2.6, 0.9, 18, C.purple, { bold: true, align: "center" });
-    text(s, "Illustrative synthetic Gold relationship. Backing tables explain what the connection means.", 0.6, 5.21, 12.13, 0.52, 17, C.gray);
-    statement(s, "A relationship can inspire an AI-supported question. Its source makes the answer checkable.");
-    note(s, "DEMO PLAN (5-10 minutes):\n1. Before the event, rehearse this generated relationship and confirm graph materialization under the intended participant identity. Definition deployment is not proof of traversable live data.\n2. Open AMC_Shared_Ontology in HDAA-DataEngineering. Inspect Patient properties and its Gold table binding.\n3. In graph exploration, follow the coach-verified Patient experienced Readmission Event relationship to ReadmissionEvent. Confirm the label and backing quality.fact_readmission table in the deployed artifact; if this path is unavailable, choose another verified path or screen-share.\n4. Ask what question this connection could help explore and which measure/table would establish an analytical answer.\n5. Keep everything read-only. Do not refresh the shared graph, change bindings or security, or claim the graph is a complete OMOP disease map. This event is illustrative synthetic Gold evidence, not a validated real-world readmission outcome.",
-      ["Relationships have a source and a meaning.", "Graph traversal is not automatic clinical validation."], "07_open_hack_kickoff", ["organizer/tools/generate_shared_platform.py"]);
+    const s = slide("Trace an everyday question through governed context.", "Ontology-context demonstration", "07_open_hack_kickoff");
+    const entities = [
+      ["Organization", "conformed.\ndim_organization", C.purple, C.purpleLt],
+      ["Facility", "conformed.\ndim_facility", C.teal, C.tealLt],
+      ["Measure Result", "benchmark.\nfact_cms_measure_result", C.blue, C.blueLt],
+    ];
+    entities.forEach(([title, body, color, fill], i) => {
+      const x = 0.6 + i * 4.18;
+      node(s, x, 2.05, 3.77, 2.45, title, body, "lakehouse", color, fill);
+      if (i < 2) arrow(s, x + 3.79, 3.25, x + 4.15, 3.25, "", color);
+    });
+    text(s, "contains", 3.55, 1.7, 2.1, 0.28, 13, C.purple, { align: "center" });
+    text(s, "has measure results", 7.5, 1.7, 2.4, 0.28, 13, C.teal, { align: "center" });
+    text(s, "How many facilities in this organization have measure results?", 0.6, 4.88, 12.13, 0.75, 25, C.navy, { bold: true });
+    statement(s, "Business terms -> ontology bindings -> source-native query -> independently checked answer.");
+    note(s, "DEMO PLAN (5-10 minutes; prepare and rehearse before kickoff):\n1. Confirm ontology-context preview availability, preview runtime, the deployed Gold bindings and organizer source permissions. Create/use a separate organizer demo Data Agent, never broaden the participant Lab 4 agent or mutate AMC_Shared_Ontology.\n2. Show Sources -> Add sources -> Add an ontology. Inspect AMC_Shared_Ontology: Organization contains Facility and Facility has Measure Result. The shown bindings come from current repository declarations; verify the deployed definitions before live delivery.\n3. Ask the displayed aggregate question with a coach-approved organization scope. Inspect the selected backing source and generated source-native query. Count distinct facilities having measure results, not measure-result rows; apply the same organization filters in an independently checked query. Do not present the teaching diagram as a measured answer.\n4. Explain definitions/synonyms/mappings and source selection. Ontology supplies context; Gold executes the query under the requesting user's permissions. Graph/GQL is separate. Source periods and public/synthetic provenance remain distinct; no patient rows or cross-population joins.\n5. The preview does not allow individual entity selection within an ontology, so selection is not an aggregate-only security boundary. Sharing an agent does not grant source access. Confirm refreshed context before delivery.\n6. If preview, access or query execution is unavailable, explain verified metadata and label execution not run verbally; do not invent counts. Live delivery requires a separate organizer rehearsal. Keep the participant two-summary agent unchanged.",
+      ["Ontology connects business vocabulary to governed sources.", "The native query and independent check establish the answer."], "07_open_hack_kickoff", [
+        "organizer/tools/generate_shared_platform.py",
+        "https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources",
+      ]);
   }
   {
     const s = slide("Your idea can start anywhere in the data.", "Optional inspiration, not assignments", "08_open_hack_challenges");
@@ -674,7 +690,7 @@ async function build() {
     arrow(s, 8.23, 3.65, 9.57, 3.65, "check");
     text(s, "A notebook Markdown contract is enough. Foundry project access is optional and separate.", 0.6, 5.41, 12.13, 0.5, 20, C.navy, { bold: true });
     statement(s, "An explicit tool contract makes the evidence, allowed requests, and answer boundaries clear.");
-    note(s, "This is a proposed interface exercise, not a diagram of a deployed Foundry-to-Fabric connection. Complete the core solution first. The shared project is mfproj-amc-fabric-lab-use2 in East US 2; direct access is coach-approved and not implied by resource-group Reader. Use fabricated requests/responses only; a Markdown contract is a complete stretch result. Do not deploy a model, connect tools to Fabric, send source data or create new credentials. Any future integration requires a separate authorization, data-classification, service-coverage, residency, logging, egress and cost review. Global Standard does not imply East US 2-only processing.",
+    note(s, "This is an optional, unprovisioned interface design exercise, not a deployed Foundry-to-Fabric connection. Complete the core solution first. Start from the current checked summaries and notebook findings; design one allowlisted aggregate request and clearly fabricated response. A notebook Markdown contract is a complete stretch result. Direct Foundry project/model access is separately coach-approved and not implied by Fabric workspace access or resource-group Reader. Do not deploy models, connect tools to Fabric, send source data or create credentials. Future integration needs separate authorization, classification, service-coverage, residency, logging, egress and cost review; regional resource names do not establish processing residency.",
       ["Designing a safe interface is useful without deploying it.", "Optional access is not a core prerequisite."], "10_foundry_stretch");
   }
   {

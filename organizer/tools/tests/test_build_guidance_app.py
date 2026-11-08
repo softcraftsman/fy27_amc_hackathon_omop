@@ -121,6 +121,20 @@ class GuidanceAppTests(unittest.TestCase):
                 )
         self.assert_packaged_links(artifacts)
 
+    def test_emphasis_spans_code_links_and_soft_line_breaks(self):
+        renderer = app.Renderer()
+        source = app.PAGES[0][0]
+        rendered = renderer.inline(
+            "**Read `cdm.person` and [help](https://example.com).\n"
+            "Keep checks.** Code: `**literal** <unsafe>`. *Use `SQL`.*",
+            source,
+        )
+        self.assertIn("<strong>Read <code>cdm.person</code> and <a ", rendered)
+        self.assertIn("Keep checks.</strong>", rendered)
+        self.assertIn("<code>**literal** &lt;unsafe&gt;</code>", rendered)
+        self.assertIn("<em>Use <code>SQL</code>.</em>", rendered)
+        self.assertNotIn("\x00", rendered)
+
     def test_escaped_code_html_tables_admonitions_and_nested_lists(self):
         self.write("""# <Unsafe title>
 

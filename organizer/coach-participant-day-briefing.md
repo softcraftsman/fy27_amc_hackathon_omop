@@ -1,6 +1,6 @@
 # OMOP and Fabric Workshop: Coach and Participant Briefing
 
-Draft for review before building the day-of slide deck.
+Coach delivery brief for the guided workshop and Open Hack.
 
 ## Recommended presentation structure
 
@@ -32,11 +32,11 @@ Four guided labs lead into a team build and short demonstrations:
 | Stage | What participants build or do | Evidence of completion |
 |---|---|---|
 | Environment Check | Create a schema-enabled lakehouse and OMOP shortcuts in the assigned Fabric-capacity workspace | Free account with no Pro/PPU or trial; actual source reads checked separately from catalog visibility |
-| Lab 1: Notebook | Explore actual OMOP people and visits with Copilot | Explain the grain, counts, visits-per-person denominator, and limitations |
-| Lab 2: Analytical tables | Save `lab.population_summary` and `lab.visits_by_type` in the learner lakehouse | Values reconcile to source checks; independent grains and matching run metadata are clear |
-| Lab 3: Notebook charts | Visualize saved summaries and explain the result | Charts reconcile; unknowns, empty data, denominator and limitations are explicit |
-| Lab 4: Lakehouse Data Agent | Select the summary tables directly; test and improve instructions | Answers reconcile; unsupported questions are handled without inventing evidence |
-| Open hack | Choose any evidence-backed question or useful tool; optionally tour the Gold-backed ontology | A working result in the chosen tools, a reproducible check, and a limitation |
+| Lab 1: Spark SQL notebook | Use Copilot to explore OMOP schemas, check keys, and calculate aggregates | All six key checks and reconciliation pass; checked results are saved in Markdown |
+| Lab 2: Dataflow Gen2 | Prepare and refresh `lab.population_summary` and `lab.visits_by_type` with Power Query | Independent SQL readback matches source checks and saved refresh metadata |
+| Lab 3: Notebook charts | Check saved summaries with `spark.sql`/Python, draw two charts, and check the explanation | **Lab 3 — Checked findings** contains the saved answer key |
+| Lab 4: Lakehouse Data Agent | Select the two summaries directly; test and improve instructions | **Lab 4 — Agent checks** compares actual answers with the unchanged Lab 3 answer key |
+| Open hack | Choose any evidence-backed question or useful tool; optionally see ontology context in a separate Gold-backed organizer agent | A working result, a reproducible check, and a limitation |
 | Team demonstrations | Explain the question, solution, checks, and next steps | Audience can distinguish demonstrated results from proposed extensions |
 
 Present the final clock-time agenda only after it is confirmed. The current
@@ -100,24 +100,30 @@ Shared preparation: Bronze -> source-separated Silver -> Gold / OMOP
                                                    |
 Approved OMOP tables -> Shortcuts in participant lakehouse
                               |                   |
-                       Notebook checks -> Saved analytical summaries
+                       Spark SQL checks -> Dataflow Gen2 preparation
+                                                   |
+                                       Saved analytical summaries
                                                    |
                                        Notebook charts + Data Agent
 
-Facilitator references: sample models/reports, ontology graph,
+Facilitator references: sample models/reports, Gold ontology context,
                        instructor Patient Journey and DICOM teaching sample
 ```
 
 Explain the distinctions:
 
 - **Lakehouse / OneLake:** where files and tables are stored.
-- **Notebook:** where transformations, exploration, and checks are performed.
+- **Notebook:** Spark SQL exploration/checks, saved-table readback, Python charts,
+  and checked findings.
+- **Dataflow Gen2:** Power Query transformations and refresh of the two local
+  summary tables; it does not rely on notebook Python variables.
 - **Analytical tables:** small checked summaries with explicit grain and run metadata.
 - **Notebook charts:** a visual explanation of the saved result.
 - **Lakehouse Data Agent:** conversational access to selected summary tables,
   with answers checked independently; it does not inherit reference-model DAX.
-- **Ontology graph:** a separate way to explore entity relationships, not a
-  prerequisite for completing every core lab.
+- **Ontology context:** governed entities, relationships, definitions and
+  bindings that help a separate organizer agent interpret terms and select
+  sources. The backing source executes the query; Graph/GQL is separate.
 
 Use the deployed names `HDAA-DataEngineering` for shared resources and
 `HDAA-Instructor` for instructor resources. Confirm assigned participant
@@ -161,6 +167,23 @@ The population summary is one row, and visit-type counts are a separate grain;
 do not join them or multiply population totals across types.
 Counts come from the approved source rather than fixed lesson values.
 
+### Guided demonstration cues
+
+Use the current lesson instructions for exact prompts and complete fallbacks.
+Show the end-to-end architecture before these demonstrations.
+
+| Lab | Presenter sequence and recovery |
+|---|---|
+| 1 | Three Notebook Copilot stages: schemas, checked aggregates, explanation. Review Spark SQL before applying it. The fallback is two schema cells plus four Part C cells, not PySpark. Stop on failed keys/reconciliation or more than 100 raw types. Save checked totals/raw types and supplied source version or **not supplied** in Markdown. |
+| 2 | Confirm **Member or higher** workspace access and connection access. Rerun all four Lab 1 Part C cells. Generate/save refresh ID and UTC timestamp, create `OMOP Learning Dataflow`, connect the same two shortcuts with full hierarchy, and add two required Text parameters. Use the two Dataflow Copilot prompts or complete Power Query fallbacks. Only summaries receive local `lab` destinations: Replace, Fixed schema, SQL metadata sync. **Save and run**, then run all three independent SQL readback cells using saved literals. Separate replacements are not atomic; reject mixed refreshes and rerun a full checked refresh. |
+| 3 | Use the three Copilot stages: check saved evidence, draw two charts, explain. The first Python fallback uses `spark.sql` and assertions and defines its own variables; no earlier session state is required. Check the group limit before collecting types. Preserve unknown-null versus empty labels, empty-data semantics, units and denominator. Save **Lab 3 — Checked findings** as the Lab 4 answer key. |
+| 4 | Rerun Lab 3 Part A and compare Lab 2 notes. Create the agent manually and select only the two summary tables. Notebook Copilot drafts instructions for manual application. Save **Lab 4 — Agent checks**; test numeric answers, metadata and unsupported questions against the unchanged answer key. Inspect source-native T-SQL, not notebook Spark SQL. Improve one instruction and retest without refreshing data. Keep the agent draft. |
+
+The summary refresh ID/time is not source publication/version. If the coach
+has not supplied the source version, record **not supplied**. The Data Agent
+cannot read notebook Markdown, charts or variables, and source version is not
+a column in its two selected summaries. Do not invent it.
+
 Use the fictional FIT fixture only as an **optional** known-answer example:
 
 | Classification / measure | Expected result |
@@ -194,25 +217,40 @@ Give participants a named coach/help channel and a simple reporting format:
 
 ### Open-hack expectations and demonstration format
 
-### Open Hack slide: Explore the Ontology
+### Open Hack demonstration: Ontology context for a Data Agent
 
-**Title:** See How Domain Entities Connect
+**Title:** Trace an Everyday Question Through Governed Context
 
-**On-slide content:** Ontology = entities and relationships; graph = exploring
-those connections; analytical tables = checked answers with explicit grains.
-Follow one Gold-backed relationship, identify its source, and suggest one
-question it could help answer.
+**On-slide content:** Organization → Facility → Measure Result. Ontology
+bindings connect business vocabulary to source data; the Data Agent selects
+a backing source and generates a source-native query. Independently check
+"How many facilities in this organization have measure results?"
 
-**Visual:** Two recognizable entity cards joined by the actual verified
-relationship label, alongside the backing Gold tables.
+**Visual:** Three entity cards with the declared Gold bindings and two
+relationship labels. Precede the demonstration with the ontology-context,
+Data Agent, and source-check key-points slide.
 
-**Presenter notes:** Allow 5–10 minutes during kickoff. Rehearse one relationship
-path before the session. Use read-only exploration or a coach screen-share
-if participant access is unavailable. The shared ontology reads Gold, not
-the learner OMOP shortcuts; the Lab 4 agent does not automatically use this graph.
-Ontology authoring is an optional stretch, not a fifth required lab.
+**Presenter notes:** Allow 5–10 minutes at kickoff. Before delivery, confirm
+preview availability/runtime, deployed bindings, organizer source permissions
+and an independently checked aggregate answer. Use a **separate organizer
+demo Data Agent** with **Sources → Add sources → Add an ontology** and
+`AMC_Shared_Ontology`. Inspect Organization contains Facility and Facility has
+Measure Result; trace the chosen source and native query. Count distinct
+facilities, not measure-result rows, using the same organization scope in the
+independent check. Keep shared definitions read-only and show no patient rows.
+Ontology supplies context; SQL/KQL/DAX runs against the underlying source with
+the requesting user's permissions. Graph/GQL is a separate capability.
 
-**Learning hub reference:** Open Hack kickoff -> Meet the ontology; Architecture.
+The preview cannot select individual entities within an ontology; do not
+describe it as an aggregate-only security boundary. Sharing an agent does not
+grant source access. The shared ontology is Gold-backed, not mapped to the
+participant summaries. Do not expand the Lab 4 agent. If execution is
+unavailable, show verified metadata and explicitly label execution **not run**;
+do not invent counts. Live demonstration preparation/rehearsal remains an
+organizer prerequisite. Ontology authoring is optional, not a fifth lab.
+
+**Learning hub reference:** Open Hack kickoff -> Optional: See ontology context
+in a Data Agent; Architecture; Lab 4's ontology explanation.
 
 - Let teams choose any question or useful tool supported by approved sources.
 - Offer ideas from OMOP, synthetic Gold experience/access examples, separate

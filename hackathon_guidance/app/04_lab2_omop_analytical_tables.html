@@ -222,8 +222,8 @@ These tables will supply the charts and Data Agent in the next labs.</p>
 <h3 id="04_lab2_omop_semantic_model--part-a-prepare-your-refresh-5-minutes">Part A: Prepare your refresh (5 minutes)</h3>
 <ol start="1">
 <li><p>Open your existing <code>OMOP Learning Notebook</code> with <code>OMOP_Learning_Lakehouse</code>
-as the default lakehouse. Run **all four Spark SQL fallback cells in
-Lab 1 Part C**, in order. Continue only when all six key checks and the
+as the default lakehouse. Run <strong>all four Spark SQL fallback cells in
+Lab 1 Part C</strong>, in order. Continue only when all six key checks and the
 reconciliation show <strong>PASS</strong>. Save the checked totals and raw visit-type
 counts in your notebook&#x27;s Markdown notes.</p></li>
 <li><p>Add a <strong>Python</strong> cell to label this refresh:</p></li>
@@ -238,7 +238,7 @@ print(&quot;GeneratedAtUtc:&quot;, generated_at_utc.isoformat())</code></pre>
 <ol start="3">
 <li><p>Record both printed values in a Markdown cell. Keep your checked Lab 1
 totals and raw visit-type counts available.</p></li>
-<li><p>In your lakehouse&#x27;s <strong>Tables</strong> explorer, create the **<code>lab</code>** schema if it
+<li><p>In your lakehouse&#x27;s <strong>Tables</strong> explorer, create the <strong><code>lab</code></strong> schema if it
 does not exist. It must be your own local schema, not a shortcut.</p></li>
 </ol>
 <p>Keep any coach-supplied source publication/version notes from Lab 1.
@@ -247,15 +247,15 @@ The new ID labels your analysis refresh; it is not the source publication ID.</p
 <hr>
 <h3 id="04_lab2_omop_semantic_model--part-b-create-the-dataflow-and-connect-7-minutes">Part B: Create the dataflow and connect (7 minutes)</h3>
 <ol start="1">
-<li><p>In **<code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code>**, select
-<strong>New item -&gt; Dataflow Gen2</strong>. Name it **<code>OMOP Learning Dataflow</code>**.</p></li>
+<li><p>In <strong><code>fw-amc-fabric-lab-participant-&lt;seat&gt;</code></strong>, select
+<strong>New item -&gt; Dataflow Gen2</strong>. Name it <strong><code>OMOP Learning Dataflow</code></strong>.</p></li>
 <li><p>Select <strong>Get data</strong>, search for <strong>Lakehouse</strong>, and choose that connector.
 Use your workshop organizational account. In the connection&#x27;s
 <strong>Advanced options</strong>, enable <strong>Navigate using full hierarchy</strong>.</p></li>
 <li><p>Browse to <strong>your assigned workspace -&gt; OMOP_Learning_Lakehouse -&gt; cdm</strong>.
 Select <strong>person</strong> and <strong>visit_occurrence</strong>, then <strong>Create</strong>.
 If either shortcut cannot be read, stop and ask your coach.</p></li>
-<li><p>Rename the queries **<code>PersonSource</code><strong> and </strong><code>VisitsSource</code>**.
+<li><p>Rename the queries <strong><code>PersonSource</code></strong> and <strong><code>VisitsSource</code></strong>.
 Use <strong>Choose columns</strong> to keep:</p></li>
 </ol>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
@@ -286,7 +286,7 @@ rows, credentials, or screenshots containing them into external assistants.</p>
 <h3 id="04_lab2_omop_semantic_model--part-c-prepare-the-two-summaries-with-copilot-15-minutes">Part C: Prepare the two summaries with Copilot (15 minutes)</h3>
 <h4 id="04_lab2_omop_semantic_model--1-population-summary">1. Population summary</h4>
 <p>Right-click <strong>PersonSource -&gt; Reference</strong> and name the new query
-**<code>population_summary</code><strong>. Select it, then open </strong>Home -&gt; Copilot**.</p>
+<strong><code>population_summary</code></strong>. Select it, then open <strong>Home -&gt; Copilot</strong>.</p>
 <aside class="admonition admonition-copilot"><strong>Dataflow Copilot: create the population summary</strong><p>Replace this query&#x27;s output with exactly one summary row. Use PersonSource
 and VisitsSource, with no join or row filters. total_people is the row
 count of PersonSource; recorded_visits is the row count of VisitsSource;
@@ -333,7 +333,7 @@ in
     Result</code></pre></details>
 <h4 id="04_lab2_omop_semantic_model--2-visits-by-type">2. Visits by type</h4>
 <p>Right-click <strong>VisitsSource -&gt; Reference</strong> and name the new query
-**<code>visits_by_type</code>**. Select it before sending this prompt:</p>
+<strong><code>visits_by_type</code></strong>. Select it before sending this prompt:</p>
 <aside class="admonition admonition-copilot"><strong>Dataflow Copilot: count visits by raw type</strong><p>Group VisitsSource by the unchanged visit_source_value column and count
 all rows in each group as recorded_visits, typed as Whole Number.
 Keep null and empty string as separate groups; do not trim, replace,
@@ -369,8 +369,8 @@ in
 <ol start="1">
 <li><p>Use your workshop account and enable <strong>Navigate using full hierarchy</strong>.
 Leave <strong>Synchronize SQL Analytics Endpoint metadata</strong> enabled.</p></li>
-<li><p>Select <strong>Tables</strong> in **your assigned workspace -&gt; OMOP_Learning_Lakehouse
--&gt; lab<strong>. Use a </strong>New table** on the first run; use the matching
+<li><p>Select <strong>Tables</strong> in <strong>your assigned workspace -&gt; OMOP_Learning_Lakehouse
+-&gt; lab</strong>. Use a <strong>New table</strong> on the first run; use the matching
 <strong>Existing table</strong> if you already created it in your own lakehouse:</p></li>
 </ol>
 <div class="table-wrap" role="region" aria-label="Course table" tabindex="0"><table><thead><tr>
