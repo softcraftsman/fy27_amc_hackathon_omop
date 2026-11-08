@@ -300,7 +300,7 @@ people, infer real patient identity, or attribute CMS performance to synthetic e
 <tr><td><code>readiness</code>, <code>reason</code>, <code>count_basis</code></td><td><code>supported</code>, <code>limited</code>, or <code>unavailable</code> for the declared exploration, not clinical validation</td></tr>
 <tr><td><code>eligibility_count</code>, <code>exclusion_count</code>, <code>unknown_eligibility_count</code></td><td>Declared but null in this transform: clinical eligibility/exclusions are not assessed</td></tr>
 <tr><td><code>permissible_demo</code>, <code>missing_evidence</code>, <code>prohibited_claims</code>, <code>dependency</code></td><td>Boundaries and organizer-review needs</td></tr>
-<tr><td><code>definition_version</code>, <code>reference_check_version</code></td><td>Definition/check versions, not the learner&#x27;s analysis refresh ID</td></tr>
+<tr><td><code>definition_version</code>, <code>reference_check_version</code></td><td>Definition and check versions</td></tr>
 </tbody></table></div>
 <p>Candidate populations overlap. Never sum <code>person_count</code> across candidates
 and call the result unique people, or use null eligibility counts as zeros.
@@ -335,9 +335,8 @@ ratio is <strong>zero</strong>, people with visits is zero, and the type table i
 <li><p><code>visit_source_value</code> is raw source grouping, not a clinical phenotype.
 Keep <strong>null and empty string distinct</strong>; null means unknown, not a new
 inferred clinical category.</p></li>
-<li><p>Encounter dates, cohort <code>assessment_date</code>, source publication/version,
-and learner <code>generated_at_utc</code> mean different things. Generation time is
-<strong>not encounter time</strong>.</p></li>
+<li><p>Encounter dates, cohort <code>assessment_date</code>, and source publication/version
+mean different things.</p></li>
 <li><p>Measurement comparisons need matching concepts, units, and evidence
 windows. Do not pool values with unknown or incompatible units.</p></li>
 <li><p>Missing events do not prove no care; diagnoses do not prove severity,
@@ -349,12 +348,11 @@ screening eligibility, complete follow-up, causation, or readmission rates.</p><
 <th scope="col">Saved table / grain</th>
 <th scope="col">Exact columns</th>
 </tr></thead><tbody>
-<tr><td><code>lab.population_summary</code>: exactly one global row per replacement refresh</td><td><code>total_people</code>, <code>recorded_visits</code>, <code>people_with_visits</code>, <code>visits_per_person</code>, <code>denominator_basis</code>, <code>analysis_run_id</code>, <code>generated_at_utc</code></td></tr>
-<tr><td><code>lab.visits_by_type</code>: one row per raw <code>visit_source_value</code></td><td><code>visit_source_value</code>, <code>recorded_visits</code>, <code>analysis_run_id</code>, <code>generated_at_utc</code></td></tr>
+<tr><td><code>lab.population_summary</code>: exactly one global row per replacement refresh</td><td><code>total_people</code>, <code>recorded_visits</code>, <code>people_with_visits</code>, <code>visits_per_person</code>, <code>denominator_basis</code></td></tr>
+<tr><td><code>lab.visits_by_type</code>: one row per raw <code>visit_source_value</code></td><td><code>visit_source_value</code>, <code>recorded_visits</code></td></tr>
 </tbody></table></div>
 <p>Counts are Whole Number; the nullable ratio is Decimal Number; denominator
-and run ID are Text; generation time is Date/Time interpreted as UTC.
-Both tables share refresh metadata but have <strong>independent grains</strong>.
+is Text. The tables have <strong>independent grains</strong>.
 Do not join them, repeat/sum population across types, or derive distinct
 people from type counts. Source publication/version is in notebook notes,
 not a column in these summaries. The two replacements are not atomic:
@@ -365,8 +363,8 @@ an interrupted refresh needs the complete Lab 2 recovery and new checks.</p>
 <th scope="col">Question/check supported by this map</th>
 </tr></thead><tbody>
 <tr><td><a href="03_lab1_omop_notebook.html">Lab 1</a></td><td>Copilot-assisted Spark SQL describes person/visit schemas; six checks cover null/duplicate person IDs, null/duplicate visit IDs, null visit person IDs, and unmatched visit people; reconcile all-people aggregates and raw type counts before displaying them</td></tr>
-<tr><td><a href="04_lab2_omop_analytical_tables.html">Lab 2</a></td><td>Dataflow Gen2 saves the two local summaries; compare to independently recalculated source totals and both directions of raw type counts, with matching run/time labels</td></tr>
-<tr><td><a href="05_lab3_omop_notebook_charts.html">Lab 3</a></td><td>Read saved summaries only through <code>spark.sql</code>; Python assertions check grain, ratio, metadata, categories, and reconciliation before bounded charts and saved Markdown findings</td></tr>
+<tr><td><a href="04_lab2_omop_analytical_tables.html">Lab 2</a></td><td>Dataflow Gen2 saves the two local summaries; compare to independently recalculated source totals and both directions of raw type counts</td></tr>
+<tr><td><a href="05_lab3_omop_notebook_charts.html">Lab 3</a></td><td>Read saved summaries through <code>spark.sql</code>; Python assertions check grain, ratio, categories, and reconciliation, and learners compare with Lab 2 notes before charts and saved Markdown findings</td></tr>
 <tr><td><a href="06_lab4_omop_data_agent.html">Lab 4</a></td><td>Select only those two saved tables; lakehouse SQL endpoint/T-SQL answers must match the independently checked notebook answer key; refuse unsupported time/facility/outcome questions</td></tr>
 </tbody></table></div>
 <p>All six Lab 1 key checks must pass. Stop failed checks; do not deduplicate,

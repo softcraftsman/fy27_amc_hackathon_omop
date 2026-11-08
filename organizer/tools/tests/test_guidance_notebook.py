@@ -452,9 +452,6 @@ class GuidanceSparkTests(unittest.TestCase):
     def run_summary_lesson(self, people, visits):
         context = self.run_visit_lesson(people, visits)
         source_spark = context["spark"]
-        metadata_cell, = lesson_cells("04_lab2_omop_analytical_tables.md")
-        exec(metadata_cell, context)
-        run_id, timestamp = context["analysis_run_id"], context["generated_at_utc"]
         # Fictional Dataflow destination outputs; this does not execute Power Query.
         saved = {
             "lab.population_summary": self.frame(
@@ -462,15 +459,11 @@ class GuidanceSparkTests(unittest.TestCase):
                     len(people), len(visits), len({row[1] for row in visits}),
                     len(visits) / len(people) if people else None,
                     "all rows in cdm.person, including people without visits",
-                    run_id, timestamp,
                 )],
                 "total_people long,recorded_visits long,people_with_visits long,"
-                "visits_per_person double,denominator_basis string,"
-                "analysis_run_id string,generated_at_utc timestamp",
+                "visits_per_person double,denominator_basis string",
             ),
-            "lab.visits_by_type": context["by_type"]
-                .withColumn("analysis_run_id", F.lit(run_id))
-                .withColumn("generated_at_utc", F.lit(timestamp)),
+            "lab.visits_by_type": context["by_type"],
         }
         context.update(
             spark=SimpleNamespace(
@@ -500,13 +493,8 @@ class GuidanceSparkTests(unittest.TestCase):
             for name, view in bindings.items():
                 for prefix in ("FROM ", "JOIN "):
                     source = source.replace(prefix + name, prefix + view)
-            source = source.replace("PASTE_RUN_ID", context["analysis_run_id"])
-            source = source.replace(
-                "PASTE_UTC_TIMESTAMP", context["generated_at_utc"].isoformat()
-            )
             return self.spark.sql(source)
 
-        # Metadata substitutes model the two pasted literals, not Python cell state.
         with patch.object(type(context["spark"].table("cdm.person")), "write",
                           new=property(lambda frame: self.fail("Lab 2 notebook must not write"))):
             population = execute(cells[0]).first()
@@ -527,9 +515,7 @@ class GuidanceSparkTests(unittest.TestCase):
         for people, visits in cases:
             with self.subTest(people=len(people), visits=len(visits)):
                 context, saved, _ = self.run_summary_lesson(people, visits)
-                restarted = {name: context[name] for name in (
-                    "spark", "analysis_run_id", "generated_at_utc",
-                )}
+                restarted = {"spark": context["spark"]}
                 rows = self.run_dataflow_readback(restarted, saved)
                 self.assertEqual(sum(row.recorded_visits for row in rows), len(visits))
                 if visits:
@@ -587,14 +573,8 @@ class GuidanceSparkTests(unittest.TestCase):
                     population.visits_per_person,
                     len(visits) / len(people) if people else None,
                 )
-                self.assertEqual(population.analysis_run_id, context["analysis_run_id"])
                 types = saved["lab.visits_by_type"].collect()
                 self.assertEqual(sum(row.recorded_visits for row in types), len(visits))
-                self.assertTrue(all(
-                    row.analysis_run_id == population.analysis_run_id
-                    and row.generated_at_utc == population.generated_at_utc
-                    for row in types
-                ))
                 chart = self.run_chart_lesson(saved)
                 if visits:
                     self.assertEqual(
@@ -620,33 +600,41 @@ class GuidanceSparkTests(unittest.TestCase):
                     if not people:
                         self.assertIn("undefined", chart["axes"][0].texts[0].get_text())
 
-    def test_dataflow_readback_rejects_stale_metadata_and_missing_raw_categories(self):
+    def test_dataflow_readback_rejects_incorrect_summaries(self):
         context, saved, _ = self.run_summary_lesson(
-            [(1, 1980)], [(10, 1, None), (11, 1, "")]
+            [(1, 1980), (2, 1990)],
+            [(10, 1, None), (11, 1, ""), (12, 2, "outpatient"),
+             (13, 2, "outpatient")],
         )
         original = dict(saved)
         for failure in (
-            "stale_run", "missing_time", "merged_unknowns", "wrong_people",
-            "missing_population", "duplicate_population", "wrong_ratio", "duplicate_type",
+            "merged_unknowns", "wrong_people", "wrong_population",
+            "changed_distribution", "missing_population", "duplicate_population",
+            "wrong_ratio", "duplicate_type",
         ):
             with self.subTest(failure=failure):
                 saved.clear()
                 saved.update(original)
-                if failure == "stale_run":
-                    saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
-                        "analysis_run_id", F.lit("old-run")
-                    )
-                elif failure == "missing_time":
-                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
-                        "generated_at_utc", F.lit(None).cast("timestamp")
-                    )
-                elif failure == "merged_unknowns":
+                if failure == "merged_unknowns":
                     saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
                         "visit_source_value", F.lit("")
                     )
                 elif failure == "wrong_people":
                     saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
                         "people_with_visits", F.lit(0).cast("long")
+                    )
+                elif failure == "wrong_population":
+                    saved["lab.population_summary"] = (
+                        saved["lab.population_summary"]
+                        .withColumn("total_people", F.lit(4).cast("long"))
+                        .withColumn("visits_per_person", F.lit(1.0))
+                    )
+                elif failure == "changed_distribution":
+                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
+                        "recorded_visits",
+                        F.when(F.col("visit_source_value").isNull(), F.lit(2))
+                        .when(F.col("visit_source_value") == "outpatient", F.lit(1))
+                        .otherwise(F.col("recorded_visits")).cast("long"),
                     )
                 elif failure == "missing_population":
                     saved["lab.population_summary"] = saved["lab.population_summary"].limit(0)
@@ -665,40 +653,19 @@ class GuidanceSparkTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     self.run_dataflow_readback(context, saved)
 
-    def test_dataflow_sql_readback_rejects_stale_metadata_without_type_rows(self):
-        context, saved, _ = self.run_summary_lesson([], [])
-        for failure in ("run", "time"):
-            with self.subTest(failure=failure):
-                changed = dict(saved)
-                changed["lab.population_summary"] = (
-                    saved["lab.population_summary"].withColumn(
-                        "analysis_run_id", F.lit("stale-run")
-                    ) if failure == "run"
-                    else saved["lab.population_summary"].withColumn(
-                        "generated_at_utc", F.lit(None).cast("timestamp")
-                    )
-                )
-                with self.assertRaisesRegex(AssertionError, "Population summary check failed"):
-                    self.run_dataflow_readback(context, changed)
-
-    def test_chart_input_checks_reject_mixed_runs_duplicates_and_wrong_totals(self):
+    def test_chart_input_checks_reject_duplicates_and_wrong_totals(self):
         _, saved, _ = self.run_summary_lesson(
             [(1, 1980)], [(10, 1, "outpatient"), (11, 1, None)]
         )
         original = dict(saved)
         check_cell = lesson_cells("05_lab3_omop_notebook_charts.md")[0]
         for failure in (
-            "mixed_run", "duplicate_type", "wrong_total", "wrong_ratio",
-            "missing_population", "duplicate_population", "missing_time",
-            "mixed_time", "missing_run", "null_count", "zero_count",
+            "duplicate_type", "wrong_total", "wrong_ratio",
+            "missing_population", "duplicate_population", "null_count", "zero_count",
         ):
             with self.subTest(failure=failure):
                 saved = dict(original)
-                if failure == "mixed_run":
-                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
-                        "analysis_run_id", F.lit("other-fictional-run")
-                    )
-                elif failure == "duplicate_type":
+                if failure == "duplicate_type":
                     saved["lab.visits_by_type"] = saved["lab.visits_by_type"].unionByName(
                         saved["lab.visits_by_type"]
                     )
@@ -715,17 +682,6 @@ class GuidanceSparkTests(unittest.TestCase):
                 elif failure == "duplicate_population":
                     saved["lab.population_summary"] = saved["lab.population_summary"].unionByName(
                         saved["lab.population_summary"]
-                    )
-                elif failure in {"missing_time", "mixed_time"}:
-                    saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(
-                        "generated_at_utc", (
-                            F.lit(None).cast("timestamp") if failure == "missing_time"
-                            else F.lit("2000-01-01").cast("timestamp")
-                        )
-                    )
-                elif failure == "missing_run":
-                    saved["lab.population_summary"] = saved["lab.population_summary"].withColumn(
-                        "analysis_run_id", F.lit("")
                     )
                 else:
                     saved["lab.visits_by_type"] = saved["lab.visits_by_type"].withColumn(

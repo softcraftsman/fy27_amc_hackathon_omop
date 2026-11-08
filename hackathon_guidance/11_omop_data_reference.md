@@ -104,7 +104,7 @@ people, infer real patient identity, or attribute CMS performance to synthetic e
 | `readiness`, `reason`, `count_basis` | `supported`, `limited`, or `unavailable` for the declared exploration, not clinical validation |
 | `eligibility_count`, `exclusion_count`, `unknown_eligibility_count` | Declared but null in this transform: clinical eligibility/exclusions are not assessed |
 | `permissible_demo`, `missing_evidence`, `prohibited_claims`, `dependency` | Boundaries and organizer-review needs |
-| `definition_version`, `reference_check_version` | Definition/check versions, not the learner's analysis refresh ID |
+| `definition_version`, `reference_check_version` | Definition and check versions |
 
 Candidate populations overlap. Never sum `person_count` across candidates
 and call the result unique people, or use null eligibility counts as zeros.
@@ -145,9 +145,8 @@ additional participant setup requirements or a live-status claim here.
 - `visit_source_value` is raw source grouping, not a clinical phenotype.
   Keep **null and empty string distinct**; null means unknown, not a new
   inferred clinical category.
-- Encounter dates, cohort `assessment_date`, source publication/version,
-  and learner `generated_at_utc` mean different things. Generation time is
-  **not encounter time**.
+- Encounter dates, cohort `assessment_date`, and source publication/version
+  mean different things.
 - Measurement comparisons need matching concepts, units, and evidence
   windows. Do not pool values with unknown or incompatible units.
 - Missing events do not prove no care; diagnoses do not prove severity,
@@ -159,12 +158,11 @@ additional participant setup requirements or a live-status claim here.
 
 | Saved table / grain | Exact columns |
 |---|---|
-| `lab.population_summary`: exactly one global row per replacement refresh | `total_people`, `recorded_visits`, `people_with_visits`, `visits_per_person`, `denominator_basis`, `analysis_run_id`, `generated_at_utc` |
-| `lab.visits_by_type`: one row per raw `visit_source_value` | `visit_source_value`, `recorded_visits`, `analysis_run_id`, `generated_at_utc` |
+| `lab.population_summary`: exactly one global row per replacement refresh | `total_people`, `recorded_visits`, `people_with_visits`, `visits_per_person`, `denominator_basis` |
+| `lab.visits_by_type`: one row per raw `visit_source_value` | `visit_source_value`, `recorded_visits` |
 
 Counts are Whole Number; the nullable ratio is Decimal Number; denominator
-and run ID are Text; generation time is Date/Time interpreted as UTC.
-Both tables share refresh metadata but have **independent grains**.
+is Text. The tables have **independent grains**.
 Do not join them, repeat/sum population across types, or derive distinct
 people from type counts. Source publication/version is in notebook notes,
 not a column in these summaries. The two replacements are not atomic:
@@ -175,8 +173,8 @@ an interrupted refresh needs the complete Lab 2 recovery and new checks.
 | Lab | Question/check supported by this map |
 |---|---|
 | [Lab 1](03_lab1_omop_notebook.md) | Copilot-assisted Spark SQL describes person/visit schemas; six checks cover null/duplicate person IDs, null/duplicate visit IDs, null visit person IDs, and unmatched visit people; reconcile all-people aggregates and raw type counts before displaying them |
-| [Lab 2](04_lab2_omop_analytical_tables.md) | Dataflow Gen2 saves the two local summaries; compare to independently recalculated source totals and both directions of raw type counts, with matching run/time labels |
-| [Lab 3](05_lab3_omop_notebook_charts.md) | Read saved summaries only through `spark.sql`; Python assertions check grain, ratio, metadata, categories, and reconciliation before bounded charts and saved Markdown findings |
+| [Lab 2](04_lab2_omop_analytical_tables.md) | Dataflow Gen2 saves the two local summaries; compare to independently recalculated source totals and both directions of raw type counts |
+| [Lab 3](05_lab3_omop_notebook_charts.md) | Read saved summaries through `spark.sql`; Python assertions check grain, ratio, categories, and reconciliation, and learners compare with Lab 2 notes before charts and saved Markdown findings |
 | [Lab 4](06_lab4_omop_data_agent.md) | Select only those two saved tables; lakehouse SQL endpoint/T-SQL answers must match the independently checked notebook answer key; refuse unsupported time/facility/outcome questions |
 
 All six Lab 1 key checks must pass. Stop failed checks; do not deduplicate,

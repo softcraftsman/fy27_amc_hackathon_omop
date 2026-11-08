@@ -14,8 +14,8 @@ you can use to check AI-generated answers in Lab 4.
 **You need:** `lab.population_summary` and `lab.visits_by_type` saved in your
 schema-enabled `OMOP_Learning_Lakehouse` in your capacity-backed **assigned workspace**
 from [Lab 2](04_lab2_omop_analytical_tables.md), and `OMOP Learning Notebook`
-created in [Lab 1](03_lab1_omop_notebook.md). Keep your Lab 2 checked results,
-run ID, UTC timestamp, and any source publication/version notes.
+created in [Lab 1](03_lab1_omop_notebook.md). Keep your Lab 2 checked results
+and any source publication/version notes.
 If no source version was supplied, keep **not supplied** in your notes.
 Eligible paid F2+ capacity,
 AI settings, and source access remain prerequisites; ask your coach if blocked.
@@ -26,7 +26,7 @@ visits / all people, and visits by raw `visit_source_value`.
 ## Why this matters
 
 A chart makes an answer easier to understand, but can hide a bad denominator,
-missing categories, or mismatched refreshes. You learn to visualize saved,
+missing categories, or inconsistent summaries. You learn to visualize saved,
 verified aggregates and write a source-aware explanation rather than trust
 a plausible-looking picture.
 
@@ -47,13 +47,13 @@ No Python variables from Labs 1 or 2 are required.
     Do not depend on Python variables from earlier labs. Verify exactly one
     population row, nonnegative counts, people_with_visits not exceeding
     total_people or recorded_visits, and visits_per_person using all people.
-    Check the denominator text and nonempty analysis_run_id and generated_at_utc.
-    Verify matching refresh metadata, positive type counts, one row per raw
+    Check the denominator text, positive type counts, one row per raw
     visit_source_value, and type counts summing to recorded_visits. Keep null
     and empty source values separate. Empty visits are valid; empty population
     has a null ratio. Stop failed checks with Python assertions. Define p as
     the checked population row and type_rows as the checked type rows, sorted
-    by count descending. Check the 100-group limit before collecting type rows.
+    by count descending, and print the raw type counts for comparison.
+    Check the 100-group limit before collecting type rows.
     Do not join the summary grains, read patient tables, or write data.
 
 Review, insert, and run the suggested cells, or run this complete fallback:
@@ -63,13 +63,12 @@ from math import isclose
 
 population_rows = spark.sql("""
     SELECT total_people, recorded_visits, people_with_visits, visits_per_person,
-           denominator_basis, analysis_run_id, generated_at_utc
+           denominator_basis
     FROM lab.population_summary
     LIMIT 2
 """).collect()
 assert len(population_rows) == 1, "Expected exactly one population summary row"
 p = population_rows[0]
-assert p.analysis_run_id and p.generated_at_utc is not None
 assert p.denominator_basis == "all rows in cdm.person, including people without visits"
 assert all(
     value is not None and value >= 0
@@ -93,10 +92,6 @@ type_checks = spark.sql("""
         COALESCE(SUM(recorded_visits), 0) AS grouped_visits,
         COALESCE(SUM(CASE WHEN recorded_visits IS NULL OR recorded_visits <= 0
                          THEN 1 ELSE 0 END), 0) AS invalid_counts,
-        COALESCE(SUM(CASE
-            WHEN NOT (analysis_run_id <=> (SELECT analysis_run_id FROM lab.population_summary))
-              OR NOT (generated_at_utc <=> (SELECT generated_at_utc FROM lab.population_summary))
-            THEN 1 ELSE 0 END), 0) AS invalid_metadata,
         (SELECT COUNT(*) FROM (
             SELECT visit_source_value
             FROM lab.visits_by_type
@@ -104,7 +99,6 @@ type_checks = spark.sql("""
         ) AS raw_types) AS distinct_type_count
     FROM lab.visits_by_type
 """).first()
-assert type_checks.invalid_metadata == 0, "Mixed or missing refresh metadata"
 assert type_checks.invalid_counts == 0, "Missing or nonpositive visit-type count"
 assert type_checks.type_count == type_checks.distinct_type_count, "Duplicate raw visit type"
 assert type_checks.grouped_visits == p.recorded_visits, "Visit counts do not reconcile"
@@ -116,16 +110,19 @@ type_rows = spark.sql("""
     LIMIT 100
 """).collect()
 print(p.asDict())
-print("Saved refresh verified:", p.analysis_run_id, p.generated_at_utc, "UTC")
+print("Raw visit-type counts:", [
+    (row.visit_source_value, row.recorded_visits) for row in type_rows
+])
 ```
 
 Only bounded summary rows reach the notebook driver; type rows are collected
-only after the checks pass. Compare every printed population value, the run ID,
-UTC timestamp, and the raw type counts with your Lab 2 Markdown notes.
+only after the checks pass. Compare every printed population value and raw type
+count with your Lab 2 Markdown notes.
 If anything differs, stop and ask your coach before drawing charts.
-If the type table is empty, there are no type-row run IDs to compare: accept it
-only when the population summary records zero visits. Do not fabricate an
-unknown category with zero visits.
+If the source changes or the dataflow runs again after Lab 2's checks, repeat
+those checks and update your notes before continuing.
+If the type table is empty, accept it only when the population summary records
+zero visits. Do not fabricate an unknown category with zero visits.
 
 ---
 
@@ -137,10 +134,9 @@ unknown category with zero visits.
     by raw visit_source_value. Collect only bounded aggregates, never patient
     rows. Do not reread patient tables or depend on variables from earlier labs.
     Include clear titles, axis units, separate labels for null and empty source
-    values, source and run
-    labels. If there are no visits, show a no-recorded-visits message instead
-    of invented bars. Do not turn a null ratio into a zero rate. Use recorded
-    source values as labels, not inferred clinical categories.
+    values, and source labels. If there are no visits, show a no-recorded-visits
+    message instead of invented bars. Do not turn a null ratio into a zero rate.
+    Use recorded source values as labels, not inferred clinical categories.
 
 Review and run the suggestion or use this fallback **after Part A**:
 
@@ -197,7 +193,7 @@ fig.suptitle("Synthetic OMOP recorded activity — not clinical outcomes")
 fig.text(
     0.01, 0.01,
     f"Visits / ALL exported people: {ratio_text}\n"
-    f"Source: HDAA-DataEngineering / OMOPLakehouse | analysis run: {p.analysis_run_id}",
+    "Source: HDAA-DataEngineering / OMOPLakehouse",
     fontsize=9,
 )
 fig.tight_layout(rect=(0, 0.13, 1, 0.92))
@@ -241,7 +237,6 @@ bracketed fields with the saved evidence:
 For an empty type table, write “no recorded visits; no visit-type comparison is
 available” rather than ranking absent categories. If types exist, compare two
 actual labels and their counts; with only one label, say comparison is limited.
-Record the analysis run ID and UTC generation time beside the source version.
 Check each sentence against Part A and the Lab 2 notes. Delete any claim about
 events, dates, or outcomes that these summaries do not contain.
 
@@ -251,9 +246,9 @@ events, dates, or outcomes that these summaries do not contain.
 
 1. Confirm chart type counts sum to recorded visits, including the null group.
 2. Confirm people with visits never exceeds all people; the ratio uses all people.
-3. Verify units, readable labels, and the source/version and run notes.
+3. Verify units, readable labels, and the source/version notes.
    Save a Markdown cell headed **Lab 3 — Checked findings** with the totals,
-   ratio, raw type counts, refresh metadata, and your checked explanation.
+   ratio, raw type counts, and your checked explanation.
 4. Save and reopen the same notebook. Keep the saved numeric results for Lab 4.
    To regenerate charts after a session restart, run Parts A and B in order.
 
@@ -262,8 +257,8 @@ events, dates, or outcomes that these summaries do not contain.
 Two notebook charts or explicit empty-data messages, plus a checked narrative.
 
 - **Missing tables:** Return to Lab 2; do not substitute transient DataFrames.
-- **Mixed run IDs, missing metadata, or wrong totals:** Stop and rerun the full
-  Lab 2 refresh with your coach. Do not join or manually patch the summaries.
+- **Wrong totals or type counts:** Stop and rerun the full Lab 2 refresh and
+  checks with your coach. Do not join or manually patch the summaries.
 - **Copilot unavailable:** Run the fallback cells and write the template manually.
 - **Capacity, AI, or access blocked:** Ask your coach; do not broaden permissions,
   enable trials, or expose row-bearing errors to assistants.

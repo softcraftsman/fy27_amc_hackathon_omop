@@ -66,7 +66,7 @@ not a dependency for the four guided labs.
 - [ ] Source pins and completed publication/run checks recorded
 - [ ] Exact fixture and actual candidate reference results verified
 - [ ] Assigned workspace/seat, capacity, authoring, schemas, OneLake reads and local writes tested
-- [ ] Summary run IDs, notebook charts, SQL synchronization and agent answers reconcile
+- [ ] Summary tables, notebook charts, SQL synchronization and agent answers reconcile
 - [ ] AI features and manual alternatives tested
 - [ ] Four checkpoint artifacts and downstream access verified
 - [ ] Native Fabric App prerequisites, item access, workshop roles, licenses, and source permissions reviewed

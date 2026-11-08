@@ -33,7 +33,7 @@ Four guided labs lead into a team build and short demonstrations:
 |---|---|---|
 | Environment Check | Create a schema-enabled lakehouse and OMOP shortcuts in the assigned Fabric-capacity workspace | Free account with no Pro/PPU or trial; actual source reads checked separately from catalog visibility |
 | Lab 1: Spark SQL notebook | Use Copilot to explore OMOP schemas, check keys, and calculate aggregates | All six key checks and reconciliation pass; checked results are saved in Markdown |
-| Lab 2: Dataflow Gen2 | Prepare and refresh `lab.population_summary` and `lab.visits_by_type` with Power Query | Independent SQL readback matches source checks and saved refresh metadata |
+| Lab 2: Dataflow Gen2 | Prepare and refresh `lab.population_summary` and `lab.visits_by_type` with Power Query | Independent SQL readback matches source checks |
 | Lab 3: Notebook charts | Check saved summaries with `spark.sql`/Python, draw two charts, and check the explanation | **Lab 3 — Checked findings** contains the saved answer key |
 | Lab 4: Lakehouse Data Agent | Select the two summaries directly; test and improve instructions | **Lab 4 — Agent checks** compares actual answers with the unchanged Lab 3 answer key |
 | Open hack | Choose any evidence-backed question or useful tool; optionally see ontology context in a separate Gold-backed organizer agent | A working result, a reproducible check, and a limitation |
@@ -117,7 +117,7 @@ Explain the distinctions:
   and checked findings.
 - **Dataflow Gen2:** Power Query transformations and refresh of the two local
   summary tables; it does not rely on notebook Python variables.
-- **Analytical tables:** small checked summaries with explicit grain and run metadata.
+- **Analytical tables:** small checked summaries with explicit grain.
 - **Notebook charts:** a visual explanation of the saved result.
 - **Lakehouse Data Agent:** conversational access to selected summary tables,
   with answers checked independently; it does not inherit reference-model DAX.
@@ -175,13 +175,12 @@ Show the end-to-end architecture before these demonstrations.
 | Lab | Presenter sequence and recovery |
 |---|---|
 | 1 | Three Notebook Copilot stages: schemas, checked aggregates, explanation. Review Spark SQL before applying it. The fallback is two schema cells plus four Part C cells, not PySpark. Stop on failed keys/reconciliation or more than 100 raw types. Save checked totals/raw types and supplied source version or **not supplied** in Markdown. |
-| 2 | Confirm **Member or higher** workspace access and connection access. Rerun all four Lab 1 Part C cells. Generate/save refresh ID and UTC timestamp, create `OMOP Learning Dataflow`, connect the same two shortcuts with full hierarchy, and add two required Text parameters. Use the two Dataflow Copilot prompts or complete Power Query fallbacks. Only summaries receive local `lab` destinations: Replace, Fixed schema, SQL metadata sync. **Save and run**, then run all three independent SQL readback cells using saved literals. Separate replacements are not atomic; reject mixed refreshes and rerun a full checked refresh. |
+| 2 | Confirm **Member or higher** workspace access and connection access. Rerun all four Lab 1 Part C cells, create `OMOP Learning Dataflow`, and connect the same two shortcuts with full hierarchy. Use the two Dataflow Copilot prompts or complete Power Query fallbacks. Only summaries receive local `lab` destinations: Replace, Fixed schema, SQL metadata sync. **Save and run**, then run all three SQL readback cells and compare to Lab 1. Keep the source stable; separate replacements are not atomic, so a failed refresh requires a full successful rerun and both checks. |
 | 3 | Use the three Copilot stages: check saved evidence, draw two charts, explain. The first Python fallback uses `spark.sql` and assertions and defines its own variables; no earlier session state is required. Check the group limit before collecting types. Preserve unknown-null versus empty labels, empty-data semantics, units and denominator. Save **Lab 3 — Checked findings** as the Lab 4 answer key. |
-| 4 | Rerun Lab 3 Part A and compare Lab 2 notes. Create the agent manually and select only the two summary tables. Notebook Copilot drafts instructions for manual application. Save **Lab 4 — Agent checks**; test numeric answers, metadata and unsupported questions against the unchanged answer key. Inspect source-native T-SQL, not notebook Spark SQL. Improve one instruction and retest without refreshing data. Keep the agent draft. |
+| 4 | Rerun Lab 3 Part A and compare Lab 2 notes. Create the agent manually and select only the two summary tables. Notebook Copilot drafts instructions for manual application. Save **Lab 4 — Agent checks**; test numeric answers and unsupported questions against the unchanged answer key. Inspect source-native T-SQL, not notebook Spark SQL. Improve one instruction and retest without refreshing data. Keep the agent draft. |
 
-The summary refresh ID/time is not source publication/version. If the coach
-has not supplied the source version, record **not supplied**. The Data Agent
-cannot read notebook Markdown, charts or variables, and source version is not
+If the coach has not supplied the source version, record **not supplied**.
+The Data Agent cannot read notebook Markdown, charts or variables, and source version is not
 a column in its two selected summaries. Do not invent it.
 
 Use the fictional FIT fixture only as an **optional** known-answer example:
@@ -329,7 +328,7 @@ These checks remain assigned to coaches; do not present them as completed:
 |---|---|
 | Participant permissions | Hub access; source read without edit; shortcut creation; Spark and agent SQL reads under the intended identity |
 | Free-only assigned-workspace route | Prior seat 101 checks in a personal workspace confirmed Free identity, lakehouse/notebook creation, Notebook Copilot and empty agent persistence, but source reads were denied. They do not validate the current assigned-workspace route. Rehearse all revised steps without Pro/PPU or trials; organizer/local builds are not proof |
-| End-to-end participant build | Notebook source checks -> two saved analytical summaries -> notebook charts -> direct lakehouse agent, including empty results and matching run IDs |
+| End-to-end participant build | Notebook source checks -> two saved analytical summaries -> notebook charts -> direct lakehouse agent, including empty results and source reconciliation |
 | Instructor Patient Journey | Successful intended-identity run, sample access, and demonstration linkage |
 | Graph traversal | Representative entities and relationships display correctly after refresh |
 | Automated agent evaluation | Diagnose Cell 3; inspect existing SDK results before retrying; verify four outcomes |

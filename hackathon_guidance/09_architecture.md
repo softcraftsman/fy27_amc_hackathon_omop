@@ -15,8 +15,8 @@ access requirements.
 |---|---|---|
 | Approved source | Shared `OMOPLakehouse`; read through the learner's `OMOP_Learning_Lakehouse` shortcuts | `cdm.person` has one row per exported synthetic person; `cdm.visit_occurrence` has one row per recorded encounter. Shortcuts do not copy or freeze a source publication. |
 | Lab 1 | `OMOP Learning Notebook` in the assigned workspace | Copilot-assisted Spark SQL explores schemas, checks keys and person references, calculates people and visit aggregates, and reconciles raw visit-source groups. |
-| Lab 2 | `OMOP Learning Dataflow` in the assigned workspace | Dataflow Gen2 prepares and saves `lab.population_summary` and `lab.visits_by_type` in the learner's lakehouse. Both outputs carry the same `analysis_run_id` and `generated_at_utc`. |
-| Lab 3 | The same notebook, reopened in a fresh or current Spark session | `spark.sql` independently checks the saved tables and their refresh metadata; Python assertions, charts, and narrative use only the checked aggregate results. The saved **Lab 3 — Checked findings** cell preserves the answer key. |
+| Lab 2 | `OMOP Learning Dataflow` in the assigned workspace | Dataflow Gen2 prepares and saves `lab.population_summary` and `lab.visits_by_type`, then checks both against source aggregates. |
+| Lab 3 | The same notebook, reopened in a fresh or current Spark session | `spark.sql` and Python check the saved tables; learners compare the results with Lab 2 notes before creating charts and a narrative. The saved **Lab 3 — Checked findings** cell preserves the answer key. |
 | Lab 4 | Draft `OMOP Learning Agent` in the assigned workspace | The Fabric Data Agent reads only the two saved lakehouse tables through the SQL analytics endpoint, generates T-SQL, and is retested against Lab 3's saved evidence. It does not depend on earlier notebook Python state. |
 
 ```mermaid
@@ -39,14 +39,14 @@ flowchart TD
 
 `lab.population_summary` contains exactly one global row with
 `total_people`, `recorded_visits`, `people_with_visits`, `visits_per_person`,
-`denominator_basis`, `analysis_run_id`, and `generated_at_utc`.
+and `denominator_basis`.
 `visits_per_person` is recorded visits divided by **all** exported people,
 including people without a recorded visit. It is not a percentage or an annual
 rate; the ratio is null when the population is empty.
 
 `lab.visits_by_type` contains one row per unchanged raw `visit_source_value`,
 including null and empty-string groups separately, with the recorded visit
-count and the same two refresh fields. Type counts reconcile to recorded
+count. Type counts reconcile to recorded
 visits; they do not contain per-type population counts. Never join these
 independent grains or repeat and sum the global population across types.
 When there are no visits, an empty type table is valid.
@@ -54,17 +54,17 @@ When there are no visits, an empty type table is valid.
 The dataflow replaces two destinations separately, not as one atomic update.
 After a failed, cancelled, or interrupted refresh, do not trust either table
 until the complete refresh and both sets of saved-table checks pass again.
-Lab 3 must stop on changed totals, mixed or missing metadata, invalid counts,
-or a failed reconciliation. Lab 4 must be checked against those saved results,
+Keep the source unchanged through refresh and validation; matching aggregates
+do not prove that the two tables came from the same refresh.
+Lab 3 must stop on changed totals or type counts, invalid counts, or a failed
+reconciliation. Lab 4 must be checked against those saved results,
 not treated as its own answer key.
 
-### Source provenance is not refresh metadata
+### Source provenance
 
 Record a coach-supplied source publication/version in the notebook; if it was
-not supplied, write **not supplied**. The learner-generated
-`analysis_run_id` labels a summary refresh, not a source publication or
-version. `generated_at_utc` is output-generation time, not an encounter date.
-Neither summary contains encounter dates, facilities, person identifiers,
+not supplied, write **not supplied**. Neither summary contains encounter dates,
+facilities, person identifiers,
 demographics, or clinical outcomes. The counts describe synthetic recorded
 activity, not complete care or real-patient outcomes.
 

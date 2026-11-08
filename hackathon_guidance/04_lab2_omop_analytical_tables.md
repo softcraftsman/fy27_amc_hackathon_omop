@@ -33,26 +33,12 @@ These tables will supply the charts and Data Agent in the next labs.
    Lab 1 Part C**, in order. Continue only when all six key checks and the
    reconciliation show **PASS**. Save the checked totals and raw visit-type
    counts in your notebook's Markdown notes.
-2. Add a **Python** cell to label this refresh:
-
-```python
-from datetime import datetime, timezone
-from uuid import uuid4
-
-analysis_run_id = str(uuid4())
-generated_at_utc = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
-print("AnalysisRunId:", analysis_run_id)
-print("GeneratedAtUtc:", generated_at_utc.isoformat())
-```
-
-3. Record both printed values in a Markdown cell. Keep your checked Lab 1
-   totals and raw visit-type counts available.
-4. In your lakehouse's **Tables** explorer, create the **`lab`** schema if it
+2. In your lakehouse's **Tables** explorer, create the **`lab`** schema if it
    does not exist. It must be your own local schema, not a shortcut.
 
 Keep any coach-supplied source publication/version notes from Lab 1.
 If none were supplied, record **not supplied**; do not invent a version.
-The new ID labels your analysis refresh; it is not the source publication ID.
+Keep the source unchanged through the refresh and checks.
 
 ---
 
@@ -61,11 +47,18 @@ The new ID labels your analysis refresh; it is not the source publication ID.
 1. In **`fw-amc-fabric-lab-participant-<seat>`**, select
    **New item -> Dataflow Gen2**. Name it **`OMOP Learning Dataflow`**.
 2. Select **Get data**, search for **Lakehouse**, and choose that connector.
-   Use your workshop organizational account. In the connection's
-   **Advanced options**, enable **Navigate using full hierarchy**.
+   In **Connect to data source**, select **Sign in** and authenticate with
+   your own workshop organizational account, then select **Next**. This
+   creates or authorizes your personal cloud connection for Dataflow Gen2.
+   Do not use a shared login or another participant's connection. In the
+   connection's **Advanced options**, enable **Navigate using full hierarchy**.
 3. Browse to **your assigned workspace -> OMOP_Learning_Lakehouse -> cdm**.
    Select **person** and **visit_occurrence**, then **Create**.
-   If either shortcut cannot be read, stop and ask your coach.
+   This is your own Lakehouse, which contains the shortcuts and will hold your
+   `lab` output tables; do not choose the upstream shared `OMOPLakehouse`.
+   If sign-in fails, the Lakehouse is missing, or either shortcut cannot be
+   read, stop and ask your coach to check your account and access. Do not
+   change permissions or use another person's credentials.
 4. Rename the queries **`PersonSource`** and **`VisitsSource`**.
    Use **Choose columns** to keep:
 
@@ -77,15 +70,6 @@ The new ID labels your analysis refresh; it is not the source publication ID.
 5. Do not filter rows, remove duplicates, or replace null or empty source values.
    Leave these source queries without data destinations. If **Enable staging**
    is selected on either query's context menu, deselect it.
-6. Under **Home -> Manage parameters -> New parameter**, create two
-   **Text**, **Required** parameters. Use **Any value** and paste the
-   corresponding values printed in Part A:
-
-| Parameter name | Current value |
-|---|---|
-| `AnalysisRunId` | The printed analysis run ID |
-| `GeneratedAtUtc` | The printed UTC timestamp, in `YYYY-MM-DDTHH:MM:SS` format |
-
 Keep source previews and any diagnostics inside Fabric. Do not copy source
 rows, credentials, or screenshots containing them into external assistants.
 
@@ -105,12 +89,9 @@ Right-click **PersonSource -> Reference** and name the new query
     people_with_visits counts distinct person_id in VisitsSource.
     visits_per_person is recorded_visits / total_people, or null when
     total_people is zero. denominator_basis is the text "all rows in cdm.person,
-    including people without visits". analysis_run_id uses the Text parameter
-    AnalysisRunId. generated_at_utc parses the Text parameter GeneratedAtUtc
-    as Date/Time using format yyyy-MM-dd'T'HH:mm:ss and culture en-US.
+    including people without visits".
     Use Whole Number for the three counts, Decimal Number for the nullable
-    ratio, Text for denominator_basis and analysis_run_id, and Date/Time for
-    generated_at_utc. Do not return person-level rows.
+    ratio, and Text for denominator_basis. Do not return person-level rows.
 
 Review **Applied steps** and the output. Confirm one row, the exact column
 names below, and the all-people denominator.
@@ -127,23 +108,17 @@ let
         Table.Distinct(Table.SelectColumns(VisitsSource, {"person_id"}))
     ),
     Ratio = if TotalPeople = 0 then null else RecordedVisits / TotalPeople,
-    Timestamp = DateTime.FromText(
-        GeneratedAtUtc, [Format = "yyyy-MM-dd'T'HH:mm:ss", Culture = "en-US"]
-    ),
     Result = #table(
         type table [
             total_people = Int64.Type,
             recorded_visits = Int64.Type,
             people_with_visits = Int64.Type,
             visits_per_person = nullable number,
-            denominator_basis = text,
-            analysis_run_id = text,
-            generated_at_utc = datetime
+            denominator_basis = text
         ],
         {{
             TotalPeople, RecordedVisits, PeopleWithVisits, Ratio,
-            "all rows in cdm.person, including people without visits",
-            AnalysisRunId, Timestamp
+            "all rows in cdm.person, including people without visits"
         }}
     )
 in
@@ -160,11 +135,8 @@ Right-click **VisitsSource -> Reference** and name the new query
     Group VisitsSource by the unchanged visit_source_value column and count
     all rows in each group as recorded_visits, typed as Whole Number.
     Keep null and empty string as separate groups; do not trim, replace,
-    filter, or invent categories. Add analysis_run_id from the Text parameter
-    AnalysisRunId and generated_at_utc as Date/Time parsed from the Text
-    parameter GeneratedAtUtc using format yyyy-MM-dd'T'HH:mm:ss and culture
-    en-US. Return only visit_source_value, recorded_visits, analysis_run_id
-    and generated_at_utc. If there are no visits, return an empty typed table.
+    filter, or invent categories. Return only visit_source_value and
+    recorded_visits. If there are no visits, return an empty typed table.
 
 Review the applied steps. The output has one row per raw type, not one row
 per person. Do not join the two summary queries.
@@ -178,19 +150,9 @@ let
     Grouped = Table.Group(
         VisitsSource, {"visit_source_value"},
         {{"recorded_visits", each Table.RowCount(_), Int64.Type}}
-    ),
-    WithRun = Table.AddColumn(
-        Grouped, "analysis_run_id", each AnalysisRunId, type text
-    ),
-    WithTime = Table.AddColumn(
-        WithRun, "generated_at_utc",
-        each DateTime.FromText(
-            GeneratedAtUtc, [Format = "yyyy-MM-dd'T'HH:mm:ss", Culture = "en-US"]
-        ),
-        type datetime
     )
 in
-    WithTime
+    Grouped
 ```
 :::
 
@@ -200,8 +162,9 @@ in
 
 For **each summary query**, select **Add data destination -> Lakehouse**:
 
-1. Use your workshop account and enable **Navigate using full hierarchy**.
-   Leave **Synchronize SQL Analytics Endpoint metadata** enabled.
+1. Use the same workshop organizational account as Part B and enable
+   **Navigate using full hierarchy**. Leave **Synchronize SQL Analytics
+   Endpoint metadata** enabled.
 2. Select **Tables** in **your assigned workspace -> OMOP_Learning_Lakehouse
    -> lab**. Use a **New table** on the first run; use the matching
    **Existing table** if you already created it in your own lakehouse:
@@ -213,8 +176,9 @@ For **each summary query**, select **Add data destination -> Lakehouse**:
 
 3. Turn off **Use automatic settings**. Choose **Replace** and **Fixed schema**.
    Check that every output column maps to the same-named destination column.
-   Counts are Whole Number, the ratio is Decimal Number, and
-   `generated_at_utc` is Date/Time.
+   Counts are Whole Number and the ratio is Decimal Number. If an existing
+   table has columns from an earlier lab version, ask your coach before
+   changing its destination or schema.
 4. Check that **only the two summary queries** have data destinations.
    Never target `cdm`, a shortcut, or the shared source lakehouse.
 5. Select **Save and run**. In the workspace, open the dataflow's
@@ -222,7 +186,8 @@ For **each summary query**, select **Add data destination -> Lakehouse**:
    Do not continue after a failed or cancelled run.
 
 The two table replacements are not one atomic update. After an interrupted
-or failed refresh, ask your coach before using either table.
+or failed refresh, do not use either table until the full refresh succeeds
+and both checks below pass. Matching aggregates do not prove refresh lineage.
 
 ---
 
@@ -234,18 +199,13 @@ not need Python variables from Lab 1.
 
 ### 1. Check the population summary
 
-In this cell, replace `PASTE_RUN_ID` and `PASTE_UTC_TIMESTAMP` with the two
-values printed in Part A and used in your dataflow parameters.
-
 ```sql
 %%sql
 WITH expected AS (
     SELECT
         (SELECT COUNT(*) FROM cdm.person) AS total_people,
         (SELECT COUNT(*) FROM cdm.visit_occurrence) AS recorded_visits,
-        (SELECT COUNT(DISTINCT person_id) FROM cdm.visit_occurrence) AS people_with_visits,
-        'PASTE_RUN_ID' AS analysis_run_id,
-        CAST('PASTE_UTC_TIMESTAMP' AS TIMESTAMP) AS generated_at_utc
+        (SELECT COUNT(DISTINCT person_id) FROM cdm.visit_occurrence) AS people_with_visits
 ),
 matching_rows AS (
     SELECT COUNT(*) AS matching_population_rows
@@ -261,8 +221,6 @@ matching_rows AS (
                   <= 1e-9 * ABS(CAST(e.recorded_visits AS DOUBLE) / e.total_people))
       )
       AND p.denominator_basis = 'all rows in cdm.person, including people without visits'
-      AND p.analysis_run_id = e.analysis_run_id
-      AND p.generated_at_utc = e.generated_at_utc
 )
 SELECT
     e.total_people,
@@ -271,8 +229,6 @@ SELECT
     CASE WHEN e.total_people = 0 THEN CAST(NULL AS DOUBLE)
          ELSE CAST(e.recorded_visits AS DOUBLE) / e.total_people
     END AS visits_per_person,
-    e.analysis_run_id,
-    e.generated_at_utc,
     CASE
         WHEN (SELECT COUNT(*) FROM lab.population_summary) = 1
              AND m.matching_population_rows = 1 THEN 'PASS'
@@ -311,12 +267,6 @@ checks AS (
     UNION ALL
     SELECT 'Unexpected or duplicate type counts', COUNT(*) FROM unexpected_counts
     UNION ALL
-    SELECT 'Mixed or missing refresh metadata', COUNT(*)
-    FROM lab.visits_by_type AS t
-    CROSS JOIN lab.population_summary AS p
-    WHERE NOT (t.analysis_run_id <=> p.analysis_run_id)
-       OR NOT (t.generated_at_utc <=> p.generated_at_utc)
-    UNION ALL
     SELECT 'Visit-count reconciliation',
         CASE WHEN COALESCE((SELECT SUM(recorded_visits) FROM lab.visits_by_type), 0)
                        = (SELECT COUNT(*) FROM cdm.visit_occurrence)
@@ -334,7 +284,7 @@ FROM checks
 ORDER BY check_name;
 ```
 
-All five checks must show **0 failures** and **PASS**.
+All four checks must show **0 failures** and **PASS**.
 `EXCEPT ALL` compares both directions without merging null and empty source
 values or hiding duplicate groups. An empty type table is valid when there
 are no recorded visits.
@@ -353,7 +303,7 @@ LIMIT 100;
 
 Compare every raw type and count with your saved Lab 1 notes.
 Save the notebook. Add a Markdown cell headed **Lab 2 — Dataflow results** with
-the run ID, UTC timestamp, checked counts, ratio, and the Lab 1 source version
+the checked counts, ratio, raw type counts, and the Lab 1 source version
 (or **not supplied**).
 Proceed only when the saved summaries match.
 
@@ -365,16 +315,14 @@ No shared source tables were changed.
 | If this happens | What to do |
 |---|---|
 | Copilot unavailable or incorrect | Use the two Power Query fallbacks in Part C |
-| Source connection or `lab` destination unavailable | Check full-hierarchy navigation and your account; ask your coach without changing permissions |
-| Refresh fails, or saved results differ | Stop. With your coach, repeat Part A with new metadata, update both parameters, and rerun the complete dataflow |
-| Notebook session restarted | Reattach the same default lakehouse and rerun Part E with the saved Part A metadata; no Lab 1 Python variables are required |
-| Refresh metadata was lost | Repeat Part A with new metadata, update both parameters, and rerun the dataflow before checking |
+| Source connection or `lab` destination unavailable | Sign in with your own workshop account; check full-hierarchy navigation and ask your coach to verify account/access. Do not use another person's credentials or change permissions. |
+| Refresh fails, or saved results differ | Stop. With your coach, repeat Part A, rerun the complete dataflow, and repeat both saved-result checks |
+| Notebook session restarted | Reattach the same default lakehouse and rerun Part E; no Lab 1 Python variables are required |
 
 ## Learning resources
 
 - [Connect Dataflow Gen2 to a lakehouse](https://learn.microsoft.com/en-us/fabric/data-factory/connector-lakehouse)
 - [Copilot in Dataflow Gen2](https://learn.microsoft.com/en-us/fabric/data-factory/copilot-fabric-data-factory-get-started#get-started-with-copilot-for-dataflow-gen2)
-- [Power Query parameters](https://learn.microsoft.com/en-us/power-query/power-query-query-parameters)
 - [Lakehouse destinations, schemas, and update settings](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-data-destinations-and-managed-settings)
 - [Save and run a Dataflow Gen2](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-cicd-and-git-integration#create-a-dataflow-gen2-with-cicd-and-git-integration)
 - [Refresh monitoring](https://learn.microsoft.com/en-us/fabric/data-factory/dataflows-gen2-monitor)

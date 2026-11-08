@@ -92,11 +92,10 @@ Keep your notebook checks: later labs must reconcile to them. Review AI-generate
 code and verify an answer before changing a description or trusting a chart.
 Manual paths remain available when Copilot or a preview feature is unavailable.
 
-Keep the checked totals, raw visit-type counts, and refresh labels in notebook
-Markdown so later labs do not depend on an earlier Python session.
+Keep the checked totals and raw visit-type counts in notebook Markdown so
+later labs do not depend on an earlier Python session.
 Ask your coach for the approved source publication/version. Record it if
-supplied; otherwise write **not supplied**. A learner-generated analysis run
-ID identifies your summary refresh, not the shared source publication.
+supplied; otherwise write **not supplied**.
 If the source data itself is unavailable, stop and ask your coach.
 
 !!! info "Follow the course at your own checkpoint"

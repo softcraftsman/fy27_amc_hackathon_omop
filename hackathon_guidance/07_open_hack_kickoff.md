@@ -41,9 +41,8 @@ workspace**:
 | [Lab 3](05_lab3_omop_notebook_charts.md) | Use `spark.sql` and Python assertions to check the saved summaries, make Python charts, and write a checked explanation. |
 | [Lab 4](06_lab4_omop_data_agent.md) | Create a draft lakehouse-backed Data Agent over those two summaries and check its answers against your saved results. |
 
-The analysis run ID and UTC generation time label the Lab 2 summary refresh;
-they are not the source publication or version. Ask your coach for that source
-information. Record it if supplied, or write **not supplied**. Missing version
+Ask your coach for the source publication or version. Record it if supplied,
+or write **not supplied**. Missing version
 notes do not mean the source is unavailable; if you cannot read the approved
 source, ask your coach.
 

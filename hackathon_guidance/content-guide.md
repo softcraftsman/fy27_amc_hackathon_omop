@@ -43,16 +43,16 @@ are available for broader, optional exploration, not required Lab 1 calculations
 Labs 1-3 reuse `OMOP Learning Notebook` for exploration, verification, and charts.
 Lab 2 creates `OMOP Learning Dataflow` (Dataflow Gen2), which saves only
 `lab.population_summary` (one population row) and `lab.visits_by_type`
-(one row per raw visit type, keeping null and empty strings distinct), sharing an `analysis_run_id`
-and `generated_at_utc`. Lab 3 reads those saved outputs, not hidden notebook
+(one row per raw visit type, keeping null and empty strings distinct).
+Lab 3 reads those saved outputs, not hidden notebook
 variables. Lab 4 selects those lakehouse tables directly for conversational analysis.
 Independent summary grains must not be joined or have population totals
-summed across visit types. Keep checked results and refresh values in notebook
+summed across visit types. Keep checked results and source notes in notebook
 Markdown; no cross-lab Python memory is a prerequisite. Lab 4 uses
 **Lab 3 — Checked findings** as its independent answer key, not the agent's
 own generated answers. Source publication/version comes from the coach or is
-recorded as **not supplied**. It is not the learner refresh ID; missing version
-notes are not missing source data and do not justify switching to a fixture.
+recorded as **not supplied**. Missing version notes are not missing source data
+and do not justify switching to a fixture.
 
 Frame the path around useful analysis: Spark SQL explores and checks evidence,
 Dataflow Gen2 prepares summaries, Python charts communicate results,

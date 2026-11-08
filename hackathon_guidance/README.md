@@ -73,17 +73,17 @@ tables using `spark.sql` and Python assertions before creating charts and a
 checked explanation. Lab 4 selects only the two tables and checks answers
 against **Lab 3 — Checked findings** before improving an instruction.
 The population table has one row; the type table has one row per raw visit
-type, keeping null and empty strings distinct. Matching analysis run IDs and
-UTC generation timestamps identify the same learner refresh.
+type, keeping null and empty strings distinct. Lab 2 checks both tables against
+source aggregates after a successful refresh.
 They are independent summary grains, not tables to join together.
 Shortcuts do not freeze source versions; coaches confirm and keep the approved
 publication stable and verify both Spark and the agent's SQL access as participants.
-Save checked totals, type counts, and refresh metadata in notebook Markdown;
+Save checked totals, type counts, and source-version notes in notebook Markdown;
 later labs do not require an earlier lab's Python variables. Lab 4's lakehouse
 queries use T-SQL, not notebook `%%sql` cell magic.
 Source publication/version is supplied by the coach or recorded as **not supplied**.
-It is separate from learner-generated refresh metadata. Missing version notes
-do not establish that source data is unavailable or authorize a replacement source.
+Missing version notes do not establish that source data is unavailable or
+authorize a replacement source.
 Lesson filenames describe the current lab content. Internal lesson IDs remain
 stable for protected-app bookmarks and SQL release decisions.
 

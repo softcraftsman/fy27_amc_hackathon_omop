@@ -75,8 +75,7 @@ an official CMS star-rating calculation.
   normally describe the reported measure period. For the transformed hospital
   overall rating, `end_date` is assigned from its release and `start_date` is
   null: do not call that an encounter window.
-- `loaded_at` is ingestion/transform time. Core-lab `generated_at_utc` is
-  learner output-generation time. Neither is a date of care.
+- `loaded_at` is ingestion/transform time, not a date of care.
 - Domain and `directionality` are repository classifications, not a substitute
   for the CMS specification. The current catalog transform has explicit
   lower/not-directional cases and defaults other measures to higher-is-better;

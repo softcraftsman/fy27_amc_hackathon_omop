@@ -4,18 +4,18 @@
   "artifact": "index.html",
   "artifact_sha256": "0f8c15064e1e70280a9e4c4d91537b2853eb9846d6072962705ebc3e058bd810",
   "artifacts": {
-    "01_intro.html": "c1dac8732eeb2d6d106cffe64f157a296813a73d1d96c92c85d42d734435a41a",
-    "02_environment_check.html": "3cd1db834c6ff390266fbec75e0503495219bc1e544c4c99f9fdc28d31d7c8b6",
+    "01_intro.html": "9fb8c19f089f431cf9a0da340c52d9479132882e99193d36dd66628f72cde7ee",
+    "02_environment_check.html": "fad73cd1f7d971aa01b55e30062a9720e53f6677b0426c939c8f997130fd93e0",
     "03_lab1_omop_notebook.html": "fecd5697bb564ab7da31d9732ca652d78e619cf7f005b8f828f4be01d7cfe782",
-    "04_lab2_omop_analytical_tables.html": "c774e01baa42f933b3ccfde9a2529a0fe7255e58db84470afbe2172cde63e090",
-    "05_lab3_omop_notebook_charts.html": "a2a59830a337abb9ff8bd5edd94655f06aaa3f70cb59eb27097ecaa882f8d897",
-    "06_lab4_omop_data_agent.html": "9296670eac1b1d52dbd8d381562f95271940a6b8257d66228043a7ef68aba770",
-    "07_open_hack_kickoff.html": "8e63bc532e49bd2ec652546443c4fab4946fb947aefdca7df8859575a25b73a2",
-    "08_open_hack_challenges.html": "c9c310c86b41d52093d4bded0e7540f607211c1d5aad7b5611532048f3728191",
-    "09_architecture.html": "e58922be51731a5baeb2e81ba95e8c0021e383e2e40a958bce0161bb896f9c6d",
-    "10_foundry_stretch.html": "98df6201fb7935299b8a19d7faf91097fdf7ae291a32dded48c13161c48e185f",
-    "11_omop_data_reference.html": "946868fb827b3ca482be9e8b807d28a63cf9b448ad88d6d90880b17e9afdd76e",
-    "12_cms_reference.html": "0c70ae99ca56fe67adc966d7b40fb511e9106fef7b2acc277f350441bd94b61a",
+    "04_lab2_omop_analytical_tables.html": "81e7629559a9cff0c25dc50960f9d37bd390f009933d3412d9429aee6c9f5635",
+    "05_lab3_omop_notebook_charts.html": "e92c0acd1f7178077b26b27b51f90fdda92cafd06e5d03307617a990421ccde4",
+    "06_lab4_omop_data_agent.html": "2dac4f8901a877c47b6b40b29bf39d697fc107486c8549bf96a8d90b85bac891",
+    "07_open_hack_kickoff.html": "f5df04c6e1b956e3fdcbfe4d52606ccfcede697fe3be9524cd6a8fb7b8b2e370",
+    "08_open_hack_challenges.html": "0a0cbe102e64eb58366172e8191695f1769bf59ac05ee5bf93000db82deb1333",
+    "09_architecture.html": "5f847f17cc99fd900d99a281edd9e03e3e57cedaab9970f2aae9600c2f16d1e4",
+    "10_foundry_stretch.html": "52c111af2edd1187807899d480af38c22f5290b3c29a0dfaf943544fa0bbee80",
+    "11_omop_data_reference.html": "49f3070e13f3aa560783b418058875eef2882196b4fe8f7528bb57ba5e515d3a",
+    "12_cms_reference.html": "0ceeeb5cd31f8f21c94274f9a08ac7805b3450989a981669076db5f44c24e073",
     "index.html": "0f8c15064e1e70280a9e4c4d91537b2853eb9846d6072962705ebc3e058bd810"
   },
   "generator_sha256": "f7848d93c2804820390edc5d51b4b8ff5e08e590defb9d0c044997eca581da19",
@@ -26,8 +26,8 @@
       "label": "01 · Introduction",
       "file": "01_intro.html",
       "anchor": "01_intro",
-      "source_sha256": "c8afbddf7abcff74e008f0528f2749022ac5710f4659fff8f48f814c67fdacd3",
-      "artifact_sha256": "c1dac8732eeb2d6d106cffe64f157a296813a73d1d96c92c85d42d734435a41a"
+      "source_sha256": "efff0afec86de00f8c9a3737a8f4702a72682d8ff5c10858b0aa771fb36f64e0",
+      "artifact_sha256": "9fb8c19f089f431cf9a0da340c52d9479132882e99193d36dd66628f72cde7ee"
     },
     {
       "source": "02_environment_check.md",
@@ -35,8 +35,8 @@
       "label": "02 · Environment check",
       "file": "02_environment_check.html",
       "anchor": "02_environment_check",
-      "source_sha256": "12643fb702eb5ce1b6c46efdb3d99fbbdbb48cf4c7335942b8aaee059f25f4c2",
-      "artifact_sha256": "3cd1db834c6ff390266fbec75e0503495219bc1e544c4c99f9fdc28d31d7c8b6"
+      "source_sha256": "95584e8a51e389de71142cb755fc3493ea3387c6df7dde3825f07b479d06da22",
+      "artifact_sha256": "fad73cd1f7d971aa01b55e30062a9720e53f6677b0426c939c8f997130fd93e0"
     },
     {
       "source": "03_lab1_omop_notebook.md",
@@ -53,8 +53,8 @@
       "label": "04 · Lab 2: Dataflow Gen2",
       "file": "04_lab2_omop_analytical_tables.html",
       "anchor": "04_lab2_omop_semantic_model",
-      "source_sha256": "c7b3ccb3e585030311c7e666b7f89de2f8cfc0246860cebd3057cce944cdf84b",
-      "artifact_sha256": "c774e01baa42f933b3ccfde9a2529a0fe7255e58db84470afbe2172cde63e090"
+      "source_sha256": "58349a15860ec926b7e2755417e1b6eedaccb6116bc1a9c2e654a4dda0a20b59",
+      "artifact_sha256": "81e7629559a9cff0c25dc50960f9d37bd390f009933d3412d9429aee6c9f5635"
     },
     {
       "source": "05_lab3_omop_notebook_charts.md",
@@ -62,8 +62,8 @@
       "label": "05 · Lab 3: Copilot charts",
       "file": "05_lab3_omop_notebook_charts.html",
       "anchor": "05_lab3_omop_report",
-      "source_sha256": "ae58fb5aa10f235ec1c0cc1febb58bec5424046e36946fa7dc38aaedb6cb4992",
-      "artifact_sha256": "a2a59830a337abb9ff8bd5edd94655f06aaa3f70cb59eb27097ecaa882f8d897"
+      "source_sha256": "50cff5b09b420b4df3dab2d676ee54eba3171c010c3fc3b53ffc5b910d0c8f36",
+      "artifact_sha256": "e92c0acd1f7178077b26b27b51f90fdda92cafd06e5d03307617a990421ccde4"
     },
     {
       "source": "06_lab4_omop_data_agent.md",
@@ -71,8 +71,8 @@
       "label": "06 · Lab 4: Lakehouse agent",
       "file": "06_lab4_omop_data_agent.html",
       "anchor": "06_lab4_omop_data_agent",
-      "source_sha256": "43af89462ba8825382617aaffb09aca776b4c61f1d5d09e7da1f6577d82616d0",
-      "artifact_sha256": "9296670eac1b1d52dbd8d381562f95271940a6b8257d66228043a7ef68aba770"
+      "source_sha256": "a0cd72f0639d2ef1bfafdaf7da2573b377949face187d08820f88466ef6ad2de",
+      "artifact_sha256": "2dac4f8901a877c47b6b40b29bf39d697fc107486c8549bf96a8d90b85bac891"
     },
     {
       "source": "07_open_hack_kickoff.md",
@@ -80,8 +80,8 @@
       "label": "07 · Kickoff",
       "file": "07_open_hack_kickoff.html",
       "anchor": "07_open_hack_kickoff",
-      "source_sha256": "fdbb7d9d1941257d764ff0b767ed6e1cac74de5994683e944d0139504b1dcc6e",
-      "artifact_sha256": "8e63bc532e49bd2ec652546443c4fab4946fb947aefdca7df8859575a25b73a2"
+      "source_sha256": "fc0cb460db3dc94386e8e1116f7b58d665b30ae78a514b3b7b6e8d023a3f00ac",
+      "artifact_sha256": "f5df04c6e1b956e3fdcbfe4d52606ccfcede697fe3be9524cd6a8fb7b8b2e370"
     },
     {
       "source": "08_open_hack_challenges.md",
@@ -89,8 +89,8 @@
       "label": "08 · Ideas and tools",
       "file": "08_open_hack_challenges.html",
       "anchor": "08_open_hack_challenges",
-      "source_sha256": "55d5a6081e66617b3064b0f2efbd1b9e43fd823f700a47f6804ec27787e17213",
-      "artifact_sha256": "c9c310c86b41d52093d4bded0e7540f607211c1d5aad7b5611532048f3728191"
+      "source_sha256": "c9ae3fbf47b156cd79dffeebadbdc724f31ca78a7635d78e6e430ffd43c4f58a",
+      "artifact_sha256": "0a0cbe102e64eb58366172e8191695f1769bf59ac05ee5bf93000db82deb1333"
     },
     {
       "source": "09_architecture.md",
@@ -98,8 +98,8 @@
       "label": "09 · Architecture",
       "file": "09_architecture.html",
       "anchor": "09_architecture",
-      "source_sha256": "eb3f2f38fba628deec24ac307cb56dc8fa2121924379040a9cb7a32c87d0b36a",
-      "artifact_sha256": "e58922be51731a5baeb2e81ba95e8c0021e383e2e40a958bce0161bb896f9c6d"
+      "source_sha256": "b9146b97b6ec7bb1b2f65cb32248d7c73639e753e2589dd80fc413f135af4cfc",
+      "artifact_sha256": "5f847f17cc99fd900d99a281edd9e03e3e57cedaab9970f2aae9600c2f16d1e4"
     },
     {
       "source": "10_foundry_stretch.md",
@@ -107,8 +107,8 @@
       "label": "10 · Foundry",
       "file": "10_foundry_stretch.html",
       "anchor": "10_foundry_stretch",
-      "source_sha256": "66785bf9974f639d117c8214897bb6b8c5cd695fa15ecb589b1e68b427762e37",
-      "artifact_sha256": "98df6201fb7935299b8a19d7faf91097fdf7ae291a32dded48c13161c48e185f"
+      "source_sha256": "9f2c89311d2d11213bc7e5494579857820de2a681b00a1b3ff492e3c959006b9",
+      "artifact_sha256": "52c111af2edd1187807899d480af38c22f5290b3c29a0dfaf943544fa0bbee80"
     },
     {
       "source": "11_omop_data_reference.md",
@@ -116,8 +116,8 @@
       "label": "11 · OMOP reference",
       "file": "11_omop_data_reference.html",
       "anchor": "11_omop_data_reference",
-      "source_sha256": "d7c5d89734cd8281979ac07b8a437dad9bc00979c627b05b85c3d2901c57594a",
-      "artifact_sha256": "946868fb827b3ca482be9e8b807d28a63cf9b448ad88d6d90880b17e9afdd76e"
+      "source_sha256": "e87910c4de317a3a1cd0191b34073b494ffdec77c642e6e137f6de38e5edc3bd",
+      "artifact_sha256": "49f3070e13f3aa560783b418058875eef2882196b4fe8f7528bb57ba5e515d3a"
     },
     {
       "source": "12_cms_reference.md",
@@ -125,8 +125,8 @@
       "label": "12 · CMS reference",
       "file": "12_cms_reference.html",
       "anchor": "12_cms_reference",
-      "source_sha256": "43175ca17cea2fa0e446d39bd2f85f4dcff6796b8acf43c64f8766bceb3993e9",
-      "artifact_sha256": "0c70ae99ca56fe67adc966d7b40fb511e9106fef7b2acc277f350441bd94b61a"
+      "source_sha256": "a9cb91652b28c413500f03c9a220e1321c0602f04e1fdfcc57ea25e76248003a",
+      "artifact_sha256": "0ceeeb5cd31f8f21c94274f9a08ac7805b3450989a981669076db5f44c24e073"
     }
   ],
   "references": [],

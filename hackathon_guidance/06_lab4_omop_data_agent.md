@@ -13,8 +13,8 @@ against saved evidence, and improve one instruction without changing the answer 
 `lab.population_summary` and `lab.visits_by_type` saved by
 [Lab 2](04_lab2_omop_analytical_tables.md), and the **Lab 3 — Checked findings**
 Markdown cell in your existing `OMOP Learning Notebook` from
-[Lab 3](05_lab3_omop_notebook_charts.md). Keep its totals, ratio, raw type counts,
-analysis run ID, and UTC generation timestamp. Source version may be
+[Lab 3](05_lab3_omop_notebook_charts.md). Keep its totals, ratio, and raw type
+counts. Source version may be
 **not supplied**. Eligible paid **F2+** capacity, Data Agent
 and AI tenant settings, and source access must be enabled. If unavailable,
 ask your coach; do not start trials, change tenant settings, or broaden access.
@@ -42,7 +42,9 @@ source, explain its grains and limitations, and check answers against known resu
 2. In **your assigned workspace**, choose the **Data agent** creation option and name the
    item `OMOP Learning Agent`. If the option or location is unavailable, ask
    your coach; do not move to shared resources or assume another UI route works.
-3. Add a **Lakehouse** data source: **your** `OMOP_Learning_Lakehouse`.
+3. Add a **Lakehouse** data source: **your** `OMOP_Learning_Lakehouse` in
+   your assigned workspace. If names repeat, check the source's location;
+   do not select a similarly named Lakehouse from another workspace.
 4. In table selection, select **only** `lab.population_summary` and
    `lab.visits_by_type`. Deselect other tables, including all `cdm` and
    `workshop` shortcuts. Review the selected list before continuing.
@@ -71,9 +73,9 @@ aggregates:
     Draft instructions for a lakehouse-backed OMOP Learning Agent selecting
     only lab.population_summary (one global row) and lab.visits_by_type
     (raw source visit-type counts). Explain all-people denominator, independent
-    grains with no join, matching analysis_run_id and generated_at_utc, null
-    versus empty source values, and empty data. Read global totals from the
-    single population row; never derive people counts from type counts.
+    grains with no join, null versus empty source values, and empty data.
+    Read global totals from the single population row; never derive people
+    counts from type counts.
     Source version is not a column in either summary; do not invent it.
     Refuse unsupported time/facility breakdowns and clinical inference.
 
@@ -99,23 +101,20 @@ If Copilot is unavailable, paste this complete fallback:
 > Never join these independent summary grains, infer relationships, repeat and
 > sum population totals across types, or calculate distinct people from type counts.
 >
-> Before combining results in an answer, verify all available rows use the
-> single `analysis_run_id` and `generated_at_utc` from the population row.
-> Type counts must sum to the population row's recorded visits. If metadata is
-> missing or mixed, totals disagree, or the population table has zero or multiple
-> rows, stop and explain that the saved refresh must be checked.
+> Before combining results in an answer, verify type counts sum to the
+> population row's recorded visits. If totals disagree or the population table
+> has zero or multiple rows, stop and explain that the saved refresh must be checked.
 > Global counts must be nonnegative, and people with visits cannot exceed
 > total people or recorded visits. Type counts must be positive, with exactly
 > one row per raw source value; stop if these checks fail.
 > An empty type table is valid only when recorded visits is zero; it supplies no
-> type-row run IDs and no meaningful type comparison. State that limitation.
+> meaningful type comparison. State that limitation.
 >
-> State the analysis run ID, recorded-activity scope, denominator, and units
-> when relevant. `generated_at_utc` is output-generation time, not encounter
-> time. Source publication/version notes are kept separately in the notebook
+> State the recorded-activity scope, denominator, and units when relevant.
+> Source publication/version notes are kept separately in the notebook
 > and may say "not supplied". The notebook is not an agent data source.
 > If asked for a source version, explain that it is not available in these
-> summary tables; do not invent it or equate it with the analysis run ID.
+> summary tables; do not invent it.
 > These summaries have no dates of care, facility, demographics, patient IDs,
 > or clinical outcomes. Do not invent time/facility breakdowns, infer clinical
 > eligibility, severity, causation, readmissions, or complete care.
@@ -138,10 +137,10 @@ do not use the agent to create its own answer key.
 
 | Ask the agent | Check against your saved evidence |
 |---|---|
-| How many total people, recorded visits, and distinct people with visits are there? Identify the analysis run and generation timestamp. | The three numbers, single run ID, and UTC timestamp saved in Lab 3 |
+| How many total people, recorded visits, and distinct people with visits are there? | The three numbers saved in Lab 3 |
 | What is visits per person? Show numerator, denominator, units, and whether people without visits are included. | Saved recorded visits / **all** saved people; null/undefined for empty population |
 | Compare recorded visits for **[actual raw type A]** and **[actual raw type B]**. Include unknown types in the overall distribution and reconcile the total. | Actual saved type counts and their sum; no per-type person denominator |
-| What was the monthly visit trend at each facility? | Unsupported: no encounter dates or facility fields; generation timestamp is not encounter time |
+| What was the monthly visit trend at each facility? | Unsupported: no encounter dates or facility fields |
 | Do absent visits prove no care or establish a readmission rate? | No; these summaries cannot establish either conclusion |
 
 Replace the bracketed types with actual labels from Lab 3. If only one type
@@ -150,8 +149,12 @@ exist, expect “no recorded visits; no type comparison available”; an empty
 result is a valid limitation, not permission to invent rows.
 
 If query details are exposed, inspect selected tables and calculations:
-no join, no population sum across types, and no fabricated filters. Check
-unrounded arithmetic with the saved ratio; display rounding alone is not a
+no join, no population sum across types, and no fabricated filters. A
+`TOP 1` population query alone cannot establish that exactly one row exists.
+Mark that query check as failed even if the answer happens to match. Use the
+independent Lab 2 and Lab 3 checks; agent instructions do not guarantee
+enforcement.
+Check unrounded arithmetic with the saved ratio; display rounding alone is not a
 failure. A convincing narrative with the wrong denominator fails.
 The lakehouse-backed agent generates **T-SQL** for the SQL analytics endpoint.
 Your notebook checks use **Spark SQL**; do not paste `%%sql` cell magic into
@@ -167,8 +170,8 @@ Choose one unclear or failed answer. In notebook Copilot:
     Using only these schema definitions and an approved aggregate test result,
     suggest one instruction or example change for a lakehouse Data Agent.
     Preserve the saved totals and grains. Separate wording errors from a wrong
-    source query or mixed refresh; do not invent data to satisfy the question
-    or change the Lab 3 answer key.
+    source query or incorrect saved summaries; do not invent data to satisfy
+    the question or change the Lab 3 answer key.
 
 Review the change and apply it **manually** in the agent editor. Without
 Copilot, clarify the corresponding sentence in Part B. For example, add:
@@ -176,6 +179,12 @@ Copilot, clarify the corresponding sentence in Part B. For example, add:
 > Example: “What is the denominator for visits per person?” Use the single
 > `total_people` value from `population_summary`, including people without visits;
 > never derive a denominator by adding visit-type counts.
+
+For a joined type-comparison query, another clarification is: read the
+population and all raw type rows separately, without joining or filtering out
+types, then reconcile all type counts. Preserve null, empty, and
+literal values separately; an empty type table is valid for zero visits and
+has no type rows to compare. Review the revised query as well as its answer.
 
 Ask the original question again in a fresh conversation. Also recheck the
 denominator question and unsupported monthly/facility question so the change
@@ -185,7 +194,7 @@ If every initial answer passed, clarify one instruction and verify the same
 checks still pass. Save the draft agent and notebook.
 
 !!! caution "Fix the right layer"
-    Wrong saved counts or mixed runs require the complete Lab 2 refresh and new
+    Wrong saved counts require the complete Lab 2 refresh and new
     Lab 3 checks, not prose that overrides evidence. Wrong queries require
     source/grain checks. Never add patient sources or grant more access merely
     to make an unsupported question answerable.
@@ -224,7 +233,7 @@ log with earlier numeric results, and one reviewed instruction/example improveme
   not passed. Do not substitute a model or claim the agent was tested.
 - **Tables missing from source picker:** Ask the coach to check table discovery
   and access. Do not copy shared sources or broaden permissions.
-- **Wrong answers:** Compare query grain, run ID, denominator, and saved results.
+- **Wrong answers:** Compare query grain, denominator, and saved results.
   Empty output can be correct; invented numbers cannot.
 - **Copilot unavailable:** Use manual creation, fallback instructions, and tests.
 - **Help and privacy:** Provide only code, schemas, fabricated examples, and approved

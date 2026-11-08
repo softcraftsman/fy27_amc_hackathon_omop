@@ -273,8 +273,7 @@ This differs from the core OMOP labs, which preserve raw null and empty
 normally describe the reported measure period. For the transformed hospital
 overall rating, <code>end_date</code> is assigned from its release and <code>start_date</code> is
 null: do not call that an encounter window.</p></li>
-<li><p><code>loaded_at</code> is ingestion/transform time. Core-lab <code>generated_at_utc</code> is
-learner output-generation time. Neither is a date of care.</p></li>
+<li><p><code>loaded_at</code> is ingestion/transform time, not a date of care.</p></li>
 <li><p>Domain and <code>directionality</code> are repository classifications, not a substitute
 for the CMS specification. The current catalog transform has explicit
 lower/not-directional cases and defaults other measures to higher-is-better;

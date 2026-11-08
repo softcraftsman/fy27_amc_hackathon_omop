@@ -9,7 +9,7 @@ No checkpoint may introduce a Power BI model/report or Pro/PPU dependency.
 | Lab | Reference | Required evidence |
 |---|---|---|
 | 1 | Notebook source-check cells | Approved OMOP shortcuts; non-null unique keys; orphan checks; dynamic people/visit totals; visit types including unknowns |
-| 2 | Learner-owned analytical summaries | `lab.population_summary` has one row; `lab.visits_by_type` has one row per raw visit type; matching run IDs/timestamps; saved values reconcile to the source checks |
+| 2 | Learner-owned analytical summaries | `lab.population_summary` has one row; `lab.visits_by_type` has one row per raw visit type; both reconcile to the source checks |
 | 3 | Notebook charts and explanation | Saved summaries reconcile; labels, denominator, unknowns, empty results, source and limitations are explained |
 | 4 | Lakehouse-backed Data Agent | Only the intended summary tables selected; checked answers; unsupported/ambiguous-question handling; one improvement and recheck |
 

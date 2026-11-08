@@ -211,8 +211,8 @@ you can use to check AI-generated answers in Lab 4.</p>
 <p><strong>You need:</strong> <code>lab.population_summary</code> and <code>lab.visits_by_type</code> saved in your
 schema-enabled <code>OMOP_Learning_Lakehouse</code> in your capacity-backed <strong>assigned workspace</strong>
 from <a href="04_lab2_omop_analytical_tables.html">Lab 2</a>, and <code>OMOP Learning Notebook</code>
-created in <a href="03_lab1_omop_notebook.html">Lab 1</a>. Keep your Lab 2 checked results,
-run ID, UTC timestamp, and any source publication/version notes.
+created in <a href="03_lab1_omop_notebook.html">Lab 1</a>. Keep your Lab 2 checked results
+and any source publication/version notes.
 If no source version was supplied, keep <strong>not supplied</strong> in your notes.
 Eligible paid F2+ capacity,
 AI settings, and source access remain prerequisites; ask your coach if blocked.</p>
@@ -220,7 +220,7 @@ AI settings, and source access remain prerequisites; ask your coach if blocked.<
 visits / all people, and visits by raw <code>visit_source_value</code>.</p>
 <h3 id="05_lab3_omop_report--why-this-matters">Why this matters</h3>
 <p>A chart makes an answer easier to understand, but can hide a bad denominator,
-missing categories, or mismatched refreshes. You learn to visualize saved,
+missing categories, or inconsistent summaries. You learn to visualize saved,
 verified aggregates and write a source-aware explanation rather than trust
 a plausible-looking picture.</p>
 <hr>
@@ -236,26 +236,25 @@ lab.population_summary and lab.visits_by_type from my default lakehouse.
 Do not depend on Python variables from earlier labs. Verify exactly one
 population row, nonnegative counts, people_with_visits not exceeding
 total_people or recorded_visits, and visits_per_person using all people.
-Check the denominator text and nonempty analysis_run_id and generated_at_utc.
-Verify matching refresh metadata, positive type counts, one row per raw
+Check the denominator text, positive type counts, one row per raw
 visit_source_value, and type counts summing to recorded_visits. Keep null
 and empty source values separate. Empty visits are valid; empty population
 has a null ratio. Stop failed checks with Python assertions. Define p as
 the checked population row and type_rows as the checked type rows, sorted
-by count descending. Check the 100-group limit before collecting type rows.
+by count descending, and print the raw type counts for comparison.
+Check the 100-group limit before collecting type rows.
 Do not join the summary grains, read patient tables, or write data.</p></aside>
 <p>Review, insert, and run the suggested cells, or run this complete fallback:</p>
 <pre><code class="language-python">from math import isclose
 
 population_rows = spark.sql(&quot;&quot;&quot;
     SELECT total_people, recorded_visits, people_with_visits, visits_per_person,
-           denominator_basis, analysis_run_id, generated_at_utc
+           denominator_basis
     FROM lab.population_summary
     LIMIT 2
 &quot;&quot;&quot;).collect()
 assert len(population_rows) == 1, &quot;Expected exactly one population summary row&quot;
 p = population_rows[0]
-assert p.analysis_run_id and p.generated_at_utc is not None
 assert p.denominator_basis == &quot;all rows in cdm.person, including people without visits&quot;
 assert all(
     value is not None and value &gt;= 0
@@ -279,10 +278,6 @@ type_checks = spark.sql(&quot;&quot;&quot;
         COALESCE(SUM(recorded_visits), 0) AS grouped_visits,
         COALESCE(SUM(CASE WHEN recorded_visits IS NULL OR recorded_visits &lt;= 0
                          THEN 1 ELSE 0 END), 0) AS invalid_counts,
-        COALESCE(SUM(CASE
-            WHEN NOT (analysis_run_id &lt;=&gt; (SELECT analysis_run_id FROM lab.population_summary))
-              OR NOT (generated_at_utc &lt;=&gt; (SELECT generated_at_utc FROM lab.population_summary))
-            THEN 1 ELSE 0 END), 0) AS invalid_metadata,
         (SELECT COUNT(*) FROM (
             SELECT visit_source_value
             FROM lab.visits_by_type
@@ -290,7 +285,6 @@ type_checks = spark.sql(&quot;&quot;&quot;
         ) AS raw_types) AS distinct_type_count
     FROM lab.visits_by_type
 &quot;&quot;&quot;).first()
-assert type_checks.invalid_metadata == 0, &quot;Mixed or missing refresh metadata&quot;
 assert type_checks.invalid_counts == 0, &quot;Missing or nonpositive visit-type count&quot;
 assert type_checks.type_count == type_checks.distinct_type_count, &quot;Duplicate raw visit type&quot;
 assert type_checks.grouped_visits == p.recorded_visits, &quot;Visit counts do not reconcile&quot;
@@ -302,14 +296,17 @@ type_rows = spark.sql(&quot;&quot;&quot;
     LIMIT 100
 &quot;&quot;&quot;).collect()
 print(p.asDict())
-print(&quot;Saved refresh verified:&quot;, p.analysis_run_id, p.generated_at_utc, &quot;UTC&quot;)</code></pre>
+print(&quot;Raw visit-type counts:&quot;, [
+    (row.visit_source_value, row.recorded_visits) for row in type_rows
+])</code></pre>
 <p>Only bounded summary rows reach the notebook driver; type rows are collected
-only after the checks pass. Compare every printed population value, the run ID,
-UTC timestamp, and the raw type counts with your Lab 2 Markdown notes.
+only after the checks pass. Compare every printed population value and raw type
+count with your Lab 2 Markdown notes.
 If anything differs, stop and ask your coach before drawing charts.
-If the type table is empty, there are no type-row run IDs to compare: accept it
-only when the population summary records zero visits. Do not fabricate an
-unknown category with zero visits.</p>
+If the source changes or the dataflow runs again after Lab 2&#x27;s checks, repeat
+those checks and update your notes before continuing.
+If the type table is empty, accept it only when the population summary records
+zero visits. Do not fabricate an unknown category with zero visits.</p>
 <hr>
 <h3 id="05_lab3_omop_report--part-b-make-two-readable-charts-10-minutes">Part B: Make two readable charts (10 minutes)</h3>
 <aside class="admonition admonition-copilot"><strong>Notebook Copilot: visualize checked aggregates</strong><p>Use only p and type_rows verified in Part A to draw Python matplotlib charts: total
@@ -317,10 +314,9 @@ people versus distinct people with recorded visits, and recorded visits
 by raw visit_source_value. Collect only bounded aggregates, never patient
 rows. Do not reread patient tables or depend on variables from earlier labs.
 Include clear titles, axis units, separate labels for null and empty source
-values, source and run
-labels. If there are no visits, show a no-recorded-visits message instead
-of invented bars. Do not turn a null ratio into a zero rate. Use recorded
-source values as labels, not inferred clinical categories.</p></aside>
+values, and source labels. If there are no visits, show a no-recorded-visits
+message instead of invented bars. Do not turn a null ratio into a zero rate.
+Use recorded source values as labels, not inferred clinical categories.</p></aside>
 <p>Review and run the suggestion or use this fallback <strong>after Part A</strong>:</p>
 <pre><code class="language-python">import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
@@ -374,7 +370,7 @@ fig.suptitle(&quot;Synthetic OMOP recorded activity — not clinical outcomes&qu
 fig.text(
     0.01, 0.01,
     f&quot;Visits / ALL exported people: {ratio_text}\n&quot;
-    f&quot;Source: HDAA-DataEngineering / OMOPLakehouse | analysis run: {p.analysis_run_id}&quot;,
+    &quot;Source: HDAA-DataEngineering / OMOPLakehouse&quot;,
     fontsize=9,
 )
 fig.tight_layout(rect=(0, 0.13, 1, 0.92))
@@ -409,7 +405,6 @@ outcomes, an annual rate, or readmissions.</p></blockquote>
 <p>For an empty type table, write “no recorded visits; no visit-type comparison is
 available” rather than ranking absent categories. If types exist, compare two
 actual labels and their counts; with only one label, say comparison is limited.
-Record the analysis run ID and UTC generation time beside the source version.
 Check each sentence against Part A and the Lab 2 notes. Delete any claim about
 events, dates, or outcomes that these summaries do not contain.</p>
 <hr>
@@ -417,9 +412,9 @@ events, dates, or outcomes that these summaries do not contain.</p>
 <ol start="1">
 <li><p>Confirm chart type counts sum to recorded visits, including the null group.</p></li>
 <li><p>Confirm people with visits never exceeds all people; the ratio uses all people.</p></li>
-<li><p>Verify units, readable labels, and the source/version and run notes.
+<li><p>Verify units, readable labels, and the source/version notes.
 Save a Markdown cell headed <strong>Lab 3 — Checked findings</strong> with the totals,
-ratio, raw type counts, refresh metadata, and your checked explanation.</p></li>
+ratio, raw type counts, and your checked explanation.</p></li>
 <li><p>Save and reopen the same notebook. Keep the saved numeric results for Lab 4.
 To regenerate charts after a session restart, run Parts A and B in order.</p></li>
 </ol>
@@ -427,8 +422,8 @@ To regenerate charts after a session restart, run Parts A and B in order.</p></l
 <p>Two notebook charts or explicit empty-data messages, plus a checked narrative.</p>
 <ul>
 <li><p><strong>Missing tables:</strong> Return to Lab 2; do not substitute transient DataFrames.</p></li>
-<li><p><strong>Mixed run IDs, missing metadata, or wrong totals:</strong> Stop and rerun the full
-Lab 2 refresh with your coach. Do not join or manually patch the summaries.</p></li>
+<li><p><strong>Wrong totals or type counts:</strong> Stop and rerun the full Lab 2 refresh and
+checks with your coach. Do not join or manually patch the summaries.</p></li>
 <li><p><strong>Copilot unavailable:</strong> Run the fallback cells and write the template manually.</p></li>
 <li><p><strong>Capacity, AI, or access blocked:</strong> Ask your coach; do not broaden permissions,
 enable trials, or expose row-bearing errors to assistants.</p></li>

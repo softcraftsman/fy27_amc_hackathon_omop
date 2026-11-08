@@ -33,9 +33,9 @@ needs context. Foundry is optional and must not consume the core recovery buffer
   synchronization, and lakehouse Data Agent answers. Do not use shared
   Power BI report viewing as a prerequisite or recovery path.
 - Record the publication run and source pins. Verify dynamic people/visit
-  totals and matching summary run IDs. If using the optional fictional FIT
-  exercise, separately check 10 people, 3/2/3/2 classifications, assessable 5,
-  and potential-gap proportion 40%.
+  totals and both summary tables against the source. If using the optional
+  fictional FIT exercise, separately check 10 people, 3/2/3/2 classifications,
+  assessable 5, and potential-gap proportion 40%.
 - Review the source map and optional idea examples, including the 26 diagnosis
   readiness entries. Do not require a track or promise data support before profiling.
 - Confirm each assigned workspace's capacity, learner authoring permissions

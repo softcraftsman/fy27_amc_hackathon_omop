@@ -224,18 +224,16 @@ assigned workspace&#x27;s <code>OMOP_Learning_Lakehouse</code>, created in
 <th scope="col">Available grain and fields</th>
 <th scope="col">What an answer can use</th>
 </tr></thead><tbody>
-<tr><td><code>lab.population_summary</code></td><td>Exactly one global row: <code>total_people</code>, <code>recorded_visits</code>, <code>people_with_visits</code>, <code>visits_per_person</code>, <code>denominator_basis</code>, <code>analysis_run_id</code>, <code>generated_at_utc</code></td><td>Global totals and visits per person, using all exported people as the denominator.</td></tr>
-<tr><td><code>lab.visits_by_type</code></td><td>One row per unchanged raw <code>visit_source_value</code>, including null and empty-string groups separately; <code>recorded_visits</code>, <code>analysis_run_id</code>, and <code>generated_at_utc</code></td><td>Recorded-visit counts by raw source type and reconciliation to the global visit total. It has no per-type people denominator.</td></tr>
+<tr><td><code>lab.population_summary</code></td><td>Exactly one global row: <code>total_people</code>, <code>recorded_visits</code>, <code>people_with_visits</code>, <code>visits_per_person</code>, <code>denominator_basis</code></td><td>Global totals and visits per person, using all exported people as the denominator.</td></tr>
+<tr><td><code>lab.visits_by_type</code></td><td>One row per unchanged raw <code>visit_source_value</code>, including null and empty-string groups separately; <code>recorded_visits</code></td><td>Recorded-visit counts by raw source type and reconciliation to the global visit total. It has no per-type people denominator.</td></tr>
 </tbody></table></div>
 <p>These are separate grains. Do not join them, repeat or sum the global
 population across type rows, or derive distinct people from type counts.
 When there are no visits, an empty type table is valid. Check that the type
-counts reconcile to <code>recorded_visits</code> and that all returned rows carry the
-same refresh metadata before explaining them.</p>
+counts reconcile to <code>recorded_visits</code> and both tables match the checked
+Lab 2 source aggregates before explaining them.</p>
 <p>The source publication/version is not a column in either table. Use the
-coach-supplied source note from the notebook, or say <strong>not supplied</strong>; never
-substitute <code>analysis_run_id</code>, which identifies the learner&#x27;s summary refresh.
-<code>generated_at_utc</code> is output-generation time, not encounter time. These
+coach-supplied source note from the notebook, or say <strong>not supplied</strong>. These
 summaries do not support monthly or facility breakdowns, clinical eligibility,
 severity, readmission, causation, or claims about complete care or outcomes.</p>
 <h3 id="10_foundry_stretch--sketch-a-bounded-evidence-handoff">Sketch a bounded evidence handoff</h3>
@@ -254,13 +252,13 @@ the handoff in plain language:</p>
 <li><p><strong>Input:</strong> a bounded question or allowlisted metric request, not arbitrary
 SQL, table names, filters, or a request for row-level data.</p></li>
 <li><p><strong>Before answering:</strong> confirm the saved population row is unique; counts
-are valid; ratio uses all people; type counts reconcile; and refresh IDs
-and timestamps match. If a check fails or evidence is unavailable, stop
-with a clear limitation instead of guessing.</p></li>
+are valid; ratio uses all people; type counts reconcile; and both tables
+match the checked source aggregates. If a check fails or evidence is
+unavailable, stop with a clear limitation instead of guessing.</p></li>
 <li><p><strong>Evidence returned:</strong> only the approved aggregate needed for the question,
-its grain and denominator where relevant, <code>analysis_run_id</code>,
-<code>generated_at_utc</code>, and the separately recorded source-version note if
-supplied. Preserve unknown (null) and empty-string type values as distinct.</p></li>
+its grain and denominator where relevant, and the separately recorded
+source-version note if supplied. Preserve unknown (null) and empty-string
+type values as distinct.</p></li>
 <li><p><strong>Answer:</strong> describe synthetic recorded activity, state relevant units and
 limitations, and never turn missing evidence into proof of no care or a
 clinical conclusion.</p></li>
@@ -270,8 +268,8 @@ aggregate-only security boundary. External use requires separate approval
 for the destination, identity, data handling, and any integration. A human
 checks the explanation against the Lab 3 — Checked findings.</p></li>
 </ul>
-<p>Use fabricated input and output to walk through a valid answer, a mismatched
-refresh, unavailable evidence, and an unsupported monthly/facility question.
+<p>Use fabricated input and output to walk through a valid answer, an incorrect
+summary, unavailable evidence, and an unsupported monthly/facility question.
 The fabricated cases demonstrate behavior, not live service responses. Do
 not copy actual workshop counts into an external assistant unless they are
 explicitly approved for that use.</p>

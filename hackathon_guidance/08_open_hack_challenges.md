@@ -20,8 +20,7 @@ required calculation, technology, or artifact count.
 These are possibilities, not claims that each source is available in every
 learner workspace. Check the current schema, source access, and coach guidance
 before choosing an idea. A source publication/version comes from your coach:
-record it if supplied, otherwise write **not supplied**. An analysis run ID
-labels your own summary refresh, not the source version. Missing version
+record it if supplied, otherwise write **not supplied**. Missing version
 metadata alone does not mean the data is unavailable.
 
 The shared ontology's declared Gold-backed examples include the entity path
