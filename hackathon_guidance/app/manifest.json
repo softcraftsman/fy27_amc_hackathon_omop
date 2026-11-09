@@ -6,10 +6,10 @@
   "artifacts": {
     "01_intro.html": "9fb8c19f089f431cf9a0da340c52d9479132882e99193d36dd66628f72cde7ee",
     "02_environment_check.html": "fad73cd1f7d971aa01b55e30062a9720e53f6677b0426c939c8f997130fd93e0",
-    "03_lab1_omop_notebook.html": "fecd5697bb564ab7da31d9732ca652d78e619cf7f005b8f828f4be01d7cfe782",
-    "04_lab2_omop_analytical_tables.html": "81e7629559a9cff0c25dc50960f9d37bd390f009933d3412d9429aee6c9f5635",
-    "05_lab3_omop_notebook_charts.html": "e92c0acd1f7178077b26b27b51f90fdda92cafd06e5d03307617a990421ccde4",
-    "06_lab4_omop_data_agent.html": "2dac4f8901a877c47b6b40b29bf39d697fc107486c8549bf96a8d90b85bac891",
+    "03_lab1_omop_notebook.html": "425dc590729bba7209e11463058ab16029c47e97ebad1b9c0634f94111de3c40",
+    "04_lab2_omop_analytical_tables.html": "f333aebb8174fa0a94c1d8d4486f79dd070563b4b07df4a2a4428ea5c1d5d645",
+    "05_lab3_omop_notebook_charts.html": "f036093fb74f9cb0bb82f8234014bfda1487dd74b21015d618b075b02fd40413",
+    "06_lab4_omop_data_agent.html": "46971c24874bf77b0729e7fa2b1bc77030bb6a26ec969deb43942ed2322bcecd",
     "07_open_hack_kickoff.html": "f5df04c6e1b956e3fdcbfe4d52606ccfcede697fe3be9524cd6a8fb7b8b2e370",
     "08_open_hack_challenges.html": "0a0cbe102e64eb58366172e8191695f1769bf59ac05ee5bf93000db82deb1333",
     "09_architecture.html": "5f847f17cc99fd900d99a281edd9e03e3e57cedaab9970f2aae9600c2f16d1e4",
@@ -44,8 +44,8 @@
       "label": "03 · Lab 1: Spark SQL",
       "file": "03_lab1_omop_notebook.html",
       "anchor": "03_lab1_omop_notebook",
-      "source_sha256": "d41299d29e4093e6d2d72b37eb8c835470056e298ccc25ec73d5f9d009d45b5f",
-      "artifact_sha256": "fecd5697bb564ab7da31d9732ca652d78e619cf7f005b8f828f4be01d7cfe782"
+      "source_sha256": "99c4c44ae3d65aa57b2d735765fc145af0de4be099a1449ee5f8da5ba7cb94ed",
+      "artifact_sha256": "425dc590729bba7209e11463058ab16029c47e97ebad1b9c0634f94111de3c40"
     },
     {
       "source": "04_lab2_omop_analytical_tables.md",
@@ -53,8 +53,8 @@
       "label": "04 · Lab 2: Dataflow Gen2",
       "file": "04_lab2_omop_analytical_tables.html",
       "anchor": "04_lab2_omop_semantic_model",
-      "source_sha256": "58349a15860ec926b7e2755417e1b6eedaccb6116bc1a9c2e654a4dda0a20b59",
-      "artifact_sha256": "81e7629559a9cff0c25dc50960f9d37bd390f009933d3412d9429aee6c9f5635"
+      "source_sha256": "46c00d3fcacbfd2d92046dcb8e4cdc9d77dea82b0bc4a634fe2e80c70868aa30",
+      "artifact_sha256": "f333aebb8174fa0a94c1d8d4486f79dd070563b4b07df4a2a4428ea5c1d5d645"
     },
     {
       "source": "05_lab3_omop_notebook_charts.md",
@@ -62,8 +62,8 @@
       "label": "05 · Lab 3: Copilot charts",
       "file": "05_lab3_omop_notebook_charts.html",
       "anchor": "05_lab3_omop_report",
-      "source_sha256": "50cff5b09b420b4df3dab2d676ee54eba3171c010c3fc3b53ffc5b910d0c8f36",
-      "artifact_sha256": "e92c0acd1f7178077b26b27b51f90fdda92cafd06e5d03307617a990421ccde4"
+      "source_sha256": "d70bff3b1462c07a69d5c17bf91f9ef8203f38b4d3275a430a4830f1a3993e5b",
+      "artifact_sha256": "f036093fb74f9cb0bb82f8234014bfda1487dd74b21015d618b075b02fd40413"
     },
     {
       "source": "06_lab4_omop_data_agent.md",
@@ -71,8 +71,8 @@
       "label": "06 · Lab 4: Lakehouse agent",
       "file": "06_lab4_omop_data_agent.html",
       "anchor": "06_lab4_omop_data_agent",
-      "source_sha256": "a0cd72f0639d2ef1bfafdaf7da2573b377949face187d08820f88466ef6ad2de",
-      "artifact_sha256": "2dac4f8901a877c47b6b40b29bf39d697fc107486c8549bf96a8d90b85bac891"
+      "source_sha256": "bad9df86c2299463d83128cf21d74520e37071abbdd267d072500668a02e5e24",
+      "artifact_sha256": "46971c24874bf77b0729e7fa2b1bc77030bb6a26ec969deb43942ed2322bcecd"
     },
     {
       "source": "07_open_hack_kickoff.md",

@@ -222,8 +222,10 @@ These tables will supply the charts and Data Agent in the next labs.</p>
 <h3 id="04_lab2_omop_semantic_model--part-a-prepare-your-refresh-5-minutes">Part A: Prepare your refresh (5 minutes)</h3>
 <ol start="1">
 <li><p>Open your existing <code>OMOP Learning Notebook</code> with <code>OMOP_Learning_Lakehouse</code>
-as the default lakehouse. Run <strong>all four Spark SQL fallback cells in
-Lab 1 Part C</strong>, in order. Continue only when all six key checks and the
+as the default lakehouse. Run the <strong>four checked Spark SQL cells in
+Lab 1 Part C</strong> (keys, population, reconciliation, then type counts), in
+order. Use the supplied cells if your suggestions did not pass review.
+Continue only when all six key checks and the
 reconciliation show <strong>PASS</strong>. Save the checked totals and raw visit-type
 counts in your notebook&#x27;s Markdown notes.</p></li>
 <li><p>In your lakehouse&#x27;s <strong>Tables</strong> explorer, create the <strong><code>lab</code></strong> schema if it
@@ -271,16 +273,33 @@ rows, credentials, or screenshots containing them into external assistants.</p>
 <h3 id="04_lab2_omop_semantic_model--part-c-prepare-the-two-summaries-with-copilot-15-minutes">Part C: Prepare the two summaries with Copilot (15 minutes)</h3>
 <h4 id="04_lab2_omop_semantic_model--1-population-summary">1. Population summary</h4>
 <p>Right-click <strong>PersonSource -&gt; Reference</strong> and name the new query
-<strong><code>population_summary</code></strong>. Select it, then open <strong>Home -&gt; Copilot</strong>.</p>
-<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: create the population summary</strong><p>Replace this query&#x27;s output with exactly one summary row. Use PersonSource
-and VisitsSource, with no join or row filters. total_people is the row
-count of PersonSource; recorded_visits is the row count of VisitsSource;
-people_with_visits counts distinct person_id in VisitsSource.
-visits_per_person is recorded_visits / total_people, or null when
-total_people is zero. denominator_basis is the text &quot;all rows in cdm.person,
-including people without visits&quot;.
-Use Whole Number for the three counts, Decimal Number for the nullable
-ratio, and Text for denominator_basis. Do not return person-level rows.</p></aside>
+<strong><code>population_summary</code></strong>. Select it, then open <strong>Home -&gt; Copilot</strong>.
+Send the following <strong>three prompts separately</strong>, waiting for each preview
+before continuing. Clear the chat before starting a different query.</p>
+<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: count all people</strong><p>Summarize the currently selected query as exactly one row with one Whole
+Number column named total_people: the row count of the current table.
+Count every row without filters, joins or deduplication. Use Table.RowCount
+of the preceding step and a typed single-row table; zero input rows must
+still return one row containing zero. Do not change any other query.</p></aside>
+<p>Confirm one row with <code>total_people</code> matching your checked Lab 1 total. Then:</p>
+<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: add recorded visit counts</strong><p>Add two Whole Number columns to this single-row table, keeping total_people.
+recorded_visits uses Table.RowCount(#&quot;VisitsSource&quot;).
+people_with_visits uses Table.RowCount(Table.Distinct(
+Table.SelectColumns(#&quot;VisitsSource&quot;, {&quot;person_id&quot;}))).
+VisitsSource is an existing separate source query with checked nonnull
+person_id keys. Reference it directly; do not create or rename a local step
+as VisitsSource, PersonSource or population_summary, which could shadow a
+query and cause a cyclic reference. No joins, filters, source changes or
+person-level output. Empty visits must give zero for both new columns.</p></aside>
+<p>Confirm one row with the three checked counts. Then:</p>
+<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: add ratio and denominator</strong><p>Add two columns to the current single-row table without changing its counts.
+visits_per_person, typed Decimal Number, is [recorded_visits] /
+[total_people], or null if [total_people] = 0.
+denominator_basis, typed Text, is exactly this single-line value:
+all rows in cdm.person, including people without visits
+Return only total_people, recorded_visits, people_with_visits,
+visits_per_person and denominator_basis. Do not add metadata columns or
+change other queries.</p></aside>
 <p>Review <strong>Applied steps</strong> and the output. Confirm one row, the exact column
 names below, and the all-people denominator.</p>
 <details class="course-reference"><summary>&quot;Optional fallback: population_summary Power Query&quot;</summary><p>With <code>population_summary</code> selected, open <strong>Advanced editor</strong> and replace its
@@ -310,11 +329,14 @@ in
 <h4 id="04_lab2_omop_semantic_model--2-visits-by-type">2. Visits by type</h4>
 <p>Right-click <strong>VisitsSource -&gt; Reference</strong> and name the new query
 <strong><code>visits_by_type</code></strong>. Select it before sending this prompt:</p>
-<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: count visits by raw type</strong><p>Group VisitsSource by the unchanged visit_source_value column and count
-all rows in each group as recorded_visits, typed as Whole Number.
-Keep null and empty string as separate groups; do not trim, replace,
-filter, or invent categories. Return only visit_source_value and
-recorded_visits. If there are no visits, return an empty typed table.</p></aside>
+<aside class="admonition admonition-copilot"><strong>Dataflow Copilot: count visits by raw type</strong><p>Group the currently selected table by visit_source_value using Count rows.
+Name the count recorded_visits and type it Whole Number (Int64.Type).
+Use one Table.Group on the preceding step with unchanged raw values.
+Return only visit_source_value and recorded_visits. Keep null and empty
+string as separate groups; no trim, replacement, filters or invented groups.
+Table.Group must return an empty typed table when its input is empty;
+no special empty-data branch is needed. Do not create a local step named
+VisitsSource or visits_by_type, or change any other query.</p></aside>
 <p>Review the applied steps. The output has one row per raw type, not one row
 per person. Do not join the two summary queries.</p>
 <details class="course-reference"><summary>&quot;Optional fallback: visits_by_type Power Query&quot;</summary><p>With <code>visits_by_type</code> selected, open <strong>Advanced editor</strong> and replace its

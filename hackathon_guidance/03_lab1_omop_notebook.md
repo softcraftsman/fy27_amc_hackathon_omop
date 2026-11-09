@@ -45,11 +45,14 @@ Treat shortcuts as read-only: this lab creates no tables and changes no data.
 
 ## Part B: Explore the schemas (7 minutes)
 
-Open the **notebook Copilot** pane:
+Open the **notebook Copilot** pane. Start a **new chat** for each prompt.
+Ask for code only; review it before inserting or running it. The table names
+in these prompts refer to your default lakehouse, not an earlier notebook.
 
 !!! copilot "Notebook Copilot: discover the schemas"
-    Generate separate read-only Spark SQL notebook cells, starting with %%sql,
-    to describe cdm.person and cdm.visit_occurrence in my default lakehouse.
+    Return exactly two read-only Spark SQL code blocks, each starting with
+    %%sql: DESCRIBE TABLE cdm.person; and DESCRIBE TABLE cdm.visit_occurrence;
+    Use my default lakehouse. Do not edit or execute the notebook.
     Show column names and data types, never patient rows. Explain the table
     grain and the roles of person_id, visit_occurrence_id, and visit_source_value.
     Do not write data.
@@ -77,11 +80,17 @@ recorded encounter. One person can have many visits.
 ### 1. Check the keys
 
 !!! copilot "Notebook Copilot: check keys without displaying people"
-    Generate a read-only Spark SQL notebook cell starting with %%sql.
+    Return one read-only Spark SQL code block starting with %%sql.
+    Do not edit or execute the notebook. Use only cdm.person(person_id) and
+    cdm.visit_occurrence(visit_occurrence_id, person_id, visit_source_value).
     Check cdm.person for null and duplicate person_id values. Check
     cdm.visit_occurrence for null and duplicate visit_occurrence_id values,
     null person_id values, and visits whose person_id has no matching person.
-    Return only check names, failure counts, and PASS or STOP statuses.
+    Count nulls as COUNT(*) - COUNT(key), and duplicate nonnull key rows as
+    COUNT(key) - COUNT(DISTINCT key), not the number of duplicate groups.
+    Use a LEFT ANTI JOIN for unmatched visits. Return exactly six rows with
+    check_name, failures, and status; status is PASS for zero failures and
+    STOP otherwise. Empty input must produce six zero-failure PASS rows.
     Do not display identifiers, patient rows, or write data.
 
 Review and run the suggestion, or use this fallback:
@@ -135,17 +144,30 @@ ORDER BY check_name;
 ### 2. Calculate the answer
 
 !!! copilot "Notebook Copilot: calculate and reconcile the answer"
-    Generate separate read-only Spark SQL notebook cells starting with %%sql.
-    Use cdm.person and cdm.visit_occurrence. Return one summary row with total
-    people, recorded visits, distinct people with visits, and recorded visits
-    divided by ALL people, including people without visits. Use floating-point
-    division; an empty population has a null ratio.
-    Separately group visits by the unchanged raw visit_source_value and count
-    all rows, including null source values. Keep null and empty strings separate.
-    Before displaying those groups, verify their counts sum to all recorded
-    visits and there are at most 100 groups. Return aggregate results only.
-    Do not join person rows to visit rows to calculate population size, write
-    data, or infer clinical outcomes.
+    Return exactly THREE separate read-only Spark SQL code blocks, each
+    starting with %%sql, in the order below. Do not edit or execute the notebook.
+    Use only cdm.person(person_id) and cdm.visit_occurrence(
+    visit_occurrence_id, person_id, visit_source_value) in my default lakehouse.
+    Cell 1: one row with total_people = COUNT(*) of person,
+    recorded_visits = COUNT(*) of visit_occurrence, people_with_visits =
+    COUNT(DISTINCT person_id) of visit_occurrence, visits_per_person =
+    CAST(recorded_visits AS DOUBLE) / total_people or CAST(NULL AS DOUBLE)
+    when total_people is zero, and denominator_basis exactly
+    'all rows in cdm.person, including people without visits'.
+    Aggregate each source separately; only those single-row aggregates may
+    be CROSS JOINed. Never count people after joining person rows to visits.
+    Cell 2: always return one diagnostic row with grouped_recorded_visits,
+    recorded_visits, type_group_count, and reconciliation. Group raw
+    visit_source_value using COUNT(*), then COALESCE(SUM(recorded_visits), 0).
+    reconciliation is PASS only if the grouped sum equals all recorded visits
+    AND type_group_count <= 100; otherwise STOP. Do not use WHERE or HAVING
+    to hide a failed check, and do not display categories in this cell.
+    Cell 3: display visit_source_value and COUNT(*) AS recorded_visits,
+    grouped by unchanged raw value, ordered ASC NULLS LAST, LIMIT 100.
+    Explain that I must run Cell 3 ONLY after Cell 2 shows PASS.
+    Keep null and empty strings as separate groups, never filter or normalize
+    them. Empty visits give zero totals, PASS, and no type rows.
+    No writes, patient rows, extra metadata columns, or clinical inference.
 
 Review and run the suggestion in that order, or run these three fallback cells.
 
@@ -227,7 +249,7 @@ LIMIT 100;
 
 Null remains an unknown source value; do not discard it or label it as a
 clinical category. An empty visits table returns no groups.
-Compare Copilot's totals and groups with the fallback results.
+Check the three outputs against the rules above before saving them.
 
 ---
 

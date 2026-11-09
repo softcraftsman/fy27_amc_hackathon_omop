@@ -32,8 +32,75 @@ The revised metadata-free guidance is deployed but still needs a participant
 rehearsal. Participant 101's existing dataflow and fixed-schema tables have
 not been migrated.
 
+- [x] Sample the earlier Copilot prompts in a clean, metadata-free notebook
+  and Dataflow. A review-only sample in the existing participant notebook
+  produced the Lab 1 schema and key checks, but the aggregate suggestion
+  omitted the cell that displays type counts. Lab 3's chart-input suggestion
+  referenced removed metadata columns, and the Lab 4 instruction draft did
+  likewise; the earlier notebook content may have influenced both. The chart
+  and narrative samples were reasonable with supplied fictional context. A
+  Lab 4 revision sample recommended separate reads but embedded sample totals
+  in the proposed instruction. In an isolated fictional Dataflow with no
+  destination, Copilot declined the population prompt; the type prompt produced
+  the expected populated and empty previews, including separate null and
+  empty values. The temporary Dataflow was removed without a refresh.
+  These individual samples do not establish reliability; review suggestions
+  and use the provided fallbacks when necessary.
+  On 9 November, an admin-context retry in HDAA-Instructor used a clean,
+  schema-only notebook with no lakehouse attached and a separate fictional
+  Dataflow with no destinations or refresh. All eight notebook prompts and
+  both Dataflow prompts returned complete responses. Lab 1's schema/key
+  suggestions were substantively similar; its aggregate query calculated the
+  expected totals but silently returned no type rows above 100 categories,
+  rather than showing STOP. Lab 3 no longer invented metadata columns, but
+  its generated validation used COUNT DISTINCT on nullable type values,
+  rejecting valid null groups; MIN ignored missing counts in other rows,
+  allowing invalid summaries. It also accepted visits with zero people with
+  visits. Real local Spark execution reproduced these failures on fictional
+  fixtures. Generated charts rendered with real matplotlib and PySpark Rows,
+  preserving counts and null/empty labels; the type chart's source annotation
+  overlapped its labels. The narrative was reasonable. Lab 4 no longer
+  invented columns, but its instruction draft omitted reconciliation and
+  integrity safeguards, and its revision again embedded sample numbers.
+  Dataflow Copilot again declined the population prompt; this time its type
+  transformation failed preview with a cyclic reference. Both temporary
+  instructor items were deleted and absence verified. No lab prompt,
+  participant data, or published guidance was changed.
+
+- [x] Harden the Lab 1-4 prompts using those failures. Supply complete schemas,
+  explicit output contracts, null-inclusive group checks, empty-input rules,
+  PySpark Row access, and reusable agent instructions without sample answers.
+  Split the Dataflow population transformation into three sequential prompts
+  and simplify grouping against the preceding step. Checked Copilot-generated
+  cells are the normal path; supplied code remains recovery material.
+  In a new isolated HDAA-Instructor notebook, all eight revised prompts returned
+  complete responses. Two samples of generated Lab 1 aggregate and Lab 3
+  validation code each passed 26 local Spark checks on fictional fixtures,
+  including invalid summaries and category overflow. Generated Dataflow M
+  passed populated, zero-visits, and empty-population previews through
+  `executeQuery`, using non-persisted `customMashupDocument` inputs and
+  `QueryName` values `population_summary`, `visits_by_type`, and
+  `cell_error_check`. Both schemas, separate null/empty groups, denominator,
+  ratios, and absence of per-cell errors were checked; no refresh or destination
+  write occurred. Final generated charts rendered with real matplotlib:
+  counts, label collisions, zero visits, empty population, explicit display,
+  and footer bounds/overlap checks passed. The agent draft included the requested
+  integrity checks; a revision sample avoided hardcoded answers but used vague
+  empty-table language, so that prompt was tightened again. Its final sample
+  added a separate-read rule with explicit sum reconciliation and no example
+  constants or weakened empty-table exception.
+  Guidance validation passed 23 tests; the session-only build produced 12 lessons
+  with no unresolved links, and `git diff --check` passed. The two temporary
+  instructor test items were retained at the operator's request.
+  These small samples do not establish guaranteed Copilot reliability or test
+  Data Agent runtime enforcement. Keep review and recovery instructions, and
+  rehearse the revised route with an assigned participant before treating timing
+  and end-to-end behavior as verified. The prompt revision was published on
+  9 November 2026 using the scoped deployments recorded below.
+
 - [x] Adapt Lab 2's source-check and readback steps to Spark SQL Lab 1.
-  Part A runs all four Lab 1 Part C SQL fallback cells. Part E independently
+  Part A runs all four checked Lab 1 Part C SQL cells, using supplied recovery
+  code if suggestions fail review. Part E independently
   checks source aggregates, exact raw type counts, and saved-table structure
   without Lab 1 Python variables. Fictional-input tests cover empty data,
   incorrect summaries, changed distributions, and duplicate groups.
@@ -75,8 +142,8 @@ not been migrated.
   Lab 1 answer using a participant account.
 - [x] Rebuild Lab 3 with three Copilot stages: check saved evidence with Spark
   SQL and Python assertions, draw Python charts, and draft a checked explanation.
-  It reads Lab 2's two saved summary tables and compares them with source
-  aggregates, creating its own notebook variables. Fictional-input tests cover
+  It reads Lab 2's two saved summary tables, checks their internal consistency,
+  and compares the results with Lab 2 notes. Fictional-input tests cover
   populated, empty-population, and no-visits charts, unknown values, invalid
   counts, and the category limit.
 - [ ] Review revised Lab 3 with coaches and rehearse its Copilot prompts and
@@ -139,8 +206,9 @@ not been migrated.
   course links, diagram rendering, responsive navigation, release isolation,
   static-content separation, and frontend/Functions builds.
 - [x] Regenerate the coach lab PDF: current introduction/setup and four-lab
-  instructions, 13 complete code blocks, internal links, and page boundaries
-  verified in the 31-page organizer copy.
+  instructions, all 12 revised Copilot prompts, 13 complete code blocks,
+  internal links, and page boundaries verified in the 34-page organizer copy.
+  Regenerated and visually reviewed on 9 November 2026.
 - [x] Update workshop/Open Hack deck demonstrations and speaker notes; render
   and visually review the changed slides. The 31-slide workshop and 12-slide
   Open Hack decks and matching PDFs include the current lab handoffs and
@@ -150,10 +218,13 @@ not been migrated.
 - [ ] Prepare and test the shared instructor answer key and Lab 2 table
   checkpoint so participants who miss a lab can continue.
 - [x] Publish the revised guidance to the existing HDAA-Instructor native
-  Fabric App. On 8 November 2026 the static shell and Functions deployments
-  succeeded; the management endpoint was reachable, anonymous access returned
-  401, and static isolation passed. No authentication or lesson-release changes
-  were made. Live release-state readback was not verified.
+  Fabric App. On 9 November 2026 the scoped static shell and Functions
+  deployments succeeded with the hardened prompts. Frontend and Functions
+  builds, three release-isolation tests, and static isolation passed; offline
+  guidance was also rebuilt with no unresolved links. Post-deployment management
+  health returned 200 and anonymous hosting access returned 401.
+  No authentication or lesson-release changes were made. Live release-state
+  and authenticated lesson-content readback remain unverified.
 - [ ] Verify lesson content in an authenticated live-hub session.
   A token exchange returned `EXCHANGE_NOT_ENABLED`; deployment success and local
   tests are not authenticated content readback.

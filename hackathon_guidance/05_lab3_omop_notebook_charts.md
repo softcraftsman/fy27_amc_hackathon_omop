@@ -40,21 +40,43 @@ session: it reads the Delta tables saved by Lab 2's dataflow.
 Use Python notebook cells below: `spark.sql` runs Spark SQL for the reads
 and grouped checks; Python stops failed checks and draws the charts.
 No Python variables from Labs 1 or 2 are required.
+Start a **new notebook Copilot chat** for each prompt. Request code without
+automatic editing or execution, then review and insert the suggestion.
 
 !!! copilot "Notebook Copilot: check chart inputs"
-    Use Spark SQL through spark.sql in Python notebook cells to read only
-    lab.population_summary and lab.visits_by_type from my default lakehouse.
-    Do not depend on Python variables from earlier labs. Verify exactly one
-    population row, nonnegative counts, people_with_visits not exceeding
-    total_people or recorded_visits, and visits_per_person using all people.
-    Check the denominator text, positive type counts, one row per raw
-    visit_source_value, and type counts summing to recorded_visits. Keep null
-    and empty source values separate. Empty visits are valid; empty population
-    has a null ratio. Stop failed checks with Python assertions. Define p as
-    the checked population row and type_rows as the checked type rows, sorted
-    by count descending, and print the raw type counts for comparison.
-    Check the 100-group limit before collecting type rows.
-    Do not join the summary grains, read patient tables, or write data.
+    Return one complete Python code block for a fresh Fabric Spark session.
+    Do not edit or execute the notebook. Read only these two tables through
+    spark.sql in my default lakehouse. These are their COMPLETE schemas:
+    lab.population_summary(total_people BIGINT, recorded_visits BIGINT,
+    people_with_visits BIGINT, visits_per_person DOUBLE NULL,
+    denominator_basis STRING); lab.visits_by_type(visit_source_value STRING
+    NULL, recorded_visits BIGINT). Ignore earlier notebook schemas; no run ID,
+    timestamp, source version, or other columns exist.
+    Read at most two population rows with LIMIT 2 and assert exactly one;
+    define p as that PySpark Row, using field access, not dict.get.
+    Assert all three counts are nonnull and nonnegative; people_with_visits
+    <= min(total_people, recorded_visits); and (recorded_visits == 0) ==
+    (people_with_visits == 0). Assert denominator_basis equals exactly
+    "all rows in cdm.person, including people without visits".
+    When total_people > 0, assert a nonnull ratio and math.isclose(
+    visits_per_person, recorded_visits / total_people, rel_tol=1e-9,
+    abs_tol=0.0). Otherwise assert recorded_visits == 0 and ratio is None.
+    Before collecting type rows, use Spark SQL aggregate diagnostics:
+    COUNT(*) as type_count; COALESCE(SUM(recorded_visits), 0) as grouped_visits;
+    count invalid rows with CASE WHEN recorded_visits IS NULL OR
+    recorded_visits <= 0 THEN 1 ELSE 0 END, coalescing that sum to zero.
+    Count distinct raw groups with COUNT(*) over a GROUP BY
+    visit_source_value subquery, NOT COUNT(DISTINCT visit_source_value),
+    which excludes null. Do not rely on MIN to detect missing counts.
+    Assert zero invalid rows, type_count equals the raw-group count,
+    grouped_visits equals p.recorded_visits, and type_count <= 100.
+    Only then collect visit_source_value, recorded_visits ordered by
+    recorded_visits DESC, visit_source_value ASC NULLS LAST, LIMIT 100,
+    into type_rows (a list of PySpark Rows). Print p.asDict() and raw pairs.
+    Valid cases include zero visits with an empty type table, an empty
+    population with a null ratio, and separate null and empty-string groups.
+    Stop invalid cases with assertions; never silently drop failing rows.
+    No joins between summaries, patient-table reads, writes, or earlier variables.
 
 Review, insert, and run the suggested cells, or run this complete fallback:
 
@@ -129,14 +151,30 @@ zero visits. Do not fabricate an unknown category with zero visits.
 ## Part B: Make two readable charts (10 minutes)
 
 !!! copilot "Notebook Copilot: visualize checked aggregates"
-    Use only p and type_rows verified in Part A to draw Python matplotlib charts: total
-    people versus distinct people with recorded visits, and recorded visits
-    by raw visit_source_value. Collect only bounded aggregates, never patient
-    rows. Do not reread patient tables or depend on variables from earlier labs.
-    Include clear titles, axis units, separate labels for null and empty source
-    values, and source labels. If there are no visits, show a no-recorded-visits
-    message instead of invented bars. Do not turn a null ratio into a zero rate.
-    Use recorded source values as labels, not inferred clinical categories.
+    Return one Python matplotlib code block; do not edit or execute the notebook.
+    Use only p, the checked PySpark Row from Part A with total_people,
+    recorded_visits, people_with_visits, visits_per_person, denominator_basis,
+    and type_rows, a checked list of PySpark Rows with visit_source_value and
+    recorded_visits. Use row.field access, not dict.get. No new reads or collect.
+    These inputs already passed validation; do not replace missing counts
+    with zero or invent defaults.
+    Create fig and axes with two subplots: all exported people versus distinct
+    people with visits, and recorded visits by raw visit_source_value.
+    Keep the population bars when people exist even if visits are zero.
+    For zero population, show "Empty population; visits per person undefined".
+    For an empty type_rows, show "No recorded visits", not invented bars.
+    Use numeric bar positions. Label None "Unknown (null)", empty string
+    "Empty string (recorded)", and every other value "Raw: " + the raw value
+    so literal values cannot impersonate the null or empty labels.
+    Include titles, count units, zero-based axes and integer count ticks.
+    Display a null ratio as undefined, not zero; otherwise label it recorded
+    visits per ALL exported people. These are not percentages or annual rates.
+    Put source and ratio on separate lines in a figure footer, NOT below the type-chart axis
+    where it would overlap rotated tick labels. Reserve separate space for
+    the footer and title with fig.tight_layout(rect=(0, 0.18, 1, 0.90)).
+    Source: HDAA-DataEngineering / OMOPLakehouse, synthetic recorded activity,
+    not clinical outcomes. Rotate type labels 45 degrees; never omit categories.
+    Finish with plt.show().
 
 Review and run the suggestion or use this fallback **after Part A**:
 
@@ -213,10 +251,13 @@ before changing the bounded chart; do not silently drop categories.
 ## Part C: Explain the finding and its limits (10 minutes)
 
 !!! copilot "Notebook Copilot: explain evidence, not outcomes"
-    Using only my approved aggregate totals and schema metadata, draft three
+    Do not edit or execute the notebook. Using only my supplied approved
+    aggregate totals and schema metadata, draft exactly three
     sentences about synthetic recorded visits. Name the all-people denominator,
     preserve unknown source types, and say what cannot be inferred. Do not
     invent dates, facilities, clinical meaning, or a source publication version.
+    If I supply only selected type counts, do not claim other or unknown types
+    are absent. Distinguish a missing value from zero and an undefined ratio.
 
 Supply the checked population totals and a few checked raw type counts from
 Part A. Supply only approved aggregates, code, or schemas to Copilot, never patient

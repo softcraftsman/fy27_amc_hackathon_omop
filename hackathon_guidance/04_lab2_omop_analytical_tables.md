@@ -29,8 +29,10 @@ These tables will supply the charts and Data Agent in the next labs.
 ## Part A: Prepare your refresh (5 minutes)
 
 1. Open your existing `OMOP Learning Notebook` with `OMOP_Learning_Lakehouse`
-   as the default lakehouse. Run **all four Spark SQL fallback cells in
-   Lab 1 Part C**, in order. Continue only when all six key checks and the
+   as the default lakehouse. Run the **four checked Spark SQL cells in
+   Lab 1 Part C** (keys, population, reconciliation, then type counts), in
+   order. Use the supplied cells if your suggestions did not pass review.
+   Continue only when all six key checks and the
    reconciliation show **PASS**. Save the checked totals and raw visit-type
    counts in your notebook's Markdown notes.
 2. In your lakehouse's **Tables** explorer, create the **`lab`** schema if it
@@ -81,17 +83,40 @@ rows, credentials, or screenshots containing them into external assistants.
 
 Right-click **PersonSource -> Reference** and name the new query
 **`population_summary`**. Select it, then open **Home -> Copilot**.
+Send the following **three prompts separately**, waiting for each preview
+before continuing. Clear the chat before starting a different query.
 
-!!! copilot "Dataflow Copilot: create the population summary"
-    Replace this query's output with exactly one summary row. Use PersonSource
-    and VisitsSource, with no join or row filters. total_people is the row
-    count of PersonSource; recorded_visits is the row count of VisitsSource;
-    people_with_visits counts distinct person_id in VisitsSource.
-    visits_per_person is recorded_visits / total_people, or null when
-    total_people is zero. denominator_basis is the text "all rows in cdm.person,
-    including people without visits".
-    Use Whole Number for the three counts, Decimal Number for the nullable
-    ratio, and Text for denominator_basis. Do not return person-level rows.
+!!! copilot "Dataflow Copilot: count all people"
+    Summarize the currently selected query as exactly one row with one Whole
+    Number column named total_people: the row count of the current table.
+    Count every row without filters, joins or deduplication. Use Table.RowCount
+    of the preceding step and a typed single-row table; zero input rows must
+    still return one row containing zero. Do not change any other query.
+
+Confirm one row with `total_people` matching your checked Lab 1 total. Then:
+
+!!! copilot "Dataflow Copilot: add recorded visit counts"
+    Add two Whole Number columns to this single-row table, keeping total_people.
+    recorded_visits uses Table.RowCount(#"VisitsSource").
+    people_with_visits uses Table.RowCount(Table.Distinct(
+    Table.SelectColumns(#"VisitsSource", {"person_id"}))).
+    VisitsSource is an existing separate source query with checked nonnull
+    person_id keys. Reference it directly; do not create or rename a local step
+    as VisitsSource, PersonSource or population_summary, which could shadow a
+    query and cause a cyclic reference. No joins, filters, source changes or
+    person-level output. Empty visits must give zero for both new columns.
+
+Confirm one row with the three checked counts. Then:
+
+!!! copilot "Dataflow Copilot: add ratio and denominator"
+    Add two columns to the current single-row table without changing its counts.
+    visits_per_person, typed Decimal Number, is [recorded_visits] /
+    [total_people], or null if [total_people] = 0.
+    denominator_basis, typed Text, is exactly this single-line value:
+    all rows in cdm.person, including people without visits
+    Return only total_people, recorded_visits, people_with_visits,
+    visits_per_person and denominator_basis. Do not add metadata columns or
+    change other queries.
 
 Review **Applied steps** and the output. Confirm one row, the exact column
 names below, and the all-people denominator.
@@ -132,11 +157,14 @@ Right-click **VisitsSource -> Reference** and name the new query
 **`visits_by_type`**. Select it before sending this prompt:
 
 !!! copilot "Dataflow Copilot: count visits by raw type"
-    Group VisitsSource by the unchanged visit_source_value column and count
-    all rows in each group as recorded_visits, typed as Whole Number.
-    Keep null and empty string as separate groups; do not trim, replace,
-    filter, or invent categories. Return only visit_source_value and
-    recorded_visits. If there are no visits, return an empty typed table.
+    Group the currently selected table by visit_source_value using Count rows.
+    Name the count recorded_visits and type it Whole Number (Int64.Type).
+    Use one Table.Group on the preceding step with unchanged raw values.
+    Return only visit_source_value and recorded_visits. Keep null and empty
+    string as separate groups; no trim, replacement, filters or invented groups.
+    Table.Group must return an empty typed table when its input is empty;
+    no special empty-data branch is needed. Do not create a local step named
+    VisitsSource or visits_by_type, or change any other query.
 
 Review the applied steps. The output has one row per raw type, not one row
 per person. Do not join the two summary queries.

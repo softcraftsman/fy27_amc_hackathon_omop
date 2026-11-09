@@ -254,15 +254,46 @@ Keep patient rows and business data out of prompts and assistant context.</p></a
 <hr>
 <h3 id="06_lab4_omop_data_agent--part-b-give-the-agent-grain-aware-instructions-7-minutes">Part B: Give the agent grain-aware instructions (7 minutes)</h3>
 <p>In the <strong>notebook Copilot</strong> pane, use only code/schema metadata and approved
-aggregates:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: draft agent instructions</strong><p>Draft instructions for a lakehouse-backed OMOP Learning Agent selecting
-only lab.population_summary (one global row) and lab.visits_by_type
-(raw source visit-type counts). Explain all-people denominator, independent
-grains with no join, null versus empty source values, and empty data.
-Read global totals from the single population row; never derive people
-counts from type counts.
-Source version is not a column in either summary; do not invent it.
-Refuse unsupported time/facility breakdowns and clinical inference.</p></aside>
+aggregates. Start a <strong>new chat</strong> for each prompt; request text only, not
+automatic notebook or agent changes:</p>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: draft agent instructions</strong><p>Return only reusable instructions, at most 600 words, to paste into a
+lakehouse Data Agent. Avoid repeating rules in multiple sections.
+Do not edit or execute anything. Use only OMOP_Learning_Lakehouse tables
+lab.population_summary and lab.visits_by_type. COMPLETE schemas:
+population_summary(total_people BIGINT, recorded_visits BIGINT,
+people_with_visits BIGINT, visits_per_person DOUBLE NULL,
+denominator_basis STRING), exactly one global row;
+visits_by_type(visit_source_value STRING NULL, recorded_visits BIGINT),
+one row per raw source value. Ignore older schemas; neither table has
+run IDs, timestamps, source versions, dates of care, facilities or patient IDs.
+Include ALL the following rules, without sample numeric answers:
+Read global totals directly from the single population row; verify its
+row count, not TOP 1 alone. Never derive person counts from type counts.
+The ratio is recorded_visits / ALL total_people, including people without
+visits; denominator_basis must be exactly &quot;all rows in cdm.person,
+including people without visits&quot;. Units are visits per person, not a
+percentage or annual rate. Zero population requires zero visits and a
+null/undefined ratio. Nonempty population with zero visits has ratio zero.
+Read both tables separately, never join their independent grains or repeat
+and sum population totals by type. Preserve null as unknown, empty string,
+and literal raw values separately, without normalization.
+Before answering with both summaries, reconcile SUM of ALL type counts
+(zero for no rows) with global recorded_visits. Verify nonnull nonnegative
+global counts, people_with_visits &lt;= both total_people and recorded_visits,
+zero visits iff zero people_with_visits, and the ratio calculation.
+Verify nonnull positive type counts and uniqueness: table COUNT(*) must
+equal the count of GROUP BY visit_source_value rows, including the null
+group. Reject duplicate raw-type rows even when their sum reconciles.
+Require at most 100 groups; do not use COUNT DISTINCT, which excludes null.
+Stop on any failed integrity check and request a checked full refresh;
+never override saved evidence. An empty type table is valid only for zero
+recorded visits and permits no type comparison.
+Return aggregates only. These are synthetic Synthea-derived OMOP records.
+Refuse unsupported time/facility breakdowns, clinical inference, causation,
+readmission rates, or claims that missing visits prove no care.
+Source-version notes are separate from these tables and unavailable to the
+agent; state that limitation without inventing a version.
+Do not propose changing permissions, source schemas or category definitions.</p></aside>
 <p>Review the suggestion and <strong>manually paste</strong> it into the agent instructions.
 If Copilot is unavailable, paste this complete fallback:</p>
 <blockquote><p>Use only <code>lab.population_summary</code> and <code>lab.visits_by_type</code> from
@@ -337,11 +368,29 @@ agent example queries.</p>
 <hr>
 <h3 id="06_lab4_omop_data_agent--part-d-revise-one-instruction-or-example-and-recheck-5-minutes">Part D: Revise one instruction or example and recheck (5 minutes)</h3>
 <p>Choose one unclear or failed answer. In notebook Copilot:</p>
-<aside class="admonition admonition-copilot"><strong>Notebook Copilot: improve one instruction</strong><p>Using only these schema definitions and an approved aggregate test result,
-suggest one instruction or example change for a lakehouse Data Agent.
-Preserve the saved totals and grains. Separate wording errors from a wrong
-source query or incorrect saved summaries; do not invent data to satisfy
-the question or change the Lab 3 answer key.</p></aside>
+<aside class="admonition admonition-copilot"><strong>Notebook Copilot: improve one instruction</strong><p>Return one reusable instruction change for a lakehouse Data Agent;
+do not edit or execute anything. The COMPLETE schemas are
+lab.population_summary(total_people, recorded_visits, people_with_visits,
+visits_per_person, denominator_basis), one global row, and
+lab.visits_by_type(visit_source_value, recorded_visits), one row per raw type.
+No run ID, timestamp, version, date or facility columns exist.
+I will supply the question, observed query/answer and approved aggregate
+test result. First identify whether the issue is wording, a wrong query,
+or incorrect saved summaries; if this evidence is missing, ask for it.
+Then propose one general rule addressing that issue while preserving
+independent grains, no joins, the all-people denominator, separate null
+and empty types, and all existing integrity checks. Add to the existing
+instructions; do not weaken or replace them. Reconciliation means
+SUM of ALL type counts (zero for no rows) equals global recorded_visits,
+not just a conceptual comparison. population_summary must always have
+exactly one row, even when total_people is zero; an empty population
+table is invalid. Only visits_by_type may have zero rows, and only when
+global recorded_visits is zero.
+Test numbers are evidence for review, NOT constants for instructions:
+do not include any sample totals, ratios, labels or expected answers in
+the proposed rule. Read future answers from saved tables, never hardcode.
+Do not change data or the Lab 3 answer key. Incorrect saved summaries
+require refresh and revalidation, not an instruction overriding them.</p></aside>
 <p>Review the change and apply it <strong>manually</strong> in the agent editor. Without
 Copilot, clarify the corresponding sentence in Part B. For example, add:</p>
 <blockquote><p>Example: “What is the denominator for visits per person?” Use the single
